@@ -35,6 +35,9 @@ export default function Modal({ isOpen, onClose, title, children, maxWidth = 'ma
         >
           <m.div
             key="modal-dialog"
+            role="dialog"
+            aria-modal="true"
+            aria-label={title}
             initial={{ opacity: 0, scale: 0.92, y: 16 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{

@@ -116,8 +116,21 @@ export default function GroupDetailPage() {
   const [selectedPersonTab, setSelectedPersonTab] = useState('all'); // 'all' or personId
   const [searchQuery, setSearchQuery] = useState('');
   const [billCategoryFilter, setBillCategoryFilter] = useState('all');
-  const [viewMode, setViewMode] = useState('table'); // 'table' (referenced bill design) | 'cards'
+  const [viewMode, setViewMode] = useState(() => {
+    try {
+      const saved = localStorage.getItem('splitorbit_group_view_mode');
+      return saved === 'cards' || saved === 'table' ? saved : 'table';
+    } catch {
+      return 'table';
+    }
+  }); // 'table' (referenced bill design) | 'cards'
   const [groupBillsVisible, setGroupBillsVisible] = useState(true);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem('splitorbit_group_view_mode', viewMode);
+    } catch {}
+  }, [viewMode]);
 
   // Graph state: 'spending' (Line chart) | 'category' (Donut chart)
   const [chartMode, setChartMode] = useState('spending');
@@ -357,8 +370,12 @@ ${window.location.origin}/dashboard`);
     const totalShare = person.shareSplitsTotal || 0;
     const paid = person.acceptedSentPaymentsTotal || 0;
     const remaining = person.remainingToPay || 0;
+    const groupOwesYou = person.groupOwesYou || 0;
 
     if (totalShare === 0) return { label: 'All Clear', key: 'settled', className: 'status settled' };
+    // Owed money beats "Paid": a host who fronted the bills has nothing left
+    // to pay but is still owed, so they are "To Receive", not "Paid".
+    if (groupOwesYou > 0) return { label: 'To Receive', key: 'to-receive', className: 'status settled' };
     if (remaining <= 0) return { label: 'Paid', key: 'paid', className: 'status paid' };
     if (paid > 0 && remaining > 0) return { label: 'Half Paid', key: 'half', className: 'status half' };
     return { label: 'Pending', key: 'pending', className: 'status pending' };
@@ -397,6 +414,8 @@ ${window.location.origin}/dashboard`);
 
   // Status Change Handler (Requirement 2: Make bill payment status changeable)
   const handleUpdateBillStatus = async (bill, newStatus) => {
+    // A settled group is locked: no status changes.
+    if (group?.status !== 'active') return;
     try {
       setExpenses((prev) =>
         prev.map((e) =>
@@ -434,6 +453,8 @@ ${window.location.origin}/dashboard`);
 
   // Handle updating an individual person's bill share status (Pending, Half Paid, Paid)
   const handleUpdateSplitStatus = async (row, newStatus) => {
+    // A settled group is locked: no status changes.
+    if (group?.status !== 'active') return;
     const { bill, personId, person } = row;
     try {
       let updatedDesc = bill.description || '';
@@ -475,8 +496,10 @@ ${window.location.origin}/dashboard`);
     setGroupBillsVisible(nextState);
     try {
       await api.patch(`/groups/${groupId}/people/bulk`, { enabled: nextState });
+      // Every card follows the toggle, including the host's own card: the
+      // eye icon is UI state, and the host always sees all bills anyway.
       setPeople((prev) =>
-        prev.map((p) => (p.isHost ? p : { ...p, canViewAllBills: nextState }))
+        prev.map((p) => ({ ...p, canViewAllBills: nextState }))
       );
       addToast(
         nextState
@@ -486,7 +509,7 @@ ${window.location.origin}/dashboard`);
       );
     } catch {
       setPeople((prev) =>
-        prev.map((p) => (p.isHost ? p : { ...p, canViewAllBills: nextState }))
+        prev.map((p) => ({ ...p, canViewAllBills: nextState }))
       );
       addToast(
         nextState
@@ -582,7 +605,6 @@ ${window.location.origin}/dashboard`);
   // Line Chart Curve Data (Realistic, clean smooth curve without peak collision)
   const chartData = useMemo(() => {
     const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-    const totalSpentRupees = paiseToRupees(summary?.totalSpent || 0);
 
     const monthlyTotals = new Array(12).fill(0);
     expenses.forEach((exp) => {
@@ -596,26 +618,9 @@ ${window.location.origin}/dashboard`);
     });
 
     const hasRealMonthlyData = monthlyTotals.some((val) => val > 0);
-    let baseVals;
-    if (hasRealMonthlyData) {
-      baseVals = monthlyTotals;
-    } else {
-      const baseline = totalSpentRupees > 0 ? Math.round(totalSpentRupees / 10) : 2500;
-      baseVals = [
-        Math.round(baseline * 0.85),
-        Math.round(baseline * 0.95),
-        Math.round(baseline * 1.1),
-        Math.round(baseline * 1.0),
-        Math.round(baseline * 1.2),
-        Math.round(baseline * 1.15),
-        Math.round(baseline * 1.3),
-        Math.round(baseline * 1.25),
-        Math.round(baseline * 1.35),
-        Math.round(baseline * 1.4),
-        Math.round(baseline * 1.5),
-        Math.round(baseline * 1.45),
-      ];
-    }
+    // Never invent numbers: with no dated expenses the chart plots the real
+    // all-zero line and the UI shows an empty-state message instead.
+    const baseVals = monthlyTotals;
 
     const maxVal = Math.max(...baseVals, 1000);
     const width = 700;
@@ -648,7 +653,7 @@ ${window.location.origin}/dashboard`);
     }
     const areaPath = `${curvePath} L ${width} ${height} L 0 ${height} Z`;
 
-    return { months, points, curvePath, areaPath, maxVal };
+    return { months, points, curvePath, areaPath, maxVal, hasRealMonthlyData };
   }, [summary, expenses]);
 
   // Filtered members list
@@ -661,7 +666,13 @@ ${window.location.origin}/dashboard`);
     });
   }, [people, selectedPersonTab, searchQuery]);
 
-  // Expand expenses into individual per-person bill rows (Requirements 3 & 5)
+  // Expand expenses into individual per-person bill rows (Requirements 3 & 5).
+  // Paid/left per row is derived from real payment records, NOT from the
+  // expense's paymentStatus label: each participant's accepted sent payments
+  // are allocated FIFO over their rows in expense-date order, so the table
+  // always agrees with the summary cards and the Repayments tab. An
+  // overpayment lands on the person's last row, so every rupee appears
+  // exactly once.
   const allIndividualRows = useMemo(() => {
     const rows = [];
 
@@ -691,44 +702,6 @@ ${window.location.origin}/dashboard`);
 
         const totalShare = Number(split.amount || Math.round(exp.totalAmount / (validSplits.length || 1)));
 
-        let rowStatus = null;
-        if (exp.description) {
-          const match = exp.description.match(new RegExp(`\\[split_status:${participant?.id}:([^\\]]+)\\]`));
-          if (match) rowStatus = match[1];
-        }
-
-        if (!rowStatus) {
-          if (exp.paymentStatus) {
-            rowStatus = exp.paymentStatus;
-          } else if (participant?.id === exp.paidByPersonId) {
-            rowStatus = 'Paid';
-          } else if (participant && participant.remainingToPay <= 0) {
-            rowStatus = 'Paid';
-          } else if (participant && participant.acceptedSentPaymentsTotal > 0 && participant.remainingToPay > 0) {
-            rowStatus = 'Half Paid';
-          } else {
-            rowStatus = 'Pending';
-          }
-        }
-
-        let paidShare = 0;
-        let leftShare = totalShare;
-        const normStatus = (rowStatus || 'Pending').toLowerCase();
-
-        if (normStatus.includes('paid') && !normStatus.includes('half')) {
-          rowStatus = 'Paid';
-          paidShare = totalShare;
-          leftShare = 0;
-        } else if (normStatus.includes('half')) {
-          rowStatus = 'Half Paid';
-          paidShare = Math.round(totalShare / 2);
-          leftShare = totalShare - paidShare;
-        } else {
-          rowStatus = 'Pending';
-          paidShare = 0;
-          leftShare = totalShare;
-        }
-
         rows.push({
           rowId: `${exp.id}-${participant?.id || 'gen'}`,
           expenseId: exp.id,
@@ -743,10 +716,52 @@ ${window.location.origin}/dashboard`);
           personId: participant?.id,
           payer,
           totalShare,
-          paidShare,
-          leftShare,
-          status: rowStatus,
+          paidShare: 0,
+          leftShare: totalShare,
+          status: 'Pending',
         });
+      });
+    });
+
+    // FIFO allocation per participant, oldest expense first.
+    // Invariants (match the person cards): a person's rows sum to their
+    // accepted sent payments (Paid) and to their remainingToPay (Left).
+    // A row for an expense the participant paid themselves is already
+    // settled by fronting it, so its Left is 0 and it never consumes from
+    // the FIFO pool; sent payments allocate over the rows the person owes.
+    const rowsByPerson = new Map();
+    rows.forEach((row) => {
+      if (!rowsByPerson.has(row.personId)) rowsByPerson.set(row.personId, []);
+      rowsByPerson.get(row.personId).push(row);
+    });
+    rowsByPerson.forEach((personRows, personId) => {
+      const person = people.find((p) => p.id === personId);
+      let remaining = Math.max(0, person?.acceptedSentPaymentsTotal || 0);
+      const dated = [...personRows].sort(
+        (a, b) => new Date(a.date || 0) - new Date(b.date || 0)
+      );
+      const owedRows = dated.filter((r) => r.personId !== r.bill.paidByPersonId);
+      const frontedRows = dated.filter((r) => r.personId === r.bill.paidByPersonId);
+      owedRows.forEach((row, idx) => {
+        const isLastOwed = idx === owedRows.length - 1;
+        // The last owed row absorbs any overpayment so no rupee is lost.
+        const paidShare = isLastOwed ? remaining : Math.min(row.totalShare, remaining);
+        remaining = Math.max(0, remaining - paidShare);
+        row.paidShare = paidShare;
+        row.leftShare = Math.max(0, row.totalShare - paidShare);
+      });
+      frontedRows.forEach((row, idx) => {
+        // Settled by fronting; only absorbs spillover if the person paid in
+        // more than they owed.
+        const isLastFronted = idx === frontedRows.length - 1;
+        const paidShare = isLastFronted ? remaining : 0;
+        remaining = Math.max(0, remaining - paidShare);
+        row.paidShare = paidShare;
+        row.leftShare = 0;
+      });
+      dated.forEach((row) => {
+        row.status =
+          row.leftShare === 0 ? 'Paid' : row.paidShare > 0 ? 'Half Paid' : 'Pending';
       });
     });
 
@@ -1083,6 +1098,11 @@ ${window.location.origin}/dashboard`);
 
           {chartMode === 'spending' ? (
             <div className="pt-3">
+              {!chartData.hasRealMonthlyData && (
+                <p className="text-xs text-text-muted italic pb-2">
+                  No dated expenses yet — add a bill to see the timeline.
+                </p>
+              )}
               <div className="chart-area flex gap-3 h-[210px] pt-2 relative w-full">
                 <div className="y-labels flex flex-col justify-between h-[155px] w-14 text-right pr-2 text-[10px] font-semibold text-text-muted shrink-0 select-none">
                   <span>₹{Math.round(chartData.maxVal).toLocaleString('en-IN')}</span>
@@ -1569,8 +1589,13 @@ ${window.location.origin}/dashboard`);
                                 <div className="relative inline-block">
                                   <select
                                     value={row.status}
+                                    disabled={group?.status !== 'active'}
                                     onChange={(e) => handleUpdateSplitStatus(row, e.target.value)}
-                                    className={`text-xs font-semibold py-1 px-2.5 rounded-full border cursor-pointer appearance-none pr-6 focus:outline-none transition-all shadow-2xs ${
+                                    className={`text-xs font-semibold py-1 px-2.5 rounded-full border appearance-none pr-6 focus:outline-none transition-all shadow-2xs ${
+                                      group?.status !== 'active'
+                                        ? 'cursor-not-allowed opacity-60'
+                                        : 'cursor-pointer'
+                                    } ${
                                       statusKey === 'paid'
                                         ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/30 hover:bg-emerald-500/20'
                                         : statusKey === 'half'
@@ -2121,7 +2146,7 @@ ${window.location.origin}/dashboard`);
               <h4 className="text-xs font-bold uppercase tracking-wider text-text-muted">
                 Assigned Expenses
               </h4>
-              <div className="max-h-60 overflow-y-auto space-y-2">
+              <div className="max-h-60 overflow-y-auto space-y-2 pb-2">
                 {expenses
                   .filter((e) => e.splits?.some((s) => s.personId === detailPerson.id || s.person?.id === detailPerson.id))
                   .map((e) => {

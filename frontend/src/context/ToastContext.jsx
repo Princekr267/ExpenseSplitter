@@ -76,7 +76,7 @@ export function ToastProvider({ children }) {
                   {isSuccess && <CheckCircle2 className="w-5 h-5 text-emerald-400 shrink-0" />}
                   {isError && <AlertCircle className="w-5 h-5 text-rose-400 shrink-0" />}
                   {!isSuccess && !isError && <Info className="w-5 h-5 text-sky-400 shrink-0" />}
-                  <p className="text-sm font-medium leading-tight truncate">{toast.message}</p>
+                  <p className="text-sm font-medium leading-tight break-words">{toast.message}</p>
                 </div>
                 <div className="flex items-center gap-2 shrink-0">
                   {toast.action && (

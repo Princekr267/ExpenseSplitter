@@ -35,6 +35,36 @@ export default function Calculator() {
   const lastFocusedInputRef = useRef(null);
   const prevBodyOverflowRef = useRef('');
 
+  // Whether a modal is open, and whether any open modal contains an amount
+  // input. The floating button hides while a modal without an amount field
+  // (e.g. Edit Group) is open; the panel itself stays closable via X / Esc.
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [modalHasAmountInput, setModalHasAmountInput] = useState(true);
+
+  useEffect(() => {
+    const compute = () => {
+      const modalOpen = document.body.getAttribute('data-modal-open') === 'true';
+      setIsModalOpen(modalOpen);
+      if (!modalOpen) {
+        setModalHasAmountInput(true);
+        return;
+      }
+      const dialogs = Array.from(document.querySelectorAll('[role="dialog"]')).filter(
+        (d) => !d.closest('.splitorbit-calculator-root')
+      );
+      setModalHasAmountInput(dialogs.some((d) => d.querySelector('[data-amount-input]')));
+    };
+    compute();
+    const observer = new MutationObserver(compute);
+    observer.observe(document.body, {
+      attributes: true,
+      attributeFilter: ['data-modal-open'],
+      childList: true,
+      subtree: true,
+    });
+    return () => observer.disconnect();
+  }, []);
+
   // 1. Track last focused amount input at document level
   useEffect(() => {
     const handleFocusIn = (e) => {
@@ -154,6 +184,15 @@ export default function Calculator() {
         (panelRef.current && panelRef.current.contains(e.target)) ||
         (toggleBtnRef.current && toggleBtnRef.current.contains(e.target)) ||
         (e.target && typeof e.target.closest === 'function' && e.target.closest('[data-calculator-trigger]'))
+      ) {
+        return;
+      }
+      // Clicking an amount field must NOT close the calculator: focusing it
+      // is what arms the Insert button, so the panel has to stay open.
+      if (
+        e.target &&
+        typeof e.target.closest === 'function' &&
+        e.target.closest('[data-amount-input]')
       ) {
         return;
       }
@@ -316,7 +355,9 @@ export default function Calculator() {
 
   const portalContent = (
     <div className="splitorbit-calculator-root">
-      {/* Floating Action Button (FAB) - Clear of mobile bottom nav and FAB */}
+      {/* Floating Action Button (FAB) - Clear of mobile bottom nav and FAB.
+          Hidden while a modal without an amount field is open. */}
+      {!(isModalOpen && !modalHasAmountInput) && (
       <m.button
         ref={toggleBtnRef}
         type="button"
@@ -338,6 +379,7 @@ export default function Calculator() {
       >
         <CalcIcon className="w-6 h-6 stroke-[2.2]" />
       </m.button>
+      )}
 
       {/* Floating Calculator Panel */}
       <AnimatePresence>

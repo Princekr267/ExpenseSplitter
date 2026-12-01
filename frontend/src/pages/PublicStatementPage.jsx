@@ -133,7 +133,7 @@ export default function PublicStatementPage() {
   return (
     <div className="min-h-screen bg-background text-text flex flex-col pb-16 transition-colors">
       {/* Top Header */}
-      <header className="border-b border-border bg-surface/85 backdrop-blur-md sticky top-0 z-40 transition-colors">
+      <header className="border-b border-border bg-surface sticky top-0 z-40 transition-colors">
         <div className="max-w-2xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between">
           <Link to="/" className="flex items-center gap-2">
             <div className="w-7 h-7 rounded-lg bg-gradient-to-tr from-brand-600 to-emerald-400 flex items-center justify-center text-slate-950 font-black text-xs">

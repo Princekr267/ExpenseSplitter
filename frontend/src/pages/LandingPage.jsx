@@ -197,16 +197,26 @@ export default function LandingPage() {
               </p>
             </div>
             <div className="pt-2 flex flex-col sm:flex-row items-center justify-center gap-3">
-              <Link to="/register">
-                <Button size="lg" variant="primary" iconRight={<ArrowRight className="w-4 h-4" />}>
-                  Create Free Account
-                </Button>
-              </Link>
-              <Link to="/login">
-                <Button size="lg" variant="secondary">
-                  Sign In
-                </Button>
-              </Link>
+              {user ? (
+                <Link to="/dashboard">
+                  <Button size="lg" variant="primary" iconRight={<ArrowRight className="w-4 h-4" />}>
+                    Go to Dashboard
+                  </Button>
+                </Link>
+              ) : (
+                <>
+                  <Link to="/register">
+                    <Button size="lg" variant="primary" iconRight={<ArrowRight className="w-4 h-4" />}>
+                      Create Free Account
+                    </Button>
+                  </Link>
+                  <Link to="/login">
+                    <Button size="lg" variant="secondary">
+                      Sign In
+                    </Button>
+                  </Link>
+                </>
+              )}
             </div>
           </div>
         </section>

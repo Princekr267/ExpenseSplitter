@@ -48,7 +48,7 @@ export default function Navbar({ onOpenNewGroup }) {
   };
 
   return (
-    <header className="sticky top-0 z-40 w-full border-b border-border bg-surface/85 backdrop-blur-md transition-colors">
+    <header className="sticky top-0 z-40 w-full border-b border-border bg-surface transition-colors">
       {user && <AnnouncementBanner />}
       <div className="mx-auto flex items-center justify-between max-w-6xl h-16 px-4 sm:px-6">
         {/* Brand Logo */}

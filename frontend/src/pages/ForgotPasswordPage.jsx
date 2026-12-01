@@ -148,7 +148,7 @@ export default function ForgotPasswordPage() {
               <div className="border-b border-border pb-3">
                 <h3 className="text-sm font-semibold text-text">Choose a Recovery Option</h3>
                 <p className="text-xs text-text-muted mt-0.5">
-                  SplitOrbit accounts do not use email passwords. Pick the fastest option for you:
+                  SplitOrbit does not send password resets by email. Pick the fastest option for you:
                 </p>
               </div>
 

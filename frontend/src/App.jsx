@@ -84,7 +84,7 @@ export default function App() {
   return (
     <>
       <ServerWakingIndicator />
-      <AnimatePresence initial={false}>
+      <AnimatePresence initial={false} mode="wait">
         <m.div
           key={location.pathname}
           initial={{ opacity: 0, y: 6 }}

@@ -168,7 +168,7 @@ export default function AddExpenseModal({
   };
 
   return (
-    <Modal isOpen={isOpen} onClose={onClose} title="Add New Expense" maxWidth="max-w-lg">
+    <Modal isOpen={isOpen} onClose={onClose} title="Add Bill" maxWidth="max-w-lg">
       <form onSubmit={handleSubmit} className="space-y-4">
         {/* Title & Amount */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
