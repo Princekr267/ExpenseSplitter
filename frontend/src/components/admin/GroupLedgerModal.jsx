@@ -153,7 +153,7 @@ export default function GroupLedgerModal({ groupId, isOpen, onClose }) {
                       </span>
                     </div>
                     <span className="font-bold font-mono text-text text-xs shrink-0">
-                      <AnimatedAmount amountPaise={exp.totalAmount} />
+                      <AnimatedAmount amount={exp.totalAmount} />
                     </span>
                   </div>
                 ))}
@@ -194,7 +194,7 @@ export default function GroupLedgerModal({ groupId, isOpen, onClose }) {
                         {pay.status}
                       </Badge>
                       <span className="font-bold font-mono text-text text-xs shrink-0">
-                        <AnimatedAmount amountPaise={pay.amount} />
+                        <AnimatedAmount amount={pay.amount} />
                       </span>
                     </div>
                   </div>

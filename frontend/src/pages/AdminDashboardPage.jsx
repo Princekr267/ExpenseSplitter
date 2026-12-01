@@ -759,7 +759,7 @@ export default function AdminDashboardPage() {
                         <CreditCard className="w-4 h-4 text-blue-500" />
                       </div>
                       <div className="text-2xl font-black text-text tabular-nums truncate">
-                        <AnimatedAmount amountPaise={stats.overview?.totalTracked || stats.expenses.volume} />
+                        <AnimatedAmount amount={stats.overview?.totalTracked || stats.expenses.volume} />
                       </div>
                       <span className="text-[10px] text-text-muted block">
                         {stats.expenses.count} total expenses
@@ -775,7 +775,7 @@ export default function AdminDashboardPage() {
                         <Clock className="w-4 h-4 text-amber-500" />
                       </div>
                       <div className="text-2xl font-black text-amber-600 dark:text-amber-400 tabular-nums truncate">
-                        <AnimatedAmount amountPaise={stats.overview?.totalPending || stats.payments.pendingVolume} />
+                        <AnimatedAmount amount={stats.overview?.totalPending || stats.payments.pendingVolume} />
                       </div>
                       <span className="text-[10px] text-text-muted block">
                         {stats.payments.pendingCount} pending repayments
@@ -791,7 +791,7 @@ export default function AdminDashboardPage() {
                         <AlertTriangle className="w-4 h-4 text-orange-500" />
                       </div>
                       <div className="text-2xl font-black text-orange-600 dark:text-orange-400 tabular-nums truncate">
-                        <AnimatedAmount amountPaise={stats.overview?.pendingOlderVolume || 0} />
+                        <AnimatedAmount amount={stats.overview?.pendingOlderVolume || 0} />
                       </div>
                       <span className="text-[10px] text-text-muted block">
                         {stats.overview?.pendingOlderCount || 0} overdue payments
@@ -1387,7 +1387,7 @@ export default function AdminDashboardPage() {
                     <div className="col-span-3 text-text-muted text-[11px]">
                       <span>{g.memberCount || 0} members • </span>
                       <strong className="text-text font-mono">
-                        <AnimatedAmount amountPaise={g.totalSpent || 0} />
+                        <AnimatedAmount amount={g.totalSpent || 0} />
                       </strong>
                     </div>
 

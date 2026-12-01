@@ -612,7 +612,7 @@ ${window.location.origin}/dashboard`);
         const d = new Date(exp.date);
         const m = d.getMonth();
         if (m >= 0 && m < 12) {
-          monthlyTotals[m] += paiseToRupees(exp.totalAmount || 0);
+          monthlyTotals[m] += (exp.totalAmount || 0) / 100;
         }
       }
     });
@@ -1998,7 +1998,7 @@ ${window.location.origin}/dashboard`);
                 <div className="flex justify-between items-center text-text">
                   <span>New Total Paid:</span>
                   <strong className="font-mono text-primary">
-                    ₹{(paiseToRupees(quickPayPerson.acceptedSentPaymentsTotal) + parseFloat(quickPayAmount)).toLocaleString('en-IN')}
+                    ₹{(Number(paiseToRupees(quickPayPerson.acceptedSentPaymentsTotal)) + parseFloat(quickPayAmount)).toLocaleString('en-IN')}
                   </strong>
                 </div>
                 <div className="flex justify-between items-center text-text pt-1 border-t border-primary/20">
