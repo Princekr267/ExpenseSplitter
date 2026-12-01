@@ -15,6 +15,7 @@ import { sql } from 'drizzle-orm';
 import { groups } from './groups.js';
 import { users } from './users.js';
 import { people } from './people.js';
+import { expenses } from './expenses.js';
 
 export const paymentModeEnum = pgEnum('payment_mode', ['cash', 'online']);
 export const paymentStatusEnum = pgEnum('payment_status', ['pending', 'accepted', 'rejected']);
@@ -29,6 +30,11 @@ export const payments = pgTable(
       .notNull(),
     fromPersonId: uuid('from_person_id').notNull(),
     toPersonId: uuid('to_person_id').notNull(),
+    // Optional link to the specific bill this payment settles. Null means
+    // an unlinked, person-level payment (allocated FIFO, oldest bill first).
+    expenseId: uuid('expense_id').references(() => expenses.id, {
+      onDelete: 'restrict',
+    }),
     amount: integer('amount').notNull(),
     date: timestamp('date', { withTimezone: true }).defaultNow().notNull(),
     mode: paymentModeEnum('mode').notNull(),
@@ -67,6 +73,7 @@ export const payments = pgTable(
     index('payments_group_id_idx').on(table.groupId),
     index('payments_from_person_idx').on(table.fromPersonId),
     index('payments_to_person_idx').on(table.toPersonId),
+    index('payments_expense_id_idx').on(table.expenseId),
     index('payments_status_idx').on(table.status),
   ]
 );

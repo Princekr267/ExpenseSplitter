@@ -592,7 +592,10 @@
   border: 1px solid var(--border) !important;
   background: var(--surface) !important;
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04) !important;
-  overflow: hidden !important;
+  /* overflow: clip (not hidden) clips the rounded corners but does NOT
+     create a scroll container, so the sticky person tabs below can stick
+     to the viewport while the page scrolls. */
+  overflow: clip !important;
 }
 
 .bills-header {
@@ -614,6 +617,11 @@
   overflow-x: auto !important;
   scrollbar-width: none !important;
   background: var(--surface-raised) !important;
+  /* Sticky under the sticky navbar (h-16) so the person filter stays
+     reachable while scrolling the bills table. */
+  position: sticky !important;
+  top: 4rem !important;
+  z-index: 30 !important;
 }
 
 .people-tabs::-webkit-scrollbar {

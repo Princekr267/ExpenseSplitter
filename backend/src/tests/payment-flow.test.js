@@ -217,4 +217,142 @@ describe('paymentFlow: Friend Submission, Host Inbox (Accept/Reject), & Resubmis
     expect(hostRes.status).toBe(201);
     expect(hostRes.body.data.status).toBe('accepted');
   });
+
+  it('records a payment linked to a specific bill via expenseId, and rejects invalid links', async () => {
+    const [host] = await db
+      .insert(users)
+      .values({ name: 'Host Meera', username: 'host_bill_link', email: 'host_bill_link@test.com', passwordHash: 'hash' })
+      .returning();
+
+    const { group, hostPerson } = await createGroupWithHost({ name: 'Bill Link Group', user: host });
+
+    const [friendPerson] = await db
+      .insert(people)
+      .values({ groupId: group.id, name: 'Dev', isHost: false })
+      .returning();
+
+    // Two bills, both split equally between host and Dev (Rs. 100 each).
+    const [expA] = await db
+      .insert(expenses)
+      .values({
+        groupId: group.id,
+        title: 'Groceries',
+        totalAmount: 20000,
+        paidByPersonId: hostPerson.id,
+        createdBy: host.id,
+      })
+      .returning();
+    const [expB] = await db
+      .insert(expenses)
+      .values({
+        groupId: group.id,
+        title: 'Internet',
+        totalAmount: 20000,
+        paidByPersonId: hostPerson.id,
+        createdBy: host.id,
+      })
+      .returning();
+    for (const exp of [expA, expB]) {
+      const splits = calculateEqualSplits(20000, [hostPerson.id, friendPerson.id]);
+      await db.insert(expenseSplits).values(
+        splits.map((s) => ({
+          expenseId: exp.id,
+          groupId: group.id,
+          personId: s.personId,
+          amount: s.amount,
+        }))
+      );
+    }
+
+    // A bill Dev has no share of (host only).
+    const [expHostOnly] = await db
+      .insert(expenses)
+      .values({
+        groupId: group.id,
+        title: 'Host Only',
+        totalAmount: 10000,
+        paidByPersonId: hostPerson.id,
+        createdBy: host.id,
+      })
+      .returning();
+    await db.insert(expenseSplits).values({
+      expenseId: expHostOnly.id,
+      groupId: group.id,
+      personId: hostPerson.id,
+      amount: 10000,
+    });
+
+    const hostToken = jwt.sign({ userId: host.id }, env.JWT_SECRET);
+
+    // 1. Linked payment: Dev pays Rs. 100 against the Internet bill only.
+    const linkedRes = await request(app)
+      .post(`/api/groups/${group.id}/payments`)
+      .set('Cookie', [`splittrack_token=${hostToken}`])
+      .send({
+        fromPersonId: friendPerson.id,
+        toPersonId: hostPerson.id,
+        expenseId: expB.id,
+        amount: 10000,
+        date: new Date().toISOString(),
+        mode: 'online',
+        description: 'Internet bill',
+      });
+    expect(linkedRes.status).toBe(201);
+    expect(linkedRes.body.data.expenseId).toBe(expB.id);
+    expect(linkedRes.body.data.status).toBe('accepted');
+
+    // 2. The link survives a read: GET payments returns expenseId.
+    const listRes = await request(app)
+      .get(`/api/groups/${group.id}/payments`)
+      .set('Cookie', [`splittrack_token=${hostToken}`]);
+    expect(listRes.status).toBe(200);
+    const stored = listRes.body.data.find((p) => p.id === linkedRes.body.data.id);
+    expect(stored.expenseId).toBe(expB.id);
+
+    // 3. Linking to a bill the sender has no share of is rejected.
+    const noShareRes = await request(app)
+      .post(`/api/groups/${group.id}/payments`)
+      .set('Cookie', [`splittrack_token=${hostToken}`])
+      .send({
+        fromPersonId: friendPerson.id,
+        toPersonId: hostPerson.id,
+        expenseId: expHostOnly.id,
+        amount: 5000,
+        mode: 'online',
+      });
+    expect(noShareRes.status).toBe(400);
+    expect(noShareRes.body.error.code).toBe('INVALID_EXPENSE_LINK');
+
+    // 4. Linking to a bill that does not exist in this group is rejected.
+    const ghostRes = await request(app)
+      .post(`/api/groups/${group.id}/payments`)
+      .set('Cookie', [`splittrack_token=${hostToken}`])
+      .send({
+        fromPersonId: friendPerson.id,
+        toPersonId: hostPerson.id,
+        expenseId: '00000000-0000-4000-8000-000000000000',
+        amount: 5000,
+        mode: 'online',
+      });
+    expect(ghostRes.status).toBe(400);
+    expect(ghostRes.body.error.code).toBe('INVALID_EXPENSE_LINK');
+
+    // 5. A payment without expenseId still works and stores null.
+    const unlinkedRes = await request(app)
+      .post(`/api/groups/${group.id}/payments`)
+      .set('Cookie', [`splittrack_token=${hostToken}`])
+      .send({
+        fromPersonId: friendPerson.id,
+        toPersonId: hostPerson.id,
+        amount: 5000,
+        mode: 'cash',
+      });
+    expect(unlinkedRes.status).toBe(201);
+    expect(unlinkedRes.body.data.expenseId).toBeNull();
+
+    // 6. The linkage itself does not change balances: Dev paid Rs. 150 of Rs. 200 owed.
+    const balances = await calculateGroupBalances(group.id);
+    const devBal = balances.people.find((p) => p.id === friendPerson.id);
+    expect(devBal.remainingToPay).toBe(5000);
+  });
 });

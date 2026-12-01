@@ -1,6 +1,6 @@
 import { eq, and, desc } from 'drizzle-orm';
 import { db } from '../config/db.js';
-import { payments, people, groups } from '../models/index.js';
+import { payments, people, groups, expenses, expenseSplits } from '../models/index.js';
 import { ensureGroupNotSettled } from '../services/groupService.js';
 import { recordAuditLog } from '../services/auditService.js';
 
@@ -10,6 +10,7 @@ export async function createPayment(req, res, next) {
     const {
       fromPersonId,
       toPersonId,
+      expenseId,
       amount,
       date,
       mode,
@@ -110,6 +111,53 @@ export async function createPayment(req, res, next) {
       });
     }
 
+    // If the payment is linked to a specific bill, that bill must exist in
+    // this group and the sender must have a share of it — otherwise the
+    // link would be meaningless (or point at another group's bill).
+    if (expenseId) {
+      const [linkedExpense] = await db
+        .select({ id: expenses.id })
+        .from(expenses)
+        .where(
+          and(
+            eq(expenses.id, expenseId),
+            eq(expenses.groupId, groupId),
+            eq(expenses.isDeleted, false)
+          )
+        );
+
+      if (!linkedExpense) {
+        return res.status(400).json({
+          success: false,
+          error: {
+            code: 'INVALID_EXPENSE_LINK',
+            message: 'The bill this payment links to was not found in this group.',
+          },
+        });
+      }
+
+      const [senderSplit] = await db
+        .select({ id: expenseSplits.id })
+        .from(expenseSplits)
+        .where(
+          and(
+            eq(expenseSplits.expenseId, expenseId),
+            eq(expenseSplits.personId, fromPersonId),
+            eq(expenseSplits.groupId, groupId)
+          )
+        );
+
+      if (!senderSplit) {
+        return res.status(400).json({
+          success: false,
+          error: {
+            code: 'INVALID_EXPENSE_LINK',
+            message: 'The sender has no share of the bill this payment links to.',
+          },
+        });
+      }
+    }
+
     const paymentStatus = isHost ? 'accepted' : 'pending';
     const createdByType = isHost ? 'host' : 'friend';
 
@@ -120,6 +168,7 @@ export async function createPayment(req, res, next) {
           groupId,
           fromPersonId,
           toPersonId,
+          expenseId: expenseId || null,
           amount,
           date: date ? new Date(date) : new Date(),
           mode,

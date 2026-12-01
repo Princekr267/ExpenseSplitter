@@ -152,6 +152,9 @@ export default function GroupDetailPage() {
   const [quickPayAmount, setQuickPayAmount] = useState('');
   const [quickPayMode, setQuickPayMode] = useState('online');
   const [quickPayLoading, setQuickPayLoading] = useState(false);
+  // Which bill the quick payment settles (null = whole remaining balance).
+  const [quickPayExpenseId, setQuickPayExpenseId] = useState(null);
+  const [quickPayDate, setQuickPayDate] = useState(() => new Date().toISOString().split('T')[0]);
 
   // Payment accept/reject states
   const [rejectModalOpen, setRejectModalOpen] = useState(false);
@@ -293,6 +296,37 @@ export default function GroupDetailPage() {
     }
   };
 
+  // Open the record-payment panel for a person, optionally linked to one
+  // bill. When a bill is linked, the amount prefills from that bill's
+  // remaining share and the payment is recorded against that bill.
+  const openQuickPay = (person, { expenseId = null, amountPaise = null } = {}) => {
+    if (!person) return;
+    setQuickPayPerson(person);
+    setQuickPayExpenseId(expenseId);
+    setQuickPayDate(new Date().toISOString().split('T')[0]);
+    setQuickPayAmount(
+      amountPaise != null && amountPaise > 0
+        ? paiseToRupees(amountPaise)
+        : person.remainingToPay > 0
+        ? paiseToRupees(person.remainingToPay)
+        : ''
+    );
+  };
+
+  // Pick a bill inside the record-payment panel: the amount prefills from
+  // that bill's remaining share. Passing null means the whole balance.
+  const handleQuickPayBillSelect = (rowOrNull) => {
+    if (!rowOrNull) {
+      setQuickPayExpenseId(null);
+      setQuickPayAmount(
+        quickPayPerson?.remainingToPay > 0 ? paiseToRupees(quickPayPerson.remainingToPay) : ''
+      );
+      return;
+    }
+    setQuickPayExpenseId(rowOrNull.expenseId);
+    setQuickPayAmount(paiseToRupees(rowOrNull.leftShare));
+  };
+
   // Requirement 3: Dedicated "Write Amount Paid" submission
   const handleQuickPaySubmit = async (e) => {
     e.preventDefault();
@@ -306,11 +340,15 @@ export default function GroupDetailPage() {
     try {
       setQuickPayLoading(true);
       const hostPerson = people.find((p) => p.isHost) || people[0];
+      // Today's payments carry the actual time; a past date is recorded at
+      // the start of that day.
+      const todayStr = new Date().toISOString().split('T')[0];
       const res = await api.post(`/groups/${groupId}/payments`, {
         fromPersonId: quickPayPerson.id,
         toPersonId: hostPerson.id,
+        expenseId: quickPayExpenseId || undefined,
         amount: rupeesToPaise(amountNum),
-        date: new Date().toISOString().split('T')[0],
+        date: quickPayDate === todayStr ? new Date().toISOString() : new Date(quickPayDate).toISOString(),
         mode: quickPayMode,
         description: `Direct payment recorded for ${quickPayPerson.name}`,
       });
@@ -319,6 +357,7 @@ export default function GroupDetailPage() {
         addToast(`Payment of ₹${amountNum.toLocaleString('en-IN')} recorded for ${quickPayPerson.name}! ✨`, 'success');
         setQuickPayPerson(null);
         setQuickPayAmount('');
+        setQuickPayExpenseId(null);
         fetchData();
       } else {
         throw new Error(res.error?.message || 'Failed to record payment');
@@ -381,113 +420,52 @@ ${window.location.origin}/dashboard`);
     return { label: 'Pending', key: 'pending', className: 'status pending' };
   };
 
-  // Helper for computing Bill Status
-  const getBillStatus = (bill) => {
-    let explicitStatus = bill.paymentStatus || bill.status;
-    if (!explicitStatus && bill.description) {
-      const match = bill.description.match(/\[status:([^\]]+)\]/);
-      if (match) explicitStatus = match[1];
-    }
-    if (explicitStatus) {
-      const norm = explicitStatus.toLowerCase();
-      if (norm.includes('half')) {
-        return { label: 'Half Paid', key: 'half', className: 'status half' };
-      }
-      if (norm.includes('paid')) {
-        return { label: 'Paid', key: 'paid', className: 'status paid' };
-      }
-      return { label: 'Pending', key: 'pending', className: 'status pending' };
-    }
-
-    const payer = people.find((p) => p.id === bill.paidByPersonId);
-    if (!payer || (summary && summary.totalSpent > 0 && summary.totalReceived >= summary.totalSpent)) {
-      return { label: 'Paid', key: 'paid', className: 'status paid' };
-    }
-    if (payer.remainingToPay <= 0) {
-      return { label: 'Paid', key: 'paid', className: 'status paid' };
-    }
-    if (payer.acceptedSentPaymentsTotal > 0 && payer.remainingToPay > 0) {
-      return { label: 'Half Paid', key: 'half', className: 'status half' };
-    }
-    return { label: 'Pending', key: 'pending', className: 'status pending' };
-  };
-
-  // Status Change Handler (Requirement 2: Make bill payment status changeable)
-  const handleUpdateBillStatus = async (bill, newStatus) => {
-    // A settled group is locked: no status changes.
-    if (group?.status !== 'active') return;
-    try {
-      setExpenses((prev) =>
-        prev.map((e) =>
-          e.id === bill.id
-            ? { ...e, paymentStatus: newStatus, status: newStatus }
-            : e
-        )
-      );
-
-      let updatedDesc = bill.description || '';
-      updatedDesc = updatedDesc.replace(/\[status:[^\]]+\]/g, '').trim();
-      updatedDesc = `${updatedDesc} [status:${newStatus}]`.trim();
-
-      const res = await api.patch(`/groups/${groupId}/expenses/${bill.id}`, {
-        paymentStatus: newStatus,
-        status: newStatus,
-        description: updatedDesc,
-      });
-
-      addToast(`Bill marked as ${newStatus}! 📝`, 'success');
-      if (res?.data) {
-        setExpenses((prev) =>
-          prev.map((e) =>
-            e.id === bill.id
-              ? { ...e, ...res.data, paymentStatus: newStatus, status: newStatus }
-              : e
-          )
-        );
-      }
-    } catch (err) {
-      addToast(err.message || 'Failed to update bill payment status', 'error');
-      fetchData();
-    }
-  };
-
-  // Handle updating an individual person's bill share status (Pending, Half Paid, Paid)
+  // The status dropdown is a shortcut that records a real payment. The
+  // status shown on a row is always derived from payment records, never
+  // stored on the bill, so changing it here must create a payment:
+  // "Paid" records the full remaining share at once (no panel);
+  // "Half Paid" opens the record-payment panel prefilled with the remaining
+  // amount and this bill linked, so that exact bill flips. Going back to
+  // "Pending" is not possible here — an existing payment can only be
+  // changed from the Repayments tab.
   const handleUpdateSplitStatus = async (row, newStatus) => {
     // A settled group is locked: no status changes.
     if (group?.status !== 'active') return;
-    const { bill, personId, person } = row;
-    try {
-      let updatedDesc = bill.description || '';
-      const regex = new RegExp(`\\[split_status:${personId}:[^\\]]+\\]`, 'g');
-      updatedDesc = updatedDesc.replace(regex, '').trim();
-      updatedDesc = `${updatedDesc} [split_status:${personId}:${newStatus}]`.trim();
+    if (newStatus === row.status) return;
+    const { personId, person, leftShare } = row;
 
-      setExpenses((prev) =>
-        prev.map((e) =>
-          e.id === bill.id
-            ? { ...e, description: updatedDesc }
-            : e
-        )
-      );
-
-      const res = await api.patch(`/groups/${groupId}/expenses/${bill.id}`, {
-        description: updatedDesc,
-      });
-
-      addToast(`${person?.name || 'Member'}'s share marked as ${newStatus}! 📝`, 'success');
-      if (res?.data) {
-        setExpenses((prev) =>
-          prev.map((e) =>
-            e.id === bill.id
-              ? { ...e, ...res.data, description: updatedDesc }
-              : e
-          )
-        );
-      }
-    } catch (err) {
-      addToast(err.message || 'Failed to update share status', 'error');
-      fetchData();
+    if (newStatus === 'Pending') {
+      addToast('Status comes from recorded payments — record a payment to move it forward.', 'info');
+      return;
     }
+
+    if (newStatus === 'Paid') {
+      if (!leftShare || leftShare <= 0) return;
+      const hostPerson = people.find((p) => p.isHost) || people[0];
+      try {
+        const res = await api.post(`/groups/${groupId}/payments`, {
+          fromPersonId: personId,
+          toPersonId: hostPerson.id,
+          expenseId: row.expenseId,
+          amount: leftShare,
+          date: new Date().toISOString(),
+          mode: 'online',
+          description: `Full payment for ${row.title}`,
+        });
+        if (res.success) {
+          addToast(`${person?.name || 'Member'}'s share of ${row.title} marked as Paid! ✨`, 'success');
+          fetchData();
+        } else {
+          throw new Error(res.error?.message || 'Failed to record payment');
+        }
+      } catch (err) {
+        addToast(err.message || 'Failed to record payment', 'error');
+      }
+      return;
+    }
+
+    // 'Half Paid' — open the record-payment panel for this bill.
+    openQuickPay(person, { expenseId: row.expenseId, amountPaise: leftShare });
   };
 
   // Card & Bill Visible to Group Toggle Handlers
@@ -659,7 +637,7 @@ ${window.location.origin}/dashboard`);
   // Filtered members list
   const filteredPeople = useMemo(() => {
     return people.filter((p) => {
-      const matchesTab = selectedPersonTab === 'all' || p.id === Number(selectedPersonTab);
+      const matchesTab = selectedPersonTab === 'all' || p.id === selectedPersonTab;
       const query = searchQuery.trim().toLowerCase();
       const matchesSearch = !query || p.name?.toLowerCase().includes(query) || p.phone?.includes(query);
       return matchesTab && matchesSearch;
@@ -723,12 +701,21 @@ ${window.location.origin}/dashboard`);
       });
     });
 
-    // FIFO allocation per participant, oldest expense first.
+    // Per-bill allocation: a payment linked to a bill (expenseId) settles
+    // THAT bill's row first, even if FIFO would put the money on an older
+    // row. Unlinked payments still allocate FIFO, oldest owed row first.
     // Invariants (match the person cards): a person's rows sum to their
     // accepted sent payments (Paid) and to their remainingToPay (Left).
     // A row for an expense the participant paid themselves is already
     // settled by fronting it, so its Left is 0 and it never consumes from
     // the FIFO pool; sent payments allocate over the rows the person owes.
+    const acceptedByPerson = new Map();
+    payments
+      .filter((p) => p.status === 'accepted')
+      .forEach((p) => {
+        if (!acceptedByPerson.has(p.fromPersonId)) acceptedByPerson.set(p.fromPersonId, []);
+        acceptedByPerson.get(p.fromPersonId).push(p);
+      });
     const rowsByPerson = new Map();
     rows.forEach((row) => {
       if (!rowsByPerson.has(row.personId)) rowsByPerson.set(row.personId, []);
@@ -736,28 +723,46 @@ ${window.location.origin}/dashboard`);
     });
     rowsByPerson.forEach((personRows, personId) => {
       const person = people.find((p) => p.id === personId);
-      let remaining = Math.max(0, person?.acceptedSentPaymentsTotal || 0);
+      const personPayments = acceptedByPerson.get(personId) || [];
+      const total = Math.max(0, person?.acceptedSentPaymentsTotal || 0);
+
+      // 1. Linked payments apply to their own row, capped at the row's
+      // share. Anything over the share, and any linked payment with no
+      // matching row, falls back into the FIFO pool via the total below.
+      let pool = total;
+      personRows.forEach((row) => {
+        const linked = personPayments
+          .filter((p) => p.expenseId && p.expenseId === row.expenseId)
+          .reduce((s, p) => s + (p.amount || 0), 0);
+        const applied = Math.min(linked, row.totalShare);
+        row.paidShare = applied;
+        row.leftShare = row.totalShare - applied;
+        pool -= applied;
+      });
+      pool = Math.max(0, pool);
+
       const dated = [...personRows].sort(
         (a, b) => new Date(a.date || 0) - new Date(b.date || 0)
       );
       const owedRows = dated.filter((r) => r.personId !== r.bill.paidByPersonId);
       const frontedRows = dated.filter((r) => r.personId === r.bill.paidByPersonId);
+      // 2. FIFO pool over owed rows, oldest first.
       owedRows.forEach((row, idx) => {
         const isLastOwed = idx === owedRows.length - 1;
         // The last owed row absorbs any overpayment so no rupee is lost.
-        const paidShare = isLastOwed ? remaining : Math.min(row.totalShare, remaining);
-        remaining = Math.max(0, remaining - paidShare);
-        row.paidShare = paidShare;
-        row.leftShare = Math.max(0, row.totalShare - paidShare);
+        const add = isLastOwed ? pool : Math.min(row.leftShare, pool);
+        row.paidShare += add;
+        row.leftShare = Math.max(0, row.totalShare - row.paidShare);
+        pool = Math.max(0, pool - add);
       });
       frontedRows.forEach((row, idx) => {
         // Settled by fronting; only absorbs spillover if the person paid in
         // more than they owed.
         const isLastFronted = idx === frontedRows.length - 1;
-        const paidShare = isLastFronted ? remaining : 0;
-        remaining = Math.max(0, remaining - paidShare);
-        row.paidShare = paidShare;
+        const add = isLastFronted ? pool : 0;
+        row.paidShare += add;
         row.leftShare = 0;
+        pool = Math.max(0, pool - add);
       });
       dated.forEach((row) => {
         row.status =
@@ -766,14 +771,23 @@ ${window.location.origin}/dashboard`);
     });
 
     return rows;
-  }, [expenses, people]);
+  }, [expenses, people, payments]);
+
+  // Unpaid rows for the person in the record-payment panel, oldest first.
+  // Used by the bill picker so the payment can be linked to one bill.
+  const quickPayUnpaidRows = useMemo(() => {
+    if (!quickPayPerson) return [];
+    return allIndividualRows
+      .filter((r) => r.personId === quickPayPerson.id && r.leftShare > 0)
+      .sort((a, b) => new Date(a.date || 0) - new Date(b.date || 0));
+  }, [allIndividualRows, quickPayPerson]);
 
   // Filtered individual bill rows
   const visibleBillRows = useMemo(() => {
     return allIndividualRows.filter((row) => {
       // 1. Filter by person tab
       const matchesPerson =
-        selectedPersonTab === 'all' || row.personId === Number(selectedPersonTab);
+        selectedPersonTab === 'all' || row.personId === selectedPersonTab;
 
       // 2. Filter by category
       const matchesCategory =
@@ -966,6 +980,741 @@ ${window.location.origin}/dashboard`);
           </div>
         </div>
 
+        {/* MAIN NAVIGATION TABS */}
+        <Tabs
+          tabs={[
+            { id: 'people', label: 'Bills', icon: Receipt, count: allIndividualRows.length },
+            { id: 'expenses', label: 'All Expenses', icon: List, count: expenses.length },
+            {
+              id: 'payments',
+              label: 'Repayments',
+              icon: CreditCard,
+              count: payments.length,
+              badgeAlert: Boolean(summary && summary.totalPending > 0),
+            },
+          ]}
+          activeTab={activeTab}
+          onChange={(tab) => setActiveTab(tab)}
+        />
+
+        {/* TAB 1: REFERENCED BILL DESIGN & ROOMMATE BILLING */}
+        {activeTab === 'people' && (
+          <div className="space-y-6 animate-fade-in">
+            {/* The Bills Panel (Figma Referenced Bill Design) */}
+            <div className="bills-panel">
+              {/* Bills Header with Controls & Toggle Buttons */}
+              <div className="bills-header">
+                <div>
+                  <h2 className="text-base sm:text-lg font-bold text-text">Bills</h2>
+                  <p className="text-xs text-text-muted mt-0.5">
+                    Individual bill shares, amounts paid, and pending balances
+                  </p>
+                </div>
+
+                <div className="flex items-center gap-2.5 flex-wrap">
+                  {/* Search box */}
+                  <div className="relative w-full sm:w-48">
+                    <Search className="w-3.5 h-3.5 text-text-muted absolute left-3 top-1/2 -translate-y-1/2" />
+                    <input
+                      type="text"
+                      value={searchQuery}
+                      onChange={(e) => setSearchQuery(e.target.value)}
+                      placeholder="Search bills..."
+                      className="w-full h-8 pl-8 pr-3 text-xs rounded-lg border border-border bg-surface text-text placeholder:text-text-muted focus:border-primary"
+                    />
+                  </div>
+
+                  {/* Category Filter */}
+                  <div className="relative">
+                    <select
+                      value={billCategoryFilter}
+                      onChange={(e) => setBillCategoryFilter(e.target.value)}
+                      className="h-8 px-2.5 text-xs font-semibold rounded-lg border border-border bg-surface text-text cursor-pointer"
+                      aria-label="Filter bill category"
+                    >
+                      <option value="all">All Categories</option>
+                      <option value="cab">🚕 Cab</option>
+                      <option value="bus">🚌 Bus</option>
+                      <option value="food">🍔 Food</option>
+                      <option value="movie">🎬 Movie</option>
+                      <option value="others">📦 Others</option>
+                    </select>
+                  </div>
+
+                  {/* Card & Bill Visible to Group Toggle Button */}
+                  <button
+                    type="button"
+                    onClick={handleToggleGroupVisibility}
+                    className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 border shadow-2xs cursor-pointer ${
+                      groupBillsVisible
+                        ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/30'
+                        : 'bg-surface-raised text-text-muted border-border hover:text-text'
+                    }`}
+                    title="Toggle whether roommate cards and bills are visible to the group or kept private"
+                  >
+                    {groupBillsVisible ? (
+                      <>
+                        <Eye className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
+                        <span className="whitespace-nowrap">Bills Visible to Group</span>
+                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0" />
+                      </>
+                    ) : (
+                      <>
+                        <EyeOff className="w-3.5 h-3.5 text-text-muted shrink-0" />
+                        <span className="whitespace-nowrap">Cards & Bills Private</span>
+                        <span className="w-1.5 h-1.5 rounded-full bg-slate-400 shrink-0" />
+                      </>
+                    )}
+                  </button>
+
+                  {/* View Mode Switcher (Table / Cards) */}
+                  <div className="flex items-center rounded-lg bg-surface-raised border border-border p-0.5">
+                    <button
+                      type="button"
+                      onClick={() => setViewMode('table')}
+                      className={`px-2.5 py-1 rounded-md text-xs font-semibold transition-all flex items-center gap-1 cursor-pointer ${
+                        viewMode === 'table' ? 'bg-surface text-text shadow-2xs' : 'text-text-muted hover:text-text'
+                      }`}
+                      title="Referenced bill table design"
+                    >
+                      <List className="w-3.5 h-3.5" />
+                      Table
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setViewMode('cards')}
+                      className={`px-2.5 py-1 rounded-md text-xs font-semibold transition-all flex items-center gap-1 cursor-pointer ${
+                        viewMode === 'cards' ? 'bg-surface text-text shadow-2xs' : 'text-text-muted hover:text-text'
+                      }`}
+                      title="Cards view"
+                    >
+                      <LayoutGrid className="w-3.5 h-3.5" />
+                      Cards
+                    </button>
+                  </div>
+
+                  {/* Add Bill Button */}
+                  {isHost && group.status === 'active' && !group.isFrozen && (
+                    <Button
+                      size="xs"
+                      variant="primary"
+                      onClick={() => setIsExpenseModalOpen(true)}
+                      iconLeft={<Plus className="w-3.5 h-3.5" />}
+                    >
+                      Add Bill
+                    </Button>
+                  )}
+                </div>
+              </div>
+
+              {/* Roommate Tabs (Figma style) */}
+              <div className="people-tabs" role="tablist">
+                <button
+                  role="tab"
+                  className={selectedPersonTab === 'all' ? 'active' : ''}
+                  onClick={() => setSelectedPersonTab('all')}
+                >
+                  All bills <span className="badge-count">{allIndividualRows.length}</span>
+                </button>
+                {people.map((person) => {
+                  const pStatus = getPersonStatus(person);
+                  const pBillCount = allIndividualRows.filter((r) => r.personId === person.id).length;
+                  const initials = person.name.slice(0, 2).toUpperCase();
+
+                  return (
+                    <button
+                      key={person.id}
+                      role="tab"
+                      className={selectedPersonTab === String(person.id) ? 'active' : ''}
+                      onClick={() => setSelectedPersonTab(String(person.id))}
+                    >
+                      <span className="avatar-badge avatar-badge-sm bg-primary text-[10px]">
+                        {initials}
+                      </span>
+                      <span>{person.name.split(' ')[0]}</span>
+                      <span
+                        className="w-2 h-2 rounded-full shrink-0"
+                        style={{
+                          background:
+                            pStatus.key === 'paid' ? '#059669' : pStatus.key === 'half' ? '#d97706' : '#e11d48',
+                        }}
+                      />
+                      <span className="badge-count">{pBillCount}</span>
+                    </button>
+                  );
+                })}
+              </div>
+
+              {/* Single Person Financial Summary Bar (When person tab selected) */}
+              {selectedPersonTab !== 'all' && (() => {
+                const sel = people.find((p) => p.id === selectedPersonTab);
+                if (!sel) return null;
+                const selStatus = getPersonStatus(sel);
+                const selRemaining = Math.max(0, sel.remainingToPay || 0);
+
+                return (
+                  <div className="mx-4 sm:mx-6 my-4 p-4 rounded-xl bg-surface-raised border border-border flex flex-col md:flex-row md:items-center justify-between gap-4">
+                    <div className="flex items-center gap-3">
+                      <span className="avatar-badge bg-primary text-xs">
+                        {sel.name.slice(0, 2).toUpperCase()}
+                      </span>
+                      <div>
+                        <div className="flex items-center gap-2">
+                          <h3 className="font-bold text-sm text-text">{sel.name}</h3>
+                          <span className={selStatus.className}>{selStatus.label}</span>
+                          {sel.isHost && <Badge variant="brand" size="xs">Host</Badge>}
+                        </div>
+                        <p className="text-xs text-text-muted mt-0.5">
+                          {sel.phone ? `Phone: ${sel.phone}` : 'Roommate'}
+                        </p>
+                      </div>
+                    </div>
+
+                    {/* Financial details: Total, Paid, Left */}
+                    <div className="grid grid-cols-3 gap-2 text-center">
+                      <div className="px-3 py-1.5 rounded-lg bg-surface border border-border">
+                        <span className="text-[10px] uppercase font-bold text-text-muted block">Total Bill</span>
+                        <strong className="text-xs sm:text-sm font-bold text-text font-mono">
+                          {formatINR(sel.shareSplitsTotal || 0)}
+                        </strong>
+                      </div>
+                      <div className="px-3 py-1.5 rounded-lg bg-surface border border-border">
+                        <span className="text-[10px] uppercase font-bold text-text-muted block">Amount Paid</span>
+                        <strong className="text-xs sm:text-sm font-bold text-primary font-mono">
+                          {formatINR(sel.acceptedSentPaymentsTotal || 0)}
+                        </strong>
+                      </div>
+                      <div className="px-3 py-1.5 rounded-lg bg-surface border border-border">
+                        <span className="text-[10px] uppercase font-bold text-text-muted block">Amount Left</span>
+                        <strong
+                          className={`text-xs sm:text-sm font-bold font-mono ${
+                            selRemaining > 0 ? 'text-amber-500' : 'text-primary'
+                          }`}
+                        >
+                          {formatINR(selRemaining)}
+                        </strong>
+                      </div>
+                    </div>
+
+                    {/* Quick Actions */}
+                    <div className="flex items-center gap-2 flex-wrap justify-end">
+                      {group.status === 'active' && !group.isFrozen && (
+                        <Button
+                          size="xs"
+                          variant="primary"
+                          onClick={() => openQuickPay(sel, { amountPaise: selRemaining })}
+                          iconLeft={<Coins className="w-3.5 h-3.5 font-bold" />}
+                        >
+                          Record Payment
+                        </Button>
+                      )}
+                      <Button
+                        size="xs"
+                        variant="secondary"
+                        onClick={() => handleWhatsAppQuickShare(sel)}
+                        iconLeft={<MessageCircle className="w-3.5 h-3.5 text-emerald-500" />}
+                      >
+                        WhatsApp
+                      </Button>
+                      <button
+                        type="button"
+                        onClick={() => handleTogglePersonVisibility(sel)}
+                        className={`p-1.5 rounded-lg border text-xs font-medium transition-all cursor-pointer ${
+                          sel.canViewAllBills !== false
+                            ? 'text-emerald-600 bg-emerald-500/10 border-emerald-500/30'
+                            : 'text-text-muted bg-surface border-border hover:text-text'
+                        }`}
+                        title={
+                          sel.canViewAllBills !== false
+                            ? 'Bill visible to group (Click to make private)'
+                            : 'Bill private (Click to make visible to group)'
+                        }
+                      >
+                        {sel.canViewAllBills !== false ? (
+                          <Eye className="w-4 h-4 text-emerald-500" />
+                        ) : (
+                          <EyeOff className="w-4 h-4 text-text-muted" />
+                        )}
+                      </button>
+                    </div>
+                  </div>
+                );
+              })()}
+
+              {/* VIEW 1: THE REFERENCED BILL DESIGN (Table/List from Figma) */}
+              {viewMode === 'table' ? (
+                <div className="table-wrap">
+                  {visibleBills.length === 0 ? (
+                    <div className="p-12 text-center">
+                      <EmptyState
+                        icon={<Receipt className="w-8 h-8 text-text-muted" />}
+                        title="No bills found"
+                        description="Try selecting a different roommate or clearing your search filters."
+                        actionText="Clear Filters"
+                        onAction={() => {
+                          setSelectedPersonTab('all');
+                          setBillCategoryFilter('all');
+                          setSearchQuery('');
+                        }}
+                      />
+                    </div>
+                  ) : (
+                    <table className="w-full border-collapse min-w-[760px]">
+                      <thead>
+                        <tr className="border-b border-border bg-surface-raised/60">
+                          <th className="h-10 px-4 text-left text-[10px] font-bold text-text-muted uppercase tracking-wider pl-6">
+                            Description
+                          </th>
+                          <th className="h-10 px-4 text-left text-[10px] font-bold text-text-muted uppercase tracking-wider">
+                            Assigned Person
+                          </th>
+                          <th className="h-10 px-4 text-left text-[10px] font-bold text-text-muted uppercase tracking-wider hidden sm:table-cell">
+                            Date
+                          </th>
+                          <th className="h-10 px-4 text-left text-[10px] font-bold text-text-muted uppercase tracking-wider">
+                            Total
+                          </th>
+                          <th className="h-10 px-4 text-left text-[10px] font-bold text-text-muted uppercase tracking-wider">
+                            Paid
+                          </th>
+                          <th className="h-10 px-4 text-left text-[10px] font-bold text-text-muted uppercase tracking-wider">
+                            Left
+                          </th>
+                          <th className="h-10 px-4 text-left text-[10px] font-bold text-text-muted uppercase tracking-wider">
+                            Status
+                          </th>
+                          <th className="h-10 px-4 text-right text-[10px] font-bold text-text-muted uppercase tracking-wider pr-6 hidden md:table-cell">
+                            Visibility
+                          </th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-border">
+                        {visibleBillRows.map((row) => {
+                          const initials = row.person?.name?.slice(0, 2).toUpperCase() || 'RM';
+                          const statusKey = row.status === 'Paid' ? 'paid' : row.status === 'Half Paid' ? 'half' : 'pending';
+
+                          return (
+                            <tr key={row.rowId} className="hover:bg-surface-raised/40 transition-colors">
+                              <td className="py-3 px-4 pl-6">
+                                <div className="flex items-center gap-3">
+                                  <span className="w-8 h-8 rounded-lg flex items-center justify-center text-base bg-surface-raised border border-border shrink-0 shadow-2xs">
+                                    {row.catInfo.icon}
+                                  </span>
+                                  <div>
+                                    <strong className="text-xs sm:text-sm font-bold text-text block">
+                                      {row.title}
+                                    </strong>
+                                    <span className="text-[11px] text-text-muted flex items-center gap-1.5 mt-0.5">
+                                      <span className={`px-1.5 py-0.2 rounded text-[10px] font-semibold border ${row.catInfo.badgeClass}`}>
+                                        {row.catInfo.label}
+                                      </span>
+                                      <span>•</span>
+                                      <span className="capitalize">{row.splitType} split</span>
+                                      {row.bill.splits && (
+                                        <span className="text-[10px] opacity-75">
+                                          ({row.bill.splits.length} shared)
+                                        </span>
+                                      )}
+                                    </span>
+                                  </div>
+                                </div>
+                              </td>
+
+                              <td className="py-3 px-4">
+                                <span className="inline-flex items-center gap-2">
+                                  <span className="avatar-badge avatar-badge-sm bg-primary text-[10px]">
+                                    {initials}
+                                  </span>
+                                  <span className="text-xs font-semibold text-text">
+                                    {row.person?.name}
+                                    {row.person?.isHost && (
+                                      <span className="ml-1 text-[10px] font-medium text-emerald-600 dark:text-emerald-400">
+                                        (Host)
+                                      </span>
+                                    )}
+                                  </span>
+                                </span>
+                              </td>
+
+                              <td className="py-3 px-4 text-xs font-medium text-text-muted hidden sm:table-cell">
+                                {row.date ? formatDate(row.date) : 'Recent'}
+                              </td>
+
+                              {/* Total Column */}
+                              <td className="py-3 px-4">
+                                <strong className="text-xs sm:text-sm font-bold text-text font-mono">
+                                  {formatINR(row.totalShare)}
+                                </strong>
+                              </td>
+
+                              {/* Paid Column */}
+                              <td className="py-3 px-4">
+                                <strong className="text-xs sm:text-sm font-bold text-emerald-600 dark:text-emerald-400 font-mono">
+                                  {formatINR(row.paidShare)}
+                                </strong>
+                              </td>
+
+                              {/* Left Column */}
+                              <td className="py-3 px-4">
+                                <strong
+                                  className={`text-xs sm:text-sm font-bold font-mono ${
+                                    row.leftShare > 0 ? 'text-amber-500' : 'text-emerald-600 dark:text-emerald-400'
+                                  }`}
+                                >
+                                  {formatINR(row.leftShare)}
+                                </strong>
+                              </td>
+
+                              {/* Status Dropdown Pill */}
+                              <td className="py-3 px-4">
+                                <div className="relative inline-block">
+                                  <select
+                                    value={row.status}
+                                    disabled={group?.status !== 'active'}
+                                    onChange={(e) => handleUpdateSplitStatus(row, e.target.value)}
+                                    className={`text-xs font-semibold py-2.5 sm:py-1 px-2.5 rounded-full border appearance-none pr-6 focus:outline-none transition-all shadow-2xs min-h-10 sm:min-h-0 ${
+                                      group?.status !== 'active'
+                                        ? 'cursor-not-allowed opacity-60'
+                                        : 'cursor-pointer'
+                                    } ${
+                                      statusKey === 'paid'
+                                        ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/30 hover:bg-emerald-500/20'
+                                        : statusKey === 'half'
+                                        ? 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/30 hover:bg-amber-500/20'
+                                        : 'bg-rose-500/10 text-rose-600 dark:text-rose-400 border-rose-500/30 hover:bg-rose-500/20'
+                                    }`}
+                                    title="Change payment status (Pending, Half Paid, Paid)"
+                                  >
+                                    <option value="Pending" className="bg-surface text-text">Pending</option>
+                                    <option value="Half Paid" className="bg-surface text-text">Half Paid</option>
+                                    <option value="Paid" className="bg-surface text-text">Paid</option>
+                                  </select>
+                                  <ChevronDown className="w-3 h-3 absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none opacity-60" />
+                                </div>
+                              </td>
+
+                              {/* Visibility */}
+                              <td className="py-3 px-4 pr-6 text-right hidden md:table-cell">
+                                {groupBillsVisible && row.person?.canViewAllBills !== false ? (
+                                  <span className="inline-flex items-center gap-1 text-[11px] font-medium text-emerald-600 dark:text-emerald-400">
+                                    <Eye className="w-3.5 h-3.5" />
+                                    Visible
+                                  </span>
+                                ) : (
+                                  <span className="inline-flex items-center gap-1 text-[11px] font-medium text-text-muted">
+                                    <EyeOff className="w-3.5 h-3.5" />
+                                    Private
+                                  </span>
+                                )}
+                              </td>
+                            </tr>
+                          );
+                        })}
+                      </tbody>
+                    </table>
+                  )}
+                </div>
+              ) : (
+                /* VIEW 2: CARDS VIEW (Optional alternative) */
+                <div className="p-4 sm:p-6">
+                  {filteredPeople.length === 0 ? (
+                    <EmptyState
+                      icon={<Users className="w-6 h-6 text-text-muted" />}
+                      title="No members match"
+                      description="Try clearing your search query or selecting 'All members'."
+                      actionText="Reset Filter"
+                      onAction={() => {
+                        setSelectedPersonTab('all');
+                        setSearchQuery('');
+                      }}
+                    />
+                  ) : (
+                    <Stagger className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      {filteredPeople.map((person) => {
+                        const status = getPersonStatus(person);
+                        const totalShare = person.shareSplitsTotal || 0;
+                        const paid = person.acceptedSentPaymentsTotal || 0;
+                        const remaining = Math.max(0, person.remainingToPay || 0);
+                        const progress = totalShare > 0 ? Math.min(100, Math.round((paid / totalShare) * 100)) : 100;
+                        const initials = person.name.slice(0, 2).toUpperCase();
+
+                        return (
+                          <m.div key={person.id} variants={listItem}>
+                            <Card className="p-5 flex flex-col justify-between space-y-4 hover:border-primary/40 transition-colors">
+                              {/* Header: Avatar, Name, Status Badge */}
+                              <div className="flex items-start justify-between gap-3">
+                                <div className="flex items-center gap-3 min-w-0">
+                                  <span className="avatar-badge bg-primary">
+                                    {initials}
+                                  </span>
+                                  <div className="min-w-0">
+                                    <div className="flex items-center gap-1.5 flex-wrap">
+                                      <h3 className="font-bold text-base text-text truncate">
+                                        {person.name}
+                                      </h3>
+                                      {person.isHost && (
+                                        <Badge variant="brand" size="xs">
+                                          Host
+                                        </Badge>
+                                      )}
+                                      {person.linkedUserId && (
+                                        <Badge variant="brand" size="xs" showIcon>
+                                          Claimed
+                                        </Badge>
+                                      )}
+                                    </div>
+                                    {person.phone && (
+                                      <p className="text-[11px] text-text-muted font-mono">{person.phone}</p>
+                                    )}
+                                  </div>
+                                </div>
+
+                                <div className="shrink-0 flex items-center gap-1.5">
+                                  <span className={status.className}>{status.label}</span>
+                                  <button
+                                    type="button"
+                                    onClick={() => handleTogglePersonVisibility(person)}
+                                    className="p-1 rounded text-text-muted hover:text-text cursor-pointer"
+                                    title={person.canViewAllBills !== false ? 'Bills visible to group' : 'Bills private'}
+                                  >
+                                    {person.canViewAllBills !== false ? (
+                                      <Eye className="w-3.5 h-3.5 text-emerald-500" />
+                                    ) : (
+                                      <EyeOff className="w-3.5 h-3.5 text-text-muted" />
+                                    )}
+                                  </button>
+                                </div>
+                              </div>
+
+                              {/* Financial Breakdown (Total, Paid, Left) */}
+                              <div className="grid grid-cols-3 gap-2 py-3 px-3.5 rounded-xl bg-surface-raised border border-border text-center">
+                                <div>
+                                  <span className="text-[10px] uppercase font-bold text-text-muted block tracking-wider">
+                                    Total Bill
+                                  </span>
+                                  <strong className="text-xs sm:text-sm font-extrabold text-text font-mono mt-0.5 block">
+                                    {formatINR(totalShare)}
+                                  </strong>
+                                </div>
+                                <div>
+                                  <span className="text-[10px] uppercase font-bold text-text-muted block tracking-wider">
+                                    Amount Paid
+                                  </span>
+                                  <strong className="text-xs sm:text-sm font-extrabold text-primary font-mono mt-0.5 block">
+                                    {formatINR(paid)}
+                                  </strong>
+                                </div>
+                                <div>
+                                  <span className="text-[10px] uppercase font-bold text-text-muted block tracking-wider">
+                                    Amount Left
+                                  </span>
+                                  <strong className={`text-xs sm:text-sm font-extrabold font-mono mt-0.5 block ${
+                                    remaining > 0 ? 'text-amber-500' : 'text-primary'
+                                  }`}>
+                                    {formatINR(remaining)}
+                                  </strong>
+                                </div>
+                              </div>
+
+                              {/* Progress Bar */}
+                              <div className="space-y-1">
+                                <div className="flex items-center justify-between text-[11px] text-text-muted">
+                                  <span>Payment Progress</span>
+                                  <span className="font-mono font-bold text-text">{progress}%</span>
+                                </div>
+                                <div className="progress-bar-container mt-0">
+                                  <div
+                                    className={`progress-bar-fill ${progress < 100 && progress > 0 ? 'amber' : ''}`}
+                                    style={{ width: `${progress}%` }}
+                                  />
+                                </div>
+                              </div>
+
+                              {/* Actions Row */}
+                              <div className="flex items-center justify-between gap-2 pt-2 border-t border-border flex-wrap">
+                                <div className="flex items-center gap-1.5 flex-wrap">
+                                  {group.status === 'active' && !group.isFrozen && (
+                                    <Button
+                                      size="xs"
+                                      variant="primary"
+                                      onClick={() => openQuickPay(person, { amountPaise: remaining })}
+                                      iconLeft={<Coins className="w-3.5 h-3.5 font-bold" />}
+                                    >
+                                      Record Payment
+                                    </Button>
+                                  )}
+                                  <Button
+                                    size="xs"
+                                    variant="secondary"
+                                    onClick={() => setDetailPerson(person)}
+                                  >
+                                    Full Bill
+                                  </Button>
+                                </div>
+
+                                <div className="flex items-center gap-1.5 ml-auto">
+                                  <Button
+                                    size="xs"
+                                    variant="secondary"
+                                    onClick={() => handleWhatsAppQuickShare(person)}
+                                    iconLeft={<MessageCircle className="w-3.5 h-3.5 text-emerald-500" />}
+                                    title="Send statement via WhatsApp"
+                                  >
+                                    WhatsApp
+                                  </Button>
+                                  <PersonCopyDropdown
+                                    group={group}
+                                    person={person}
+                                    isHost={isHost}
+                                    onDeleted={fetchData}
+                                  />
+                                </div>
+                              </div>
+                            </Card>
+                          </m.div>
+                        );
+                      })}
+                    </Stagger>
+                  )}
+                </div>
+              )}
+            </div>
+          </div>
+        )}
+
+        {/* TAB 2: ALL EXPENSES LIST */}
+        {activeTab === 'expenses' && (
+          <div className="space-y-4 animate-fade-in">
+            <div className="flex items-center justify-between">
+              <span className="text-xs text-text-muted font-medium">
+                Chronological list of all expenses
+              </span>
+              {isHost && group.status === 'active' && !group.isFrozen && (
+                <Button
+                  size="xs"
+                  variant="primary"
+                  onClick={() => setIsExpenseModalOpen(true)}
+                  iconLeft={<Plus className="w-3.5 h-3.5" />}
+                >
+                  Add Expense
+                </Button>
+              )}
+            </div>
+
+            {expenses.length === 0 ? (
+              <EmptyState
+                icon={<Receipt className="w-6 h-6 text-text-muted" />}
+                title="No expenses recorded"
+                description="Log the first bill or shared expense to start splitting."
+                actionText={isHost ? "Add Expense" : null}
+                onAction={isHost ? () => setIsExpenseModalOpen(true) : undefined}
+              />
+            ) : (
+              <Stagger className="space-y-3">
+                {expenses.map((exp) => (
+                  <m.div key={exp.id} variants={listItem}>
+                    <Card className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:border-primary/30 transition-colors">
+                      <div className="space-y-1">
+                        <div className="flex items-center gap-2">
+                          <h4 className="font-bold text-sm text-text">{exp.title}</h4>
+                          <Badge variant="info" size="xs">
+                            {exp.splitType}
+                          </Badge>
+                        </div>
+                        <p className="text-xs text-text-muted">
+                          Paid by <strong className="text-text">{exp.paidByPerson?.name}</strong> on {formatDate(exp.date)}
+                        </p>
+                        {exp.description && (
+                          <p className="text-[11px] text-text-muted">{exp.description}</p>
+                        )}
+                      </div>
+
+                      <div className="text-left sm:text-right shrink-0">
+                        <strong className="text-base font-extrabold text-text block font-mono">
+                          {formatINR(exp.totalAmount)}
+                        </strong>
+                        <span className="text-[11px] text-text-muted">
+                          Split across {exp.splits?.length || 0} members
+                        </span>
+                      </div>
+                    </Card>
+                  </m.div>
+                ))}
+              </Stagger>
+            )}
+          </div>
+        )}
+
+        {/* TAB 3: REPAYMENTS & PAYMENTS LIST */}
+        {activeTab === 'payments' && (
+          <div className="space-y-4 animate-fade-in">
+            <div className="flex items-center justify-between">
+              <span className="text-xs text-text-muted font-medium">
+                Recorded payments & reimbursements
+              </span>
+            </div>
+
+            {payments.length === 0 ? (
+              <EmptyState
+                icon={<CreditCard className="w-6 h-6 text-text-muted" />}
+                title="No payments recorded"
+                description="When members pay their share, record payments to settle their balance."
+              />
+            ) : (
+              <Stagger className="space-y-3">
+                {payments.map((pay) => (
+                  <m.div key={pay.id} variants={listItem}>
+                    <Card className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:border-primary/30 transition-colors">
+                      <div className="space-y-1">
+                        <div className="flex items-center gap-2">
+                          <strong className="text-sm text-text">
+                            {pay.fromPerson?.name} → {pay.toPerson?.name}
+                          </strong>
+                          <Badge
+                            variant={pay.status === 'accepted' ? 'success' : pay.status === 'pending' ? 'warning' : 'danger'}
+                            size="xs"
+                          >
+                            {pay.status}
+                          </Badge>
+                        </div>
+                        <p className="text-xs text-text-muted">
+                          {formatDate(pay.date)} {pay.mode ? `• Via ${pay.mode}` : ''}
+                        </p>
+                      </div>
+
+                      <div className="flex items-center gap-3">
+                        <strong className="text-base font-black text-primary font-mono">
+                          {formatINR(pay.amount)}
+                        </strong>
+
+                        {/* Host Approval buttons */}
+                        {isHost && pay.status === 'pending' && (
+                          <div className="flex items-center gap-1.5 ml-2">
+                            <Button
+                              size="xs"
+                              variant="success"
+                              onClick={() => handleAcceptPayment(pay.id)}
+                              loading={acceptingId === pay.id}
+                            >
+                              Accept
+                            </Button>
+                            <Button
+                              size="xs"
+                              variant="danger"
+                              onClick={() => handleOpenRejectModal(pay)}
+                            >
+                              Reject
+                            </Button>
+                          </div>
+                        )}
+                      </div>
+                    </Card>
+                  </m.div>
+                ))}
+              </Stagger>
+            )}
+          </div>
+        )}
         {/* TOP BENTO STATS GRID (Requirement 3: Full details for room of persons) */}
         {summary && (
           <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4" aria-label="Billing summary">
@@ -1196,747 +1945,6 @@ ${window.location.origin}/dashboard`);
           )}
         </section>
 
-        {/* MAIN NAVIGATION TABS */}
-        <Tabs
-          tabs={[
-            { id: 'people', label: 'Bills', icon: Receipt, count: allIndividualRows.length },
-            { id: 'expenses', label: 'All Expenses', icon: List, count: expenses.length },
-            {
-              id: 'payments',
-              label: 'Repayments',
-              icon: CreditCard,
-              count: payments.length,
-              badgeAlert: Boolean(summary && summary.totalPending > 0),
-            },
-          ]}
-          activeTab={activeTab}
-          onChange={(tab) => setActiveTab(tab)}
-        />
-
-        {/* TAB 1: REFERENCED BILL DESIGN & ROOMMATE BILLING */}
-        {activeTab === 'people' && (
-          <div className="space-y-6 animate-fade-in">
-            {/* The Bills Panel (Figma Referenced Bill Design) */}
-            <div className="bills-panel">
-              {/* Bills Header with Controls & Toggle Buttons */}
-              <div className="bills-header">
-                <div>
-                  <h2 className="text-base sm:text-lg font-bold text-text">Bills</h2>
-                  <p className="text-xs text-text-muted mt-0.5">
-                    Individual bill shares, amounts paid, and pending balances
-                  </p>
-                </div>
-
-                <div className="flex items-center gap-2.5 flex-wrap">
-                  {/* Search box */}
-                  <div className="relative w-full sm:w-48">
-                    <Search className="w-3.5 h-3.5 text-text-muted absolute left-3 top-1/2 -translate-y-1/2" />
-                    <input
-                      type="text"
-                      value={searchQuery}
-                      onChange={(e) => setSearchQuery(e.target.value)}
-                      placeholder="Search bills..."
-                      className="w-full h-8 pl-8 pr-3 text-xs rounded-lg border border-border bg-surface text-text placeholder:text-text-muted focus:border-primary"
-                    />
-                  </div>
-
-                  {/* Category Filter */}
-                  <div className="relative">
-                    <select
-                      value={billCategoryFilter}
-                      onChange={(e) => setBillCategoryFilter(e.target.value)}
-                      className="h-8 px-2.5 text-xs font-semibold rounded-lg border border-border bg-surface text-text cursor-pointer"
-                      aria-label="Filter bill category"
-                    >
-                      <option value="all">All Categories</option>
-                      <option value="cab">🚕 Cab</option>
-                      <option value="bus">🚌 Bus</option>
-                      <option value="food">🍔 Food</option>
-                      <option value="movie">🎬 Movie</option>
-                      <option value="others">📦 Others</option>
-                    </select>
-                  </div>
-
-                  {/* Card & Bill Visible to Group Toggle Button */}
-                  <button
-                    type="button"
-                    onClick={handleToggleGroupVisibility}
-                    className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 border shadow-2xs cursor-pointer ${
-                      groupBillsVisible
-                        ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/30'
-                        : 'bg-surface-raised text-text-muted border-border hover:text-text'
-                    }`}
-                    title="Toggle whether roommate cards and bills are visible to the group or kept private"
-                  >
-                    {groupBillsVisible ? (
-                      <>
-                        <Eye className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
-                        <span className="whitespace-nowrap">Bills Visible to Group</span>
-                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0" />
-                      </>
-                    ) : (
-                      <>
-                        <EyeOff className="w-3.5 h-3.5 text-text-muted shrink-0" />
-                        <span className="whitespace-nowrap">Cards & Bills Private</span>
-                        <span className="w-1.5 h-1.5 rounded-full bg-slate-400 shrink-0" />
-                      </>
-                    )}
-                  </button>
-
-                  {/* View Mode Switcher (Table / Cards) */}
-                  <div className="flex items-center rounded-lg bg-surface-raised border border-border p-0.5">
-                    <button
-                      type="button"
-                      onClick={() => setViewMode('table')}
-                      className={`px-2.5 py-1 rounded-md text-xs font-semibold transition-all flex items-center gap-1 cursor-pointer ${
-                        viewMode === 'table' ? 'bg-surface text-text shadow-2xs' : 'text-text-muted hover:text-text'
-                      }`}
-                      title="Referenced bill table design"
-                    >
-                      <List className="w-3.5 h-3.5" />
-                      Table
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setViewMode('cards')}
-                      className={`px-2.5 py-1 rounded-md text-xs font-semibold transition-all flex items-center gap-1 cursor-pointer ${
-                        viewMode === 'cards' ? 'bg-surface text-text shadow-2xs' : 'text-text-muted hover:text-text'
-                      }`}
-                      title="Cards view"
-                    >
-                      <LayoutGrid className="w-3.5 h-3.5" />
-                      Cards
-                    </button>
-                  </div>
-
-                  {/* Add Bill Button */}
-                  {isHost && group.status === 'active' && !group.isFrozen && (
-                    <Button
-                      size="xs"
-                      variant="primary"
-                      onClick={() => setIsExpenseModalOpen(true)}
-                      iconLeft={<Plus className="w-3.5 h-3.5" />}
-                    >
-                      Add Bill
-                    </Button>
-                  )}
-                </div>
-              </div>
-
-              {/* Roommate Tabs (Figma style) */}
-              <div className="people-tabs" role="tablist">
-                <button
-                  role="tab"
-                  className={selectedPersonTab === 'all' ? 'active' : ''}
-                  onClick={() => setSelectedPersonTab('all')}
-                >
-                  All bills <span className="badge-count">{allIndividualRows.length}</span>
-                </button>
-                {people.map((person) => {
-                  const pStatus = getPersonStatus(person);
-                  const pBillCount = allIndividualRows.filter((r) => r.personId === person.id).length;
-                  const initials = person.name.slice(0, 2).toUpperCase();
-
-                  return (
-                    <button
-                      key={person.id}
-                      role="tab"
-                      className={selectedPersonTab === String(person.id) ? 'active' : ''}
-                      onClick={() => setSelectedPersonTab(String(person.id))}
-                    >
-                      <span className="avatar-badge avatar-badge-sm bg-primary text-[10px]">
-                        {initials}
-                      </span>
-                      <span>{person.name.split(' ')[0]}</span>
-                      <span
-                        className="w-2 h-2 rounded-full shrink-0"
-                        style={{
-                          background:
-                            pStatus.key === 'paid' ? '#059669' : pStatus.key === 'half' ? '#d97706' : '#e11d48',
-                        }}
-                      />
-                      <span className="badge-count">{pBillCount}</span>
-                    </button>
-                  );
-                })}
-              </div>
-
-              {/* Single Person Financial Summary Bar (When person tab selected) */}
-              {selectedPersonTab !== 'all' && (() => {
-                const sel = people.find((p) => p.id === Number(selectedPersonTab));
-                if (!sel) return null;
-                const selStatus = getPersonStatus(sel);
-                const selRemaining = Math.max(0, sel.remainingToPay || 0);
-
-                return (
-                  <div className="mx-4 sm:mx-6 my-4 p-4 rounded-xl bg-surface-raised border border-border flex flex-col md:flex-row md:items-center justify-between gap-4">
-                    <div className="flex items-center gap-3">
-                      <span className="avatar-badge bg-primary text-xs">
-                        {sel.name.slice(0, 2).toUpperCase()}
-                      </span>
-                      <div>
-                        <div className="flex items-center gap-2">
-                          <h3 className="font-bold text-sm text-text">{sel.name}</h3>
-                          <span className={selStatus.className}>{selStatus.label}</span>
-                          {sel.isHost && <Badge variant="brand" size="xs">Host</Badge>}
-                        </div>
-                        <p className="text-xs text-text-muted mt-0.5">
-                          {sel.phone ? `Phone: ${sel.phone}` : 'Roommate'}
-                        </p>
-                      </div>
-                    </div>
-
-                    {/* Financial details: Total, Paid, Left */}
-                    <div className="grid grid-cols-3 gap-2 text-center">
-                      <div className="px-3 py-1.5 rounded-lg bg-surface border border-border">
-                        <span className="text-[10px] uppercase font-bold text-text-muted block">Total Bill</span>
-                        <strong className="text-xs sm:text-sm font-bold text-text font-mono">
-                          {formatINR(sel.shareSplitsTotal || 0)}
-                        </strong>
-                      </div>
-                      <div className="px-3 py-1.5 rounded-lg bg-surface border border-border">
-                        <span className="text-[10px] uppercase font-bold text-text-muted block">Amount Paid</span>
-                        <strong className="text-xs sm:text-sm font-bold text-primary font-mono">
-                          {formatINR(sel.acceptedSentPaymentsTotal || 0)}
-                        </strong>
-                      </div>
-                      <div className="px-3 py-1.5 rounded-lg bg-surface border border-border">
-                        <span className="text-[10px] uppercase font-bold text-text-muted block">Amount Left</span>
-                        <strong
-                          className={`text-xs sm:text-sm font-bold font-mono ${
-                            selRemaining > 0 ? 'text-amber-500' : 'text-primary'
-                          }`}
-                        >
-                          {formatINR(selRemaining)}
-                        </strong>
-                      </div>
-                    </div>
-
-                    {/* Quick Actions */}
-                    <div className="flex items-center gap-2 flex-wrap justify-end">
-                      {group.status === 'active' && !group.isFrozen && (
-                        <Button
-                          size="xs"
-                          variant="primary"
-                          onClick={() => {
-                            setQuickPayPerson(sel);
-                            setQuickPayAmount(selRemaining > 0 ? paiseToRupees(selRemaining) : '');
-                          }}
-                          iconLeft={<Coins className="w-3.5 h-3.5 font-bold" />}
-                        >
-                          Record Payment
-                        </Button>
-                      )}
-                      <Button
-                        size="xs"
-                        variant="secondary"
-                        onClick={() => handleWhatsAppQuickShare(sel)}
-                        iconLeft={<MessageCircle className="w-3.5 h-3.5 text-emerald-500" />}
-                      >
-                        WhatsApp
-                      </Button>
-                      <button
-                        type="button"
-                        onClick={() => handleTogglePersonVisibility(sel)}
-                        className={`p-1.5 rounded-lg border text-xs font-medium transition-all cursor-pointer ${
-                          sel.canViewAllBills !== false
-                            ? 'text-emerald-600 bg-emerald-500/10 border-emerald-500/30'
-                            : 'text-text-muted bg-surface border-border hover:text-text'
-                        }`}
-                        title={
-                          sel.canViewAllBills !== false
-                            ? 'Bill visible to group (Click to make private)'
-                            : 'Bill private (Click to make visible to group)'
-                        }
-                      >
-                        {sel.canViewAllBills !== false ? (
-                          <Eye className="w-4 h-4 text-emerald-500" />
-                        ) : (
-                          <EyeOff className="w-4 h-4 text-text-muted" />
-                        )}
-                      </button>
-                    </div>
-                  </div>
-                );
-              })()}
-
-              {/* VIEW 1: THE REFERENCED BILL DESIGN (Table/List from Figma) */}
-              {viewMode === 'table' ? (
-                <div className="table-wrap">
-                  {visibleBills.length === 0 ? (
-                    <div className="p-12 text-center">
-                      <EmptyState
-                        icon={<Receipt className="w-8 h-8 text-text-muted" />}
-                        title="No bills found"
-                        description="Try selecting a different roommate or clearing your search filters."
-                        actionText="Clear Filters"
-                        onAction={() => {
-                          setSelectedPersonTab('all');
-                          setBillCategoryFilter('all');
-                          setSearchQuery('');
-                        }}
-                      />
-                    </div>
-                  ) : (
-                    <table className="w-full border-collapse min-w-[760px]">
-                      <thead>
-                        <tr className="border-b border-border bg-surface-raised/60">
-                          <th className="h-10 px-4 text-left text-[10px] font-bold text-text-muted uppercase tracking-wider pl-6">
-                            Description
-                          </th>
-                          <th className="h-10 px-4 text-left text-[10px] font-bold text-text-muted uppercase tracking-wider">
-                            Assigned Person
-                          </th>
-                          <th className="h-10 px-4 text-left text-[10px] font-bold text-text-muted uppercase tracking-wider">
-                            Date
-                          </th>
-                          <th className="h-10 px-4 text-left text-[10px] font-bold text-text-muted uppercase tracking-wider">
-                            Total
-                          </th>
-                          <th className="h-10 px-4 text-left text-[10px] font-bold text-text-muted uppercase tracking-wider">
-                            Paid
-                          </th>
-                          <th className="h-10 px-4 text-left text-[10px] font-bold text-text-muted uppercase tracking-wider">
-                            Left
-                          </th>
-                          <th className="h-10 px-4 text-left text-[10px] font-bold text-text-muted uppercase tracking-wider">
-                            Status
-                          </th>
-                          <th className="h-10 px-4 text-right text-[10px] font-bold text-text-muted uppercase tracking-wider pr-6">
-                            Visibility
-                          </th>
-                        </tr>
-                      </thead>
-                      <tbody className="divide-y divide-border">
-                        {visibleBillRows.map((row) => {
-                          const initials = row.person?.name?.slice(0, 2).toUpperCase() || 'RM';
-                          const statusKey = row.status === 'Paid' ? 'paid' : row.status === 'Half Paid' ? 'half' : 'pending';
-
-                          return (
-                            <tr key={row.rowId} className="hover:bg-surface-raised/40 transition-colors">
-                              <td className="py-3 px-4 pl-6">
-                                <div className="flex items-center gap-3">
-                                  <span className="w-8 h-8 rounded-lg flex items-center justify-center text-base bg-surface-raised border border-border shrink-0 shadow-2xs">
-                                    {row.catInfo.icon}
-                                  </span>
-                                  <div>
-                                    <strong className="text-xs sm:text-sm font-bold text-text block">
-                                      {row.title}
-                                    </strong>
-                                    <span className="text-[11px] text-text-muted flex items-center gap-1.5 mt-0.5">
-                                      <span className={`px-1.5 py-0.2 rounded text-[10px] font-semibold border ${row.catInfo.badgeClass}`}>
-                                        {row.catInfo.label}
-                                      </span>
-                                      <span>•</span>
-                                      <span className="capitalize">{row.splitType} split</span>
-                                      {row.bill.splits && (
-                                        <span className="text-[10px] opacity-75">
-                                          ({row.bill.splits.length} shared)
-                                        </span>
-                                      )}
-                                    </span>
-                                  </div>
-                                </div>
-                              </td>
-
-                              <td className="py-3 px-4">
-                                <span className="inline-flex items-center gap-2">
-                                  <span className="avatar-badge avatar-badge-sm bg-primary text-[10px]">
-                                    {initials}
-                                  </span>
-                                  <span className="text-xs font-semibold text-text">
-                                    {row.person?.name}
-                                    {row.person?.isHost && (
-                                      <span className="ml-1 text-[10px] font-medium text-emerald-600 dark:text-emerald-400">
-                                        (Host)
-                                      </span>
-                                    )}
-                                  </span>
-                                </span>
-                              </td>
-
-                              <td className="py-3 px-4 text-xs font-medium text-text-muted">
-                                {row.date ? formatDate(row.date) : 'Recent'}
-                              </td>
-
-                              {/* Total Column */}
-                              <td className="py-3 px-4">
-                                <strong className="text-xs sm:text-sm font-bold text-text font-mono">
-                                  {formatINR(row.totalShare)}
-                                </strong>
-                              </td>
-
-                              {/* Paid Column */}
-                              <td className="py-3 px-4">
-                                <strong className="text-xs sm:text-sm font-bold text-emerald-600 dark:text-emerald-400 font-mono">
-                                  {formatINR(row.paidShare)}
-                                </strong>
-                              </td>
-
-                              {/* Left Column */}
-                              <td className="py-3 px-4">
-                                <strong
-                                  className={`text-xs sm:text-sm font-bold font-mono ${
-                                    row.leftShare > 0 ? 'text-amber-500' : 'text-emerald-600 dark:text-emerald-400'
-                                  }`}
-                                >
-                                  {formatINR(row.leftShare)}
-                                </strong>
-                              </td>
-
-                              {/* Status Dropdown Pill */}
-                              <td className="py-3 px-4">
-                                <div className="relative inline-block">
-                                  <select
-                                    value={row.status}
-                                    disabled={group?.status !== 'active'}
-                                    onChange={(e) => handleUpdateSplitStatus(row, e.target.value)}
-                                    className={`text-xs font-semibold py-1 px-2.5 rounded-full border appearance-none pr-6 focus:outline-none transition-all shadow-2xs ${
-                                      group?.status !== 'active'
-                                        ? 'cursor-not-allowed opacity-60'
-                                        : 'cursor-pointer'
-                                    } ${
-                                      statusKey === 'paid'
-                                        ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/30 hover:bg-emerald-500/20'
-                                        : statusKey === 'half'
-                                        ? 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/30 hover:bg-amber-500/20'
-                                        : 'bg-rose-500/10 text-rose-600 dark:text-rose-400 border-rose-500/30 hover:bg-rose-500/20'
-                                    }`}
-                                    title="Change payment status (Pending, Half Paid, Paid)"
-                                  >
-                                    <option value="Pending" className="bg-surface text-text">Pending</option>
-                                    <option value="Half Paid" className="bg-surface text-text">Half Paid</option>
-                                    <option value="Paid" className="bg-surface text-text">Paid</option>
-                                  </select>
-                                  <ChevronDown className="w-3 h-3 absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none opacity-60" />
-                                </div>
-                              </td>
-
-                              {/* Visibility */}
-                              <td className="py-3 px-4 pr-6 text-right">
-                                {groupBillsVisible && row.person?.canViewAllBills !== false ? (
-                                  <span className="inline-flex items-center gap-1 text-[11px] font-medium text-emerald-600 dark:text-emerald-400">
-                                    <Eye className="w-3.5 h-3.5" />
-                                    Visible
-                                  </span>
-                                ) : (
-                                  <span className="inline-flex items-center gap-1 text-[11px] font-medium text-text-muted">
-                                    <EyeOff className="w-3.5 h-3.5" />
-                                    Private
-                                  </span>
-                                )}
-                              </td>
-                            </tr>
-                          );
-                        })}
-                      </tbody>
-                    </table>
-                  )}
-                </div>
-              ) : (
-                /* VIEW 2: CARDS VIEW (Optional alternative) */
-                <div className="p-4 sm:p-6">
-                  {filteredPeople.length === 0 ? (
-                    <EmptyState
-                      icon={<Users className="w-6 h-6 text-text-muted" />}
-                      title="No members match"
-                      description="Try clearing your search query or selecting 'All members'."
-                      actionText="Reset Filter"
-                      onAction={() => {
-                        setSelectedPersonTab('all');
-                        setSearchQuery('');
-                      }}
-                    />
-                  ) : (
-                    <Stagger className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                      {filteredPeople.map((person) => {
-                        const status = getPersonStatus(person);
-                        const totalShare = person.shareSplitsTotal || 0;
-                        const paid = person.acceptedSentPaymentsTotal || 0;
-                        const remaining = Math.max(0, person.remainingToPay || 0);
-                        const progress = totalShare > 0 ? Math.min(100, Math.round((paid / totalShare) * 100)) : 100;
-                        const initials = person.name.slice(0, 2).toUpperCase();
-
-                        return (
-                          <m.div key={person.id} variants={listItem}>
-                            <Card className="p-5 flex flex-col justify-between space-y-4 hover:border-primary/40 transition-colors">
-                              {/* Header: Avatar, Name, Status Badge */}
-                              <div className="flex items-start justify-between gap-3">
-                                <div className="flex items-center gap-3 min-w-0">
-                                  <span className="avatar-badge bg-primary">
-                                    {initials}
-                                  </span>
-                                  <div className="min-w-0">
-                                    <div className="flex items-center gap-1.5 flex-wrap">
-                                      <h3 className="font-bold text-base text-text truncate">
-                                        {person.name}
-                                      </h3>
-                                      {person.isHost && (
-                                        <Badge variant="brand" size="xs">
-                                          Host
-                                        </Badge>
-                                      )}
-                                      {person.linkedUserId && (
-                                        <Badge variant="brand" size="xs" showIcon>
-                                          Claimed
-                                        </Badge>
-                                      )}
-                                    </div>
-                                    {person.phone && (
-                                      <p className="text-[11px] text-text-muted font-mono">{person.phone}</p>
-                                    )}
-                                  </div>
-                                </div>
-
-                                <div className="shrink-0 flex items-center gap-1.5">
-                                  <span className={status.className}>{status.label}</span>
-                                  <button
-                                    type="button"
-                                    onClick={() => handleTogglePersonVisibility(person)}
-                                    className="p-1 rounded text-text-muted hover:text-text cursor-pointer"
-                                    title={person.canViewAllBills !== false ? 'Bills visible to group' : 'Bills private'}
-                                  >
-                                    {person.canViewAllBills !== false ? (
-                                      <Eye className="w-3.5 h-3.5 text-emerald-500" />
-                                    ) : (
-                                      <EyeOff className="w-3.5 h-3.5 text-text-muted" />
-                                    )}
-                                  </button>
-                                </div>
-                              </div>
-
-                              {/* Financial Breakdown (Total, Paid, Left) */}
-                              <div className="grid grid-cols-3 gap-2 py-3 px-3.5 rounded-xl bg-surface-raised border border-border text-center">
-                                <div>
-                                  <span className="text-[10px] uppercase font-bold text-text-muted block tracking-wider">
-                                    Total Bill
-                                  </span>
-                                  <strong className="text-xs sm:text-sm font-extrabold text-text font-mono mt-0.5 block">
-                                    {formatINR(totalShare)}
-                                  </strong>
-                                </div>
-                                <div>
-                                  <span className="text-[10px] uppercase font-bold text-text-muted block tracking-wider">
-                                    Amount Paid
-                                  </span>
-                                  <strong className="text-xs sm:text-sm font-extrabold text-primary font-mono mt-0.5 block">
-                                    {formatINR(paid)}
-                                  </strong>
-                                </div>
-                                <div>
-                                  <span className="text-[10px] uppercase font-bold text-text-muted block tracking-wider">
-                                    Amount Left
-                                  </span>
-                                  <strong className={`text-xs sm:text-sm font-extrabold font-mono mt-0.5 block ${
-                                    remaining > 0 ? 'text-amber-500' : 'text-primary'
-                                  }`}>
-                                    {formatINR(remaining)}
-                                  </strong>
-                                </div>
-                              </div>
-
-                              {/* Progress Bar */}
-                              <div className="space-y-1">
-                                <div className="flex items-center justify-between text-[11px] text-text-muted">
-                                  <span>Payment Progress</span>
-                                  <span className="font-mono font-bold text-text">{progress}%</span>
-                                </div>
-                                <div className="progress-bar-container mt-0">
-                                  <div
-                                    className={`progress-bar-fill ${progress < 100 && progress > 0 ? 'amber' : ''}`}
-                                    style={{ width: `${progress}%` }}
-                                  />
-                                </div>
-                              </div>
-
-                              {/* Actions Row */}
-                              <div className="flex items-center justify-between gap-2 pt-2 border-t border-border flex-wrap">
-                                <div className="flex items-center gap-1.5 flex-wrap">
-                                  {group.status === 'active' && !group.isFrozen && (
-                                    <Button
-                                      size="xs"
-                                      variant="primary"
-                                      onClick={() => {
-                                        setQuickPayPerson(person);
-                                        setQuickPayAmount(remaining > 0 ? paiseToRupees(remaining) : '');
-                                      }}
-                                      iconLeft={<Coins className="w-3.5 h-3.5 font-bold" />}
-                                    >
-                                      Record Payment
-                                    </Button>
-                                  )}
-                                  <Button
-                                    size="xs"
-                                    variant="secondary"
-                                    onClick={() => setDetailPerson(person)}
-                                  >
-                                    Full Bill
-                                  </Button>
-                                </div>
-
-                                <div className="flex items-center gap-1.5 ml-auto">
-                                  <Button
-                                    size="xs"
-                                    variant="secondary"
-                                    onClick={() => handleWhatsAppQuickShare(person)}
-                                    iconLeft={<MessageCircle className="w-3.5 h-3.5 text-emerald-500" />}
-                                    title="Send statement via WhatsApp"
-                                  >
-                                    WhatsApp
-                                  </Button>
-                                  <PersonCopyDropdown
-                                    group={group}
-                                    person={person}
-                                    isHost={isHost}
-                                    onDeleted={fetchData}
-                                  />
-                                </div>
-                              </div>
-                            </Card>
-                          </m.div>
-                        );
-                      })}
-                    </Stagger>
-                  )}
-                </div>
-              )}
-            </div>
-          </div>
-        )}
-
-        {/* TAB 2: ALL EXPENSES LIST */}
-        {activeTab === 'expenses' && (
-          <div className="space-y-4 animate-fade-in">
-            <div className="flex items-center justify-between">
-              <span className="text-xs text-text-muted font-medium">
-                Chronological list of all expenses
-              </span>
-              {isHost && group.status === 'active' && !group.isFrozen && (
-                <Button
-                  size="xs"
-                  variant="primary"
-                  onClick={() => setIsExpenseModalOpen(true)}
-                  iconLeft={<Plus className="w-3.5 h-3.5" />}
-                >
-                  Add Expense
-                </Button>
-              )}
-            </div>
-
-            {expenses.length === 0 ? (
-              <EmptyState
-                icon={<Receipt className="w-6 h-6 text-text-muted" />}
-                title="No expenses recorded"
-                description="Log the first bill or shared expense to start splitting."
-                actionText={isHost ? "Add Expense" : null}
-                onAction={isHost ? () => setIsExpenseModalOpen(true) : undefined}
-              />
-            ) : (
-              <Stagger className="space-y-3">
-                {expenses.map((exp) => (
-                  <m.div key={exp.id} variants={listItem}>
-                    <Card className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:border-primary/30 transition-colors">
-                      <div className="space-y-1">
-                        <div className="flex items-center gap-2">
-                          <h4 className="font-bold text-sm text-text">{exp.title}</h4>
-                          <Badge variant="info" size="xs">
-                            {exp.splitType}
-                          </Badge>
-                        </div>
-                        <p className="text-xs text-text-muted">
-                          Paid by <strong className="text-text">{exp.paidByPerson?.name}</strong> on {formatDate(exp.date)}
-                        </p>
-                        {exp.description && (
-                          <p className="text-[11px] text-text-muted">{exp.description}</p>
-                        )}
-                      </div>
-
-                      <div className="text-left sm:text-right shrink-0">
-                        <strong className="text-base font-extrabold text-text block font-mono">
-                          {formatINR(exp.totalAmount)}
-                        </strong>
-                        <span className="text-[11px] text-text-muted">
-                          Split across {exp.splits?.length || 0} members
-                        </span>
-                      </div>
-                    </Card>
-                  </m.div>
-                ))}
-              </Stagger>
-            )}
-          </div>
-        )}
-
-        {/* TAB 3: REPAYMENTS & PAYMENTS LIST */}
-        {activeTab === 'payments' && (
-          <div className="space-y-4 animate-fade-in">
-            <div className="flex items-center justify-between">
-              <span className="text-xs text-text-muted font-medium">
-                Recorded payments & reimbursements
-              </span>
-            </div>
-
-            {payments.length === 0 ? (
-              <EmptyState
-                icon={<CreditCard className="w-6 h-6 text-text-muted" />}
-                title="No payments recorded"
-                description="When members pay their share, record payments to settle their balance."
-              />
-            ) : (
-              <Stagger className="space-y-3">
-                {payments.map((pay) => (
-                  <m.div key={pay.id} variants={listItem}>
-                    <Card className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:border-primary/30 transition-colors">
-                      <div className="space-y-1">
-                        <div className="flex items-center gap-2">
-                          <strong className="text-sm text-text">
-                            {pay.fromPerson?.name} → {pay.toPerson?.name}
-                          </strong>
-                          <Badge
-                            variant={pay.status === 'accepted' ? 'success' : pay.status === 'pending' ? 'warning' : 'danger'}
-                            size="xs"
-                          >
-                            {pay.status}
-                          </Badge>
-                        </div>
-                        <p className="text-xs text-text-muted">
-                          {formatDate(pay.date)} {pay.mode ? `• Via ${pay.mode}` : ''}
-                        </p>
-                      </div>
-
-                      <div className="flex items-center gap-3">
-                        <strong className="text-base font-black text-primary font-mono">
-                          {formatINR(pay.amount)}
-                        </strong>
-
-                        {/* Host Approval buttons */}
-                        {isHost && pay.status === 'pending' && (
-                          <div className="flex items-center gap-1.5 ml-2">
-                            <Button
-                              size="xs"
-                              variant="success"
-                              onClick={() => handleAcceptPayment(pay.id)}
-                              loading={acceptingId === pay.id}
-                            >
-                              Accept
-                            </Button>
-                            <Button
-                              size="xs"
-                              variant="danger"
-                              onClick={() => handleOpenRejectModal(pay)}
-                            >
-                              Reject
-                            </Button>
-                          </div>
-                        )}
-                      </div>
-                    </Card>
-                  </m.div>
-                ))}
-              </Stagger>
-            )}
-          </div>
-        )}
       </main>
 
       {/* MODAL 1: RECORD PAYMENT / WRITE AMOUNT PAID (Requirement 3) */}
@@ -1963,6 +1971,62 @@ ${window.location.origin}/dashboard`);
                 <strong className="font-mono text-amber-500 mt-0.5 block">{formatINR(quickPayPerson.remainingToPay)}</strong>
               </div>
             </div>
+
+            {/* Which bill is this payment for? */}
+            {quickPayUnpaidRows.length > 0 && (
+              <div className="space-y-1.5">
+                <label className="text-xs font-bold text-text block">
+                  Which bill is this payment for?
+                </label>
+                <div className="space-y-1.5 max-h-44 overflow-y-auto pr-0.5" role="radiogroup" aria-label="Choose which bill is paid">
+                  {quickPayUnpaidRows.map((r) => (
+                    <label
+                      key={r.rowId}
+                      className={`flex items-center gap-2.5 p-2.5 rounded-xl border text-xs cursor-pointer transition ${
+                        quickPayExpenseId === r.expenseId
+                          ? 'bg-primary/10 border-primary/40'
+                          : 'bg-surface-raised border-border hover:border-primary/40'
+                      }`}
+                    >
+                      <input
+                        type="radio"
+                        name="quickpay-bill"
+                        checked={quickPayExpenseId === r.expenseId}
+                        onChange={() => handleQuickPayBillSelect(r)}
+                        className="accent-emerald-500 shrink-0"
+                      />
+                      <span className="flex-1 min-w-0">
+                        <span className="block truncate font-semibold text-text">{r.title}</span>
+                        <span className="block text-[11px] text-text-muted">
+                          {formatDate(r.date)} • Left {formatINR(r.leftShare)}
+                        </span>
+                      </span>
+                      <strong className="font-mono shrink-0">{formatINR(r.leftShare)}</strong>
+                    </label>
+                  ))}
+                  <label
+                    className={`flex items-center gap-2.5 p-2.5 rounded-xl border text-xs cursor-pointer transition ${
+                      quickPayExpenseId === null
+                        ? 'bg-primary/10 border-primary/40'
+                        : 'bg-surface-raised border-border hover:border-primary/40'
+                    }`}
+                  >
+                    <input
+                      type="radio"
+                      name="quickpay-bill"
+                      checked={quickPayExpenseId === null}
+                      onChange={() => handleQuickPayBillSelect(null)}
+                      className="accent-emerald-500 shrink-0"
+                    />
+                    <span className="flex-1 min-w-0">
+                      <span className="block truncate font-semibold text-text">Entire remaining balance</span>
+                      <span className="block text-[11px] text-text-muted">No specific bill — oldest bills first</span>
+                    </span>
+                    <strong className="font-mono shrink-0">{formatINR(quickPayPerson.remainingToPay)}</strong>
+                  </label>
+                </div>
+              </div>
+            )}
 
             {/* Amount input */}
             <div className="space-y-1.5">
@@ -2029,8 +2093,19 @@ ${window.location.origin}/dashboard`);
               >
                 <option value="online">UPI / GPay / PhonePe / Online</option>
                 <option value="cash">Cash Payment</option>
-                <option value="bank">Bank Transfer</option>
               </select>
+            </div>
+
+            <div className="space-y-1.5">
+              <label className="text-xs font-bold text-text block">
+                Payment Date
+              </label>
+              <input
+                type="date"
+                value={quickPayDate}
+                onChange={(e) => setQuickPayDate(e.target.value)}
+                className="w-full h-10 px-3 text-xs rounded-xl border border-border bg-surface text-text focus:border-primary"
+              />
             </div>
 
             <div className="flex items-center justify-end gap-2 pt-3 border-t border-border">
@@ -2151,13 +2226,29 @@ ${window.location.origin}/dashboard`);
                   .filter((e) => e.splits?.some((s) => s.personId === detailPerson.id || s.person?.id === detailPerson.id))
                   .map((e) => {
                     const split = e.splits?.find((s) => s.personId === detailPerson.id || s.person?.id === detailPerson.id);
+                    const billRow = allIndividualRows.find((r) => r.expenseId === e.id && r.personId === detailPerson.id);
+                    const rowLeft = billRow?.leftShare ?? split?.amount ?? 0;
                     return (
-                      <div key={e.id} className="p-3 rounded-xl bg-surface-raised border border-border flex items-center justify-between text-xs">
-                        <div>
+                      <div key={e.id} className="p-3 rounded-xl bg-surface-raised border border-border flex items-center justify-between gap-2 text-xs">
+                        <div className="min-w-0">
                           <strong className="text-text block">{e.title}</strong>
                           <span className="text-[11px] text-text-muted">{formatDate(e.date)} • Paid by {e.paidByPerson?.name}</span>
                         </div>
-                        <strong className="font-mono">{formatINR(split?.amount || e.totalAmount)}</strong>
+                        <div className="flex items-center gap-2 shrink-0">
+                          <strong className="font-mono">{formatINR(split?.amount || e.totalAmount)}</strong>
+                          {group.status === 'active' && !group.isFrozen && rowLeft > 0 && (
+                            <Button
+                              size="xs"
+                              variant="primary"
+                              onClick={() => {
+                                setDetailPerson(null);
+                                openQuickPay(detailPerson, { expenseId: e.id, amountPaise: rowLeft });
+                              }}
+                            >
+                              Pay {formatINR(rowLeft)}
+                            </Button>
+                          )}
+                        </div>
                       </div>
                     );
                   })}

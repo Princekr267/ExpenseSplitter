@@ -1324,6 +1324,7 @@ function handleOfflineFallback(config) {
       fromPersonId: data.fromPersonId,
       toPerson,
       toPersonId: data.toPersonId,
+      expenseId: data.expenseId || null,
       amount: amountNum,
       status: 'accepted',
       mode: data.mode || 'online',

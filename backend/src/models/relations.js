@@ -54,6 +54,7 @@ export const expensesRelations = relations(expenses, ({ one, many }) => ({
   paidByPerson: one(people, { fields: [expenses.paidByPersonId], references: [people.id] }),
   creator: one(users, { fields: [expenses.createdBy], references: [users.id] }),
   splits: many(expenseSplits),
+  payments: many(payments),
 }));
 
 export const expenseSplitsRelations = relations(expenseSplits, ({ one }) => ({
@@ -66,6 +67,7 @@ export const paymentsRelations = relations(payments, ({ one }) => ({
   group: one(groups, { fields: [payments.groupId], references: [groups.id] }),
   fromPerson: one(people, { fields: [payments.fromPersonId], references: [people.id], relationName: 'payer' }),
   toPerson: one(people, { fields: [payments.toPersonId], references: [people.id], relationName: 'receiver' }),
+  expense: one(expenses, { fields: [payments.expenseId], references: [expenses.id] }),
   decidedByUser: one(users, { fields: [payments.decidedBy], references: [users.id] }),
   creator: one(users, { fields: [payments.createdBy], references: [users.id] }),
 }));
