@@ -14,6 +14,22 @@ export async function addPerson(req, res, next) {
 
     await ensureGroupNotSettled(groupId);
 
+    // A new member inherits the group's current visibility: if every
+    // existing non-host member is hidden, the newcomer starts hidden too;
+    // otherwise the default stays visible (new, mixed, and empty groups).
+    const existingFriends = await db
+      .select({ canViewAllBills: people.canViewAllBills })
+      .from(people)
+      .where(
+        and(
+          eq(people.groupId, groupId),
+          eq(people.isHost, false),
+          eq(people.isDeleted, false)
+        )
+      );
+    const inheritHidden =
+      existingFriends.length > 0 && existingFriends.every((p) => p.canViewAllBills === false);
+
     const [newPerson] = await db
       .insert(people)
       .values({
@@ -23,7 +39,7 @@ export async function addPerson(req, res, next) {
         note: note || '',
         isHost: false,
         shareEnabled: false,
-        canViewAllBills: true,
+        canViewAllBills: inheritHidden ? false : true,
       })
       .returning();
 

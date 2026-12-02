@@ -124,7 +124,15 @@ export default function GroupDetailPage() {
       return 'table';
     }
   }); // 'table' (referenced bill design) | 'cards'
-  const [groupBillsVisible, setGroupBillsVisible] = useState(true);
+  // Group-wide visibility is derived from the server data, not stored
+  // locally: ON when every non-host member can view all bills (or there
+  // are no non-host members yet), OFF otherwise. There is no separate
+  // group-level flag in the DB; the bulk toggle below sets the per-person
+  // flags, and this value follows them.
+  const groupBillsVisible = useMemo(() => {
+    const friends = people.filter((p) => !p.isHost);
+    return friends.length === 0 || friends.every((p) => p.canViewAllBills !== false);
+  }, [people]);
 
   useEffect(() => {
     try {
@@ -383,7 +391,14 @@ export default function GroupDetailPage() {
       });
 
       if (res.success) {
-        addToast(`Payment of ₹${amountNum.toLocaleString('en-IN')} recorded for ${quickPayPerson.name}! ✨`, 'success');
+        // Same pending rule as the status dropdown: a non-host member's
+        // payment waits for host approval, so do not claim it is recorded
+        // as paid until the returned payment is actually accepted.
+        if (res.data?.status === 'pending') {
+          addToast(res.message || 'Payment submitted — waiting for the host to accept it.', 'info');
+        } else {
+          addToast(`Payment of ₹${amountNum.toLocaleString('en-IN')} recorded for ${quickPayPerson.name}! ✨`, 'success');
+        }
         setQuickPayPerson(null);
         setQuickPayAmount('');
         setQuickPayExpenseId(null);
@@ -482,7 +497,15 @@ ${window.location.origin}/dashboard`);
           description: `Full payment for ${row.title}`,
         });
         if (res.success) {
-          addToast(`${person?.name || 'Member'}'s share of ${row.title} marked as Paid! ✨`, 'success');
+          // A non-host member's payment is created as PENDING (the host must
+          // accept it in Repayments), so the bill stays Pending until then.
+          // Only toast "marked as Paid" when the payment was actually
+          // accepted; otherwise say it is waiting for the host.
+          if (res.data?.status === 'pending') {
+            addToast(res.message || 'Payment submitted — waiting for the host to accept it.', 'info');
+          } else {
+            addToast(`${person?.name || 'Member'}'s share of ${row.title} marked as Paid! ✨`, 'success');
+          }
           fetchData();
         } else {
           throw new Error(res.error?.message || 'Failed to record payment');
@@ -500,13 +523,15 @@ ${window.location.origin}/dashboard`);
   // Card & Bill Visible to Group Toggle Handlers
   const handleToggleGroupVisibility = async () => {
     const nextState = !groupBillsVisible;
-    setGroupBillsVisible(nextState);
     try {
-      await api.patch(`/groups/${groupId}/people/bulk`, { enabled: nextState });
-      // Every card follows the toggle, including the host's own card: the
-      // eye icon is UI state, and the host always sees all bills anyway.
+      // The real bulk endpoint: POST /permissions/view-all (host only).
+      // The old PATCH /people/bulk route never existed, so every toggle
+      // 404d and the catch below faked success locally.
+      await api.post(`/groups/${groupId}/permissions/view-all`, { enabled: nextState });
+      // The bulk endpoint sets the flag for every non-host member; mirror
+      // that locally so the derived header state follows.
       setPeople((prev) =>
-        prev.map((p) => ({ ...p, canViewAllBills: nextState }))
+        prev.map((p) => (p.isHost ? p : { ...p, canViewAllBills: nextState }))
       );
       addToast(
         nextState
@@ -514,16 +539,10 @@ ${window.location.origin}/dashboard`);
           : 'Card & bills are now private (members only see own bills) 🔒',
         'info'
       );
-    } catch {
-      setPeople((prev) =>
-        prev.map((p) => ({ ...p, canViewAllBills: nextState }))
-      );
-      addToast(
-        nextState
-          ? 'Card & bills are now visible to group'
-          : 'Card & bills are now private',
-        'info'
-      );
+    } catch (err) {
+      // Change nothing locally: the server still holds the old flags, and
+      // the header state is derived from them, so it stays correct.
+      addToast(err.message || 'Failed to update visibility', 'error');
     }
   };
 
@@ -542,16 +561,9 @@ ${window.location.origin}/dashboard`);
           : `${person.name}'s bills are now private 🔒`,
         'info'
       );
-    } catch {
-      setPeople((prev) =>
-        prev.map((p) => (p.id === person.id ? { ...p, canViewAllBills: nextState } : p))
-      );
-      addToast(
-        nextState
-          ? `${person.name}'s bills visible to group`
-          : `${person.name}'s bills private`,
-        'info'
-      );
+    } catch (err) {
+      // Change nothing locally: the server still holds the old flag.
+      addToast(err.message || 'Failed to update visibility', 'error');
     }
   };
 
@@ -664,14 +676,24 @@ ${window.location.origin}/dashboard`);
   }, [summary, expenses]);
 
   // Filtered members list
+  // A non-host member whose own flag is off sees only their own bills:
+  // only their own card and tab are shown, and the group totals strip is
+  // hidden. The bills table itself is already filtered server-side, so it
+  // needs no change. When the viewer is the host, a visible member, or
+  // has no linked person record, nothing is restricted.
+  const viewerPerson = people.find((p) => p.linkedUserId === user?.id);
+  const viewerCanViewAll = isHost || viewerPerson?.canViewAllBills !== false;
+  const isHiddenViewer = !viewerCanViewAll && !!viewerPerson;
+
   const filteredPeople = useMemo(() => {
     return people.filter((p) => {
+      if (isHiddenViewer && String(p.id) !== String(viewerPerson.id)) return false;
       const matchesTab = selectedPersonTab === 'all' || String(p.id) === selectedPersonTab;
       const query = searchQuery.trim().toLowerCase();
       const matchesSearch = !query || p.name?.toLowerCase().includes(query) || p.phone?.includes(query);
       return matchesTab && matchesSearch;
     });
-  }, [people, selectedPersonTab, searchQuery]);
+  }, [people, selectedPersonTab, searchQuery, isHiddenViewer, viewerPerson]);
 
   // Expand expenses into individual per-person bill rows (Requirements 3 & 5).
   // Paid/left per row is derived from real payment records, NOT from the
@@ -1088,7 +1110,8 @@ ${window.location.origin}/dashboard`);
                     </select>
                   </div>
 
-                  {/* Card & Bill Visible to Group Toggle Button */}
+                  {/* Card & Bill Visible to Group Toggle Button (host only) */}
+                  {isHost && (
                   <button
                     type="button"
                     onClick={handleToggleGroupVisibility}
@@ -1113,6 +1136,7 @@ ${window.location.origin}/dashboard`);
                       </>
                     )}
                   </button>
+                  )}
 
                   {/* View Mode Switcher (Table / Cards) */}
                   <div className="flex items-center rounded-lg bg-surface-raised border border-border p-0.5">
@@ -1156,6 +1180,7 @@ ${window.location.origin}/dashboard`);
 
               {/* Roommate Tabs (Figma style) */}
               <div className="people-tabs" role="tablist">
+                {!isHiddenViewer && (
                 <button
                   role="tab"
                   className={selectedPersonTab === 'all' ? 'active' : ''}
@@ -1163,7 +1188,8 @@ ${window.location.origin}/dashboard`);
                 >
                   All bills <span className="badge-count">{allIndividualRows.length}</span>
                 </button>
-                {people.map((person) => {
+                )}
+                {people.filter((person) => !isHiddenViewer || String(person.id) === String(viewerPerson?.id)).map((person) => {
                   const pStatus = getPersonStatus(person);
                   const pBillCount = allIndividualRows.filter((r) => String(r.personId) === String(person.id)).length;
                   const initials = person.name.slice(0, 2).toUpperCase();
@@ -1263,6 +1289,7 @@ ${window.location.origin}/dashboard`);
                       >
                         WhatsApp
                       </Button>
+                      {isHost && (
                       <button
                         type="button"
                         onClick={() => handleTogglePersonVisibility(sel)}
@@ -1283,6 +1310,7 @@ ${window.location.origin}/dashboard`);
                           <EyeOff className="w-4 h-4 text-text-muted" />
                         )}
                       </button>
+                      )}
                     </div>
                   </div>
                 );
@@ -1443,9 +1471,12 @@ ${window.location.origin}/dashboard`);
                                 </div>
                               </td>
 
-                              {/* Visibility */}
+                              {/* Visibility: true per-person flag only, looked
+                                  up from the full person record. The header
+                                  state is group-wide and row.person can be
+                                  the minimal nested object without the flag. */}
                               <td className="py-3 px-4 pr-6 text-right hidden lg:table-cell">
-                                {groupBillsVisible && row.person?.canViewAllBills !== false ? (
+                                {people.find((p) => String(p.id) === String(row.personId))?.canViewAllBills !== false ? (
                                   <span className="inline-flex items-center gap-1 text-[11px] font-medium text-emerald-600 dark:text-emerald-400">
                                     <Eye className="w-3.5 h-3.5" />
                                     Visible
@@ -1534,6 +1565,7 @@ ${window.location.origin}/dashboard`);
 
                                 <div className="shrink-0 flex items-center gap-1.5">
                                   <span className={status.className}>{status.label}</span>
+                                  {isHost && (
                                   <button
                                     type="button"
                                     onClick={() => handleTogglePersonVisibility(person)}
@@ -1546,6 +1578,7 @@ ${window.location.origin}/dashboard`);
                                       <EyeOff className="w-3.5 h-3.5 text-text-muted" />
                                     )}
                                   </button>
+                                  )}
                                 </div>
                               </div>
 
@@ -1792,7 +1825,7 @@ ${window.location.origin}/dashboard`);
           </div>
         )}
         {/* TOP BENTO STATS GRID (Requirement 3: Full details for room of persons) */}
-        {summary && (
+        {!isHiddenViewer && summary && (
           <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4" aria-label="Billing summary">
             {/* 1. Overall Bill / Total Spent */}
             <article className="stat-card">
