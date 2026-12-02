@@ -702,9 +702,14 @@ ${window.location.origin}/dashboard`);
           : [{ personId: exp.paidByPersonId, amount: exp.totalAmount }];
 
       validSplits.forEach((split) => {
+        // Prefer the full person record (with computed totals) over the
+        // minimal nested person ({id, name, isHost}) the expenses API
+        // attaches to each split. The nested object has no totals, so a
+        // record-payment panel opened from a bill row showed ₹0 everywhere
+        // and previewed the wrong remaining amount.
         const participant =
+          people.find((p) => String(p.id) === String(split.personId)) ||
           split.person ||
-          people.find((p) => p.id === split.personId) ||
           payer;
 
         const totalShare = Number(split.amount || Math.round(exp.totalAmount / (validSplits.length || 1)));
@@ -810,6 +815,19 @@ ${window.location.origin}/dashboard`);
       .filter((r) => r.personId === quickPayPerson.id && r.leftShare > 0)
       .sort((a, b) => new Date(a.date || 0) - new Date(b.date || 0));
   }, [allIndividualRows, quickPayPerson]);
+
+  // Base amount for the record-payment preview: the selected bill's
+  // remaining share when a bill is picked, otherwise the person's total
+  // remaining balance. The preview's "left" and status describe the bill
+  // being paid, not the person's overall balance.
+  const quickPayPreviewBasePaise = useMemo(() => {
+    if (!quickPayPerson) return 0;
+    if (quickPayExpenseId) {
+      const row = quickPayUnpaidRows.find((r) => r.expenseId === quickPayExpenseId);
+      if (row) return row.leftShare;
+    }
+    return quickPayPerson.remainingToPay || 0;
+  }, [quickPayPerson, quickPayExpenseId, quickPayUnpaidRows]);
 
   // Filtered individual bill rows
   const visibleBillRows = useMemo(() => {
@@ -1315,6 +1333,9 @@ ${window.location.origin}/dashboard`);
                           <th className="h-10 px-4 text-right text-[10px] font-bold text-text-muted uppercase tracking-wider pr-6 hidden lg:table-cell">
                             Visibility
                           </th>
+                          <th className="h-10 px-4 text-right text-[10px] font-bold text-text-muted uppercase tracking-wider pr-6">
+                            Share
+                          </th>
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-border">
@@ -1435,6 +1456,19 @@ ${window.location.origin}/dashboard`);
                                     Private
                                   </span>
                                 )}
+                              </td>
+
+                              {/* Share — pass the full person record, NOT row.person:
+                                  row.person is the minimal nested object ({id, name,
+                                  isHost}) the expenses API attaches to splits, with no
+                                  totals, so the dropdown would show ₹0.00 everywhere. */}
+                              <td className="py-3 px-4 pr-6 text-right">
+                                <PersonCopyDropdown
+                                  group={group}
+                                  person={people.find((p) => String(p.id) === String(row.personId)) || row.person}
+                                  isHost={isHost}
+                                  onDeleted={fetchData}
+                                />
                               </td>
                             </tr>
                           );
@@ -2110,12 +2144,12 @@ ${window.location.origin}/dashboard`);
                 <div className="flex justify-between items-center text-text pt-1 border-t border-primary/20">
                   <span className="font-bold">Amount Left to Pay:</span>
                   <strong className="font-mono text-base font-black text-amber-500">
-                    ₹{Math.max(0, paiseToRupees(quickPayPerson.remainingToPay) - parseFloat(quickPayAmount)).toLocaleString('en-IN')}
+                    ₹{Math.max(0, paiseToRupees(quickPayPreviewBasePaise) - parseFloat(quickPayAmount)).toLocaleString('en-IN')}
                   </strong>
                 </div>
                 <div className="flex items-center gap-2 pt-1">
                   <span className="text-[11px] text-text-muted">Updated Status will be:</span>
-                  {Math.max(0, paiseToRupees(quickPayPerson.remainingToPay) - parseFloat(quickPayAmount)) === 0 ? (
+                  {Math.max(0, paiseToRupees(quickPayPreviewBasePaise) - parseFloat(quickPayAmount)) === 0 ? (
                     <span className="status paid">Paid</span>
                   ) : (
                     <span className="status half">Half Paid</span>

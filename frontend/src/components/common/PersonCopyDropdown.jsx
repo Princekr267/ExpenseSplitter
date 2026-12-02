@@ -1,4 +1,5 @@
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useRef, useEffect, useCallback } from 'react';
+import { createPortal } from 'react-dom';
 import {
   Copy,
   Check,
@@ -20,6 +21,12 @@ import api from '../../api/client.js';
 import { useToast } from '../../context/ToastContext.jsx';
 import { springs, durations } from '../../motion/tokens.js';
 
+// Menu dimensions (w-56) and layout constants for portal positioning.
+const MENU_WIDTH = 224;
+const MENU_HEIGHT_ESTIMATE = 360;
+const MENU_GAP = 6;
+const VIEWPORT_MARGIN = 8;
+
 export default function PersonCopyDropdown({ group, person, isHost = false, onDeleted }) {
   const [isOpen, setIsOpen] = useState(false);
   const [loadingStatement, setLoadingStatement] = useState(false);
@@ -27,8 +34,11 @@ export default function PersonCopyDropdown({ group, person, isHost = false, onDe
   const [generatingInvite, setGeneratingInvite] = useState(false);
   const [deletingPerson, setDeletingPerson] = useState(false);
   const [justCopied, setJustCopied] = useState(false);
+  // Fixed viewport position of the portaled menu, measured from the trigger.
+  const [menuPos, setMenuPos] = useState(null);
 
-  const dropdownRef = useRef(null);
+  const triggerRef = useRef(null);
+  const menuRef = useRef(null);
   const copyTimeoutRef = useRef(null);
   const { addToast } = useToast();
 
@@ -44,16 +54,68 @@ export default function PersonCopyDropdown({ group, person, isHost = false, onDe
     };
   }, []);
 
-  // Close dropdown when clicking outside
+  // Measure the trigger button and place the menu fixed in the viewport:
+  // right-aligned to the button's right edge, below it when there is room,
+  // flipped above it when there is not, and clamped inside the viewport.
+  const updatePosition = useCallback(() => {
+    const trigger = triggerRef.current;
+    if (!trigger) return;
+    const rect = trigger.getBoundingClientRect();
+
+    const left = Math.max(
+      VIEWPORT_MARGIN,
+      Math.min(rect.right - MENU_WIDTH, window.innerWidth - MENU_WIDTH - VIEWPORT_MARGIN)
+    );
+
+    const belowTop = rect.bottom + MENU_GAP;
+    const fitsBelow = belowTop + MENU_HEIGHT_ESTIMATE <= window.innerHeight - VIEWPORT_MARGIN;
+    const aboveTop = rect.top - MENU_GAP - MENU_HEIGHT_ESTIMATE;
+    const top = fitsBelow ? belowTop : Math.max(VIEWPORT_MARGIN, aboveTop);
+
+    setMenuPos({ top, left });
+  }, []);
+
+  const handleToggle = () => {
+    if (isOpen) {
+      setIsOpen(false);
+      return;
+    }
+    updatePosition();
+    setIsOpen(true);
+  };
+
+  // While the menu is open: keep it glued to the trigger on scroll/resize,
+  // close it on outside click (outside BOTH the trigger and the portaled
+  // menu) and on Escape.
   useEffect(() => {
+    if (!isOpen) return;
+
     function handleClickOutside(event) {
-      if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
+      const target = event.target;
+      const insideTrigger = triggerRef.current?.contains(target);
+      const insideMenu = menuRef.current?.contains(target);
+      if (!insideTrigger && !insideMenu) {
         setIsOpen(false);
       }
     }
+
+    function handleKeyDown(event) {
+      if (event.key === 'Escape') setIsOpen(false);
+    }
+
+    // Capture phase so scrolls inside nested containers (e.g. the bills
+    // table's horizontal scroller) also reposition the menu.
     document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
-  }, []);
+    document.addEventListener('keydown', handleKeyDown);
+    document.addEventListener('scroll', updatePosition, { capture: true, passive: true });
+    window.addEventListener('resize', updatePosition);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+      document.removeEventListener('keydown', handleKeyDown);
+      document.removeEventListener('scroll', updatePosition, { capture: true });
+      window.removeEventListener('resize', updatePosition);
+    };
+  }, [isOpen, updatePosition]);
 
   // 1. Generate Short Text
   const getShortText = () => {
@@ -230,14 +292,147 @@ ${balanceStr}${upiStr}`;
     }
   };
 
+  // The menu is portaled to document.body with fixed positioning so it is
+  // never clipped by the person card, the .bills-panel (overflow: clip)
+  // or the bills table's horizontal scroller. It sits above the sticky
+  // person tabs (z-30) at z-50.
+  const menu = (
+    <AnimatePresence>
+      {isOpen && menuPos && (
+        <m.div
+          ref={menuRef}
+          initial={{ opacity: 0, scale: 0.95, y: -6 }}
+          animate={{ opacity: 1, scale: 1, y: 0 }}
+          exit={{
+            opacity: 0,
+            scale: 0.96,
+            y: -4,
+            transition: { duration: durations.fast },
+          }}
+          transition={springs.snappy}
+          style={{ borderRadius: 12, position: 'fixed', top: menuPos.top, left: menuPos.left, zIndex: 50 }}
+          className="w-56 bg-surface border border-border shadow-2xl py-1.5 backdrop-blur-xl text-xs space-y-0.5 transition-colors overflow-hidden"
+        >
+          <m.button
+            whileTap={{ scale: 0.98 }}
+            onClick={handleCopyShort}
+            className="w-full text-left px-3 py-2 flex items-center gap-2.5 text-text hover:bg-surface-raised transition-colors cursor-pointer"
+          >
+            <AlignLeft className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
+            <div>
+              <span className="font-semibold block">Copy Short</span>
+              <span className="text-[10px] text-text-muted block">Total, paid & remaining</span>
+            </div>
+          </m.button>
+
+          <m.button
+            whileTap={{ scale: 0.98 }}
+            onClick={handleCopyDetailed}
+            disabled={loadingStatement}
+            className="w-full text-left px-3 py-2 flex items-center gap-2.5 text-text hover:bg-surface-raised transition-colors disabled:opacity-50 cursor-pointer"
+          >
+            <FileText className="w-4 h-4 text-sky-600 dark:text-sky-400 shrink-0" />
+            <div>
+              <span className="font-semibold block">
+                {loadingStatement ? 'Loading...' : 'Copy Detailed (WhatsApp)'}
+              </span>
+              <span className="text-[10px] text-text-muted block">Itemized expenses & dates</span>
+            </div>
+          </m.button>
+
+          {isHost && !person.isHost && (
+            <>
+              <m.button
+                whileTap={{ scale: 0.98 }}
+                onClick={handleShareLink}
+                disabled={generatingLink}
+                className="w-full text-left px-3 py-2 flex items-center gap-2.5 text-text hover:bg-surface-raised transition-colors disabled:opacity-50 cursor-pointer"
+              >
+                <Link2 className="w-4 h-4 text-purple-600 dark:text-purple-400 shrink-0" />
+                <div>
+                  <span className="font-semibold block">
+                    {generatingLink
+                      ? 'Generating...'
+                      : person.shareEnabled
+                      ? 'Regenerate View Link'
+                      : 'Generate View Link'}
+                  </span>
+                  <span className="text-[10px] text-text-muted block">
+                    {person.shareEnabled ? 'Replaces old link' : 'Private read-only link'}
+                  </span>
+                </div>
+              </m.button>
+
+              {person.linkedUserId ? (
+                <div className="px-3 py-2 flex items-center gap-2.5 text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 rounded-lg mx-1">
+                  <UserCheck className="w-4 h-4 shrink-0" />
+                  <div>
+                    <span className="font-bold block">Account Linked</span>
+                    <span className="text-[10px] text-emerald-600/80 dark:text-emerald-400/80 block">
+                      Claimed by SplitOrbit user
+                    </span>
+                  </div>
+                </div>
+              ) : (
+                <m.button
+                  whileTap={{ scale: 0.98 }}
+                  onClick={handleInviteLink}
+                  disabled={generatingInvite}
+                  className="w-full text-left px-3 py-2 flex items-center gap-2.5 text-text hover:bg-surface-raised transition-colors disabled:opacity-50 cursor-pointer"
+                >
+                  <UserPlus className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0" />
+                  <div>
+                    <span className="font-semibold block">
+                      {generatingInvite ? 'Generating...' : 'Invite to Claim Account'}
+                    </span>
+                    <span className="text-[10px] text-text-muted block">
+                      Single-use invite link (7 days)
+                    </span>
+                  </div>
+                </m.button>
+              )}
+            </>
+          )}
+
+          <div className="h-px bg-border my-1" />
+
+          <m.button
+            whileTap={{ scale: 0.98 }}
+            onClick={handleShareWhatsApp}
+            className="w-full text-left px-3 py-2 flex items-center gap-2.5 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/10 transition-colors font-semibold cursor-pointer"
+          >
+            <Share2 className="w-4 h-4 shrink-0" />
+            <span>Share on WhatsApp</span>
+          </m.button>
+
+          {isHost && !person.isHost && (
+            <>
+              <div className="h-px bg-border my-1" />
+              <m.button
+                whileTap={{ scale: 0.98 }}
+                onClick={handleDeletePerson}
+                disabled={deletingPerson}
+                className="w-full text-left px-3 py-2 flex items-center gap-2.5 text-rose-600 dark:text-rose-400 hover:bg-rose-500/10 transition-colors font-semibold cursor-pointer disabled:opacity-50"
+              >
+                <Trash2 className="w-4 h-4 shrink-0" />
+                <span>{deletingPerson ? 'Removing...' : 'Remove Member'}</span>
+              </m.button>
+            </>
+          )}
+        </m.div>
+      )}
+    </AnimatePresence>
+  );
+
   return (
-    <div className="relative inline-block text-left" ref={dropdownRef}>
+    <div className="relative inline-block text-left">
       {/* Trigger Button */}
       <m.button
         type="button"
+        ref={triggerRef}
         whileTap={{ scale: 0.95 }}
         transition={springs.snappy}
-        onClick={() => setIsOpen((prev) => !prev)}
+        onClick={handleToggle}
         className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-surface hover:bg-surface-raised text-text-muted hover:text-text border border-border transition-colors shadow-xs cursor-pointer"
         title="Share & Copy Statement"
       >
@@ -278,131 +473,9 @@ ${balanceStr}${upiStr}`;
         </m.span>
       </m.button>
 
-      {/* Floating Menu */}
-      <AnimatePresence>
-        {isOpen && (
-          <m.div
-            initial={{ opacity: 0, scale: 0.95, y: -6 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{
-              opacity: 0,
-              scale: 0.96,
-              y: -4,
-              transition: { duration: durations.fast },
-            }}
-            transition={springs.snappy}
-            style={{ borderRadius: 12 }}
-            className="absolute right-0 mt-1.5 w-56 bg-surface border border-border shadow-2xl py-1.5 z-30 backdrop-blur-xl text-xs space-y-0.5 transition-colors overflow-hidden"
-          >
-            <m.button
-              whileTap={{ scale: 0.98 }}
-              onClick={handleCopyShort}
-              className="w-full text-left px-3 py-2 flex items-center gap-2.5 text-text hover:bg-surface-raised transition-colors cursor-pointer"
-            >
-              <AlignLeft className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
-              <div>
-                <span className="font-semibold block">Copy Short</span>
-                <span className="text-[10px] text-text-muted block">Total, paid & remaining</span>
-              </div>
-            </m.button>
-
-            <m.button
-              whileTap={{ scale: 0.98 }}
-              onClick={handleCopyDetailed}
-              disabled={loadingStatement}
-              className="w-full text-left px-3 py-2 flex items-center gap-2.5 text-text hover:bg-surface-raised transition-colors disabled:opacity-50 cursor-pointer"
-            >
-              <FileText className="w-4 h-4 text-sky-600 dark:text-sky-400 shrink-0" />
-              <div>
-                <span className="font-semibold block">
-                  {loadingStatement ? 'Loading...' : 'Copy Detailed (WhatsApp)'}
-                </span>
-                <span className="text-[10px] text-text-muted block">Itemized expenses & dates</span>
-              </div>
-            </m.button>
-
-            {isHost && !person.isHost && (
-              <>
-                <m.button
-                  whileTap={{ scale: 0.98 }}
-                  onClick={handleShareLink}
-                  disabled={generatingLink}
-                  className="w-full text-left px-3 py-2 flex items-center gap-2.5 text-text hover:bg-surface-raised transition-colors disabled:opacity-50 cursor-pointer"
-                >
-                  <Link2 className="w-4 h-4 text-purple-600 dark:text-purple-400 shrink-0" />
-                  <div>
-                    <span className="font-semibold block">
-                      {generatingLink
-                        ? 'Generating...'
-                        : person.shareEnabled
-                        ? 'Regenerate View Link'
-                        : 'Generate View Link'}
-                    </span>
-                    <span className="text-[10px] text-text-muted block">
-                      {person.shareEnabled ? 'Replaces old link' : 'Private read-only link'}
-                    </span>
-                  </div>
-                </m.button>
-
-                {person.linkedUserId ? (
-                  <div className="px-3 py-2 flex items-center gap-2.5 text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 rounded-lg mx-1">
-                    <UserCheck className="w-4 h-4 shrink-0" />
-                    <div>
-                      <span className="font-bold block">Account Linked</span>
-                      <span className="text-[10px] text-emerald-600/80 dark:text-emerald-400/80 block">
-                        Claimed by SplitOrbit user
-                      </span>
-                    </div>
-                  </div>
-                ) : (
-                  <m.button
-                    whileTap={{ scale: 0.98 }}
-                    onClick={handleInviteLink}
-                    disabled={generatingInvite}
-                    className="w-full text-left px-3 py-2 flex items-center gap-2.5 text-text hover:bg-surface-raised transition-colors disabled:opacity-50 cursor-pointer"
-                  >
-                    <UserPlus className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0" />
-                    <div>
-                      <span className="font-semibold block">
-                        {generatingInvite ? 'Generating...' : 'Invite to Claim Account'}
-                      </span>
-                      <span className="text-[10px] text-text-muted block">
-                        Single-use invite link (7 days)
-                      </span>
-                    </div>
-                  </m.button>
-                )}
-              </>
-            )}
-
-            <div className="h-px bg-border my-1" />
-
-            <m.button
-              whileTap={{ scale: 0.98 }}
-              onClick={handleShareWhatsApp}
-              className="w-full text-left px-3 py-2 flex items-center gap-2.5 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/10 transition-colors font-semibold cursor-pointer"
-            >
-              <Share2 className="w-4 h-4 shrink-0" />
-              <span>Share on WhatsApp</span>
-            </m.button>
-
-            {isHost && !person.isHost && (
-              <>
-                <div className="h-px bg-border my-1" />
-                <m.button
-                  whileTap={{ scale: 0.98 }}
-                  onClick={handleDeletePerson}
-                  disabled={deletingPerson}
-                  className="w-full text-left px-3 py-2 flex items-center gap-2.5 text-rose-600 dark:text-rose-400 hover:bg-rose-500/10 transition-colors font-semibold cursor-pointer disabled:opacity-50"
-                >
-                  <Trash2 className="w-4 h-4 shrink-0" />
-                  <span>{deletingPerson ? 'Removing...' : 'Remove Member'}</span>
-                </m.button>
-              </>
-            )}
-          </m.div>
-        )}
-      </AnimatePresence>
+      {/* Floating Menu (portaled to document.body so no ancestor's
+          overflow can clip it) */}
+      {typeof document !== 'undefined' ? createPortal(menu, document.body) : null}
     </div>
   );
 }
