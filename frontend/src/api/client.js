@@ -45,11 +45,10 @@ export function clearStoredToken() {
 }
 
 export function isDemoModeActive() {
+  // Flag only: a leftover demo token must not keep demo mode alive after
+  // the user exits (exiting clears the flag, and the token is cleared too).
   if (typeof window !== 'undefined') {
-    return (
-      localStorage.getItem('splitorbit_demo_mode') === 'true' ||
-      localStorage.getItem('splitorbit_token') === 'demo-token-active'
-    );
+    return localStorage.getItem('splitorbit_demo_mode') === 'true';
   }
   return false;
 }
@@ -58,7 +57,12 @@ export function enableDemoMode(user) {
   if (typeof window !== 'undefined') {
     try {
       localStorage.setItem('splitorbit_demo_mode', 'true');
-      setStoredToken('demo-token-active');
+      // Never overwrite a stored real JWT with the demo token: a failed
+      // request must not silently replace an authenticated session.
+      const currentToken = localStorage.getItem('splitorbit_token');
+      if (!currentToken || currentToken === 'demo-token-active') {
+        setStoredToken('demo-token-active');
+      }
       if (user) {
         localStorage.setItem('splitorbit_demo_user', JSON.stringify(user));
       }
@@ -71,6 +75,12 @@ export function disableDemoMode() {
     try {
       localStorage.removeItem('splitorbit_demo_mode');
       localStorage.removeItem('splitorbit_demo_user');
+      // Also clear the demo token: leaving it behind makes the next visit
+      // look like a demo session and strands the user on the demo host
+      // after exiting. Only the demo token is cleared — never a real JWT.
+      if (localStorage.getItem('splitorbit_token') === 'demo-token-active') {
+        clearStoredToken();
+      }
     } catch {}
   }
 }
@@ -1671,32 +1681,32 @@ function handleOfflineFallback(config) {
 api.interceptors.response.use(
   (response) => {
     handleRequestFinished(true);
-    // If backend caught a database connection error (PostgreSQL not running), fallback seamlessly!
-    if (response.data && response.data.success === false && response.data.error?.code === 'ECONNREFUSED') {
-      console.warn(`[SplitOrbit API] Database connection refused at ${response.config?.url}. Activating seamless demo fallback.`);
-      enableDemoMode();
-      return handleOfflineFallback(response.config);
-    }
+    // A response arrived, so the server is reachable: even a
+    // success:false / ECONNREFUSED body is a real server error to surface,
+    // never a reason to silently switch an authenticated session into demo.
     return response.data;
   },
   async (error) => {
     const config = error.config;
     const status = error.response?.status;
-    const isDbOrNetworkDown =
+    // Genuine unreachability only: the request never got an HTTP response.
+    // Any HTTP response — including 500/502/503/504 — is a real server
+    // error and must surface as an error, never silently flip an
+    // authenticated session into demo mode (which blanked the bill list).
+    const isUnreachable =
       !error.response ||
       error.code === 'ERR_NETWORK' ||
       error.code === 'ECONNREFUSED' ||
-      error.message?.includes('ECONNREFUSED') ||
-      error.response?.data?.error?.code === 'ECONNREFUSED' ||
-      error.response?.status === 500 ||
-      error.response?.status === 502 ||
-      error.response?.status === 503 ||
-      error.response?.status === 504 ||
-      (typeof error.response?.data === 'string' && error.response.data.includes('ECONNREFUSED'));
+      error.message?.includes('ECONNREFUSED');
 
-    // If backend or database is offline, activate seamless demo fallback!
-    if (isDbOrNetworkDown && config) {
-      console.warn(`[SplitOrbit API] Server or Database offline at ${config.url}. Activating seamless offline demo fallback.`);
+    // Offline fallback only when the server is truly unreachable AND there
+    // is no authenticated real session to protect. A failed request for a
+    // signed-in user surfaces as an error instead, leaving the list and
+    // the session untouched.
+    const storedToken = getStoredToken();
+    const hasRealSession = Boolean(storedToken && storedToken !== 'demo-token-active');
+    if (isUnreachable && config && !hasRealSession) {
+      console.warn(`[SplitOrbit API] Server offline at ${config.url}. Activating seamless offline demo fallback.`);
       enableDemoMode();
       handleRequestFinished(true);
       return handleOfflineFallback(config);

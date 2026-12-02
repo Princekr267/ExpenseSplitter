@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useToast } from '../context/ToastContext.jsx';
-import { Split, ArrowRight, Eye, EyeOff, AlertCircle, KeyRound, Users, Shield } from 'lucide-react';
+import { Split, ArrowRight, Eye, EyeOff, AlertCircle, KeyRound } from 'lucide-react';
 import ThemeToggle from '../components/common/ThemeToggle.jsx';
 import Button from '../components/common/Button.jsx';
 import Input from '../components/common/Input.jsx';
@@ -11,7 +11,7 @@ import { m, AnimatePresence } from 'motion/react';
 import { springs } from '../motion/tokens.js';
 
 import { isValidNextUrl } from '../utils/url.js';
-import { enableDemoMode, disableDemoMode } from '../api/client.js';
+import { disableDemoMode } from '../api/client.js';
 
 export default function LoginPage() {
   const [username, setUsername] = useState('');
@@ -200,110 +200,6 @@ export default function LoginPage() {
             </Button>
           </form>
 
-          <div className="pt-4 border-t border-border/80 space-y-3">
-            <div className="relative flex items-center justify-center">
-              <div className="absolute inset-0 flex items-center">
-                <div className="w-full border-t border-border" />
-              </div>
-              <span className="relative px-3 bg-surface text-[10px] font-bold tracking-wider text-text-muted uppercase">
-                Fast Demo Sign-In
-              </span>
-            </div>
-
-            <m.button
-              type="button"
-              whileHover={{ y: -1, scale: 1.01 }}
-              whileTap={{ scale: 0.98 }}
-              transition={springs.snappy}
-              onClick={async () => {
-                setUsername('vikram');
-                setPassword('hostpassword123');
-                try {
-                  setLoading(true);
-                  enableDemoMode({
-                    id: 'demo-user-1',
-                    name: 'Vikram Sharma',
-                    username: 'vikram',
-                    role: 'host',
-                    email: 'vikram@example.com',
-                  });
-                  await login('vikram', 'hostpassword123');
-                  addToast('Signed in as Demo Host (Vikram)', 'success');
-                  navigate(validNext || '/dashboard', { replace: true });
-                } catch (err) {
-                  setErrorMessage(err.message || 'Failed to sign in as host');
-                } finally {
-                  setLoading(false);
-                }
-              }}
-              disabled={loading}
-              className="w-full group relative flex items-center gap-2.5 p-2.5 rounded-xl bg-surface-raised/60 hover:bg-surface-raised border border-border hover:border-emerald-500/40 transition-all text-left cursor-pointer shadow-xs"
-            >
-              <div className="w-8 h-8 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-emerald-500 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
-                <Users className="w-4 h-4" />
-              </div>
-              <div className="min-w-0 flex-1">
-                <div className="flex items-center justify-between gap-1">
-                  <span className="text-xs font-bold text-text group-hover:text-emerald-500 transition-colors">
-                    Demo Host
-                  </span>
-                  <span className="text-[9px] font-mono font-semibold px-1 py-0.2 rounded bg-surface border border-border text-text-muted">
-                    Host
-                  </span>
-                </div>
-                <span className="text-[10px] text-text-muted block truncate mt-0.5">
-                  @vikram • Trip Group
-                </span>
-              </div>
-            </m.button>
-
-            <m.button
-              type="button"
-              whileHover={{ y: -1, scale: 1.01 }}
-              whileTap={{ scale: 0.98 }}
-              transition={springs.snappy}
-              onClick={async () => {
-                setUsername('admin');
-                setPassword('adminpassword123');
-                try {
-                  setLoading(true);
-                  enableDemoMode({
-                    id: 'demo-admin-1',
-                    name: 'Admin',
-                    username: 'admin',
-                    role: 'admin',
-                    email: 'admin@example.com',
-                  });
-                  await login('admin', 'adminpassword123');
-                  addToast('Signed in as Demo Admin', 'success');
-                  navigate(validNext || '/admin', { replace: true });
-                } catch (err) {
-                  setErrorMessage(err.message || 'Failed to sign in as admin');
-                } finally {
-                  setLoading(false);
-                }
-              }}
-              disabled={loading}
-              className="w-full group relative flex items-center gap-2.5 p-2.5 rounded-xl bg-surface-raised/60 hover:bg-surface-raised border border-border hover:border-amber-500/40 transition-all text-left cursor-pointer shadow-xs"
-            >
-              <div className="w-8 h-8 rounded-lg bg-amber-500/10 border border-amber-500/20 text-amber-500 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
-                <Shield className="w-4 h-4" />
-              </div>
-              <div className="min-w-0 flex-1">
-                <div className="flex items-center justify-between gap-1">
-                  <span className="text-xs font-bold text-text group-hover:text-amber-500 transition-colors">
-                    Demo Admin
-                  </span>
-                  <span className="text-[9px] font-mono font-semibold px-1 py-0.2 rounded bg-surface border border-border text-text-muted">
-                    Admin
-                  </span>
-                </div>
-                <span className="text-[10px] text-text-muted block truncate mt-0.5">
-                  @admin • Control Center
-                </span>
-              </div>
-            </m.button>
-          </div>
         </Card>
       </div>
     </div>

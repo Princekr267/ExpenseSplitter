@@ -637,7 +637,7 @@ ${window.location.origin}/dashboard`);
   // Filtered members list
   const filteredPeople = useMemo(() => {
     return people.filter((p) => {
-      const matchesTab = selectedPersonTab === 'all' || p.id === selectedPersonTab;
+      const matchesTab = selectedPersonTab === 'all' || String(p.id) === selectedPersonTab;
       const query = searchQuery.trim().toLowerCase();
       const matchesSearch = !query || p.name?.toLowerCase().includes(query) || p.phone?.includes(query);
       return matchesTab && matchesSearch;
@@ -787,7 +787,7 @@ ${window.location.origin}/dashboard`);
     return allIndividualRows.filter((row) => {
       // 1. Filter by person tab
       const matchesPerson =
-        selectedPersonTab === 'all' || row.personId === selectedPersonTab;
+        selectedPersonTab === 'all' || String(row.personId) === selectedPersonTab;
 
       // 2. Filter by category
       const matchesCategory =
@@ -1118,7 +1118,7 @@ ${window.location.origin}/dashboard`);
                 </button>
                 {people.map((person) => {
                   const pStatus = getPersonStatus(person);
-                  const pBillCount = allIndividualRows.filter((r) => r.personId === person.id).length;
+                  const pBillCount = allIndividualRows.filter((r) => String(r.personId) === String(person.id)).length;
                   const initials = person.name.slice(0, 2).toUpperCase();
 
                   return (
@@ -1147,7 +1147,7 @@ ${window.location.origin}/dashboard`);
 
               {/* Single Person Financial Summary Bar (When person tab selected) */}
               {selectedPersonTab !== 'all' && (() => {
-                const sel = people.find((p) => p.id === selectedPersonTab);
+                const sel = people.find((p) => String(p.id) === selectedPersonTab);
                 if (!sel) return null;
                 const selStatus = getPersonStatus(sel);
                 const selRemaining = Math.max(0, sel.remainingToPay || 0);
@@ -1259,7 +1259,7 @@ ${window.location.origin}/dashboard`);
                       />
                     </div>
                   ) : (
-                    <table className="w-full border-collapse min-w-[760px]">
+                    <table className="w-full border-collapse min-w-[620px]">
                       <thead>
                         <tr className="border-b border-border bg-surface-raised/60">
                           <th className="h-10 px-4 text-left text-[10px] font-bold text-text-muted uppercase tracking-wider pl-6">
@@ -1283,7 +1283,7 @@ ${window.location.origin}/dashboard`);
                           <th className="h-10 px-4 text-left text-[10px] font-bold text-text-muted uppercase tracking-wider">
                             Status
                           </th>
-                          <th className="h-10 px-4 text-right text-[10px] font-bold text-text-muted uppercase tracking-wider pr-6 hidden md:table-cell">
+                          <th className="h-10 px-4 text-right text-[10px] font-bold text-text-muted uppercase tracking-wider pr-6 hidden lg:table-cell">
                             Visibility
                           </th>
                         </tr>
@@ -1394,7 +1394,7 @@ ${window.location.origin}/dashboard`);
                               </td>
 
                               {/* Visibility */}
-                              <td className="py-3 px-4 pr-6 text-right hidden md:table-cell">
+                              <td className="py-3 px-4 pr-6 text-right hidden lg:table-cell">
                                 {groupBillsVisible && row.person?.canViewAllBills !== false ? (
                                   <span className="inline-flex items-center gap-1 text-[11px] font-medium text-emerald-600 dark:text-emerald-400">
                                     <Eye className="w-3.5 h-3.5" />
