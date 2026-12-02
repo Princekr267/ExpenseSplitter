@@ -1312,6 +1312,16 @@ function handleOfflineFallback(config) {
     return { success: true, data: p || {} };
   }
 
+  // 15b. Undo Payment (host removes an accepted payment record)
+  const undoMatch = cleanUrl.match(/\/payments\/([^/]+)$/);
+  if (undoMatch && method === 'delete') {
+    const payId = undoMatch[1];
+    state.payments = state.payments.filter((pay) => String(pay.id) !== String(payId));
+    // Per-person figures are derived from payments on read.
+    saveDemoState(state);
+    return { success: true, data: {} };
+  }
+
   // 16. Payments List
   if (cleanUrl.includes('/payments') && method === 'get' && !cleanUrl.startsWith('/admin/') && !cleanUrl.startsWith('/friend/')) {
     const payListMatch = cleanUrl.match(/\/groups\/([^/]+)\/payments/);

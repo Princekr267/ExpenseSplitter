@@ -427,3 +427,73 @@ export async function rejectPayment(req, res, next) {
     next(error);
   }
 }
+
+/**
+ * Host undoes (removes) an accepted payment. Bill status is derived from
+ * accepted payment records, so removing the record puts the linked bill
+ * back to Pending (or Half Paid if another part-payment remains). The
+ * record is soft-deleted so the audit trail keeps the full history.
+ * Only the group host can do this — "admin" here means the group host,
+ * not the site-wide admin role.
+ */
+export async function undoPayment(req, res, next) {
+  try {
+    const { groupId, paymentId } = req.params;
+
+    await ensureGroupNotSettled(groupId);
+
+    const [existing] = await db
+      .select()
+      .from(payments)
+      .where(
+        and(
+          eq(payments.id, paymentId),
+          eq(payments.groupId, groupId),
+          eq(payments.isDeleted, false)
+        )
+      );
+
+    if (!existing) {
+      return res.status(404).json({
+        success: false,
+        error: { code: 'PAYMENT_NOT_FOUND', message: 'Payment record not found.' },
+      });
+    }
+
+    if (existing.status !== 'accepted') {
+      return res.status(400).json({
+        success: false,
+        error: {
+          code: 'PAYMENT_NOT_ACCEPTED',
+          message:
+            'Only an accepted payment can be undone. A payment that is still pending goes through Reject instead.',
+        },
+      });
+    }
+
+    const [updated] = await db
+      .update(payments)
+      .set({ isDeleted: true })
+      .where(eq(payments.id, paymentId))
+      .returning();
+
+    await recordAuditLog({
+      actor: req.user,
+      action: 'UNDO_PAYMENT',
+      entityType: 'Payment',
+      entityId: paymentId,
+      groupId,
+      before: existing,
+      after: updated,
+      ipAddress: req.ip,
+    });
+
+    res.json({
+      success: true,
+      message: 'Payment undone. The bill is back to pending.',
+      data: updated,
+    });
+  } catch (error) {
+    next(error);
+  }
+}

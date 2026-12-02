@@ -355,4 +355,94 @@ describe('paymentFlow: Friend Submission, Host Inbox (Accept/Reject), & Resubmis
     const devBal = balances.people.find((p) => p.id === friendPerson.id);
     expect(devBal.remainingToPay).toBe(5000);
   });
+
+  it('lets the host undo an accepted payment; non-host gets 403, pending gets 400, re-undo gets 404', async () => {
+    const [host] = await db
+      .insert(users)
+      .values({ name: 'Host Undo', username: 'host_undo', email: 'host_undo@test.com', passwordHash: 'hash' })
+      .returning();
+
+    const { group, hostPerson } = await createGroupWithHost({ name: 'Undo Group', user: host });
+
+    const [friendUser] = await db
+      .insert(users)
+      .values({ name: 'Friend Undo', username: 'friend_undo', email: 'friend_undo@test.com', passwordHash: 'hash' })
+      .returning();
+
+    const [friendPerson] = await db
+      .insert(people)
+      .values({
+        groupId: group.id,
+        name: 'Uma',
+        linkedUserId: friendUser.id,
+        isHost: false,
+      })
+      .returning();
+
+    const hostToken = jwt.sign({ userId: host.id }, env.JWT_SECRET);
+    const friendToken = jwt.sign({ userId: friendUser.id }, env.JWT_SECRET);
+
+    // 1. Host records an accepted payment: Uma pays Rs. 50 to the host.
+    const recordRes = await request(app)
+      .post(`/api/groups/${group.id}/payments`)
+      .set('Cookie', [`splittrack_token=${hostToken}`])
+      .send({
+        fromPersonId: friendPerson.id,
+        toPersonId: hostPerson.id,
+        amount: 5000,
+        mode: 'online',
+      });
+    expect(recordRes.status).toBe(201);
+    expect(recordRes.body.data.status).toBe('accepted');
+    const acceptedId = recordRes.body.data.id;
+
+    // 2. A non-host member cannot undo it.
+    const forbiddenRes = await request(app)
+      .delete(`/api/groups/${group.id}/payments/${acceptedId}`)
+      .set('Cookie', [`splittrack_token=${friendToken}`]);
+    expect(forbiddenRes.status).toBe(403);
+
+    // 3. Friend submits a second payment, which stays pending.
+    const pendingRes = await request(app)
+      .post(`/api/groups/${group.id}/payments`)
+      .set('Cookie', [`splittrack_token=${friendToken}`])
+      .send({
+        fromPersonId: friendPerson.id,
+        toPersonId: hostPerson.id,
+        amount: 3000,
+        mode: 'cash',
+      });
+    expect(pendingRes.status).toBe(201);
+    expect(pendingRes.body.data.status).toBe('pending');
+    const pendingId = pendingRes.body.data.id;
+
+    // 4. Undoing a pending payment is rejected: pending goes through Reject.
+    const pendingUndoRes = await request(app)
+      .delete(`/api/groups/${group.id}/payments/${pendingId}`)
+      .set('Cookie', [`splittrack_token=${hostToken}`]);
+    expect(pendingUndoRes.status).toBe(400);
+    expect(pendingUndoRes.body.error.code).toBe('PAYMENT_NOT_ACCEPTED');
+
+    // 5. Host undoes the accepted payment.
+    const undoRes = await request(app)
+      .delete(`/api/groups/${group.id}/payments/${acceptedId}`)
+      .set('Cookie', [`splittrack_token=${hostToken}`]);
+    expect(undoRes.status).toBe(200);
+    expect(undoRes.body.success).toBe(true);
+
+    // 6. A later list omits the undone payment but still shows the pending one.
+    const listRes = await request(app)
+      .get(`/api/groups/${group.id}/payments`)
+      .set('Cookie', [`splittrack_token=${hostToken}`]);
+    expect(listRes.status).toBe(200);
+    expect(listRes.body.data.map((p) => p.id)).not.toContain(acceptedId);
+    expect(listRes.body.data.map((p) => p.id)).toContain(pendingId);
+
+    // 7. Undoing the same payment again finds nothing to undo.
+    const reUndoRes = await request(app)
+      .delete(`/api/groups/${group.id}/payments/${acceptedId}`)
+      .set('Cookie', [`splittrack_token=${hostToken}`]);
+    expect(reUndoRes.status).toBe(404);
+    expect(reUndoRes.body.error.code).toBe('PAYMENT_NOT_FOUND');
+  });
 });

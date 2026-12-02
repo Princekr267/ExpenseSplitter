@@ -163,6 +163,12 @@ export default function GroupDetailPage() {
   const [rejecting, setRejecting] = useState(false);
   const [acceptingId, setAcceptingId] = useState(null);
 
+  // Undo payment states (host-only: remove an accepted payment record so
+  // the bill goes back to Pending / Half Paid)
+  const [undoDialogOpen, setUndoDialogOpen] = useState(false);
+  const [undoTargetPayment, setUndoTargetPayment] = useState(null);
+  const [undoingId, setUndoingId] = useState(null);
+
   // Settle confirmation dialog states
   const [settleDialogOpen, setSettleDialogOpen] = useState(false);
   const [settling, setSettling] = useState(false);
@@ -264,6 +270,29 @@ export default function GroupDetailPage() {
       addToast(err.message || 'Failed to accept payment', 'error');
     } finally {
       setAcceptingId(null);
+    }
+  };
+
+  const handleOpenUndoDialog = (payment) => {
+    setUndoTargetPayment(payment);
+    setUndoDialogOpen(true);
+  };
+
+  const handleConfirmUndoPayment = async () => {
+    if (!undoTargetPayment) return;
+    try {
+      setUndoingId(undoTargetPayment.id);
+      const res = await api.delete(`/groups/${groupId}/payments/${undoTargetPayment.id}`);
+      if (res.success) {
+        addToast('Payment undone. The bill is back to pending.', 'success');
+        setUndoDialogOpen(false);
+        setUndoTargetPayment(null);
+        fetchData();
+      }
+    } catch (err) {
+      addToast(err.message || 'Failed to undo payment', 'error');
+    } finally {
+      setUndoingId(null);
     }
   };
 
@@ -1707,6 +1736,19 @@ ${window.location.origin}/dashboard`);
                             </Button>
                           </div>
                         )}
+
+                        {/* Host Undo button: remove an accepted payment so
+                            the bill goes back to Pending (or Half Paid) */}
+                        {isHost && pay.status === 'accepted' && (
+                          <Button
+                            size="xs"
+                            variant="secondary"
+                            onClick={() => handleOpenUndoDialog(pay)}
+                            loading={undoingId === pay.id}
+                          >
+                            Undo
+                          </Button>
+                        )}
                       </div>
                     </Card>
                   </m.div>
@@ -2352,6 +2394,22 @@ ${window.location.origin}/dashboard`);
         confirmText="Confirm & Delete"
         confirmVariant="danger"
         loading={deletingGroup}
+      />
+
+      {/* Undo Payment Confirmation Dialog (host-only) */}
+      <ConfirmDialog
+        isOpen={undoDialogOpen}
+        onClose={() => setUndoDialogOpen(false)}
+        onConfirm={handleConfirmUndoPayment}
+        title="Undo this payment?"
+        description={
+          undoTargetPayment
+            ? `This removes the ${formatINR(undoTargetPayment.amount)} payment from ${undoTargetPayment.fromPerson?.name} to ${undoTargetPayment.toPerson?.name}. The bill goes back to Pending (or Half Paid if another part-payment remains). You can record the payment again afterwards if needed.`
+            : ''
+        }
+        confirmText="Undo Payment"
+        variant="danger"
+        loading={undoingId === undoTargetPayment?.id}
       />
     </div>
   );

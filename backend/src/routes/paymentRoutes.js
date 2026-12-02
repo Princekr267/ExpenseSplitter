@@ -5,6 +5,7 @@ import {
   getPendingPayments,
   acceptPayment,
   rejectPayment,
+  undoPayment,
 } from '../controllers/paymentController.js';
 import { authenticate } from '../middleware/authMiddleware.js';
 import { requireGroupHost, requireGroupAccess } from '../middleware/roleMiddleware.js';
@@ -27,5 +28,9 @@ router.get('/', validate(groupIdParamSchema), requireGroupAccess, getPayments);
 router.get('/pending', requireGroupHost, validate(groupIdParamSchema), getPendingPayments);
 router.post('/:paymentId/accept', requireGroupHost, validate(paymentParamsSchema), acceptPayment);
 router.post('/:paymentId/reject', requireGroupHost, validate(paymentParamsSchema), rejectPayment);
+
+// Host undoes an accepted payment (soft-delete); the bill goes back to
+// Pending (or Half Paid if another part-payment remains).
+router.delete('/:paymentId', requireGroupHost, validate(paymentParamsSchema), undoPayment);
 
 export default router;
