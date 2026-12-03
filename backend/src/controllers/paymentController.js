@@ -1,4 +1,4 @@
-import { eq, and, desc } from 'drizzle-orm';
+import { eq, and, desc, ne } from 'drizzle-orm';
 import { db } from '../config/db.js';
 import { payments, people, groups, expenses, expenseSplits } from '../models/index.js';
 import { ensureGroupNotSettled } from '../services/groupService.js';
@@ -316,32 +316,91 @@ export async function acceptPayment(req, res, next) {
       });
     }
 
-    const [updated] = await db
-      .update(payments)
-      .set({
-        status: 'accepted',
-        decidedBy: req.user.id,
-        decidedAt: new Date(),
-        rejectReason: '',
-      })
-      .where(eq(payments.id, paymentId))
-      .returning();
+    // Accept + auto-resolve siblings in ONE transaction so an accept can
+    // never half-apply: the accepted payment, the superseded siblings and
+    // both audit entries commit together or not at all.
+    const decidedAt = new Date();
+    const SUPERSEDE_REASON = 'Another request for this bill was accepted.';
 
-    await recordAuditLog({
-      actor: req.user,
-      action: 'ACCEPT_PAYMENT',
-      entityType: 'Payment',
-      entityId: paymentId,
-      groupId,
-      before: existing,
-      after: updated,
-      ipAddress: req.ip,
+    const { updated, superseded } = await db.transaction(async (tx) => {
+      const [accepted] = await tx
+        .update(payments)
+        .set({
+          status: 'accepted',
+          decidedBy: req.user.id,
+          decidedAt,
+          rejectReason: '',
+        })
+        .where(eq(payments.id, paymentId))
+        .returning();
+
+      // A member may send several requests for the same bill. Accepting one
+      // settles that bill, so the SAME sender's other pending requests for
+      // the SAME bill are closed automatically — the bill is settled once
+      // and the member is never charged twice. Requests for other bills,
+      // requests from other members, and unlinked payments are untouched.
+      let supersededRows = [];
+      if (existing.expenseId) {
+        supersededRows = await tx
+          .update(payments)
+          .set({
+            status: 'rejected',
+            rejectReason: SUPERSEDE_REASON,
+            decidedBy: req.user.id,
+            decidedAt,
+          })
+          .where(
+            and(
+              eq(payments.groupId, groupId),
+              eq(payments.fromPersonId, existing.fromPersonId),
+              eq(payments.expenseId, existing.expenseId),
+              eq(payments.status, 'pending'),
+              ne(payments.id, paymentId),
+              eq(payments.isDeleted, false)
+            )
+          )
+          .returning();
+      }
+
+      await recordAuditLog(
+        {
+          actor: req.user,
+          action: 'ACCEPT_PAYMENT',
+          entityType: 'Payment',
+          entityId: paymentId,
+          groupId,
+          before: existing,
+          after: accepted,
+          ipAddress: req.ip,
+        },
+        tx
+      );
+
+      if (supersededRows.length > 0) {
+        await recordAuditLog(
+          {
+            actor: req.user,
+            action: 'AUTO_REJECT_SUPERSEDED_REQUESTS',
+            entityType: 'Payment',
+            entityId: paymentId,
+            groupId,
+            reason: SUPERSEDE_REASON,
+            before: { supersededPaymentIds: supersededRows.map((p) => p.id) },
+            after: { supersededCount: supersededRows.length },
+            ipAddress: req.ip,
+          },
+          tx
+        );
+      }
+
+      return { updated: accepted, superseded: supersededRows };
     });
 
     res.json({
       success: true,
       message: 'Payment accepted and applied to balances! 🤝',
       data: updated,
+      supersededCount: superseded.length,
     });
   } catch (error) {
     next(error);

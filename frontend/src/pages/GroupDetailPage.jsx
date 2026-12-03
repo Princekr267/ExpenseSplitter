@@ -271,7 +271,13 @@ export default function GroupDetailPage() {
       setAcceptingId(paymentId);
       const res = await api.post(`/groups/${groupId}/payments/${paymentId}/accept`);
       if (res.success) {
-        addToast('Payment accepted and credited to ledger! 🤝', 'success');
+        const superseded = res.supersededCount || 0;
+        addToast(
+          superseded > 0
+            ? `Payment accepted! ${superseded} older request${superseded === 1 ? '' : 's'} for this bill ${superseded === 1 ? 'was' : 'were'} closed. 🤝`
+            : 'Payment accepted and credited to ledger! 🤝',
+          'success'
+        );
         fetchData();
       }
     } catch (err) {
@@ -1289,6 +1295,12 @@ ${window.location.origin}/dashboard`);
                       >
                         WhatsApp
                       </Button>
+                      <PersonCopyDropdown
+                        group={group}
+                        person={sel}
+                        isHost={isHost}
+                        onDeleted={fetchData}
+                      />
                       {isHost && (
                       <button
                         type="button"
@@ -1360,9 +1372,6 @@ ${window.location.origin}/dashboard`);
                           </th>
                           <th className="h-10 px-4 text-right text-[10px] font-bold text-text-muted uppercase tracking-wider pr-6 hidden lg:table-cell">
                             Visibility
-                          </th>
-                          <th className="h-10 px-4 text-right text-[10px] font-bold text-text-muted uppercase tracking-wider pr-6">
-                            Share
                           </th>
                         </tr>
                       </thead>
@@ -1487,19 +1496,6 @@ ${window.location.origin}/dashboard`);
                                     Private
                                   </span>
                                 )}
-                              </td>
-
-                              {/* Share — pass the full person record, NOT row.person:
-                                  row.person is the minimal nested object ({id, name,
-                                  isHost}) the expenses API attaches to splits, with no
-                                  totals, so the dropdown would show ₹0.00 everywhere. */}
-                              <td className="py-3 px-4 pr-6 text-right">
-                                <PersonCopyDropdown
-                                  group={group}
-                                  person={people.find((p) => String(p.id) === String(row.personId)) || row.person}
-                                  isHost={isHost}
-                                  onDeleted={fetchData}
-                                />
                               </td>
                             </tr>
                           );
@@ -1758,7 +1754,20 @@ ${window.location.origin}/dashboard`);
               />
             ) : (
               <Stagger className="space-y-3">
-                {payments.map((pay) => (
+                {payments.map((pay) => {
+                  // What is this request/payment for? The bill comes from
+                  // the already-loaded expenses; the full share comes from
+                  // the matching per-person bill row. Either may be missing
+                  // (unlinked payment, deleted bill) — show what we have.
+                  const linkedBill = pay.expenseId
+                    ? expenses.find((e) => e.id === pay.expenseId)
+                    : null;
+                  const linkedRow = pay.expenseId
+                    ? allIndividualRows.find(
+                        (r) => r.expenseId === pay.expenseId && r.personId === pay.fromPersonId
+                      )
+                    : null;
+                  return (
                   <m.div key={pay.id} variants={listItem}>
                     <Card className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:border-primary/30 transition-colors">
                       <div className="space-y-1">
@@ -1770,12 +1779,18 @@ ${window.location.origin}/dashboard`);
                             variant={pay.status === 'accepted' ? 'success' : pay.status === 'pending' ? 'warning' : 'danger'}
                             size="xs"
                           >
-                            {pay.status}
+                            {pay.status === 'pending' ? 'Request' : pay.status}
                           </Badge>
                         </div>
                         <p className="text-xs text-text-muted">
                           {formatDate(pay.date)} {pay.mode ? `• Via ${pay.mode}` : ''}
                         </p>
+                        {linkedBill && (
+                          <p className="text-xs text-text-muted">
+                            Bill: {linkedBill.title}
+                            {linkedRow ? ` • ${formatINR(pay.amount)} of ${formatINR(linkedRow.totalShare)}` : ''}
+                          </p>
+                        )}
                       </div>
 
                       <div className="flex items-center gap-3">
@@ -1819,7 +1834,8 @@ ${window.location.origin}/dashboard`);
                       </div>
                     </Card>
                   </m.div>
-                ))}
+                  );
+                })}
               </Stagger>
             )}
           </div>
@@ -2135,6 +2151,16 @@ ${window.location.origin}/dashboard`);
                   </label>
                 </div>
               </div>
+            )}
+
+            {/* A bill with an undecided request: say so, but never block
+                sending another request for the same bill. */}
+            {quickPayExpenseId && quickPayPerson && payments.some(
+              (p) => p.status === 'pending' && p.expenseId === quickPayExpenseId && p.fromPersonId === quickPayPerson.id
+            ) && (
+              <p className="text-[11px] leading-relaxed text-amber-600 dark:text-amber-400 bg-amber-500/10 border border-amber-500/25 rounded-lg px-3 py-2">
+                You already have a pending request for this bill — the host hasn&apos;t decided yet. You can still send another.
+              </p>
             )}
 
             {/* Amount input */}

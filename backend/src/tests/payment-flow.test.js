@@ -445,4 +445,194 @@ describe('paymentFlow: Friend Submission, Host Inbox (Accept/Reject), & Resubmis
     expect(reUndoRes.status).toBe(404);
     expect(reUndoRes.body.error.code).toBe('PAYMENT_NOT_FOUND');
   });
+
+  // Shared setup for the request-supersede tests: a group with a host and
+  // one linked friend, plus bills split equally between them (the friend
+  // owes half of each bill).
+  async function setupBillGroup({ username, bills }) {
+    const [host] = await db
+      .insert(users)
+      .values({ name: `Host ${username}`, username: `host_${username}`, email: `host_${username}@test.com`, passwordHash: 'hash' })
+      .returning();
+
+    const { group, hostPerson } = await createGroupWithHost({ name: `Group ${username}`, user: host });
+
+    const [friendUser] = await db
+      .insert(users)
+      .values({ name: `Friend ${username}`, username: `friend_${username}`, email: `friend_${username}@test.com`, passwordHash: 'hash' })
+      .returning();
+
+    const [friendPerson] = await db
+      .insert(people)
+      .values({
+        groupId: group.id,
+        name: `Friend ${username}`,
+        linkedUserId: friendUser.id,
+        isHost: false,
+      })
+      .returning();
+
+    const createdBills = [];
+    for (const bill of bills) {
+      const [exp] = await db
+        .insert(expenses)
+        .values({
+          groupId: group.id,
+          title: bill.title,
+          totalAmount: bill.totalAmount,
+          paidByPersonId: hostPerson.id,
+          createdBy: host.id,
+        })
+        .returning();
+      const splits = calculateEqualSplits(bill.totalAmount, [hostPerson.id, friendPerson.id]);
+      await db.insert(expenseSplits).values(
+        splits.map((s) => ({
+          expenseId: exp.id,
+          groupId: group.id,
+          personId: s.personId,
+          amount: s.amount,
+        }))
+      );
+      createdBills.push(exp);
+    }
+
+    return {
+      host,
+      hostPerson,
+      friendUser,
+      friendPerson,
+      group,
+      bills: createdBills,
+      hostToken: jwt.sign({ userId: host.id }, env.JWT_SECRET),
+      friendToken: jwt.sign({ userId: friendUser.id }, env.JWT_SECRET),
+    };
+  }
+
+  it('member can send multiple requests for the same bill; accepting one auto-rejects the rest and settles the bill once', async () => {
+    const { group, hostPerson, friendPerson, bills, hostToken, friendToken } =
+      await setupBillGroup({ username: 'multi_req', bills: [{ title: 'Bus', totalAmount: 20000 }] });
+    const bus = bills[0];
+
+    // Friend owes Rs. 100 for the Bus bill.
+    let balances = await calculateGroupBalances(group.id);
+    expect(balances.people.find((p) => p.id === friendPerson.id).remainingToPay).toBe(10000);
+
+    const submit = (amount) =>
+      request(app)
+        .post(`/api/groups/${group.id}/payments`)
+        .set('Cookie', [`splittrack_token=${friendToken}`])
+        .send({
+          fromPersonId: friendPerson.id,
+          toPersonId: hostPerson.id,
+          expenseId: bus.id,
+          amount,
+          mode: 'online',
+        });
+
+    // Multiple requests for the same bill are allowed: both are created.
+    const firstRes = await submit(10000);
+    expect(firstRes.status).toBe(201);
+    expect(firstRes.body.data.status).toBe('pending');
+
+    const secondRes = await submit(6000);
+    expect(secondRes.status).toBe(201);
+    expect(secondRes.body.data.status).toBe('pending');
+
+    // Host accepts the first request.
+    const acceptRes = await request(app)
+      .post(`/api/groups/${group.id}/payments/${firstRes.body.data.id}/accept`)
+      .set('Cookie', [`splittrack_token=${hostToken}`]);
+    expect(acceptRes.status).toBe(200);
+    expect(acceptRes.body.data.status).toBe('accepted');
+    expect(acceptRes.body.supersededCount).toBe(1);
+
+    // The second request is auto-rejected with the supersede reason.
+    const listRes = await request(app)
+      .get(`/api/groups/${group.id}/payments`)
+      .set('Cookie', [`splittrack_token=${hostToken}`]);
+    const second = listRes.body.data.find((p) => p.id === secondRes.body.data.id);
+    expect(second.status).toBe('rejected');
+    expect(second.rejectReason).toBe('Another request for this bill was accepted.');
+
+    // The bill is settled exactly once: only the accepted Rs. 100 counts.
+    balances = await calculateGroupBalances(group.id);
+    const friendBal = balances.people.find((p) => p.id === friendPerson.id);
+    expect(friendBal.acceptedSentPaymentsTotal).toBe(10000);
+    expect(friendBal.remainingToPay).toBe(0);
+  });
+
+  it('accepting a request for bill A leaves a pending request for bill B untouched', async () => {
+    const { group, hostPerson, friendPerson, bills, hostToken, friendToken } =
+      await setupBillGroup({
+        username: 'two_bills',
+        bills: [
+          { title: 'Groceries', totalAmount: 20000 },
+          { title: 'Internet', totalAmount: 20000 },
+        ],
+      });
+    const [groceries, internet] = bills;
+
+    const submitFor = (expenseId) =>
+      request(app)
+        .post(`/api/groups/${group.id}/payments`)
+        .set('Cookie', [`splittrack_token=${friendToken}`])
+        .send({
+          fromPersonId: friendPerson.id,
+          toPersonId: hostPerson.id,
+          expenseId,
+          amount: 10000,
+          mode: 'online',
+        });
+
+    const resA = await submitFor(groceries.id);
+    expect(resA.status).toBe(201);
+    const resB = await submitFor(internet.id);
+    expect(resB.status).toBe(201);
+
+    const acceptRes = await request(app)
+      .post(`/api/groups/${group.id}/payments/${resA.body.data.id}/accept`)
+      .set('Cookie', [`splittrack_token=${hostToken}`]);
+    expect(acceptRes.status).toBe(200);
+    expect(acceptRes.body.supersededCount).toBe(0);
+
+    const pendingRes = await request(app)
+      .get(`/api/groups/${group.id}/payments/pending`)
+      .set('Cookie', [`splittrack_token=${hostToken}`]);
+    expect(pendingRes.status).toBe(200);
+    expect(pendingRes.body.data.map((p) => p.id)).toEqual([resB.body.data.id]);
+  });
+
+  it('accepting an unlinked payment supersedes nothing', async () => {
+    const { group, hostPerson, friendPerson, hostToken, friendToken } =
+      await setupBillGroup({ username: 'unlinked', bills: [] });
+
+    const submitUnlinked = (amount) =>
+      request(app)
+        .post(`/api/groups/${group.id}/payments`)
+        .set('Cookie', [`splittrack_token=${friendToken}`])
+        .send({
+          fromPersonId: friendPerson.id,
+          toPersonId: hostPerson.id,
+          amount,
+          mode: 'cash',
+        });
+
+    const firstRes = await submitUnlinked(5000);
+    expect(firstRes.status).toBe(201);
+    expect(firstRes.body.data.status).toBe('pending');
+    const secondRes = await submitUnlinked(3000);
+    expect(secondRes.status).toBe(201);
+
+    const acceptRes = await request(app)
+      .post(`/api/groups/${group.id}/payments/${firstRes.body.data.id}/accept`)
+      .set('Cookie', [`splittrack_token=${hostToken}`]);
+    expect(acceptRes.status).toBe(200);
+    expect(acceptRes.body.supersededCount).toBe(0);
+
+    const pendingRes = await request(app)
+      .get(`/api/groups/${group.id}/payments/pending`)
+      .set('Cookie', [`splittrack_token=${hostToken}`]);
+    expect(pendingRes.status).toBe(200);
+    expect(pendingRes.body.data.map((p) => p.id)).toEqual([secondRes.body.data.id]);
+  });
 });
