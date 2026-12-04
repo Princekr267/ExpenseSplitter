@@ -4,6 +4,7 @@ import api from '../../api/client.js';
 import { useToast } from '../../context/ToastContext.jsx';
 import { rupeesToPaise, paiseToRupees, formatINR } from '../../utils/currency.js';
 import { formatDate } from '../../utils/date.js';
+import CalculatorPanel from '../calculator/CalculatorPanel.jsx';
 import {
   Calculator as CalcIcon,
   Coins,
@@ -46,10 +47,16 @@ export default function AddPaymentModal({
   // Expandable Bills Card state
   const [isBillsExpanded, setIsBillsExpanded] = useState(false);
 
+  // Embedded calculator: shown as a section inside this modal (below the
+  // amount field) when the Calc button is tapped. It fills the amount
+  // field directly — the floating calculator never opens on top of a modal.
+  const [showCalculator, setShowCalculator] = useState(false);
+
   const totalExpensesPaise = expenses.reduce((sum, e) => sum + (e.totalAmount || 0), 0);
 
   useEffect(() => {
     if (isOpen && people.length > 0) {
+      setShowCalculator(false);
       if (!isHost && currentPerson) {
         // Friend is locked as sender
         setFromPersonId(currentPerson.id);
@@ -519,10 +526,12 @@ export default function AddPaymentModal({
               </label>
               <button
                 type="button"
-                data-calculator-trigger="true"
-                onClick={() => window.dispatchEvent(new CustomEvent('splitorbit:open-calculator'))}
-                className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-600 dark:text-emerald-400 hover:underline cursor-pointer"
-                title="Open Calculator to compute repayment"
+                aria-expanded={showCalculator}
+                onClick={() => setShowCalculator((prev) => !prev)}
+                className={`inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-600 dark:text-emerald-400 hover:underline cursor-pointer rounded px-1 ${
+                  showCalculator ? 'bg-emerald-500/10' : ''
+                }`}
+                title="Show calculator to compute repayment"
               >
                 <CalcIcon className="w-3 h-3" />
                 Calc
@@ -571,6 +580,25 @@ export default function AddPaymentModal({
             </div>
           </div>
         </div>
+
+        {/* Embedded Calculator — fills the Amount above. Lives inside
+            this modal so nothing floats above it. */}
+        <AnimatePresence>
+          {showCalculator && (
+            <CalculatorPanel
+              key="calculator-embedded-panel"
+              embedded
+              hasTargetInput
+              onUseResult={(rupeesFormatted) => {
+                setAmountRupees(rupeesFormatted);
+                setShowCalculator(false);
+                addToast(`Filled ₹${rupeesFormatted} into amount field!`, 'success');
+              }}
+              onClose={() => setShowCalculator(false)}
+              rootClassName="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-xl overflow-hidden flex flex-col max-h-[420px] text-slate-900 dark:text-slate-100 ring-1 ring-border/50"
+            />
+          )}
+        </AnimatePresence>
 
         {/* Reference and Date */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">

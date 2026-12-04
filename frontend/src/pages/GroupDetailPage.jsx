@@ -482,7 +482,7 @@ ${window.location.origin}/dashboard`);
     // A settled group is locked: no status changes.
     if (group?.status !== 'active') return;
     if (newStatus === row.status) return;
-    const { personId, person, leftShare } = row;
+    const { personId, person } = row;
 
     if (newStatus === 'Pending') {
       addToast('Status comes from recorded payments — record a payment to move it forward.', 'info');
@@ -490,14 +490,14 @@ ${window.location.origin}/dashboard`);
     }
 
     if (newStatus === 'Paid') {
-      if (!leftShare || leftShare <= 0) return;
+      if (!row.leftShare || row.leftShare <= 0) return;
       const hostPerson = people.find((p) => p.isHost) || people[0];
       try {
         const res = await api.post(`/groups/${groupId}/payments`, {
           fromPersonId: personId,
           toPersonId: hostPerson.id,
           expenseId: row.expenseId,
-          amount: leftShare,
+          amount: row.leftShare,
           date: new Date().toISOString(),
           mode: 'online',
           description: `Full payment for ${row.title}`,
@@ -523,7 +523,7 @@ ${window.location.origin}/dashboard`);
     }
 
     // 'Half Paid' — open the record-payment panel for this bill.
-    openQuickPay(person, { expenseId: row.expenseId, amountPaise: leftShare });
+    openQuickPay(person, { expenseId: row.expenseId, amountPaise: row.leftShare });
   };
 
   // Card & Bill Visible to Group Toggle Handlers
@@ -1101,19 +1101,19 @@ ${window.location.origin}/dashboard`);
                       value={searchQuery}
                       onChange={(e) => setSearchQuery(e.target.value)}
                       placeholder="Search bills..."
-                      className="w-full h-8 pl-8 pr-3 text-xs rounded-lg border border-border bg-surface text-text placeholder:text-text-muted focus:border-primary"
+                      className="w-full h-11 sm:h-8 pl-8 pr-3 text-base sm:text-xs rounded-lg border border-border bg-surface text-text placeholder:text-text-muted focus:border-primary"
                     />
                   </div>
                   </div>
 
                   {/* Row 2: Filters & view controls */}
-                  <div className="flex items-center gap-2.5 flex-wrap justify-end">
+                  <div className="flex items-center gap-2 sm:gap-2.5 flex-wrap justify-end">
                   {/* Category Filter */}
                   <div className="relative">
                     <select
                       value={billCategoryFilter}
                       onChange={(e) => setBillCategoryFilter(e.target.value)}
-                      className="h-8 px-2.5 text-xs font-semibold rounded-lg border border-border bg-surface text-text cursor-pointer"
+                      className="h-11 sm:h-8 px-2 sm:px-2.5 text-base sm:text-xs font-semibold rounded-lg border border-border bg-surface text-text cursor-pointer"
                       aria-label="Filter bill category"
                     >
                       <option value="all">All Categories</option>
@@ -1130,7 +1130,7 @@ ${window.location.origin}/dashboard`);
                   <button
                     type="button"
                     onClick={handleToggleGroupVisibility}
-                    className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 border shadow-2xs cursor-pointer ${
+                    className={`px-3 py-2.5 sm:py-1.5 min-h-11 sm:min-h-0 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 border shadow-2xs cursor-pointer ${
                       groupBillsVisible
                         ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/30'
                         : 'bg-surface-raised text-text-muted border-border hover:text-text'
@@ -1140,13 +1140,15 @@ ${window.location.origin}/dashboard`);
                     {groupBillsVisible ? (
                       <>
                         <Eye className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
-                        <span className="whitespace-nowrap">Bills Visible to Group</span>
+                        <span className="whitespace-nowrap hidden sm:inline">Bills Visible to Group</span>
+                        <span className="whitespace-nowrap sm:hidden">Visible</span>
                         <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0" />
                       </>
                     ) : (
                       <>
                         <EyeOff className="w-3.5 h-3.5 text-text-muted shrink-0" />
-                        <span className="whitespace-nowrap">Cards & Bills Private</span>
+                        <span className="whitespace-nowrap hidden sm:inline">Cards & Bills Private</span>
+                        <span className="whitespace-nowrap sm:hidden">Private</span>
                         <span className="w-1.5 h-1.5 rounded-full bg-slate-400 shrink-0" />
                       </>
                     )}
@@ -1158,24 +1160,24 @@ ${window.location.origin}/dashboard`);
                     <button
                       type="button"
                       onClick={() => setViewMode('table')}
-                      className={`px-2.5 py-1 rounded-md text-xs font-semibold transition-all flex items-center gap-1 cursor-pointer ${
+                      className={`px-2.5 py-2.5 sm:py-1 min-h-11 sm:min-h-0 rounded-md text-xs font-semibold transition-all flex items-center gap-1 cursor-pointer ${
                         viewMode === 'table' ? 'bg-surface text-text shadow-2xs' : 'text-text-muted hover:text-text'
                       }`}
                       title="Referenced bill table design"
                     >
                       <List className="w-3.5 h-3.5" />
-                      Table
+                      <span className="hidden sm:inline">Table</span>
                     </button>
                     <button
                       type="button"
                       onClick={() => setViewMode('cards')}
-                      className={`px-2.5 py-1 rounded-md text-xs font-semibold transition-all flex items-center gap-1 cursor-pointer ${
+                      className={`px-2.5 py-2.5 sm:py-1 min-h-11 sm:min-h-0 rounded-md text-xs font-semibold transition-all flex items-center gap-1 cursor-pointer ${
                         viewMode === 'cards' ? 'bg-surface text-text shadow-2xs' : 'text-text-muted hover:text-text'
                       }`}
                       title="Cards view"
                     >
                       <LayoutGrid className="w-3.5 h-3.5" />
-                      Cards
+                      <span className="hidden sm:inline">Cards</span>
                     </button>
                   </div>
 
@@ -1251,23 +1253,23 @@ ${window.location.origin}/dashboard`);
                     </div>
 
                     {/* Financial details: Total, Paid, Left */}
-                    <div className="grid grid-cols-3 gap-2 text-center">
-                      <div className="px-3 py-1.5 rounded-lg bg-surface border border-border">
+                    <div className="grid grid-cols-3 gap-1.5 sm:gap-2 text-center">
+                      <div className="px-2 sm:px-3 py-1.5 rounded-lg bg-surface border border-border">
                         <span className="text-[10px] uppercase font-bold text-text-muted block">Total Bill</span>
-                        <strong className="text-xs sm:text-sm font-bold text-text font-mono">
+                        <strong className="text-[11px] sm:text-sm font-bold text-text font-mono">
                           {formatINR(sel.shareSplitsTotal || 0)}
                         </strong>
                       </div>
-                      <div className="px-3 py-1.5 rounded-lg bg-surface border border-border">
+                      <div className="px-2 sm:px-3 py-1.5 rounded-lg bg-surface border border-border">
                         <span className="text-[10px] uppercase font-bold text-text-muted block">Amount Paid</span>
-                        <strong className="text-xs sm:text-sm font-bold text-primary font-mono">
+                        <strong className="text-[11px] sm:text-sm font-bold text-primary font-mono">
                           {formatINR(sel.acceptedSentPaymentsTotal || 0)}
                         </strong>
                       </div>
-                      <div className="px-3 py-1.5 rounded-lg bg-surface border border-border">
+                      <div className="px-2 sm:px-3 py-1.5 rounded-lg bg-surface border border-border">
                         <span className="text-[10px] uppercase font-bold text-text-muted block">Amount Left</span>
                         <strong
-                          className={`text-xs sm:text-sm font-bold font-mono ${
+                          className={`text-[11px] sm:text-sm font-bold font-mono ${
                             selRemaining > 0 ? 'text-amber-500' : 'text-primary'
                           }`}
                         >
@@ -1309,7 +1311,7 @@ ${window.location.origin}/dashboard`);
 
               {/* VIEW 1: THE REFERENCED BILL DESIGN (Table/List from Figma) */}
               {viewMode === 'table' ? (
-                <div className="table-wrap">
+                <>
                   {visibleBills.length === 0 ? (
                     <div className="p-12 text-center">
                       <EmptyState
@@ -1325,7 +1327,9 @@ ${window.location.origin}/dashboard`);
                       />
                     </div>
                   ) : (
-                    <table className="w-full border-collapse min-w-[620px]">
+                    <>
+                      <div className="table-wrap hidden sm:block">
+                        <table className="w-full border-collapse min-w-[620px]">
                       <thead>
                         <tr className="border-b border-border bg-surface-raised/60">
                           <th className="h-10 px-4 text-left text-[10px] font-bold text-text-muted uppercase tracking-wider pl-6">
@@ -1439,17 +1443,11 @@ ${window.location.origin}/dashboard`);
                                     value={row.status}
                                     disabled={group?.status !== 'active'}
                                     onChange={(e) => handleUpdateSplitStatus(row, e.target.value)}
-                                    className={`text-xs font-semibold py-2.5 sm:py-1 px-2.5 rounded-full border appearance-none pr-6 focus:outline-none transition-all shadow-2xs min-h-10 sm:min-h-0 ${
+                                    className={`text-base sm:text-xs font-semibold py-2.5 sm:py-1 px-2.5 rounded-full border appearance-none pr-6 focus:outline-none transition-all shadow-2xs min-h-11 sm:min-h-0 ${
                                       group?.status !== 'active'
                                         ? 'cursor-not-allowed opacity-60'
                                         : 'cursor-pointer'
-                                    } ${
-                                      statusKey === 'paid'
-                                        ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/30 hover:bg-emerald-500/20'
-                                        : statusKey === 'half'
-                                        ? 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/30 hover:bg-amber-500/20'
-                                        : 'bg-rose-500/10 text-rose-600 dark:text-rose-400 border-rose-500/30 hover:bg-rose-500/20'
-                                    }`}
+                                    } ${statusKey === 'paid' ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/30 hover:bg-emerald-500/20' : statusKey === 'half' ? 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/30 hover:bg-amber-500/20' : 'bg-rose-500/10 text-rose-600 dark:text-rose-400 border-rose-500/30 hover:bg-rose-500/20'}`}
                                     title="Change payment status (Pending, Half Paid, Paid)"
                                   >
                                     <option value="Pending" className="bg-surface text-text">Pending</option>
@@ -1464,8 +1462,80 @@ ${window.location.origin}/dashboard`);
                         })}
                       </tbody>
                     </table>
-                  )}
-                </div>
+                        </div>
+                        {/* Mobile: stacked bill cards instead of the wide
+                            table, so amounts and the status dropdown are
+                            reachable without sideways scrolling. */}
+                        <div className="sm:hidden divide-y divide-border">
+                          {visibleBillRows.map((row) => {
+                            const mStatusKey = row.status === 'Paid' ? 'paid' : row.status === 'Half Paid' ? 'half' : 'pending';
+                            return (
+                              <div key={row.rowId} className="px-4 py-3.5 space-y-2.5">
+                                <div className="flex items-start gap-3">
+                                  <span className="w-8 h-8 rounded-lg flex items-center justify-center text-base bg-surface-raised border border-border shrink-0 shadow-2xs">
+                                    {row.catInfo.icon}
+                                  </span>
+                                  <div className="flex-1 min-w-0">
+                                    <strong className="text-sm font-bold text-text block">{row.title}</strong>
+                                    <span className="text-[11px] text-text-muted flex items-center gap-1.5 mt-0.5 flex-wrap">
+                                      <span className={`px-1.5 py-0.2 rounded text-[10px] font-semibold border ${row.catInfo.badgeClass}`}>
+                                        {row.catInfo.label}
+                                      </span>
+                                      <span>•</span>
+                                      <span className="capitalize">{row.splitType} split</span>
+                                      <span>•</span>
+                                      <span>{row.date ? formatDate(row.date) : 'Recent'}</span>
+                                      {selectedPersonTab === 'all' && (
+                                        <>
+                                          <span>•</span>
+                                          <span className="font-semibold text-text">{row.person?.name}</span>
+                                        </>
+                                      )}
+                                    </span>
+                                  </div>
+                                </div>
+                                <div className="grid grid-cols-3 gap-1.5 text-center">
+                                  <div className="px-2 py-1.5 rounded-lg bg-surface-raised border border-border">
+                                    <span className="text-[10px] uppercase font-bold text-text-muted block">Total</span>
+                                    <strong className="text-[11px] font-bold text-text font-mono block">{formatINR(row.totalShare)}</strong>
+                                  </div>
+                                  <div className="px-2 py-1.5 rounded-lg bg-surface-raised border border-border">
+                                    <span className="text-[10px] uppercase font-bold text-text-muted block">Paid</span>
+                                    <strong className="text-[11px] font-bold text-emerald-600 dark:text-emerald-400 font-mono block">{formatINR(row.paidShare)}</strong>
+                                  </div>
+                                  <div className="px-2 py-1.5 rounded-lg bg-surface-raised border border-border">
+                                    <span className="text-[10px] uppercase font-bold text-text-muted block">Left</span>
+                                    <strong className={`text-[11px] font-bold font-mono block ${row.leftShare > 0 ? 'text-amber-500' : 'text-emerald-600 dark:text-emerald-400'}`}>{formatINR(row.leftShare)}</strong>
+                                  </div>
+                                </div>
+                                <div className="flex items-center justify-between gap-2">
+                                  <span className="text-[11px] font-semibold text-text-muted">Status</span>
+                                  <div className="relative inline-block">
+                                    <select
+                                      value={row.status}
+                                      disabled={group?.status !== 'active'}
+                                      onChange={(e) => handleUpdateSplitStatus(row, e.target.value)}
+                                      className={`text-base font-semibold py-2 px-2.5 rounded-full border appearance-none pr-6 focus:outline-none transition-all shadow-2xs min-h-11 ${
+                                        group?.status !== 'active'
+                                          ? 'cursor-not-allowed opacity-60'
+                                          : 'cursor-pointer'
+                                      } ${mStatusKey === 'paid' ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/30' : mStatusKey === 'half' ? 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/30' : 'bg-rose-500/10 text-rose-600 dark:text-rose-400 border-rose-500/30'}`}
+                                      title="Change payment status (Pending, Half Paid, Paid)"
+                                    >
+                                      <option value="Pending" className="bg-surface text-text">Pending</option>
+                                      <option value="Half Paid" className="bg-surface text-text">Half Paid</option>
+                                      <option value="Paid" className="bg-surface text-text">Paid</option>
+                                    </select>
+                                    <ChevronDown className="w-3 h-3 absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none opacity-60" />
+                                  </div>
+                                </div>
+                              </div>
+                            );
+                          })}
+                        </div>
+                      </>
+                    )}
+                  </>
               ) : (
                 /* VIEW 2: CARDS VIEW (Optional alternative) */
                 <div className="p-4 sm:p-6">
@@ -1899,7 +1969,7 @@ ${window.location.origin}/dashboard`);
                 <select
                   value={chartPeriod}
                   onChange={(e) => setChartPeriod(e.target.value)}
-                  className="h-8 px-2.5 rounded-lg border border-border bg-surface text-text text-xs font-semibold cursor-pointer"
+                  className="h-11 sm:h-8 px-2.5 rounded-lg border border-border bg-surface text-text text-base sm:text-xs font-semibold cursor-pointer"
                   aria-label="Filter chart period"
                 >
                   <option>This year</option>
@@ -1975,9 +2045,9 @@ ${window.location.origin}/dashboard`);
                       />
                     ))}
                   </svg>
-                  <div className="x-labels flex justify-between w-full h-6 pt-1 text-[10px] font-semibold text-text-muted select-none">
-                    {chartData.months.map((m) => (
-                      <span key={m}>{m}</span>
+                  <div className="x-labels grid grid-cols-12 w-full h-6 pt-1 text-[10px] font-semibold text-text-muted select-none">
+                    {chartData.months.map((m, i) => (
+                      <span key={m} className={`text-center ${i % 2 === 1 ? 'invisible sm:visible' : ''}`}>{m}</span>
                     ))}
                   </div>
                 </div>
@@ -2030,18 +2100,18 @@ ${window.location.origin}/dashboard`);
         >
           <form onSubmit={handleQuickPaySubmit} className="space-y-4">
             {/* Person's current billing stats */}
-            <div className="grid grid-cols-3 gap-2 py-3 px-3.5 rounded-xl bg-surface-raised border border-border text-center text-xs">
+            <div className="grid grid-cols-3 gap-1.5 sm:gap-2 py-3 px-2.5 sm:px-3.5 rounded-xl bg-surface-raised border border-border text-center text-xs">
               <div>
                 <span className="text-[10px] uppercase font-bold text-text-muted block">Total Bill</span>
-                <strong className="font-mono mt-0.5 block">{formatINR(quickPayPerson.shareSplitsTotal)}</strong>
+                <strong className="font-mono text-[11px] sm:text-xs mt-0.5 block">{formatINR(quickPayPerson.shareSplitsTotal)}</strong>
               </div>
               <div>
                 <span className="text-[10px] uppercase font-bold text-text-muted block">Already Paid</span>
-                <strong className="font-mono text-primary mt-0.5 block">{formatINR(quickPayPerson.acceptedSentPaymentsTotal)}</strong>
+                <strong className="font-mono text-primary text-[11px] sm:text-xs mt-0.5 block">{formatINR(quickPayPerson.acceptedSentPaymentsTotal)}</strong>
               </div>
               <div>
                 <span className="text-[10px] uppercase font-bold text-text-muted block">Current Left</span>
-                <strong className="font-mono text-amber-500 mt-0.5 block">{formatINR(quickPayPerson.remainingToPay)}</strong>
+                <strong className="font-mono text-amber-500 text-[11px] sm:text-xs mt-0.5 block">{formatINR(quickPayPerson.remainingToPay)}</strong>
               </div>
             </div>
 
@@ -2172,7 +2242,7 @@ ${window.location.origin}/dashboard`);
               <select
                 value={quickPayMode}
                 onChange={(e) => setQuickPayMode(e.target.value)}
-                className="w-full h-10 px-3 text-xs rounded-xl border border-border bg-surface text-text focus:border-primary"
+                className="w-full h-11 sm:h-10 px-3 text-base sm:text-xs rounded-xl border border-border bg-surface text-text focus:border-primary"
               >
                 <option value="online">UPI / GPay / PhonePe / Online</option>
                 <option value="cash">Cash Payment</option>
@@ -2187,7 +2257,7 @@ ${window.location.origin}/dashboard`);
                 type="date"
                 value={quickPayDate}
                 onChange={(e) => setQuickPayDate(e.target.value)}
-                className="w-full h-10 px-3 text-xs rounded-xl border border-border bg-surface text-text focus:border-primary"
+                className="w-full h-11 sm:h-10 px-3 text-base sm:text-xs rounded-xl border border-border bg-surface text-text focus:border-primary"
               />
             </div>
 
@@ -2284,18 +2354,18 @@ ${window.location.origin}/dashboard`);
         >
           <div className="space-y-4">
             {/* Totals */}
-            <div className="grid grid-cols-3 gap-2 py-3 px-4 rounded-xl bg-surface-raised border border-border text-center text-xs">
+            <div className="grid grid-cols-3 gap-1.5 sm:gap-2 py-3 px-2.5 sm:px-4 rounded-xl bg-surface-raised border border-border text-center text-xs">
               <div>
                 <span className="text-[10px] uppercase font-bold text-text-muted block">Total Share</span>
-                <strong className="font-mono text-sm mt-0.5 block">{formatINR(detailPerson.shareSplitsTotal)}</strong>
+                <strong className="font-mono text-[11px] sm:text-sm mt-0.5 block">{formatINR(detailPerson.shareSplitsTotal)}</strong>
               </div>
               <div>
                 <span className="text-[10px] uppercase font-bold text-text-muted block">Amount Paid</span>
-                <strong className="font-mono text-sm text-primary mt-0.5 block">{formatINR(detailPerson.acceptedSentPaymentsTotal)}</strong>
+                <strong className="font-mono text-[11px] sm:text-sm text-primary mt-0.5 block">{formatINR(detailPerson.acceptedSentPaymentsTotal)}</strong>
               </div>
               <div>
                 <span className="text-[10px] uppercase font-bold text-text-muted block">Remaining Left</span>
-                <strong className="font-mono text-sm text-amber-500 mt-0.5 block">{formatINR(detailPerson.remainingToPay)}</strong>
+                <strong className="font-mono text-[11px] sm:text-sm text-amber-500 mt-0.5 block">{formatINR(detailPerson.remainingToPay)}</strong>
               </div>
             </div>
 

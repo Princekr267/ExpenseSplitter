@@ -1,10 +1,11 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Info, AlertTriangle, X } from 'lucide-react';
 import api from '../../api/client.js';
 
 export default function AnnouncementBanner() {
   const [announcement, setAnnouncement] = useState(null);
   const [dismissed, setDismissed] = useState(false);
+  const bannerRef = useRef(null);
 
   useEffect(() => {
     let mounted = true;
@@ -30,6 +31,27 @@ export default function AnnouncementBanner() {
     };
   }, []);
 
+  // Publish this banner's height as --banner-h so sticky elements below
+  // the header (e.g. the person tabs, which stick at 4rem) can sit below
+  // the full header including the banner instead of sliding under it.
+  // Cleared when there is no banner, on dismiss / unmount, and
+  // re-measured on resize in case the message wraps to more lines on a
+  // narrow screen. (Kept above the early return: hooks run every render.)
+  useEffect(() => {
+    const el = bannerRef.current;
+    if (!announcement || dismissed || !el) return;
+    const setHeight = () => {
+      document.documentElement.style.setProperty('--banner-h', `${el.offsetHeight}px`);
+    };
+    setHeight();
+    const ro = new ResizeObserver(setHeight);
+    ro.observe(el);
+    return () => {
+      ro.disconnect();
+      document.documentElement.style.removeProperty('--banner-h');
+    };
+  }, [announcement, dismissed]);
+
   if (!announcement || dismissed) return null;
 
   const isWarning = announcement.level === 'warning';
@@ -41,6 +63,7 @@ export default function AnnouncementBanner() {
 
   return (
     <div
+      ref={bannerRef}
       role="alert"
       className={`w-full px-4 py-2 sm:py-2.5 text-xs font-medium border-b transition-colors relative ${
         isWarning
