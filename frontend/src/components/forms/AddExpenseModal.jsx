@@ -1,5 +1,7 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import Modal from '../common/Modal.jsx';
+import CalculatorPanel from '../calculator/CalculatorPanel.jsx';
+import { AnimatePresence } from 'motion/react';
 import api from '../../api/client.js';
 import { useToast } from '../../context/ToastContext.jsx';
 import { rupeesToPaise, formatINR } from '../../utils/currency.js';
@@ -34,9 +36,15 @@ export default function AddExpenseModal({
   // Percentage split: { [personId]: percentInputString }
   const [percentInputs, setPercentInputs] = useState({});
 
+  // Embedded calculator: shown as a section inside this modal (below the
+  // amount field) when the Calc button is tapped. It fills the amount
+  // field directly — the floating calculator never opens on top of a modal.
+  const [showCalculator, setShowCalculator] = useState(false);
+
   // Reset or initialize on modal open
   useEffect(() => {
     if (isOpen && people.length > 0) {
+      setShowCalculator(false);
       if (!paidByPersonId || !people.some((p) => p.id === paidByPersonId)) {
         setPaidByPersonId(defaultPayerId || people[0].id);
       }
@@ -193,10 +201,12 @@ export default function AddExpenseModal({
               </label>
               <button
                 type="button"
-                data-calculator-trigger="true"
-                onClick={() => window.dispatchEvent(new CustomEvent('splitorbit:open-calculator'))}
-                className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-600 dark:text-emerald-400 hover:underline cursor-pointer"
-                title="Open Calculator to compute amount"
+                aria-expanded={showCalculator}
+                onClick={() => setShowCalculator((prev) => !prev)}
+                className={`inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-600 dark:text-emerald-400 hover:underline cursor-pointer rounded px-1 ${
+                  showCalculator ? 'bg-emerald-500/10' : ''
+                }`}
+                title="Show calculator to compute amount"
               >
                 <CalcIcon className="w-3 h-3" />
                 Calc
@@ -215,6 +225,25 @@ export default function AddExpenseModal({
             />
           </div>
         </div>
+
+        {/* Embedded Calculator — fills the Total amount above. Lives inside
+            this modal so nothing floats above it. */}
+        <AnimatePresence>
+          {showCalculator && (
+            <CalculatorPanel
+              key="calculator-embedded-panel"
+              embedded
+              hasTargetInput
+              onUseResult={(rupeesFormatted) => {
+                setAmountRupees(rupeesFormatted);
+                setShowCalculator(false);
+                addToast(`Filled ₹${rupeesFormatted} into amount field!`, 'success');
+              }}
+              onClose={() => setShowCalculator(false)}
+              rootClassName="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-xl overflow-hidden flex flex-col max-h-[420px] text-slate-900 dark:text-slate-100 ring-1 ring-border/50"
+            />
+          )}
+        </AnimatePresence>
 
         {/* Payer and Date */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
