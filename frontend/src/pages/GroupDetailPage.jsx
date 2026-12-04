@@ -552,6 +552,10 @@ ${window.location.origin}/dashboard`);
     }
   };
 
+  // Per-person visibility handler. Retained (with the PATCH
+  // /people/:id/permissions endpoint wiring) even though the Dec 2026 UI
+  // simplification removed its buttons: the toolbar toggle is now the only
+  // visibility control, and this can be re-wired to a button in one line.
   const handleTogglePersonVisibility = async (person) => {
     const nextState = person.canViewAllBills === false;
     try {
@@ -1086,7 +1090,9 @@ ${window.location.origin}/dashboard`);
                   </p>
                 </div>
 
-                <div className="flex items-center gap-2.5 flex-wrap">
+                <div className="flex flex-col gap-2.5">
+                  {/* Row 1: Search */}
+                  <div className="flex items-center gap-2.5 flex-wrap justify-end">
                   {/* Search box */}
                   <div className="relative w-full sm:w-48">
                     <Search className="w-3.5 h-3.5 text-text-muted absolute left-3 top-1/2 -translate-y-1/2" />
@@ -1098,7 +1104,10 @@ ${window.location.origin}/dashboard`);
                       className="w-full h-8 pl-8 pr-3 text-xs rounded-lg border border-border bg-surface text-text placeholder:text-text-muted focus:border-primary"
                     />
                   </div>
+                  </div>
 
+                  {/* Row 2: Filters & view controls */}
+                  <div className="flex items-center gap-2.5 flex-wrap justify-end">
                   {/* Category Filter */}
                   <div className="relative">
                     <select
@@ -1170,17 +1179,7 @@ ${window.location.origin}/dashboard`);
                     </button>
                   </div>
 
-                  {/* Add Bill Button */}
-                  {isHost && group.status === 'active' && !group.isFrozen && (
-                    <Button
-                      size="xs"
-                      variant="primary"
-                      onClick={() => setIsExpenseModalOpen(true)}
-                      iconLeft={<Plus className="w-3.5 h-3.5" />}
-                    >
-                      Add Bill
-                    </Button>
-                  )}
+                  </div>
                 </div>
               </div>
 
@@ -1224,8 +1223,10 @@ ${window.location.origin}/dashboard`);
                 })}
               </div>
 
-              {/* Single Person Financial Summary Bar (When person tab selected) */}
-              {selectedPersonTab !== 'all' && (() => {
+              {/* Single Person Financial Summary Bar (Table view only: in Cards
+                  view the person card already shows the same totals and
+                  actions, so the bar would duplicate them) */}
+              {selectedPersonTab !== 'all' && viewMode === 'table' && (() => {
                 const sel = people.find((p) => String(p.id) === selectedPersonTab);
                 if (!sel) return null;
                 const selStatus = getPersonStatus(sel);
@@ -1301,28 +1302,6 @@ ${window.location.origin}/dashboard`);
                         isHost={isHost}
                         onDeleted={fetchData}
                       />
-                      {isHost && (
-                      <button
-                        type="button"
-                        onClick={() => handleTogglePersonVisibility(sel)}
-                        className={`p-1.5 rounded-lg border text-xs font-medium transition-all cursor-pointer ${
-                          sel.canViewAllBills !== false
-                            ? 'text-emerald-600 bg-emerald-500/10 border-emerald-500/30'
-                            : 'text-text-muted bg-surface border-border hover:text-text'
-                        }`}
-                        title={
-                          sel.canViewAllBills !== false
-                            ? 'Bill visible to group (Click to make private)'
-                            : 'Bill private (Click to make visible to group)'
-                        }
-                      >
-                        {sel.canViewAllBills !== false ? (
-                          <Eye className="w-4 h-4 text-emerald-500" />
-                        ) : (
-                          <EyeOff className="w-4 h-4 text-text-muted" />
-                        )}
-                      </button>
-                      )}
                     </div>
                   </div>
                 );
@@ -1352,9 +1331,11 @@ ${window.location.origin}/dashboard`);
                           <th className="h-10 px-4 text-left text-[10px] font-bold text-text-muted uppercase tracking-wider pl-6">
                             Description
                           </th>
+                          {selectedPersonTab === 'all' && (
                           <th className="h-10 px-4 text-left text-[10px] font-bold text-text-muted uppercase tracking-wider">
                             Assigned Person
                           </th>
+                          )}
                           <th className="h-10 px-4 text-left text-[10px] font-bold text-text-muted uppercase tracking-wider hidden sm:table-cell">
                             Date
                           </th>
@@ -1369,9 +1350,6 @@ ${window.location.origin}/dashboard`);
                           </th>
                           <th className="h-10 px-4 text-left text-[10px] font-bold text-text-muted uppercase tracking-wider">
                             Status
-                          </th>
-                          <th className="h-10 px-4 text-right text-[10px] font-bold text-text-muted uppercase tracking-wider pr-6 hidden lg:table-cell">
-                            Visibility
                           </th>
                         </tr>
                       </thead>
@@ -1407,6 +1385,7 @@ ${window.location.origin}/dashboard`);
                                 </div>
                               </td>
 
+                              {selectedPersonTab === 'all' && (
                               <td className="py-3 px-4">
                                 <span className="inline-flex items-center gap-2">
                                   <span className="avatar-badge avatar-badge-sm bg-primary text-[10px]">
@@ -1422,6 +1401,7 @@ ${window.location.origin}/dashboard`);
                                   </span>
                                 </span>
                               </td>
+                              )}
 
                               <td className="py-3 px-4 text-xs font-medium text-text-muted hidden sm:table-cell">
                                 {row.date ? formatDate(row.date) : 'Recent'}
@@ -1478,24 +1458,6 @@ ${window.location.origin}/dashboard`);
                                   </select>
                                   <ChevronDown className="w-3 h-3 absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none opacity-60" />
                                 </div>
-                              </td>
-
-                              {/* Visibility: true per-person flag only, looked
-                                  up from the full person record. The header
-                                  state is group-wide and row.person can be
-                                  the minimal nested object without the flag. */}
-                              <td className="py-3 px-4 pr-6 text-right hidden lg:table-cell">
-                                {people.find((p) => String(p.id) === String(row.personId))?.canViewAllBills !== false ? (
-                                  <span className="inline-flex items-center gap-1 text-[11px] font-medium text-emerald-600 dark:text-emerald-400">
-                                    <Eye className="w-3.5 h-3.5" />
-                                    Visible
-                                  </span>
-                                ) : (
-                                  <span className="inline-flex items-center gap-1 text-[11px] font-medium text-text-muted">
-                                    <EyeOff className="w-3.5 h-3.5" />
-                                    Private
-                                  </span>
-                                )}
                               </td>
                             </tr>
                           );
@@ -1561,20 +1523,6 @@ ${window.location.origin}/dashboard`);
 
                                 <div className="shrink-0 flex items-center gap-1.5">
                                   <span className={status.className}>{status.label}</span>
-                                  {isHost && (
-                                  <button
-                                    type="button"
-                                    onClick={() => handleTogglePersonVisibility(person)}
-                                    className="p-1 rounded text-text-muted hover:text-text cursor-pointer"
-                                    title={person.canViewAllBills !== false ? 'Bills visible to group' : 'Bills private'}
-                                  >
-                                    {person.canViewAllBills !== false ? (
-                                      <Eye className="w-3.5 h-3.5 text-emerald-500" />
-                                    ) : (
-                                      <EyeOff className="w-3.5 h-3.5 text-text-muted" />
-                                    )}
-                                  </button>
-                                  )}
                                 </div>
                               </div>
 
