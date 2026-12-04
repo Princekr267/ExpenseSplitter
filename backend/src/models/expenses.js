@@ -67,6 +67,15 @@ export const expenseSplits = pgTable(
     amount: integer('amount').notNull(),
     basisPoints: integer('basis_points'),
     exactAmount: integer('exact_amount'),
+    // Host-marked "Cleared": the bill is settled without a payment — either
+    // adjusted against an earlier payment or forgiven. Bill status is
+    // otherwise derived from amounts, so the marker must be stored here,
+    // on the per-person share. clearedAmount is the forgiven remainder in
+    // paise (split amount minus accepted payments already linked to it),
+    // frozen at clear time so balances stay stable.
+    isCleared: boolean('is_cleared').default(false).notNull(),
+    clearedReason: text('cleared_reason').default('').notNull(),
+    clearedAmount: integer('cleared_amount'),
   },
   (table) => [
     unique('expense_splits_expense_person_unique').on(table.expenseId, table.personId),

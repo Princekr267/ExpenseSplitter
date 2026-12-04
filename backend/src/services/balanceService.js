@@ -11,6 +11,16 @@ import { groups, people, expenses, expenseSplits, payments, users } from '../mod
  *     - (total of their splits) 
  *     + (accepted payments they SENT) 
  *     - (accepted payments they RECEIVED)
+ *     + (amounts cleared in their favour)
+ *     - (cleared amounts they absorbed as payer)
+ * 
+ * A "Cleared" split is a share the host settled without a payment
+ * (adjusted against an earlier payment, or forgiven). It counts like a
+ * payment for the debtor's remaining balance — but NOT in Total Paid,
+ * since no money moved — and the expense's payer absorbs the same amount
+ * as a loss, so the books still sum to zero and the group can settle.
+ * shareSplitsTotal keeps the full split amount, so per-person TOTAL BILL
+ * figures still reconcile to the group total.
  * 
  * Invariants:
  * sum(all nets in group) === 0
@@ -51,14 +61,17 @@ export async function calculateGroupBalances(groupId, tx = db) {
       pendingSentPaymentsTotal: 0,
       pendingReceivedPaymentsTotal: 0,
       rejectedPaymentsTotal: 0,
+      clearedCreditTotal: 0,
+      clearedAbsorbedTotal: 0,
       net: 0,
       remainingToPay: 0,
       groupOwesYou: 0,
     });
   }
 
-  // 2, 3, 4: Aggregate expenses paid, splits, and payments concurrently
-  const [paidExpensesAgg, splitsAgg, paymentsAgg] = await Promise.all([
+  // 2, 3, 4: Aggregate expenses paid, splits, payments, and cleared
+  // shares concurrently
+  const [paidExpensesAgg, splitsAgg, paymentsAgg, clearedAgg] = await Promise.all([
     tx
       .select({
         personId: expenses.paidByPersonId,
@@ -92,6 +105,27 @@ export async function calculateGroupBalances(groupId, tx = db) {
       .from(payments)
       .where(and(eq(payments.groupId, groupId), eq(payments.isDeleted, false)))
       .groupBy(payments.fromPersonId, payments.toPersonId, payments.status),
+    // Cleared shares, grouped by (debtor, payer): the debtor is credited
+    // the forgiven remainder, the expense's payer absorbs it.
+    tx
+      .select({
+        personId: expenseSplits.personId,
+        payerId: expenses.paidByPersonId,
+        total: sql`COALESCE(SUM(${expenseSplits.clearedAmount}), 0)::text`.mapWith(Number),
+      })
+      .from(expenseSplits)
+      .innerJoin(
+        expenses,
+        and(
+          eq(expenseSplits.expenseId, expenses.id),
+          eq(expenses.groupId, groupId),
+          eq(expenses.isDeleted, false)
+        )
+      )
+      .where(
+        and(eq(expenseSplits.groupId, groupId), eq(expenseSplits.isCleared, true))
+      )
+      .groupBy(expenseSplits.personId, expenses.paidByPersonId),
   ]);
 
   for (const row of paidExpensesAgg) {
@@ -121,6 +155,13 @@ export async function calculateGroupBalances(groupId, tx = db) {
     }
   }
 
+  for (const row of clearedAgg) {
+    const debtor = personMap.get(row.personId);
+    const payer = personMap.get(row.payerId);
+    if (debtor) debtor.clearedCreditTotal += row.total;
+    if (payer) payer.clearedAbsorbedTotal += row.total;
+  }
+
   // 5. Compute net and UI metrics for each person
   let totalSpent = 0;
   let totalAcceptedPayments = 0;
@@ -129,11 +170,14 @@ export async function calculateGroupBalances(groupId, tx = db) {
 
   for (const person of personMap.values()) {
     // net = paidExpenses - shareSplits + acceptedSent - acceptedReceived
+    //     + clearedCredit - clearedAbsorbed
     const net =
       person.paidExpensesTotal -
       person.shareSplitsTotal +
       person.acceptedSentPaymentsTotal -
-      person.acceptedReceivedPaymentsTotal;
+      person.acceptedReceivedPaymentsTotal +
+      person.clearedCreditTotal -
+      person.clearedAbsorbedTotal;
 
     person.net = net;
     person.remainingToPay = Math.max(0, -net);
