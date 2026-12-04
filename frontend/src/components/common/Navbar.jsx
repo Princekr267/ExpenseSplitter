@@ -6,7 +6,6 @@ import {
   LogOut,
   PlusCircle,
   Shield,
-  Calculator as CalcIcon,
   Menu,
   X,
   Users,
@@ -68,20 +67,6 @@ export default function Navbar({ onOpenNewGroup }) {
 
         {/* Desktop Navigation (>= md screens) */}
         <div className="hidden md:flex items-center gap-2.5 lg:gap-3">
-          {/* Quick Calculator Trigger */}
-          <m.button
-            type="button"
-            data-calculator-trigger="true"
-            whileTap={{ scale: 0.92 }}
-            transition={springs.snappy}
-            onClick={() => window.dispatchEvent(new CustomEvent('splitorbit:toggle-calculator'))}
-            title="Financial Calculator"
-            aria-label="Toggle financial calculator"
-            className="p-2 rounded-xl text-text-muted hover:text-text hover:bg-surface-raised transition-colors border border-border focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 cursor-pointer"
-          >
-            <CalcIcon className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
-          </m.button>
-
           {/* Theme Toggle */}
           <ThemeToggle />
 
@@ -192,20 +177,6 @@ export default function Navbar({ onOpenNewGroup }) {
 
         {/* Mobile Action Controls (< md screens) */}
         <div className="flex md:hidden items-center gap-2">
-          {/* Quick Calculator */}
-          <m.button
-            type="button"
-            data-calculator-trigger="true"
-            whileTap={{ scale: 0.92 }}
-            transition={springs.snappy}
-            onClick={() => window.dispatchEvent(new CustomEvent('splitorbit:toggle-calculator'))}
-            title="Financial Calculator"
-            aria-label="Toggle financial calculator"
-            className="p-2 rounded-xl text-text-muted hover:text-text hover:bg-surface-raised transition-colors border border-border focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 cursor-pointer"
-          >
-            <CalcIcon className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
-          </m.button>
-
           {/* Compact Theme Cycle Button */}
           <ThemeToggle compact />
 
