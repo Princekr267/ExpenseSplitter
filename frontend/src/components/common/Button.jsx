@@ -45,10 +45,12 @@ export default function Button({
   };
 
   const sizes = {
-    xs: 'text-xs px-2.5 py-1 min-h-[30px] gap-1',
-    sm: 'text-xs px-3 py-1.5 min-h-[36px] gap-1.5',
-    md: 'text-xs sm:text-sm px-4 py-2 min-h-[42px] gap-2',
-    lg: 'text-sm sm:text-base px-5 py-2.5 min-h-[48px] gap-2.5',
+    // min-h-11 (44px) on mobile so every tap target meets the minimum;
+    // desktop keeps the original compact heights.
+    xs: 'text-xs px-2.5 py-1 min-h-11 sm:min-h-[30px] gap-1',
+    sm: 'text-xs px-3 py-1.5 min-h-11 sm:min-h-[36px] gap-1.5',
+    md: 'text-xs sm:text-sm px-4 py-2 min-h-11 sm:min-h-[42px] gap-2',
+    lg: 'text-sm sm:text-base px-5 py-2.5 min-h-12 gap-2.5',
   };
 
   const isPrimary = variant === 'primary';

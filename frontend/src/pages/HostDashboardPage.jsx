@@ -92,7 +92,7 @@ export default function HostDashboardPage() {
         {loading ? (
           <SkeletonStat count={3} />
         ) : (
-          <Stagger className="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4">
+          <Stagger className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
             <m.div variants={listItem}>
               <div className="stat-card">
                 <div className="stat-top">

@@ -70,7 +70,7 @@ export default function Modal({ isOpen, onClose, title, children, maxWidth = 'ma
                 transition={springs.snappy}
                 onClick={onClose}
                 aria-label="Close dialog"
-                className="p-1 rounded-lg text-text-muted hover:text-text hover:bg-surface-raised transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 cursor-pointer"
+                className="p-3 sm:p-1 rounded-lg text-text-muted hover:text-text hover:bg-surface-raised transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 cursor-pointer"
               >
                 <X className="w-5 h-5" />
               </m.button>

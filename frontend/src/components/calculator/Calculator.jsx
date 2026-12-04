@@ -35,24 +35,23 @@ export default function Calculator() {
   const lastFocusedInputRef = useRef(null);
   const prevBodyOverflowRef = useRef('');
 
-  // Whether a modal is open, and whether any open modal contains an amount
-  // input. The floating button hides while a modal without an amount field
-  // (e.g. Edit Group) is open; the panel itself stays closable via X / Esc.
+  // Whether a modal is open. While one is, the floating button hides and
+  // the panel cannot open on top of it: the FAB would sit on the modal's
+  // bottom sheet and the panel would cover it. The panel closes if a
+  // modal opens while it is showing. (This also means the Calc buttons
+  // inside Add Expense / Add Payment cannot open the calculator while
+  // those modals are open — the amount field there is filled by typing.)
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const [modalHasAmountInput, setModalHasAmountInput] = useState(true);
+  const isModalOpenRef = useRef(false);
+
+  useEffect(() => {
+    isModalOpenRef.current = isModalOpen;
+    if (isModalOpen) setIsOpen(false);
+  }, [isModalOpen]);
 
   useEffect(() => {
     const compute = () => {
-      const modalOpen = document.body.getAttribute('data-modal-open') === 'true';
-      setIsModalOpen(modalOpen);
-      if (!modalOpen) {
-        setModalHasAmountInput(true);
-        return;
-      }
-      const dialogs = Array.from(document.querySelectorAll('[role="dialog"]')).filter(
-        (d) => !d.closest('.splitorbit-calculator-root')
-      );
-      setModalHasAmountInput(dialogs.some((d) => d.querySelector('[data-amount-input]')));
+      setIsModalOpen(document.body.getAttribute('data-modal-open') === 'true');
     };
     compute();
     const observer = new MutationObserver(compute);
@@ -113,17 +112,20 @@ export default function Calculator() {
     };
   }, [isOpen]);
 
-  // NOTE: intentionally NOT hiding the calculator when a modal is open.
-  // The old version watched data-modal-open and forced the calculator
-  // closed + hid its button whenever any modal opened. That made the
-  // calculator unusable inside the Add Expense modal, which is exactly
-  // where an amount field needs it. The button and panel now sit above
-  // modals (z-60 / z-70) so they stay usable while a modal is open.
+  // NOTE: the calculator stays out of the way of modals — the button
+  // hides and the panel cannot open while any modal is open (see the
+  // isModalOpen effect above). The z-60 / z-70 layers only matter when
+  // no modal is open.
 
   // Global custom event triggers so other components (Navbar, modals) can toggle or open calculator
   useEffect(() => {
-    const handleOpen = () => setIsOpen(true);
-    const handleToggle = () => setIsOpen((prev) => !prev);
+    // Never open on top of an open modal (see the note above).
+    const handleOpen = () => {
+      if (!isModalOpenRef.current) setIsOpen(true);
+    };
+    const handleToggle = () => {
+      if (!isModalOpenRef.current) setIsOpen((prev) => !prev);
+    };
     const handleClose = () => setIsOpen(false);
 
     window.addEventListener('splitorbit:open-calculator', handleOpen);
@@ -355,9 +357,9 @@ export default function Calculator() {
 
   const portalContent = (
     <div className="splitorbit-calculator-root">
-      {/* Floating Action Button (FAB) - Clear of mobile bottom nav and FAB.
-          Hidden while a modal without an amount field is open. */}
-      {!(isModalOpen && !modalHasAmountInput) && (
+      {/* Floating Action Button (FAB). Hidden while any modal is open so
+          it never sits on top of a modal sheet. */}
+      {!isModalOpen && (
       <m.button
         ref={toggleBtnRef}
         type="button"

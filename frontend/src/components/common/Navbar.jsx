@@ -188,7 +188,7 @@ export default function Navbar({ onOpenNewGroup }) {
             onClick={() => setIsMobileMenuOpen((prev) => !prev)}
             aria-label={isMobileMenuOpen ? "Close navigation menu" : "Open navigation menu"}
             aria-expanded={isMobileMenuOpen}
-            className="p-2 rounded-xl text-text-muted hover:text-text hover:bg-surface-raised transition-colors border border-border focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 cursor-pointer"
+            className="p-2 min-h-11 min-w-11 sm:min-h-0 sm:min-w-0 rounded-xl text-text-muted hover:text-text hover:bg-surface-raised transition-colors border border-border focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 cursor-pointer"
           >
             <AnimatePresence mode="wait" initial={false}>
               {isMobileMenuOpen ? (

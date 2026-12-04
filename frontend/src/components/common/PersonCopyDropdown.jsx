@@ -316,7 +316,7 @@ ${balanceStr}${upiStr}`;
           <m.button
             whileTap={{ scale: 0.98 }}
             onClick={handleCopyShort}
-            className="w-full text-left px-3 py-2 flex items-center gap-2.5 text-text hover:bg-surface-raised transition-colors cursor-pointer"
+            className="w-full text-left px-3 py-3 sm:py-2 flex items-center gap-2.5 text-text hover:bg-surface-raised transition-colors cursor-pointer"
           >
             <AlignLeft className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
             <div>
@@ -329,7 +329,7 @@ ${balanceStr}${upiStr}`;
             whileTap={{ scale: 0.98 }}
             onClick={handleCopyDetailed}
             disabled={loadingStatement}
-            className="w-full text-left px-3 py-2 flex items-center gap-2.5 text-text hover:bg-surface-raised transition-colors disabled:opacity-50 cursor-pointer"
+            className="w-full text-left px-3 py-3 sm:py-2 flex items-center gap-2.5 text-text hover:bg-surface-raised transition-colors disabled:opacity-50 cursor-pointer"
           >
             <FileText className="w-4 h-4 text-sky-600 dark:text-sky-400 shrink-0" />
             <div>
@@ -346,7 +346,7 @@ ${balanceStr}${upiStr}`;
                 whileTap={{ scale: 0.98 }}
                 onClick={handleShareLink}
                 disabled={generatingLink}
-                className="w-full text-left px-3 py-2 flex items-center gap-2.5 text-text hover:bg-surface-raised transition-colors disabled:opacity-50 cursor-pointer"
+                className="w-full text-left px-3 py-3 sm:py-2 flex items-center gap-2.5 text-text hover:bg-surface-raised transition-colors disabled:opacity-50 cursor-pointer"
               >
                 <Link2 className="w-4 h-4 text-purple-600 dark:text-purple-400 shrink-0" />
                 <div>
@@ -364,7 +364,7 @@ ${balanceStr}${upiStr}`;
               </m.button>
 
               {person.linkedUserId ? (
-                <div className="px-3 py-2 flex items-center gap-2.5 text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 rounded-lg mx-1">
+                <div className="px-3 py-3 sm:py-2 flex items-center gap-2.5 text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 rounded-lg mx-1">
                   <UserCheck className="w-4 h-4 shrink-0" />
                   <div>
                     <span className="font-bold block">Account Linked</span>
@@ -378,7 +378,7 @@ ${balanceStr}${upiStr}`;
                   whileTap={{ scale: 0.98 }}
                   onClick={handleInviteLink}
                   disabled={generatingInvite}
-                  className="w-full text-left px-3 py-2 flex items-center gap-2.5 text-text hover:bg-surface-raised transition-colors disabled:opacity-50 cursor-pointer"
+                  className="w-full text-left px-3 py-3 sm:py-2 flex items-center gap-2.5 text-text hover:bg-surface-raised transition-colors disabled:opacity-50 cursor-pointer"
                 >
                   <UserPlus className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0" />
                   <div>
@@ -399,7 +399,7 @@ ${balanceStr}${upiStr}`;
           <m.button
             whileTap={{ scale: 0.98 }}
             onClick={handleShareWhatsApp}
-            className="w-full text-left px-3 py-2 flex items-center gap-2.5 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/10 transition-colors font-semibold cursor-pointer"
+            className="w-full text-left px-3 py-3 sm:py-2 flex items-center gap-2.5 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/10 transition-colors font-semibold cursor-pointer"
           >
             <Share2 className="w-4 h-4 shrink-0" />
             <span>Share on WhatsApp</span>
@@ -412,7 +412,7 @@ ${balanceStr}${upiStr}`;
                 whileTap={{ scale: 0.98 }}
                 onClick={handleDeletePerson}
                 disabled={deletingPerson}
-                className="w-full text-left px-3 py-2 flex items-center gap-2.5 text-rose-600 dark:text-rose-400 hover:bg-rose-500/10 transition-colors font-semibold cursor-pointer disabled:opacity-50"
+                className="w-full text-left px-3 py-3 sm:py-2 flex items-center gap-2.5 text-rose-600 dark:text-rose-400 hover:bg-rose-500/10 transition-colors font-semibold cursor-pointer disabled:opacity-50"
               >
                 <Trash2 className="w-4 h-4 shrink-0" />
                 <span>{deletingPerson ? 'Removing...' : 'Remove Member'}</span>

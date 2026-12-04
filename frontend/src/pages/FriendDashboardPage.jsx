@@ -365,7 +365,7 @@ export default function FriendDashboardPage() {
 
         {/* Global Summary Cards Bento */}
         {profiles.length > 0 && (
-          <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
             <div className="bg-surface p-4 rounded-2xl border border-border space-y-1 shadow-sm">
               <span className="text-[11px] font-bold uppercase tracking-wider text-text-muted block">
                 To Pay
@@ -507,7 +507,7 @@ export default function FriendDashboardPage() {
                     </div>
 
                     {/* Quick Stats Grid */}
-                    <div className="grid grid-cols-3 gap-2.5 p-3 rounded-xl bg-surface-raised border border-border text-xs">
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 p-3 rounded-xl bg-surface-raised border border-border text-xs">
                       <div>
                         <span className="text-text-muted text-[11px] block">Your Total Share</span>
                         <span className="font-bold text-text block mt-0.5 font-mono tabular-nums">
@@ -869,7 +869,7 @@ export default function FriendDashboardPage() {
                 <select
                   value={paymentMode}
                   onChange={(e) => setPaymentMode(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-surface-raised border border-border text-text text-xs focus:outline-none focus:border-brand-500"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-surface-raised border border-border text-text text-base sm:text-xs focus:outline-none focus:border-brand-500"
                 >
                   <option value="online">Online (UPI / Bank Transfer)</option>
                   <option value="cash">Cash</option>
@@ -981,7 +981,7 @@ export default function FriendDashboardPage() {
                 <select
                   value={resubmitMode}
                   onChange={(e) => setResubmitMode(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-surface-raised border border-border text-text text-xs focus:outline-none focus:border-brand-500"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-surface-raised border border-border text-text text-base sm:text-xs focus:outline-none focus:border-brand-500"
                 >
                   <option value="online">Online (UPI / Bank Transfer)</option>
                   <option value="cash">Cash</option>

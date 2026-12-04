@@ -182,7 +182,7 @@ export default function AddExpenseModal({
               placeholder="e.g. Dinner, Fuel, Airbnb"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              className="w-full px-3.5 py-2.5 rounded-xl bg-surface-raised border border-border text-text placeholder-text-muted text-sm focus:outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500 transition"
+              className="w-full px-3.5 py-2.5 rounded-xl bg-surface-raised border border-border text-text placeholder-text-muted text-base sm:text-sm focus:outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500 transition"
             />
           </div>
 
@@ -211,7 +211,7 @@ export default function AddExpenseModal({
               data-amount-input="true"
               value={amountRupees}
               onChange={(e) => setAmountRupees(e.target.value)}
-              className="w-full px-3.5 py-2.5 rounded-xl bg-surface-raised border border-border text-text placeholder-text-muted text-sm font-semibold focus:outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500 transition font-mono tabular-nums"
+              className="w-full px-3.5 py-2.5 rounded-xl bg-surface-raised border border-border text-text placeholder-text-muted text-base sm:text-sm font-semibold focus:outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500 transition font-mono tabular-nums"
             />
           </div>
         </div>
@@ -225,7 +225,7 @@ export default function AddExpenseModal({
             <select
               value={paidByPersonId}
               onChange={(e) => setPaidByPersonId(e.target.value)}
-              className="w-full px-3.5 py-2.5 rounded-xl bg-surface-raised border border-border text-text text-sm focus:outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500 transition"
+              className="w-full px-3.5 py-2.5 rounded-xl bg-surface-raised border border-border text-text text-base sm:text-sm focus:outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500 transition"
             >
               {people.map((p) => (
                 <option key={p.id} value={p.id}>
@@ -243,7 +243,7 @@ export default function AddExpenseModal({
               type="date"
               value={date}
               onChange={(e) => setDate(e.target.value)}
-              className="w-full px-3.5 py-2.5 rounded-xl bg-surface-raised border border-border text-text text-sm focus:outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500 transition"
+              className="w-full px-3.5 py-2.5 rounded-xl bg-surface-raised border border-border text-text text-base sm:text-sm focus:outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500 transition"
             />
           </div>
         </div>
@@ -265,7 +265,7 @@ export default function AddExpenseModal({
                 key={cat.id}
                 type="button"
                 onClick={() => setCategory(cat.id)}
-                className={`py-2 px-1 text-xs font-medium rounded-lg flex flex-col items-center gap-1 transition ${
+                className={`py-2 px-1 min-h-11 sm:min-h-0 text-xs font-medium rounded-lg flex flex-col items-center gap-1 transition ${
                   category === cat.id
                     ? 'bg-brand-500 text-slate-950 font-bold shadow'
                     : 'text-text-muted hover:text-text hover:bg-surface'
@@ -293,7 +293,7 @@ export default function AddExpenseModal({
                 key={st.id}
                 type="button"
                 onClick={() => setPaymentStatus(st.id)}
-                className={`py-1.5 text-xs font-semibold rounded-lg transition ${
+                className={`py-1.5 min-h-11 sm:min-h-0 text-xs font-semibold rounded-lg transition ${
                   paymentStatus === st.id
                     ? 'bg-brand-500 text-slate-950 shadow'
                     : 'text-text-muted hover:text-text hover:bg-surface'
@@ -316,7 +316,7 @@ export default function AddExpenseModal({
                 key={type}
                 type="button"
                 onClick={() => setSplitType(type)}
-                className={`py-1.5 text-xs font-semibold rounded-lg capitalize transition ${
+                className={`py-1.5 min-h-11 sm:min-h-0 text-xs font-semibold rounded-lg capitalize transition ${
                   splitType === type
                     ? 'bg-brand-500 text-slate-950 shadow'
                     : 'text-text-muted hover:text-text'
@@ -409,7 +409,7 @@ export default function AddExpenseModal({
                         onChange={(e) =>
                           setExactInputs((prev) => ({ ...prev, [p.id]: e.target.value }))
                         }
-                        className="w-24 px-2.5 py-1 rounded-lg bg-surface-raised border border-border text-text text-right text-xs focus:outline-none focus:border-brand-500 font-mono tabular-nums"
+                        className="w-24 px-2.5 py-1 rounded-lg bg-surface-raised border border-border text-text text-right text-base sm:text-xs focus:outline-none focus:border-brand-500 font-mono tabular-nums"
                       />
                     </div>
                   </div>
@@ -442,7 +442,7 @@ export default function AddExpenseModal({
                         onChange={(e) =>
                           setPercentInputs((prev) => ({ ...prev, [p.id]: e.target.value }))
                         }
-                        className="w-20 px-2.5 py-1 rounded-lg bg-surface-raised border border-border text-text text-right text-xs focus:outline-none focus:border-brand-500 font-mono tabular-nums"
+                        className="w-20 px-2.5 py-1 rounded-lg bg-surface-raised border border-border text-text text-right text-base sm:text-xs focus:outline-none focus:border-brand-500 font-mono tabular-nums"
                       />
                       <span className="text-text-muted text-xs">%</span>
                     </div>
@@ -474,14 +474,14 @@ export default function AddExpenseModal({
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-2 rounded-xl text-xs font-semibold text-text-muted hover:text-text transition"
+            className="px-4 py-2 min-h-11 sm:min-h-0 rounded-xl text-xs font-semibold text-text-muted hover:text-text transition"
           >
             Cancel
           </button>
           <button
             type="submit"
             disabled={loading}
-            className="px-5 py-2 rounded-xl text-xs font-semibold bg-brand-500 text-slate-950 hover:bg-brand-400 transition shadow-lg shadow-brand-500/20 disabled:opacity-50"
+            className="px-5 py-2 min-h-11 sm:min-h-0 rounded-xl text-xs font-semibold bg-brand-500 text-slate-950 hover:bg-brand-400 transition shadow-lg shadow-brand-500/20 disabled:opacity-50"
           >
             {loading ? 'Saving...' : 'Record Expense'}
           </button>

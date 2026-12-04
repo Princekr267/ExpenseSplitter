@@ -565,6 +565,15 @@
   border-top: 1px solid var(--border) !important;
 }
 
+/* Mobile: let the legend wrap instead of crowding on one 40px line. */
+@media (max-width: 639px) {
+  .chart-legend {
+    height: auto !important;
+    flex-wrap: wrap !important;
+    row-gap: 4px !important;
+  }
+}
+
 .legend-dot {
   display: inline-block !important;
   width: 8px !important;
@@ -607,6 +616,15 @@
   flex-wrap: wrap !important;
 }
 
+/* Mobile: tighter bills header so the toolbar does not push the bills
+   far down the first screen. */
+@media (max-width: 639px) {
+  .bills-header {
+    padding: 12px 16px !important;
+    gap: 10px !important;
+  }
+}
+
 .people-tabs {
   display: flex !important;
   align-items: center !important;
@@ -618,13 +636,27 @@
   scrollbar-width: none !important;
   background: var(--surface-raised) !important;
   /* Sticky under the sticky navbar (h-16) so the person filter stays
-     reachable while scrolling the bills table. */
+     reachable while scrolling the bills table. The offset also includes
+     the announcement banner height (AnnouncementBanner sets --banner-h
+     to its own height, 0 when there is no banner), so the tabs never
+     slide under the header when a banner is showing. */
   position: sticky !important;
-  top: 4rem !important;
+  top: calc(4rem + var(--banner-h, 0px)) !important;
   z-index: 30 !important;
 }
 
 .people-tabs::-webkit-scrollbar {
+  display: none !important;
+}
+
+/* Hide scrollbars on horizontally scrolling rows (Tabs, admin tabs)
+   while keeping them scrollable. */
+.no-scrollbar {
+  scrollbar-width: none !important;
+  -ms-overflow-style: none !important;
+}
+
+.no-scrollbar::-webkit-scrollbar {
   display: none !important;
 }
 
