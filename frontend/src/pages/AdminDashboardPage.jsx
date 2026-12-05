@@ -445,7 +445,7 @@ export default function AdminDashboardPage() {
       onExecute: async ({ reason, currentPassword }) => {
         const payload = await impersonate(u.id, { reason, currentPassword });
         if (payload?.user || payload?.token) {
-          addToast(`Now accessing SplitOrbit as ${u.name}`, 'success');
+          addToast(`Now accessing Expense Splitter as ${u.name}`, 'success');
           navigate('/dashboard');
         }
       },

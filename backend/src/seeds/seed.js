@@ -10,7 +10,7 @@ import { hashToken } from '../services/tokenService.js';
 import { hashRecoveryCode, hashResetToken } from '../services/recoveryService.js';
 
 async function seed() {
-  console.log('🌱 Starting SplitOrbit seed script...');
+  console.log('🌱 Starting Expense Splitter seed script...');
 
   // Clean existing data
   await db.execute(sql`
@@ -37,7 +37,7 @@ async function seed() {
     .values({
       name: 'Platform Admin',
       username: 'admin',
-      email: 'admin@splitorbit.com',
+      email: 'admin@expensesplitter.com',
       passwordHash: adminPasswordHash,
       role: 'admin',
       isActive: true,
@@ -52,7 +52,7 @@ async function seed() {
     .values({
       name: 'Vikram Host',
       username: 'vikram',
-      email: 'host@splitorbit.com',
+      email: 'host@expensesplitter.com',
       passwordHash: hostPasswordHash,
       role: 'user',
       isActive: true,
@@ -67,7 +67,7 @@ async function seed() {
     .values({
       name: 'Karan Patel',
       username: 'karan',
-      email: 'friend@splitorbit.com',
+      email: 'friend@expensesplitter.com',
       passwordHash: friendPasswordHash,
       role: 'user',
       isActive: true,
@@ -505,7 +505,7 @@ async function seed() {
   console.log('      • Link:  /reset-password?token=demo-admin-reset-token-karan');
   console.log('      • Code:  K7M2-9QXP (User: karan)');
 
-  console.log('\n✨ SplitOrbit database successfully seeded with demo data!\n');
+  console.log('\n✨ Expense Splitter database successfully seeded with demo data!\n');
 }
 
 seed()

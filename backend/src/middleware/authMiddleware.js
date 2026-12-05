@@ -4,8 +4,8 @@ import env from '../config/env.js';
 import { db } from '../config/db.js';
 import { users } from '../models/index.js';
 
-export const COOKIE_NAME = 'splitorbit_token';
-export const ADMIN_COOKIE_NAME = 'splitorbit_admin_token';
+export const COOKIE_NAME = 'expensesplitter_token';
+export const ADMIN_COOKIE_NAME = 'expensesplitter_admin_token';
 
 export function getAuthCookieOptions() {
   return {

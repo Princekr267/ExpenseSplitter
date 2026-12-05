@@ -15,7 +15,7 @@ export default function AnnouncementBanner() {
         if (mounted && res.success && res.data?.announcement?.enabled && res.data.announcement.message) {
           const msg = res.data.announcement.message;
           const dismissedMsg =
-            sessionStorage.getItem('splitorbit_dismissed_announcement') ||
+            sessionStorage.getItem('expensesplitter_dismissed_announcement') ||
             sessionStorage.getItem('splittrack_dismissed_announcement');
           if (dismissedMsg !== msg) {
             setAnnouncement(res.data.announcement);
@@ -58,7 +58,7 @@ export default function AnnouncementBanner() {
 
   const handleDismiss = () => {
     setDismissed(true);
-    sessionStorage.setItem('splitorbit_dismissed_announcement', announcement.message);
+    sessionStorage.setItem('expensesplitter_dismissed_announcement', announcement.message);
   };
 
   return (

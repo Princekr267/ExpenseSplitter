@@ -118,7 +118,7 @@ export default function GroupDetailPage() {
   const [billCategoryFilter, setBillCategoryFilter] = useState('all');
   const [viewMode, setViewMode] = useState(() => {
     try {
-      const saved = localStorage.getItem('splitorbit_group_view_mode');
+      const saved = localStorage.getItem('expensesplitter_group_view_mode');
       return saved === 'cards' || saved === 'table' ? saved : 'table';
     } catch {
       return 'table';
@@ -136,7 +136,7 @@ export default function GroupDetailPage() {
 
   useEffect(() => {
     try {
-      localStorage.setItem('splitorbit_group_view_mode', viewMode);
+      localStorage.setItem('expensesplitter_group_view_mode', viewMode);
     } catch {}
   }, [viewMode]);
 
@@ -428,7 +428,7 @@ export default function GroupDetailPage() {
       ? `• To receive: ${formatINR(person.groupOwesYou)}`
       : `• All clear (₹0.00)`;
 
-    const text = encodeURIComponent(`SplitOrbit • ${group?.name || 'Group'}
+    const text = encodeURIComponent(`Expense Splitter • ${group?.name || 'Group'}
 Statement for ${person.name}:
 • Total Share: ${formatINR(person.shareSplitsTotal)}
 • Paid / Repaid: ${formatINR(person.acceptedSentPaymentsTotal)}
@@ -442,7 +442,7 @@ ${balanceLine}`);
 
   const handleGroupWhatsAppShare = () => {
     if (!group || !summary) return;
-    const text = encodeURIComponent(`SplitOrbit • ${group.name}
+    const text = encodeURIComponent(`Expense Splitter • ${group.name}
 Group Billing Summary:
 • Total Spent: ${formatINR(summary.totalSpent)}
 • Total Repaid: ${formatINR(summary.totalReceived)}

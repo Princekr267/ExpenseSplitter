@@ -119,7 +119,7 @@ export default function PublicStatementPage() {
             to="/"
             className="text-xs text-text-muted hover:text-text underline font-medium"
           >
-            Return to SplitOrbit Home
+            Return to Expense Splitter Home
           </Link>
         </div>
       </div>
@@ -139,7 +139,7 @@ export default function PublicStatementPage() {
             <div className="w-7 h-7 rounded-lg bg-gradient-to-tr from-brand-600 to-emerald-400 flex items-center justify-center text-slate-950 font-black text-xs">
               <Split className="w-4 h-4" />
             </div>
-            <span className="font-extrabold text-base tracking-tight text-text">SplitOrbit</span>
+            <span className="font-extrabold text-base tracking-tight text-text">Expense Splitter</span>
           </Link>
 
           <div className="flex items-center gap-2">
@@ -265,7 +265,7 @@ export default function PublicStatementPage() {
                 Linked to your account (@{user?.username})
               </span>
               <span className="text-[11px] text-text-muted block">
-                This statement profile is linked to your SplitOrbit account. View itemized splits and manage payments from your friend dashboard.
+                This statement profile is linked to your Expense Splitter account. View itemized splits and manage payments from your friend dashboard.
               </span>
             </div>
             <Link
@@ -306,7 +306,7 @@ export default function PublicStatementPage() {
                   Want to record repayments and track across groups?
                 </span>
                 <span className="text-[11px] text-text-muted block">
-                  Sign up or log in to link this statement to your SplitOrbit account.
+                  Sign up or log in to link this statement to your Expense Splitter account.
                 </span>
               </div>
               <div className="flex items-center gap-2 shrink-0">

@@ -54,7 +54,7 @@ export default class ErrorBoundary extends React.Component {
                 New App Version Available
               </h3>
               <p className="text-xs text-text-muted leading-relaxed">
-                SplitOrbit has been updated. Please reload the page to load the newest version.
+                Expense Splitter has been updated. Please reload the page to load the newest version.
               </p>
             </div>
             <div className="flex items-center justify-center gap-3 pt-2">

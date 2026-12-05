@@ -121,17 +121,17 @@ export default function Calculator() {
     };
     const handleClose = () => setIsOpen(false);
 
-    window.addEventListener('splitorbit:open-calculator', handleOpen);
-    window.addEventListener('splitorbit:toggle-calculator', handleToggle);
-    window.addEventListener('splitorbit:close-calculator', handleClose);
+    window.addEventListener('expensesplitter:open-calculator', handleOpen);
+    window.addEventListener('expensesplitter:toggle-calculator', handleToggle);
+    window.addEventListener('expensesplitter:close-calculator', handleClose);
     window.addEventListener('splittrack:open-calculator', handleOpen);
     window.addEventListener('splittrack:toggle-calculator', handleToggle);
     window.addEventListener('splittrack:close-calculator', handleClose);
 
     return () => {
-      window.removeEventListener('splitorbit:open-calculator', handleOpen);
-      window.removeEventListener('splitorbit:toggle-calculator', handleToggle);
-      window.removeEventListener('splitorbit:close-calculator', handleClose);
+      window.removeEventListener('expensesplitter:open-calculator', handleOpen);
+      window.removeEventListener('expensesplitter:toggle-calculator', handleToggle);
+      window.removeEventListener('expensesplitter:close-calculator', handleClose);
       window.removeEventListener('splittrack:open-calculator', handleOpen);
       window.removeEventListener('splittrack:toggle-calculator', handleToggle);
       window.removeEventListener('splittrack:close-calculator', handleClose);
@@ -205,7 +205,7 @@ export default function Calculator() {
   };
 
   const portalContent = (
-    <div className="splitorbit-calculator-root">
+    <div className="expensesplitter-calculator-root">
       {/* Floating Action Button (FAB). Hidden while any modal is open so
           it never sits on top of a modal sheet. */}
       {!isModalOpen && (

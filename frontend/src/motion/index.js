@@ -1,5 +1,5 @@
 /**
- * SplitOrbit Central Motion Hub
+ * Expense Splitter Central Motion Hub
  * Single source of truth for motion primitives, tokens, variants, and hooks.
  */
 

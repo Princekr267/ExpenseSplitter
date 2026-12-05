@@ -2,7 +2,7 @@ import React, { createContext, useContext, useState, useEffect } from 'react';
 
 const ThemeContext = createContext();
 
-const THEME_KEY = 'splitorbit_theme';
+const THEME_KEY = 'expensesplitter_theme';
 
 export function ThemeProvider({ children }) {
   // Read stored preference, defaulting to 'system'

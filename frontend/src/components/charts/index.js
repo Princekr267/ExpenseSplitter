@@ -1,5 +1,5 @@
 /**
- * SplitOrbit Custom SVG Chart Primitives and Design System Hub
+ * Expense Splitter Custom SVG Chart Primitives and Design System Hub
  */
 
 export { ChartCard } from './ChartCard.jsx';

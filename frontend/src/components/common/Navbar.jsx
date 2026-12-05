@@ -61,7 +61,7 @@ export default function Navbar({ onOpenNewGroup }) {
             <Split className="w-5 h-5 font-bold" />
           </m.div>
           <span className="font-extrabold text-xl tracking-tight text-text group-hover:text-emerald-500 dark:group-hover:text-emerald-400 transition-colors">
-            SplitOrbit
+            Expense Splitter
           </span>
         </Link>
 
