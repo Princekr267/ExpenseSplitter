@@ -23,7 +23,7 @@ export const api = axios.create({
  */
 export function getStoredToken() {
   if (typeof window !== 'undefined') {
-    return localStorage.getItem('splitorbit_token') || localStorage.getItem('splittrack_token');
+    return localStorage.getItem('expensesplitter_token') || localStorage.getItem('splittrack_token');
   }
   return null;
 }
@@ -31,9 +31,9 @@ export function getStoredToken() {
 export function setStoredToken(token) {
   if (typeof window !== 'undefined') {
     if (token) {
-      localStorage.setItem('splitorbit_token', token);
+      localStorage.setItem('expensesplitter_token', token);
     } else {
-      localStorage.removeItem('splitorbit_token');
+      localStorage.removeItem('expensesplitter_token');
       localStorage.removeItem('splittrack_token');
     }
   }
@@ -48,7 +48,7 @@ export function isDemoModeActive() {
   // Flag only: a leftover demo token must not keep demo mode alive after
   // the user exits (exiting clears the flag, and the token is cleared too).
   if (typeof window !== 'undefined') {
-    return localStorage.getItem('splitorbit_demo_mode') === 'true';
+    return localStorage.getItem('expensesplitter_demo_mode') === 'true';
   }
   return false;
 }
@@ -56,15 +56,15 @@ export function isDemoModeActive() {
 export function enableDemoMode(user) {
   if (typeof window !== 'undefined') {
     try {
-      localStorage.setItem('splitorbit_demo_mode', 'true');
+      localStorage.setItem('expensesplitter_demo_mode', 'true');
       // Never overwrite a stored real JWT with the demo token: a failed
       // request must not silently replace an authenticated session.
-      const currentToken = localStorage.getItem('splitorbit_token');
+      const currentToken = localStorage.getItem('expensesplitter_token');
       if (!currentToken || currentToken === 'demo-token-active') {
         setStoredToken('demo-token-active');
       }
       if (user) {
-        localStorage.setItem('splitorbit_demo_user', JSON.stringify(user));
+        localStorage.setItem('expensesplitter_demo_user', JSON.stringify(user));
       }
     } catch {}
   }
@@ -73,12 +73,12 @@ export function enableDemoMode(user) {
 export function disableDemoMode() {
   if (typeof window !== 'undefined') {
     try {
-      localStorage.removeItem('splitorbit_demo_mode');
-      localStorage.removeItem('splitorbit_demo_user');
+      localStorage.removeItem('expensesplitter_demo_mode');
+      localStorage.removeItem('expensesplitter_demo_user');
       // Also clear the demo token: leaving it behind makes the next visit
       // look like a demo session and strands the user on the demo host
       // after exiting. Only the demo token is cleared — never a real JWT.
-      if (localStorage.getItem('splitorbit_token') === 'demo-token-active') {
+      if (localStorage.getItem('expensesplitter_token') === 'demo-token-active') {
         clearStoredToken();
       }
     } catch {}
@@ -90,7 +90,7 @@ let serverWakingTimer = null;
 let serverIsWaking = false;
 let serverHasResponded =
   typeof window !== 'undefined' &&
-  sessionStorage.getItem('splitorbit_server_warm') === 'true';
+  sessionStorage.getItem('expensesplitter_server_warm') === 'true';
 const serverWakingListeners = new Set();
 
 function updateServerWaking(isWaking) {
@@ -105,7 +105,7 @@ function updateServerWaking(isWaking) {
     });
     if (typeof window !== 'undefined') {
       window.dispatchEvent(
-        new CustomEvent('splitorbit:server-waking', { detail: { isWaking } })
+        new CustomEvent('expensesplitter:server-waking', { detail: { isWaking } })
       );
     }
   }
@@ -160,7 +160,7 @@ function handleRequestFinished(hasResponse = false) {
     serverHasResponded = true;
     if (typeof window !== 'undefined') {
       try {
-        sessionStorage.setItem('splitorbit_server_warm', 'true');
+        sessionStorage.setItem('expensesplitter_server_warm', 'true');
       } catch {}
     }
   }
@@ -494,7 +494,7 @@ const INITIAL_DEMO_STATE = {
 
 function getDemoState() {
   try {
-    const raw = localStorage.getItem('splitorbit_mock_state');
+    const raw = localStorage.getItem('expensesplitter_mock_state');
     if (raw) {
       const parsed = JSON.parse(raw);
       // The seed shape changed in v2 (group-scoped records, Goa fixture).
@@ -509,7 +509,7 @@ function getDemoState() {
 
 function saveDemoState(state) {
   try {
-    localStorage.setItem('splitorbit_mock_state', JSON.stringify(state));
+    localStorage.setItem('expensesplitter_mock_state', JSON.stringify(state));
   } catch {}
 }
 
@@ -1044,7 +1044,7 @@ function handleOfflineFallback(config) {
     // user (and role) matches the button that was tapped.
     let storedUser = null;
     try {
-      const raw = localStorage.getItem('splitorbit_demo_user');
+      const raw = localStorage.getItem('expensesplitter_demo_user');
       storedUser = raw ? JSON.parse(raw) : null;
     } catch {}
     const user =
@@ -1089,7 +1089,7 @@ function handleOfflineFallback(config) {
   if (cleanUrl === '/me' && method === 'get') {
     let user = null;
     try {
-      const stored = localStorage.getItem('splitorbit_demo_user');
+      const stored = localStorage.getItem('expensesplitter_demo_user');
       user = stored ? JSON.parse(stored) : null;
     } catch {}
     if (!user) {
@@ -1716,7 +1716,7 @@ api.interceptors.response.use(
     const storedToken = getStoredToken();
     const hasRealSession = Boolean(storedToken && storedToken !== 'demo-token-active');
     if (isUnreachable && config && !hasRealSession) {
-      console.warn(`[SplitOrbit API] Server offline at ${config.url}. Activating seamless offline demo fallback.`);
+      console.warn(`[Expense Splitter API] Server offline at ${config.url}. Activating seamless offline demo fallback.`);
       enableDemoMode();
       handleRequestFinished(true);
       return handleOfflineFallback(config);

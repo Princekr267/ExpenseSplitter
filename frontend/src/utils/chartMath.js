@@ -1,5 +1,5 @@
 /**
- * SplitOrbit Chart Mathematics & Formatting Helpers
+ * Expense Splitter Chart Mathematics & Formatting Helpers
  * Pure utility functions for scale projection, tick generation,
  * Indian currency formatting, and accessible chart summaries.
  */

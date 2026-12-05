@@ -43,7 +43,7 @@ export function forceResetAllOverlays() {
   document.body.removeAttribute('data-inert');
 
   // Also close any open calculator instance
-  window.dispatchEvent(new CustomEvent('splitorbit:close-calculator'));
+  window.dispatchEvent(new CustomEvent('expensesplitter:close-calculator'));
 }
 
 export function getActiveOverlayCount() {

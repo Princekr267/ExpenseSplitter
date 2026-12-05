@@ -4,7 +4,7 @@
  * Protects against infinite reload loops using a bounded sessionStorage flag.
  */
 
-const CHUNK_RELOAD_FLAG = 'splitorbit_chunk_reload_attempted';
+const CHUNK_RELOAD_FLAG = 'expensesplitter_chunk_reload_attempted';
 
 export function isChunkLoadError(error) {
   if (!error) return false;
@@ -21,7 +21,7 @@ export function isChunkLoadError(error) {
 export function handleChunkError(error) {
   if (typeof window === 'undefined') return false;
 
-  console.warn('[SplitOrbit Chunk Handler]: Detected dynamic import/chunk failure:', error);
+  console.warn('[Expense Splitter Chunk Handler]: Detected dynamic import/chunk failure:', error);
 
   const alreadyAttempted = sessionStorage.getItem(CHUNK_RELOAD_FLAG);
   if (!alreadyAttempted) {
@@ -33,8 +33,8 @@ export function handleChunkError(error) {
   // Reload was already attempted during this session and chunk still failed;
   // Notify listeners to show friendly "A new version is available. Reload" UI without looping
   window.dispatchEvent(
-    new CustomEvent('splitorbit:chunk-error', {
-      detail: { error, message: 'A new version of SplitOrbit is available.' },
+    new CustomEvent('expensesplitter:chunk-error', {
+      detail: { error, message: 'A new version of Expense Splitter is available.' },
     })
   );
   return false;

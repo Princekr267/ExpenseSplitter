@@ -117,7 +117,7 @@ describe('groupService: Host person atomicity, constraints & settle lifecycle', 
       .values({
         name: 'Edit Host',
         username: `ed_${rand}`,
-        email: `ed_${rand}@splitorbit.test`,
+        email: `ed_${rand}@expensesplitter.test`,
         passwordHash: 'hash',
       })
       .returning();
@@ -135,7 +135,7 @@ describe('groupService: Host person atomicity, constraints & settle lifecycle', 
 
     const res = await request(app)
       .patch(`/api/groups/${group.id}`)
-      .set('Cookie', [`splitorbit_token=${token}`])
+      .set('Cookie', [`expensesplitter_token=${token}`])
       .send({
         name: 'Updated Goa Trip 2026',
         description: 'New itinerary and notes',

@@ -165,7 +165,7 @@ export default function InviteAcceptPage() {
             to="/"
             className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl text-xs font-semibold bg-surface-muted hover:bg-surface-elevated text-text border border-border transition"
           >
-            Go to SplitOrbit
+            Go to Expense Splitter
           </Link>
         ),
       },
@@ -203,7 +203,7 @@ export default function InviteAcceptPage() {
             to="/"
             className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl text-xs font-semibold bg-surface-muted hover:bg-surface-elevated text-text border border-border transition"
           >
-            Return to SplitOrbit
+            Return to Expense Splitter
           </Link>
         ),
       },
@@ -332,7 +332,7 @@ export default function InviteAcceptPage() {
           <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-brand-600 to-emerald-400 flex items-center justify-center text-slate-950 shadow-lg shadow-brand-500/20 group-hover:scale-105 transition-transform duration-200">
             <Split className="w-6 h-6 font-bold" />
           </div>
-          <span className="font-extrabold text-2xl tracking-tight text-text">SplitOrbit</span>
+          <span className="font-extrabold text-2xl tracking-tight text-text">Expense Splitter</span>
         </Link>
         <div>
           <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30">
@@ -367,7 +367,7 @@ export default function InviteAcceptPage() {
               {inviteData?.profileLabel}
             </div>
             <p className="text-[11px] text-text-muted leading-relaxed">
-              Claiming links this member profile to your SplitOrbit account so you can view personal statements, track pooled balances, and submit payments.
+              Claiming links this member profile to your Expense Splitter account so you can view personal statements, track pooled balances, and submit payments.
             </p>
           </div>
 

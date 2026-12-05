@@ -211,7 +211,7 @@ export default function ProfilePage() {
         downloadAnchor.setAttribute('href', jsonString);
         downloadAnchor.setAttribute(
           'download',
-          `splitorbit-export-${profileData?.user?.username || 'user'}-${new Date().toISOString().slice(0, 10)}.json`
+          `expensesplitter-export-${profileData?.user?.username || 'user'}-${new Date().toISOString().slice(0, 10)}.json`
         );
         document.body.appendChild(downloadAnchor);
         downloadAnchor.click();

@@ -46,7 +46,7 @@ export default function LandingPage() {
 
             <p className="text-sm sm:text-lg text-text-muted max-w-2xl mx-auto leading-relaxed">
               When roommates or friends share rent, electricity, and trip costs, tracking who paid what gets chaotic.
-              SplitOrbit organizes bills by person, tracks real-time status (<strong>Paid</strong>, <strong>Half Paid</strong>, <strong>Pending</strong>),
+              Expense Splitter organizes bills by person, tracks real-time status (<strong>Paid</strong>, <strong>Half Paid</strong>, <strong>Pending</strong>),
               and lets you share private statements in one click.
             </p>
 
@@ -74,7 +74,7 @@ export default function LandingPage() {
               Simple & Fast
             </span>
             <h2 className="text-2xl sm:text-3xl font-extrabold text-text tracking-tight">
-              How SplitOrbit Works in 3 Easy Steps
+              How Expense Splitter Works in 3 Easy Steps
             </h2>
             <p className="text-xs sm:text-sm text-text-muted max-w-xl mx-auto">
               Everything you need to manage your household or outing bills without stress.
@@ -224,7 +224,7 @@ export default function LandingPage() {
 
       {/* Footer */}
       <footer className="border-t border-border py-6 text-center text-xs text-text-muted">
-        SplitOrbit © {new Date().getFullYear()} — Shared Household & Expense Billing System
+        Expense Splitter © {new Date().getFullYear()} — Shared Household & Expense Billing System
       </footer>
     </div>
   );

@@ -17,12 +17,12 @@ export function setupStabilityListeners() {
       return;
     }
 
-    console.error('[SplitOrbit Stability Caught Window Error]:', event.error || event.message);
+    console.error('[Expense Splitter Stability Caught Window Error]:', event.error || event.message);
 
     // Emit a non-blocking toast with a reload action if it's a critical fatal error
     if (event.error && !event.defaultPrevented) {
       window.dispatchEvent(
-        new CustomEvent('splitorbit:toast', {
+        new CustomEvent('expensesplitter:toast', {
           detail: {
             message: 'A minor glitch occurred in the interface.',
             type: 'error',
@@ -46,7 +46,7 @@ export function setupStabilityListeners() {
       return;
     }
 
-    console.error('[SplitOrbit Stability Caught Unhandled Rejection]:', reason);
+    console.error('[Expense Splitter Stability Caught Unhandled Rejection]:', reason);
 
     // Ignore benign canceled requests
     const isCanceled =
@@ -56,7 +56,7 @@ export function setupStabilityListeners() {
 
     if (!isCanceled && !event.defaultPrevented) {
       window.dispatchEvent(
-        new CustomEvent('splitorbit:toast', {
+        new CustomEvent('expensesplitter:toast', {
           detail: {
             message: 'Network or processing interruption encountered.',
             type: 'error',

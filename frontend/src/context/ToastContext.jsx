@@ -32,8 +32,8 @@ export function ToastProvider({ children }) {
         addToast(message, type, duration, action);
       }
     };
-    window.addEventListener('splitorbit:toast', handleGlobalToast);
-    return () => window.removeEventListener('splitorbit:toast', handleGlobalToast);
+    window.addEventListener('expensesplitter:toast', handleGlobalToast);
+    return () => window.removeEventListener('expensesplitter:toast', handleGlobalToast);
   }, [addToast]);
 
   return (

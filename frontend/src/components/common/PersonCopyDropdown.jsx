@@ -131,7 +131,7 @@ export default function PersonCopyDropdown({ group, person, isHost = false, onDe
     const hostUpi = group?.hostUpi;
     const upiLine = hostUpi ? `\n• Pay to UPI: ${hostUpi}` : '';
 
-    return `SplitOrbit • ${group.name}
+    return `Expense Splitter • ${group.name}
 Statement for ${person.name}:
 • Total Share: ${formatINR(person.shareSplitsTotal)}
 • Paid / Repaid: ${formatINR(person.acceptedSentPaymentsTotal)}
@@ -188,7 +188,7 @@ ${balanceLine}${upiLine}`;
 
       const upiStr = data.hostUpi ? `\nPay to UPI: ${data.hostUpi}` : '';
 
-      const detailedText = `*SplitOrbit: ${group.name}* 💸
+      const detailedText = `*Expense Splitter: ${group.name}* 💸
 Statement for: *${person.name}*
 ━━━━━━━━━━━━━━━━━━━
 *EXPENSES:*
@@ -369,7 +369,7 @@ ${balanceStr}${upiStr}`;
                   <div>
                     <span className="font-bold block">Account Linked</span>
                     <span className="text-[10px] text-emerald-600/80 dark:text-emerald-400/80 block">
-                      Claimed by SplitOrbit user
+                      Claimed by Expense Splitter user
                     </span>
                   </div>
                 </div>

@@ -1741,7 +1741,7 @@ export async function generateResetCredential(req, res, next) {
       minute: '2-digit',
     });
 
-    const whatsappMessage = `Hi ${targetUser.name}, here is your password reset link for SplitOrbit (username: @${targetUser.username}):\n\nLink: ${link}\nOr reset code: ${formattedCode}\n\nExpires in ${hours} hour(s) on ${formattedExpiry}. Choose your new password.`;
+    const whatsappMessage = `Hi ${targetUser.name}, here is your password reset link for Expense Splitter (username: @${targetUser.username}):\n\nLink: ${link}\nOr reset code: ${formattedCode}\n\nExpires in ${hours} hour(s) on ${formattedExpiry}. Choose your new password.`;
 
     res.json({
       success: true,

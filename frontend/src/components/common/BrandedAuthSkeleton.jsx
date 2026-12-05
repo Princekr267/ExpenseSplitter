@@ -20,7 +20,7 @@ export default function BrandedAuthSkeleton({ message = 'Securing your session..
         {/* Brand Title & Status Message */}
         <div className="space-y-2">
           <span className="font-extrabold text-2xl tracking-tight text-text block">
-            SplitOrbit
+            Expense Splitter
           </span>
           <p className="text-xs font-semibold text-text-muted">
             {message}
