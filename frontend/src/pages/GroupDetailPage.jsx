@@ -21,6 +21,7 @@ import { useAuth } from '../context/AuthContext.jsx';
 import { useToast } from '../context/ToastContext.jsx';
 import { formatINR, rupeesToPaise, paiseToRupees } from '../utils/currency.js';
 import { formatDate } from '../utils/date.js';
+import { getBillStatusKey, getBillStatusPillClass } from '../utils/billStatus.js';
 import {
   Users,
   Receipt,
@@ -176,6 +177,12 @@ export default function GroupDetailPage() {
   const [undoDialogOpen, setUndoDialogOpen] = useState(false);
   const [undoTargetPayment, setUndoTargetPayment] = useState(null);
   const [undoingId, setUndoingId] = useState(null);
+
+  // Clear bill states (host-only: mark a bill settled without a payment —
+  // adjusted against an earlier payment, or forgiven)
+  const [clearTarget, setClearTarget] = useState(null);
+  const [clearReason, setClearReason] = useState('');
+  const [clearing, setClearing] = useState(false);
 
   // Settle confirmation dialog states
   const [settleDialogOpen, setSettleDialogOpen] = useState(false);
@@ -478,26 +485,80 @@ ${window.location.origin}/dashboard`);
   // amount and this bill linked, so that exact bill flips. Going back to
   // "Pending" is not possible here — an existing payment can only be
   // changed from the Repayments tab.
+  //
+  // One exception: "Cleared" (host-only) settles the bill without any
+  // payment — adjusted against an earlier payment, or forgiven. It is a
+  // stored marker on the bill's split, not a payment, so it opens a
+  // reason dialog instead of recording anything. Reversing it is the one
+  // way back to "Pending" from this dropdown.
   const handleUpdateSplitStatus = async (row, newStatus) => {
     // A settled group is locked: no status changes.
     if (group?.status !== 'active') return;
     if (newStatus === row.status) return;
     const { personId, person } = row;
+    // A cleared row shows ₹0 left, but its real remaining share is what
+    // is left after payments already recorded on it.
+    const effectiveLeft = row.isCleared
+      ? Math.max(0, row.totalShare - row.paidShare)
+      : row.leftShare;
+
+    if (newStatus === 'Cleared') {
+      if (!isHost) return;
+      setClearTarget(row);
+      setClearReason('');
+      return;
+    }
 
     if (newStatus === 'Pending') {
+      // Reversing a clear: the host puts the bill back to Pending.
+      if (row.status === 'Cleared') {
+        if (!isHost) return;
+        try {
+          const unclearRes = await api.post(`/groups/${groupId}/expenses/${row.expenseId}/unclear`, { personId });
+          // The demo fallback answers unknown routes with a hollow
+          // success — only trust the call if the split came back uncleared.
+          if (!unclearRes.success || unclearRes.data?.isCleared !== false) {
+            throw new Error('Failed to reopen bill');
+          }
+          addToast(`"${row.title}" is pending again.`, 'info');
+          fetchData();
+        } catch (err) {
+          addToast(err.message || 'Failed to reopen bill', 'error');
+        }
+        return;
+      }
       addToast('Status comes from recorded payments — record a payment to move it forward.', 'info');
       return;
     }
 
+    // Paid / Half Paid on a cleared row: reopen it first so the payment
+    // lands on a live bill, then continue with the normal flow. (The
+    // backend also drops the marker when a payment is recorded against
+    // the bill, so a payment can never stay hidden behind a clear.)
+    // Refresh after reopening so the record-payment panel sees the bill
+    // live again with its restored remainder.
+    if (row.isCleared) {
+      try {
+        const unclearRes = await api.post(`/groups/${groupId}/expenses/${row.expenseId}/unclear`, { personId });
+        if (!unclearRes.success || unclearRes.data?.isCleared !== false) {
+          throw new Error('Failed to reopen bill');
+        }
+        await fetchData();
+      } catch (err) {
+        addToast(err.message || 'Failed to reopen bill', 'error');
+        return;
+      }
+    }
+
     if (newStatus === 'Paid') {
-      if (!row.leftShare || row.leftShare <= 0) return;
+      if (!effectiveLeft || effectiveLeft <= 0) return;
       const hostPerson = people.find((p) => p.isHost) || people[0];
       try {
         const res = await api.post(`/groups/${groupId}/payments`, {
           fromPersonId: personId,
           toPersonId: hostPerson.id,
           expenseId: row.expenseId,
-          amount: row.leftShare,
+          amount: effectiveLeft,
           date: new Date().toISOString(),
           mode: 'online',
           description: `Full payment for ${row.title}`,
@@ -523,7 +584,42 @@ ${window.location.origin}/dashboard`);
     }
 
     // 'Half Paid' — open the record-payment panel for this bill.
-    openQuickPay(person, { expenseId: row.expenseId, amountPaise: row.leftShare });
+    openQuickPay(person, { expenseId: row.expenseId, amountPaise: effectiveLeft });
+  };
+
+  // Host marks a bill cleared: settled without a payment. A reason is
+  // required — the two quick picks cover the common cases in one tap.
+  const handleConfirmClear = async (e) => {
+    e?.preventDefault?.();
+    if (!clearTarget || !clearReason.trim()) return;
+    try {
+      setClearing(true);
+      const res = await api.post(
+        `/groups/${groupId}/expenses/${clearTarget.expenseId}/clear`,
+        { personId: clearTarget.personId, reason: clearReason.trim() }
+      );
+      // Only trust the call if the split came back cleared: the demo
+      // fallback answers unknown routes with a hollow success.
+      if (res.success && res.data?.isCleared) {
+        addToast(
+          `"${clearTarget.title}" marked cleared${
+            res.closedCount > 0
+              ? ` — ${res.closedCount} pending request${res.closedCount === 1 ? '' : 's'} closed`
+              : ''
+          }.`,
+          'success'
+        );
+        setClearTarget(null);
+        setClearReason('');
+        fetchData();
+      } else {
+        throw new Error(res.error?.message || 'Failed to clear bill');
+      }
+    } catch (err) {
+      addToast(err.message || 'Failed to clear bill', 'error');
+    } finally {
+      setClearing(false);
+    }
   };
 
   // Card & Bill Visible to Group Toggle Handlers
@@ -763,6 +859,10 @@ ${window.location.origin}/dashboard`);
           paidShare: 0,
           leftShare: totalShare,
           status: 'Pending',
+          // Host-set "Cleared" marker from the split (settled without a
+          // payment). The flag arrives with the expenses fetch.
+          isCleared: Boolean(split.isCleared),
+          clearedReason: split.clearedReason || '',
         });
       });
     });
@@ -810,8 +910,11 @@ ${window.location.origin}/dashboard`);
       const dated = [...personRows].sort(
         (a, b) => new Date(a.date || 0) - new Date(b.date || 0)
       );
-      const owedRows = dated.filter((r) => r.personId !== r.bill.paidByPersonId);
-      const frontedRows = dated.filter((r) => r.personId === r.bill.paidByPersonId);
+      // Cleared rows need no money: they never consume from the FIFO pool
+      // (and a cleared last row must not absorb an overpayment), so they
+      // stay out of both allocation lists.
+      const owedRows = dated.filter((r) => r.personId !== r.bill.paidByPersonId && !r.isCleared);
+      const frontedRows = dated.filter((r) => r.personId === r.bill.paidByPersonId && !r.isCleared);
       // 2. FIFO pool over owed rows, oldest first.
       owedRows.forEach((row, idx) => {
         const isLastOwed = idx === owedRows.length - 1;
@@ -831,6 +934,13 @@ ${window.location.origin}/dashboard`);
         pool = Math.max(0, pool - add);
       });
       dated.forEach((row) => {
+        // A cleared bill shows nothing left, whatever was paid on it
+        // before it was cleared, and its own status — not Paid.
+        if (row.isCleared) {
+          row.leftShare = 0;
+          row.status = 'Cleared';
+          return;
+        }
         row.status =
           row.leftShare === 0 ? 'Paid' : row.paidShare > 0 ? 'Half Paid' : 'Pending';
       });
@@ -1360,7 +1470,7 @@ ${window.location.origin}/dashboard`);
                       <tbody className="divide-y divide-border">
                         {visibleBillRows.map((row) => {
                           const initials = row.person?.name?.slice(0, 2).toUpperCase() || 'RM';
-                          const statusKey = row.status === 'Paid' ? 'paid' : row.status === 'Half Paid' ? 'half' : 'pending';
+                          const statusKey = getBillStatusKey(row.status);
 
                           return (
                             <tr key={row.rowId} className="hover:bg-surface-raised/40 transition-colors">
@@ -1385,6 +1495,11 @@ ${window.location.origin}/dashboard`);
                                         </span>
                                       )}
                                     </span>
+                                    {row.isCleared && row.clearedReason && (
+                                      <span className="text-[11px] text-violet-600 dark:text-violet-400 block mt-0.5">
+                                        Cleared: {row.clearedReason}
+                                      </span>
+                                    )}
                                   </div>
                                 </div>
                               </td>
@@ -1441,18 +1556,26 @@ ${window.location.origin}/dashboard`);
                                 <div className="relative inline-block">
                                   <select
                                     value={row.status}
-                                    disabled={group?.status !== 'active'}
+                                    disabled={group?.status !== 'active' || (row.isCleared && !isHost)}
                                     onChange={(e) => handleUpdateSplitStatus(row, e.target.value)}
                                     className={`text-base sm:text-xs font-semibold py-2.5 sm:py-1 px-2.5 rounded-full border appearance-none pr-6 focus:outline-none transition-all shadow-2xs min-h-11 sm:min-h-0 ${
-                                      group?.status !== 'active'
+                                      group?.status !== 'active' || (row.isCleared && !isHost)
                                         ? 'cursor-not-allowed opacity-60'
                                         : 'cursor-pointer'
-                                    } ${statusKey === 'paid' ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/30 hover:bg-emerald-500/20' : statusKey === 'half' ? 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/30 hover:bg-amber-500/20' : 'bg-rose-500/10 text-rose-600 dark:text-rose-400 border-rose-500/30 hover:bg-rose-500/20'}`}
-                                    title="Change payment status (Pending, Half Paid, Paid)"
+                                    } ${getBillStatusPillClass(statusKey)}`}
+                                    title={
+                                      isHost
+                                        ? 'Change payment status (Pending, Half Paid, Paid, Cleared)'
+                                        : 'Change payment status (Pending, Half Paid, Paid)'
+                                    }
                                   >
                                     <option value="Pending" className="bg-surface text-text">Pending</option>
                                     <option value="Half Paid" className="bg-surface text-text">Half Paid</option>
                                     <option value="Paid" className="bg-surface text-text">Paid</option>
+                                    {/* Always rendered so a cleared row displays
+                                        its status; disabled for non-hosts,
+                                        who cannot clear or reopen a bill. */}
+                                    <option value="Cleared" disabled={!isHost} className="bg-surface text-text">Cleared</option>
                                   </select>
                                   <ChevronDown className="w-3 h-3 absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none opacity-60" />
                                 </div>
@@ -1468,7 +1591,7 @@ ${window.location.origin}/dashboard`);
                             reachable without sideways scrolling. */}
                         <div className="sm:hidden divide-y divide-border">
                           {visibleBillRows.map((row) => {
-                            const mStatusKey = row.status === 'Paid' ? 'paid' : row.status === 'Half Paid' ? 'half' : 'pending';
+                            const mStatusKey = getBillStatusKey(row.status);
                             return (
                               <div key={row.rowId} className="px-4 py-3.5 space-y-2.5">
                                 <div className="flex items-start gap-3">
@@ -1477,6 +1600,11 @@ ${window.location.origin}/dashboard`);
                                   </span>
                                   <div className="flex-1 min-w-0">
                                     <strong className="text-sm font-bold text-text block">{row.title}</strong>
+                                    {row.isCleared && row.clearedReason && (
+                                      <span className="text-[11px] text-violet-600 dark:text-violet-400 block mt-0.5">
+                                        Cleared: {row.clearedReason}
+                                      </span>
+                                    )}
                                     <span className="text-[11px] text-text-muted flex items-center gap-1.5 mt-0.5 flex-wrap">
                                       <span className={`px-1.5 py-0.2 rounded text-[10px] font-semibold border ${row.catInfo.badgeClass}`}>
                                         {row.catInfo.label}
@@ -1513,18 +1641,26 @@ ${window.location.origin}/dashboard`);
                                   <div className="relative inline-block">
                                     <select
                                       value={row.status}
-                                      disabled={group?.status !== 'active'}
+                                      disabled={group?.status !== 'active' || (row.isCleared && !isHost)}
                                       onChange={(e) => handleUpdateSplitStatus(row, e.target.value)}
                                       className={`text-base font-semibold py-2 px-2.5 rounded-full border appearance-none pr-6 focus:outline-none transition-all shadow-2xs min-h-11 ${
-                                        group?.status !== 'active'
+                                        group?.status !== 'active' || (row.isCleared && !isHost)
                                           ? 'cursor-not-allowed opacity-60'
                                           : 'cursor-pointer'
-                                      } ${mStatusKey === 'paid' ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/30' : mStatusKey === 'half' ? 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/30' : 'bg-rose-500/10 text-rose-600 dark:text-rose-400 border-rose-500/30'}`}
-                                      title="Change payment status (Pending, Half Paid, Paid)"
+                                      } ${getBillStatusPillClass(mStatusKey)}`}
+                                      title={
+                                        isHost
+                                          ? 'Change payment status (Pending, Half Paid, Paid, Cleared)'
+                                          : 'Change payment status (Pending, Half Paid, Paid)'
+                                      }
                                     >
                                       <option value="Pending" className="bg-surface text-text">Pending</option>
                                       <option value="Half Paid" className="bg-surface text-text">Half Paid</option>
                                       <option value="Paid" className="bg-surface text-text">Paid</option>
+                                      {/* Always rendered so a cleared row displays
+                                          its status; disabled for non-hosts,
+                                          who cannot clear or reopen a bill. */}
+                                      <option value="Cleared" disabled={!isHost} className="bg-surface text-text">Cleared</option>
                                     </select>
                                     <ChevronDown className="w-3 h-3 absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none opacity-60" />
                                   </div>
@@ -2478,6 +2614,61 @@ ${window.location.origin}/dashboard`);
             </Button>
             <Button type="submit" variant="danger" size="sm" loading={rejecting}>
               Confirm Rejection
+            </Button>
+          </div>
+        </form>
+      </Modal>
+
+      {/* Clear Bill Modal (host-only) */}
+      <Modal
+        isOpen={Boolean(clearTarget)}
+        onClose={() => {
+          setClearTarget(null);
+          setClearReason('');
+        }}
+        title={`Mark "${clearTarget?.title}" cleared?`}
+      >
+        <form onSubmit={handleConfirmClear} className="space-y-4">
+          <p className="text-xs text-text-muted">
+            The bill is settled without a payment. Its amount left becomes ₹0
+            and it stops counting as pending, but Total Paid does not change.
+            Any pending payment requests for this bill are closed.
+          </p>
+          <div className="flex flex-wrap gap-2">
+            {['Adjusted against earlier payment', 'Forgiven'].map((pick) => (
+              <Button
+                key={pick}
+                type="button"
+                variant={clearReason === pick ? 'primary' : 'secondary'}
+                size="sm"
+                onClick={() => setClearReason(pick)}
+              >
+                {pick}
+              </Button>
+            ))}
+          </div>
+          <textarea
+            required
+            rows={2}
+            value={clearReason}
+            onChange={(e) => setClearReason(e.target.value)}
+            placeholder="e.g. Adjusted against earlier payment"
+            className="w-full p-2.5 text-xs rounded-xl border border-border bg-surface text-text focus:border-primary"
+          />
+          <div className="flex justify-end gap-2">
+            <Button
+              type="button"
+              variant="secondary"
+              size="sm"
+              onClick={() => {
+                setClearTarget(null);
+                setClearReason('');
+              }}
+            >
+              Cancel
+            </Button>
+            <Button type="submit" size="sm" loading={clearing} disabled={!clearReason.trim()}>
+              Mark Cleared
             </Button>
           </div>
         </form>
