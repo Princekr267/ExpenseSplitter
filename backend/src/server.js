@@ -32,7 +32,7 @@ app.use(helmet());
 // CORS configuration with credentials allow-list
 const allowedOrigins = [
   env.FRONTEND_URL,
-  'https://split-orbit.vercel.app',
+  'https://expense-splitter.vercel.app',
   'http://localhost:5173',
   'http://127.0.0.1:5173',
 ];
