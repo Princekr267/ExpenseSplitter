@@ -162,6 +162,23 @@ export async function createPayment(req, res, next) {
     const createdByType = isHost ? 'host' : 'friend';
 
     const result = await db.transaction(async (tx) => {
+      // A payment against a cleared bill reopens it: real money arriving
+      // means the bill is paid, not forgiven, so the cleared marker is
+      // removed and the bill goes back to its amount-derived status.
+      if (expenseId) {
+        await tx
+          .update(expenseSplits)
+          .set({ isCleared: false, clearedReason: '', clearedAmount: null })
+          .where(
+            and(
+              eq(expenseSplits.expenseId, expenseId),
+              eq(expenseSplits.personId, fromPersonId),
+              eq(expenseSplits.groupId, groupId),
+              eq(expenseSplits.isCleared, true)
+            )
+          );
+      }
+
       const [payment] = await tx
         .insert(payments)
         .values({

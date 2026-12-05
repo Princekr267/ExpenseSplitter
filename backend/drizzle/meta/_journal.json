@@ -64,6 +64,13 @@
       "when": 1796148559186,
       "tag": "0008_add_expense_id_to_payments",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1796393848432,
+      "tag": "0009_add_cleared_to_expense_splits",
+      "breakpoints": true
     }
   ]
 }

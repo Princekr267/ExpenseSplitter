@@ -52,3 +52,24 @@ export const expenseParamsSchema = {
     expenseId: z.string().uuid('Invalid expense ID format'),
   }),
 };
+
+export const clearExpenseSplitSchema = {
+  params: z.object({
+    groupId: z.string().uuid('Invalid group ID format'),
+    expenseId: z.string().uuid('Invalid expense ID format'),
+  }),
+  body: z.object({
+    personId: z.string().uuid('Invalid person ID format'),
+    reason: z.string().trim().min(1, 'A reason is required').max(255),
+  }),
+};
+
+export const unclearExpenseSplitSchema = {
+  params: z.object({
+    groupId: z.string().uuid('Invalid group ID format'),
+    expenseId: z.string().uuid('Invalid expense ID format'),
+  }),
+  body: z.object({
+    personId: z.string().uuid('Invalid person ID format'),
+  }),
+};
