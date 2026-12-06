@@ -25,7 +25,7 @@ import {
 import {
   m,
   Stagger,
-  AnimatedNumber,
+  CountUp,
   AnimatedProgressBar,
   Reveal,
   ScrollProgressBar,
@@ -110,7 +110,7 @@ export default function HostDashboardPage() {
                   </span>
                 </div>
                 <strong>
-                  <AnimatedNumber value={hostedGroups.length} />
+                  <CountUp value={hostedGroups.length} />
                 </strong>
                 <p>Spaces organized by you</p>
                 <div className="mini-bars" aria-hidden="true">
@@ -136,7 +136,7 @@ export default function HostDashboardPage() {
                   </span>
                 </div>
                 <strong className="text-primary">
-                  <AnimatedNumber value={totalActive} />
+                  <CountUp value={totalActive} />
                 </strong>
                 <p>Currently tracking expenses</p>
                 <AnimatedProgressBar
@@ -154,7 +154,7 @@ export default function HostDashboardPage() {
                   </span>
                 </div>
                 <strong>
-                  <AnimatedNumber value={totalSettled} />
+                  <CountUp value={totalSettled} />
                 </strong>
                 <p>Fully settled & locked ledgers</p>
                 <AnimatedProgressBar

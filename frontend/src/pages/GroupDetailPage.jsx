@@ -1028,7 +1028,7 @@ ${window.location.origin}/dashboard`);
       <div className="min-h-screen bg-background text-text flex flex-col transition-colors">
         <Navbar />
         <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-8 space-y-6">
-          <div className="w-48 h-8 bg-surface-raised rounded-xl animate-pulse" />
+          <div className="w-48 h-8 bg-surface-raised rounded-xl skeleton-shimmer" />
           <SkeletonStat count={4} />
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <SkeletonCard count={4} />
@@ -1079,15 +1079,16 @@ ${window.location.origin}/dashboard`);
                 {group.name}
               </h1>
               {isHost && group.status === 'active' && !group.isFrozen && (
-                <button
+                <m.button
                   type="button"
+                  whileTap={{ scale: 0.9, transition: springs.snappy }}
                   onClick={() => setIsEditGroupModalOpen(true)}
-                  className="p-1.5 rounded-lg text-text-muted hover:text-text hover:bg-surface-raised transition border border-transparent hover:border-border cursor-pointer"
+                  className="p-1.5 rounded-lg text-text-muted hover:text-text hover:bg-surface-raised transition-colors border border-transparent hover:border-border cursor-pointer"
                   title="Edit space details"
                   aria-label="Edit space details"
                 >
                   <Pencil className="w-4 h-4" />
-                </button>
+                </m.button>
               )}
               <Badge
                 variant={group.status === 'active' ? 'active' : 'settled'}
@@ -1263,10 +1264,11 @@ ${window.location.origin}/dashboard`);
 
                   {/* Card & Bill Visible to Group Toggle Button (host only) */}
                   {isHost && (
-                  <button
+                  <m.button
                     type="button"
+                    whileTap={{ scale: 0.97, transition: springs.snappy }}
                     onClick={handleToggleGroupVisibility}
-                    className={`px-3 py-2.5 sm:py-1.5 min-h-11 sm:min-h-0 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 border shadow-2xs cursor-pointer ${
+                    className={`px-3 py-2.5 sm:py-1.5 min-h-11 sm:min-h-0 rounded-lg text-xs font-bold transition-colors flex items-center gap-1.5 border shadow-2xs cursor-pointer ${
                       groupBillsVisible
                         ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/30'
                         : 'bg-surface-raised text-text-muted border-border hover:text-text'
@@ -1288,33 +1290,35 @@ ${window.location.origin}/dashboard`);
                         <span className="w-1.5 h-1.5 rounded-full bg-slate-400 shrink-0" />
                       </>
                     )}
-                  </button>
+                  </m.button>
                   )}
 
                   {/* View Mode Switcher (Table / Cards) */}
                   <div className="flex items-center rounded-lg bg-surface-raised border border-border p-0.5">
-                    <button
+                    <m.button
                       type="button"
+                      whileTap={{ scale: 0.96, transition: springs.snappy }}
                       onClick={() => setViewMode('table')}
-                      className={`px-2.5 py-2.5 sm:py-1 min-h-11 sm:min-h-0 rounded-md text-xs font-semibold transition-all flex items-center gap-1 cursor-pointer ${
+                      className={`px-2.5 py-2.5 sm:py-1 min-h-11 sm:min-h-0 rounded-md text-xs font-semibold transition-colors flex items-center gap-1 cursor-pointer ${
                         viewMode === 'table' ? 'bg-surface text-text shadow-2xs' : 'text-text-muted hover:text-text'
                       }`}
                       title="Referenced bill table design"
                     >
                       <List className="w-3.5 h-3.5" />
                       <span className="hidden sm:inline">Table</span>
-                    </button>
-                    <button
+                    </m.button>
+                    <m.button
                       type="button"
+                      whileTap={{ scale: 0.96, transition: springs.snappy }}
                       onClick={() => setViewMode('cards')}
-                      className={`px-2.5 py-2.5 sm:py-1 min-h-11 sm:min-h-0 rounded-md text-xs font-semibold transition-all flex items-center gap-1 cursor-pointer ${
+                      className={`px-2.5 py-2.5 sm:py-1 min-h-11 sm:min-h-0 rounded-md text-xs font-semibold transition-colors flex items-center gap-1 cursor-pointer ${
                         viewMode === 'cards' ? 'bg-surface text-text shadow-2xs' : 'text-text-muted hover:text-text'
                       }`}
                       title="Cards view"
                     >
                       <LayoutGrid className="w-3.5 h-3.5" />
                       <span className="hidden sm:inline">Cards</span>
-                    </button>
+                    </m.button>
                   </div>
 
                   </div>
@@ -1466,7 +1470,7 @@ ${window.location.origin}/dashboard`);
                     </div>
                   ) : (
                     <>
-                      <div className="table-wrap hidden sm:block">
+                      <Stagger staggerChildren={0.05} className="table-wrap hidden sm:block">
                         <table className="w-full border-collapse min-w-[620px]">
                       <thead>
                         <tr className="border-b border-border bg-surface-raised/60">
@@ -1501,7 +1505,13 @@ ${window.location.origin}/dashboard`);
                           const statusKey = getBillStatusKey(row.status);
 
                           return (
-                            <tr key={row.rowId} className="hover-lift-row hover:bg-surface-raised/50 transition-colors">
+                            <m.tr
+                              key={row.rowId}
+                              layout
+                              variants={listItem}
+                              transition={springs.smooth}
+                              className="hover-lift-row hover:bg-surface-raised/50 transition-colors"
+                            >
                               <td className="py-3 px-4 pl-6">
                                 <div className="flex items-center gap-3">
                                   <span className="w-8 h-8 rounded-lg flex items-center justify-center text-base bg-surface-raised border border-border shrink-0 shadow-2xs">
@@ -1581,12 +1591,15 @@ ${window.location.origin}/dashboard`);
 
                               {/* Status Dropdown Pill */}
                               <td className="py-3 px-4">
-                                <div className="relative inline-block">
+                                <m.div
+                                  whileTap={{ scale: 0.96, transition: springs.snappy }}
+                                  className="relative inline-block"
+                                >
                                   <select
                                     value={row.status}
                                     disabled={group?.status !== 'active' || (row.isCleared && !isHost)}
                                     onChange={(e) => handleUpdateSplitStatus(row, e.target.value, e)}
-                                    className={`text-base sm:text-xs font-semibold py-2.5 sm:py-1 px-2.5 rounded-full border appearance-none pr-6 focus:outline-none transition-all shadow-2xs min-h-11 sm:min-h-0 ${
+                                    className={`text-base sm:text-xs font-semibold py-2.5 sm:py-1 px-2.5 rounded-full border appearance-none pr-6 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring transition-all shadow-2xs min-h-11 sm:min-h-0 ${
                                       group?.status !== 'active' || (row.isCleared && !isHost)
                                         ? 'cursor-not-allowed opacity-60'
                                         : 'cursor-pointer'
@@ -1606,22 +1619,28 @@ ${window.location.origin}/dashboard`);
                                     <option value="Cleared" disabled={!isHost} className="bg-surface text-text">Cleared</option>
                                   </select>
                                   <ChevronDown className="w-3 h-3 absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none opacity-60" />
-                                </div>
+                                </m.div>
                               </td>
-                            </tr>
+                            </m.tr>
                           );
                         })}
                       </tbody>
                     </table>
-                        </div>
+                      </Stagger>
                         {/* Mobile: stacked bill cards instead of the wide
                             table, so amounts and the status dropdown are
                             reachable without sideways scrolling. */}
-                        <div className="sm:hidden divide-y divide-border">
+                        <Stagger staggerChildren={0.05} className="sm:hidden divide-y divide-border">
                           {visibleBillRows.map((row) => {
                             const mStatusKey = getBillStatusKey(row.status);
                             return (
-                              <div key={row.rowId} className="hover-lift-row touch-pressable px-4 py-3.5 space-y-2.5 hover:bg-surface-raised/30">
+                              <m.div
+                                key={row.rowId}
+                                layout
+                                variants={listItem}
+                                whileTap={{ scale: 0.985, transition: springs.snappy }}
+                                className="hover-lift-row touch-pressable px-4 py-3.5 space-y-2.5 hover:bg-surface-raised/30"
+                              >
                                 <div className="flex items-start gap-3">
                                   <span className="w-8 h-8 rounded-lg flex items-center justify-center text-base bg-surface-raised border border-border shrink-0 shadow-2xs">
                                     {row.catInfo.icon}
@@ -1666,12 +1685,15 @@ ${window.location.origin}/dashboard`);
                                 </div>
                                 <div className="flex items-center justify-between gap-2">
                                   <span className="text-[11px] font-semibold text-text-muted">Status</span>
-                                  <div className="relative inline-block">
+                                  <m.div
+                                    whileTap={{ scale: 0.96, transition: springs.snappy }}
+                                    className="relative inline-block"
+                                  >
                                     <select
                                       value={row.status}
                                       disabled={group?.status !== 'active' || (row.isCleared && !isHost)}
                                       onChange={(e) => handleUpdateSplitStatus(row, e.target.value, e)}
-                                      className={`text-base font-semibold py-2 px-2.5 rounded-full border appearance-none pr-6 focus:outline-none transition-all shadow-2xs min-h-11 ${
+                                      className={`text-base font-semibold py-2 px-2.5 rounded-full border appearance-none pr-6 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring transition-all shadow-2xs min-h-11 ${
                                         group?.status !== 'active' || (row.isCleared && !isHost)
                                           ? 'cursor-not-allowed opacity-60'
                                           : 'cursor-pointer'
@@ -1691,12 +1713,12 @@ ${window.location.origin}/dashboard`);
                                       <option value="Cleared" disabled={!isHost} className="bg-surface text-text">Cleared</option>
                                     </select>
                                     <ChevronDown className="w-3 h-3 absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none opacity-60" />
-                                  </div>
+                                  </m.div>
                                 </div>
-                              </div>
+                              </m.div>
                             );
                           })}
-                        </div>
+                        </Stagger>
                       </>
                     )}
                   </>
@@ -2299,7 +2321,7 @@ ${window.location.origin}/dashboard`);
                               onMouseEnter={() => setHoveredChartIdx(i)}
                               onFocus={() => setHoveredChartIdx(i)}
                               onBlur={() => setHoveredChartIdx(null)}
-                              className="fill-surface stroke-primary cursor-pointer focus:outline-none"
+                              className="fill-surface stroke-primary cursor-pointer"
                               strokeWidth={2.4}
                             />
                           </g>

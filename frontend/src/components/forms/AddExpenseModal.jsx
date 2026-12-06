@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import Modal from '../common/Modal.jsx';
 import CalculatorPanel from '../calculator/CalculatorPanel.jsx';
 import { AnimatePresence } from 'motion/react';
@@ -6,6 +6,9 @@ import api from '../../api/client.js';
 import { useToast } from '../../context/ToastContext.jsx';
 import { rupeesToPaise, formatINR } from '../../utils/currency.js';
 import { Calculator as CalcIcon } from 'lucide-react';
+import { emitShardBurst } from '../effects/ParticleCanvas.jsx';
+
+const SHARD_COLORS = ['#08b98d', '#20d6a8', '#34d399'];
 
 export default function AddExpenseModal({
   isOpen,
@@ -40,6 +43,10 @@ export default function AddExpenseModal({
   // amount field) when the Calc button is tapped. It fills the amount
   // field directly — the floating calculator never opens on top of a modal.
   const [showCalculator, setShowCalculator] = useState(false);
+
+  // Last pointer position on the save button, so the success shard burst
+  // fires exactly where the user tapped/clicked.
+  const saveButtonPos = useRef(null);
 
   // Reset or initialize on modal open
   useEffect(() => {
@@ -155,6 +162,11 @@ export default function AddExpenseModal({
       });
 
       addToast('Expense recorded successfully! 💸', 'success');
+      if (saveButtonPos.current) {
+        emitShardBurst(saveButtonPos.current.x, saveButtonPos.current.y, {
+          colors: SHARD_COLORS,
+        });
+      }
       setTitle('');
       setAmountRupees('');
       setDescription('');
@@ -510,6 +522,9 @@ export default function AddExpenseModal({
           <button
             type="submit"
             disabled={loading}
+            onClick={(e) => {
+              saveButtonPos.current = { x: e.clientX, y: e.clientY };
+            }}
             className="px-5 py-2 min-h-11 sm:min-h-0 rounded-xl text-xs font-semibold bg-brand-500 text-slate-950 hover:bg-brand-400 transition shadow-lg shadow-brand-500/20 disabled:opacity-50"
           >
             {loading ? 'Saving...' : 'Record Expense'}

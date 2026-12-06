@@ -14,6 +14,7 @@ export {
   useScroll,
   useTransform,
   useSpring,
+  useInView,
 } from 'motion/react';
 
 export * from './tokens.js';
@@ -23,6 +24,8 @@ export {
   Reveal,
   Stagger,
   AnimatedNumber,
+  CountUp,
+  TiltCard,
   ScrollProgressBar,
   SpotlightCard,
   AnimatedProgressBar,

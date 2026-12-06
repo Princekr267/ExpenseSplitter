@@ -32,7 +32,7 @@ import {
   m,
   AnimatePresence,
   Stagger,
-  AnimatedNumber,
+  CountUp,
   SpotlightCard,
   ScrollProgressBar,
   springs,
@@ -384,7 +384,7 @@ export default function FriendDashboardPage() {
                   To Pay
                 </span>
                 <span className={`text-xl sm:text-2xl font-black mt-1 block font-mono tabular-nums ${totalRemainingAcrossGroups > 0 ? 'text-danger' : 'text-success'}`}>
-                  <AnimatedAmount amount={totalRemainingAcrossGroups} />
+                  <CountUp value={totalRemainingAcrossGroups / 100} prefix="₹" decimals={2} />
                 </span>
                 <span className="text-[11px] text-text-muted block">
                   Across all groups
@@ -398,7 +398,7 @@ export default function FriendDashboardPage() {
                   Pending Approvals
                 </span>
                 <span className="text-xl sm:text-2xl font-black text-warning mt-1 block font-mono tabular-nums">
-                  <AnimatedAmount amount={totalPendingAcrossGroups} />
+                  <CountUp value={totalPendingAcrossGroups / 100} prefix="₹" decimals={2} />
                 </span>
                 <span className="text-[11px] text-text-muted block">
                   Submitted to host
@@ -412,7 +412,7 @@ export default function FriendDashboardPage() {
                   Linked Groups
                 </span>
                 <span className="text-xl sm:text-2xl font-black text-text mt-1 block font-mono tabular-nums">
-                  <AnimatedNumber value={profiles.length} />
+                  <CountUp value={profiles.length} />
                 </span>
                 <span className="text-[11px] text-text-muted block">
                   Active group memberships
@@ -686,12 +686,19 @@ export default function FriendDashboardPage() {
                               </div>
 
                               {/* Friend Statement Visualizations */}
-                              <React.Suspense fallback={<FriendStatementSkeleton />}>
-                                <FriendStatementCharts
-                                  analytics={profileAnalytics[person.id]}
-                                  loading={loadingAnalyticsId === person.id}
-                                />
-                              </React.Suspense>
+                              <m.div
+                                initial={{ opacity: 0, y: 12 }}
+                                whileInView={{ opacity: 1, y: 0 }}
+                                viewport={{ once: true, amount: 0.15 }}
+                                transition={springs.smooth}
+                              >
+                                <React.Suspense fallback={<FriendStatementSkeleton />}>
+                                  <FriendStatementCharts
+                                    analytics={profileAnalytics[person.id]}
+                                    loading={loadingAnalyticsId === person.id}
+                                  />
+                                </React.Suspense>
+                              </m.div>
 
                               {/* Payments Section */}
                               <div className="space-y-3">
@@ -794,6 +801,7 @@ export default function FriendDashboardPage() {
                                 <h4 className="text-xs font-bold uppercase tracking-wider text-text flex items-center gap-1.5">
                                   <Receipt className="w-3.5 h-3.5 text-sky-600 dark:text-sky-400" />
                                   Expenses You Were Split In ({statement.expenses?.length || 0})
+                                  <span aria-hidden="true" className="live-dot w-2 h-2 rounded-full bg-sky-500 text-sky-500 inline-block ml-0.5" />
                                 </h4>
 
                                 {statement.expenses?.length === 0 ? (
@@ -1127,10 +1135,11 @@ export default function FriendDashboardPage() {
                   No expenses have been recorded for this group yet.
                 </p>
               ) : (
-                <div className="space-y-3">
+                <Stagger className="space-y-3">
                   {groupBillsData.expenses?.map((exp) => (
-                    <div
+                    <m.div
                       key={exp.id}
+                      variants={listItem}
                       className="p-4 rounded-xl bg-surface border border-border space-y-3 shadow-xs"
                     >
                       <div className="flex items-start justify-between gap-3">
@@ -1185,9 +1194,9 @@ export default function FriendDashboardPage() {
                           ))}
                         </div>
                       </div>
-                    </div>
+                    </m.div>
                   ))}
-                </div>
+                </Stagger>
               )}
             </div>
           </div>

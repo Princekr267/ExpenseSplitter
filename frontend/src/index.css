@@ -836,3 +836,96 @@
     animation: none;
   }
 }
+
+/* ==========================================================================
+   Living Ledger identity (frontend-heavy redesign)
+   Ink-and-paper depth, receipt/stamp motifs, tabular money. Teal primary
+   is the only accent colour — no purple/blue gradient decoration.
+   ========================================================================== */
+
+/* Global focus ring: every interactive element gets a visible ring. */
+:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+/* Solid ink headline accent — replaces gradient headline text. */
+.headline-accent {
+  color: var(--primary);
+}
+
+/* Faint ruled ledger paper used behind hero/simulator panels. */
+.ledger-paper {
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0,
+    transparent 27px,
+    color-mix(in srgb, var(--text) 5%, transparent) 27px,
+    color-mix(in srgb, var(--text) 5%, transparent) 28px
+  );
+}
+
+/* Perforated receipt tear line. */
+.receipt-tear {
+  border-top: 2px dashed var(--border);
+  position: relative;
+}
+
+/* Rotated rubber-stamp label (e.g. PAID / SETTLED on receipts). */
+.stamp {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 8px;
+  border: 2px solid currentColor;
+  border-radius: 6px;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  transform: rotate(-3deg);
+  opacity: 0.9;
+}
+
+/* Soft fade masks for horizontal tickers / scrolling strips. */
+.edge-fade-x {
+  mask-image: linear-gradient(to right, transparent, black 8%, black 92%, transparent);
+  -webkit-mask-image: linear-gradient(to right, transparent, black 8%, black 92%, transparent);
+}
+
+/* Perspective wrapper for tilt cards (transform is set by the component). */
+.tilt-scene {
+  perspective: 900px;
+}
+
+/* Live presence dot with a soft ping ring. */
+.live-dot {
+  position: relative;
+}
+.live-dot::after {
+  content: '';
+  position: absolute;
+  inset: -4px;
+  border-radius: 9999px;
+  border: 2px solid currentColor;
+  opacity: 0.5;
+  animation: livePing 1.8s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+
+@keyframes livePing {
+  0% {
+    transform: scale(0.6);
+    opacity: 0.6;
+  }
+  80%, 100% {
+    transform: scale(1.6);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .live-dot::after {
+    animation: none;
+  }
+}

@@ -1,13 +1,20 @@
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
 import Modal from '../common/Modal.jsx';
 import api from '../../api/client.js';
 import { useToast } from '../../context/ToastContext.jsx';
+import { emitShardBurst } from '../effects/ParticleCanvas.jsx';
+
+const SHARD_COLORS = ['#08b98d', '#20d6a8', '#34d399'];
 
 export default function CreateGroupModal({ isOpen, onClose, onGroupCreated }) {
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
   const [loading, setLoading] = useState(false);
   const { addToast } = useToast();
+
+  // Last pointer position on the save button, so the success shard burst
+  // fires exactly where the user tapped/clicked.
+  const saveButtonPos = useRef(null);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -22,6 +29,11 @@ export default function CreateGroupModal({ isOpen, onClose, onGroupCreated }) {
       });
 
       addToast('Group created successfully! 🎉', 'success');
+      if (saveButtonPos.current) {
+        emitShardBurst(saveButtonPos.current.x, saveButtonPos.current.y, {
+          colors: SHARD_COLORS,
+        });
+      }
       setName('');
       setDescription('');
       onClose();
@@ -74,6 +86,9 @@ export default function CreateGroupModal({ isOpen, onClose, onGroupCreated }) {
           <button
             type="submit"
             disabled={loading}
+            onClick={(e) => {
+              saveButtonPos.current = { x: e.clientX, y: e.clientY };
+            }}
             className="px-5 py-2 rounded-xl text-xs font-semibold bg-brand-500 text-slate-950 hover:bg-brand-400 transition shadow-lg shadow-brand-500/20 disabled:opacity-50"
           >
             {loading ? 'Creating...' : 'Create Group'}

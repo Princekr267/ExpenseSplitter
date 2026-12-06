@@ -62,6 +62,14 @@ export default function Button({
     hover: { y: '0%', transition: springs.smooth },
   };
 
+  // Primary-only magnetic hover: gentle 1.02 lift on hover-capable pointers.
+  // Shares the 'hover' variant label with the rising-fill layer so both fire
+  // together; non-primary variants get no hover scale.
+  const buttonVariants = {
+    idle: { scale: 1 },
+    hover: { scale: 1.02, transition: springs.snappy },
+  };
+
   return (
     <m.button
       type={type}
@@ -69,6 +77,7 @@ export default function Button({
       aria-busy={loading}
       onClick={onClick}
       initial="idle"
+      variants={buttonVariants}
       whileHover={isHoverCapable && isPrimary ? 'hover' : undefined}
       whileTap={{ scale: 0.97, transition: springs.snappy }}
       className={`

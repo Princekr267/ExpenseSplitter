@@ -1,10 +1,13 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import Modal from '../common/Modal.jsx';
 import api from '../../api/client.js';
 import { useToast } from '../../context/ToastContext.jsx';
 import { rupeesToPaise, paiseToRupees, formatINR } from '../../utils/currency.js';
 import { formatDate } from '../../utils/date.js';
 import CalculatorPanel from '../calculator/CalculatorPanel.jsx';
+import { emitShardBurst } from '../effects/ParticleCanvas.jsx';
+
+const SHARD_COLORS = ['#08b98d', '#20d6a8', '#34d399'];
 import {
   Calculator as CalcIcon,
   Coins,
@@ -51,6 +54,10 @@ export default function AddPaymentModal({
   // amount field) when the Calc button is tapped. It fills the amount
   // field directly — the floating calculator never opens on top of a modal.
   const [showCalculator, setShowCalculator] = useState(false);
+
+  // Last pointer position on the save button, so the success shard burst
+  // fires exactly where the user tapped/clicked.
+  const saveButtonPos = useRef(null);
 
   const totalExpensesPaise = expenses.reduce((sum, e) => sum + (e.totalAmount || 0), 0);
 
@@ -122,6 +129,11 @@ export default function AddPaymentModal({
           : 'Payment submitted to host for approval! ⏳',
         'success'
       );
+      if (saveButtonPos.current) {
+        emitShardBurst(saveButtonPos.current.x, saveButtonPos.current.y, {
+          colors: SHARD_COLORS,
+        });
+      }
       setAmountRupees('');
       setReference('');
       setDescription('');
@@ -664,6 +676,9 @@ export default function AddPaymentModal({
           <button
             type="submit"
             disabled={loading}
+            onClick={(e) => {
+              saveButtonPos.current = { x: e.clientX, y: e.clientY };
+            }}
             className="px-5 py-2 rounded-xl text-xs font-semibold bg-brand-500 text-slate-950 hover:bg-brand-400 transition shadow-lg shadow-brand-500/20 disabled:opacity-50 cursor-pointer"
           >
             {loading

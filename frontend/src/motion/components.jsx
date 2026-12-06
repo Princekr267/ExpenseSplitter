@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useCallback } from 'react';
+import React, { useEffect, useState, useCallback, useRef } from 'react';
 import {
   m,
   useMotionValue,
@@ -6,6 +6,7 @@ import {
   useScroll,
   useSpring,
   useReducedMotion,
+  useInView,
   animate,
 } from 'motion/react';
 import { fadeUp, fadeIn, scaleIn, staggerContainer, listItem } from './variants.js';
@@ -207,5 +208,95 @@ export function AnimatedProgressBar({
         className={`progress-bar-fill progress-shine ${tone === 'amber' ? 'amber' : ''}`}
       />
     </div>
+  );
+}
+
+/**
+ * <TiltCard>
+ * Cursor-following 3D tilt for feature/how-it-works cards. Hover-capable
+ * pointers only — on touch devices it renders as a plain card with a
+ * press state, so nothing is hover-only.
+ */
+export function TiltCard({ children, className = '', maxTilt = 6, ...props }) {
+  const isHoverCapable = useHoverCapable();
+  const shouldReduceMotion = useReducedMotion();
+  const ref = useRef(null);
+  const mx = useMotionValue(0.5);
+  const my = useMotionValue(0.5);
+  const rotateX = useSpring(useTransform(my, [0, 1], [maxTilt, -maxTilt]), springs.smooth);
+  const rotateY = useSpring(useTransform(mx, [0, 1], [-maxTilt, maxTilt]), springs.smooth);
+
+  const handleMove = useCallback(
+    (e) => {
+      if (!isHoverCapable || shouldReduceMotion || !ref.current) return;
+      const rect = ref.current.getBoundingClientRect();
+      mx.set((e.clientX - rect.left) / rect.width);
+      my.set((e.clientY - rect.top) / rect.height);
+    },
+    [isHoverCapable, shouldReduceMotion, mx, my]
+  );
+
+  const handleLeave = useCallback(() => {
+    mx.set(0.5);
+    my.set(0.5);
+  }, [mx, my]);
+
+  const interactive = isHoverCapable && !shouldReduceMotion;
+
+  return (
+    <div className="tilt-scene h-full">
+      <m.div
+        ref={ref}
+        onMouseMove={handleMove}
+        onMouseLeave={handleLeave}
+        style={interactive ? { rotateX, rotateY, transformStyle: 'preserve-3d' } : undefined}
+        whileTap={{ scale: 0.985 }}
+        transition={springs.snappy}
+        className={`h-full ${className}`}
+        {...props}
+      >
+        {children}
+      </m.div>
+    </div>
+  );
+}
+
+/**
+ * <CountUp>
+ * Like AnimatedNumber, but starts counting only when scrolled into view
+ * (once). Use for landing stats and dashboard figures.
+ */
+export function CountUp({
+  value = 0,
+  prefix = '',
+  suffix = '',
+  decimals = 0,
+  className = '',
+  duration = 0.9,
+}) {
+  const numericVal = typeof value === 'number' ? value : parseFloat(value) || 0;
+  const ref = useRef(null);
+  const inView = useInView(ref, { once: true, margin: '-40px' });
+  const count = useMotionValue(0);
+  const rounded = useTransform(count, (latest) => {
+    return `${prefix}${latest.toLocaleString('en-IN', {
+      minimumFractionDigits: decimals,
+      maximumFractionDigits: decimals,
+    })}${suffix}`;
+  });
+
+  useEffect(() => {
+    if (!inView) return;
+    const controls = animate(count, numericVal, {
+      duration,
+      ease: easings.premium,
+    });
+    return () => controls.stop();
+  }, [inView, numericVal, count, duration]);
+
+  return (
+    <m.span ref={ref} className={className}>
+      {rounded}
+    </m.span>
   );
 }
