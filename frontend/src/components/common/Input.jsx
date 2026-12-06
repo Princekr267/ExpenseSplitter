@@ -57,8 +57,8 @@ const Input = forwardRef(function Input(
           disabled={disabled}
           required={required}
           className={`
-            w-full rounded-xl bg-surface-raised border text-text placeholder-text-muted text-sm transition-all duration-150
-            focus:outline-none focus:ring-1 focus:ring-brand-500 focus:border-brand-500
+            w-full rounded-xl bg-surface-raised border text-text placeholder-text-muted text-base sm:text-sm transition-all duration-150
+            focus:outline-none focus:ring-1 focus:ring-ring focus:border-ring
             disabled:opacity-50 disabled:cursor-not-allowed
             ${leftIcon ? 'pl-10' : 'px-3.5'}
             ${rightIcon ? 'pr-10' : 'px-3.5'}

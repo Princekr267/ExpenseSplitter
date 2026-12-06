@@ -15,13 +15,22 @@ export function Card({
   children,
   className = '',
   hover = false,
+  interactive = false, // Backward-compatible alias for hover
+  elevation = 'none', // 'none' | 'low' | 'med'
   tint = 'neutral', // 'neutral' | 'brand' | 'danger' | 'success' | 'warning'
   layout = false,
   layoutId,
-  style = {},
+  style,
   ...props
 }) {
   const isHoverCapable = useHoverCapable();
+  const isInteractive = hover || interactive;
+
+  const elevationStyles = {
+    none: 'shadow-none',
+    low: 'shadow-low',
+    med: 'shadow-med',
+  };
 
   const tintStyles = {
     neutral: 'bg-surface-raised/70 dark:bg-surface-raised/40',
@@ -36,7 +45,7 @@ export function Card({
       y: 0,
     },
     hover: {
-      y: -3,
+      y: -2,
       transition: springs.smooth,
     },
   };
@@ -61,11 +70,11 @@ export function Card({
     },
   };
 
-  if (!hover) {
+  if (!isInteractive) {
     return (
       <div
-        className={`bg-surface border border-border rounded-2xl p-5 sm:p-6 shadow-xs relative text-text ${className}`}
-        style={{ borderRadius: 16, ...style }}
+        className={`bg-surface border border-border rounded-2xl p-5 sm:p-6 ${elevationStyles[elevation] || elevationStyles.none} relative text-text ${className}`}
+        style={style}
         {...props}
       >
         {children}
@@ -79,14 +88,14 @@ export function Card({
       layoutId={layoutId}
       initial="idle"
       whileHover={isHoverCapable ? 'hover' : undefined}
-      whileTap={{ scale: 0.98, transition: springs.snappy }}
+      whileTap={{ scale: 0.985, transition: springs.snappy }}
       variants={cardVariants}
       className={`
-        bg-surface border border-border rounded-2xl p-5 sm:p-6 shadow-xs relative overflow-hidden
+        bg-surface border border-border rounded-2xl p-5 sm:p-6 ${elevationStyles[elevation] || elevationStyles.low} relative overflow-hidden
         transition-colors duration-200 text-text select-none
         ${className}
       `}
-      style={{ borderRadius: 16, ...style }}
+      style={style}
       {...props}
     >
       {/* Rising color tint layer on hover */}
@@ -98,7 +107,7 @@ export function Card({
       {/* Subtle elevation shadow overlay */}
       <m.div
         variants={shadowVariants}
-        className="absolute inset-0 pointer-events-none rounded-2xl shadow-md border border-border/80"
+        className="absolute inset-0 pointer-events-none rounded-2xl shadow-med border border-border/80"
       />
 
       {/* Foreground Content */}

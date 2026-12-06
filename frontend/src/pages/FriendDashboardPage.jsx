@@ -28,11 +28,18 @@ import {
   Info,
   Eye,
 } from 'lucide-react';
-import { m, AnimatePresence } from 'motion/react';
-import { springs, durations, easings } from '../motion/tokens.js';
-import { Stagger } from '../motion/components.jsx';
+import {
+  m,
+  AnimatePresence,
+  Stagger,
+  AnimatedNumber,
+  SpotlightCard,
+  ScrollProgressBar,
+  springs,
+} from '../motion/index.js';
 import { listItem } from '../motion/variants.js';
 import AnimatedAmount from '../components/common/AnimatedAmount.jsx';
+import { SkeletonStat, SkeletonCard } from '../components/common/Skeleton.jsx';
 import FriendStatementSkeleton from '../components/charts/FriendStatementSkeleton.jsx';
 
 const FriendStatementCharts = React.lazy(() => import('../components/charts/FriendStatementCharts.jsx'));
@@ -324,7 +331,8 @@ export default function FriendDashboardPage() {
   );
 
   return (
-    <div className="min-h-screen bg-background text-text flex flex-col pb-20 sm:pb-8 transition-colors">
+    <div className="min-h-screen bg-background text-text flex flex-col pb-20 sm:pb-8 transition-colors relative">
+      <ScrollProgressBar />
       <Navbar />
 
       <main className="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-8 space-y-6">
@@ -365,50 +373,62 @@ export default function FriendDashboardPage() {
 
         {/* Global Summary Cards Bento */}
         {profiles.length > 0 && (
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
-            <div className="bg-surface p-4 rounded-2xl border border-border space-y-1 shadow-sm">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-text-muted block">
-                To Pay
-              </span>
-              <span className={`text-xl sm:text-2xl font-black mt-1 block font-mono tabular-nums ${totalRemainingAcrossGroups > 0 ? 'text-rose-600 dark:text-rose-400' : 'text-emerald-600 dark:text-emerald-400'}`}>
-                {formatINR(totalRemainingAcrossGroups)}
-              </span>
-              <span className="text-[11px] text-text-muted block">
-                Across all groups
-              </span>
-            </div>
+          <Stagger className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
+            <m.div variants={listItem} whileHover={{ y: -2 }} transition={springs.snappy}>
+              <SpotlightCard
+                spotlightColor={totalRemainingAcrossGroups > 0 ? 'rgba(244, 63, 94, 0.14)' : 'rgba(16, 185, 129, 0.14)'}
+                hoverLift={false}
+                className="p-4 space-y-1 h-full"
+              >
+                <span className="text-[11px] font-bold uppercase tracking-wider text-text-muted block">
+                  To Pay
+                </span>
+                <span className={`text-xl sm:text-2xl font-black mt-1 block font-mono tabular-nums ${totalRemainingAcrossGroups > 0 ? 'text-danger' : 'text-success'}`}>
+                  <AnimatedAmount amount={totalRemainingAcrossGroups} />
+                </span>
+                <span className="text-[11px] text-text-muted block">
+                  Across all groups
+                </span>
+              </SpotlightCard>
+            </m.div>
 
-            <div className="bg-surface p-4 rounded-2xl border border-border space-y-1 shadow-sm">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400 block">
-                Pending Approvals
-              </span>
-              <span className="text-xl sm:text-2xl font-black text-amber-600 dark:text-amber-400 mt-1 block font-mono tabular-nums">
-                {formatINR(totalPendingAcrossGroups)}
-              </span>
-              <span className="text-[11px] text-text-muted block">
-                Submitted to host
-              </span>
-            </div>
+            <m.div variants={listItem} whileHover={{ y: -2 }} transition={springs.snappy}>
+              <SpotlightCard spotlightColor="rgba(245, 158, 11, 0.14)" hoverLift={false} className="p-4 space-y-1 h-full">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-warning block">
+                  Pending Approvals
+                </span>
+                <span className="text-xl sm:text-2xl font-black text-warning mt-1 block font-mono tabular-nums">
+                  <AnimatedAmount amount={totalPendingAcrossGroups} />
+                </span>
+                <span className="text-[11px] text-text-muted block">
+                  Submitted to host
+                </span>
+              </SpotlightCard>
+            </m.div>
 
-            <div className="bg-surface p-4 rounded-2xl border border-border space-y-1 shadow-sm col-span-2 sm:col-span-1">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-text-muted block">
-                Linked Groups
-              </span>
-              <span className="text-xl sm:text-2xl font-black text-text mt-1 block font-mono tabular-nums">
-                {profiles.length}
-              </span>
-              <span className="text-[11px] text-text-muted block">
-                Active group memberships
-              </span>
-            </div>
-          </div>
+            <m.div variants={listItem} whileHover={{ y: -2 }} transition={springs.snappy}>
+              <SpotlightCard hoverLift={false} className="p-4 space-y-1 h-full">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-text-muted block">
+                  Linked Groups
+                </span>
+                <span className="text-xl sm:text-2xl font-black text-text mt-1 block font-mono tabular-nums">
+                  <AnimatedNumber value={profiles.length} />
+                </span>
+                <span className="text-[11px] text-text-muted block">
+                  Active group memberships
+                </span>
+              </SpotlightCard>
+            </m.div>
+          </Stagger>
         )}
 
         {/* Loading State */}
         {loading ? (
-          <div className="py-20 flex flex-col items-center justify-center">
-            <div className="w-8 h-8 rounded-full border-2 border-brand-500 border-t-transparent animate-spin mb-3" />
-            <p className="text-xs text-text-muted">Loading your statements...</p>
+          <div className="space-y-4 py-4">
+            <SkeletonStat count={3} />
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <SkeletonCard count={2} />
+            </div>
           </div>
         ) : profiles.length === 0 ? (
           <div className="bg-surface p-12 rounded-2xl text-center space-y-4 border border-dashed border-border shadow-sm">
@@ -443,9 +463,12 @@ export default function FriendDashboardPage() {
                   key={person.id}
                   id={`profile-card-${person.id}`}
                   layout="position"
+                  initial={{ opacity: 0, y: 12 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, amount: 0.1 }}
+                  whileHover={{ y: -2 }}
                   transition={springs.smooth}
-                  style={{ borderRadius: 16 }}
-                  className="bg-surface rounded-2xl border border-border shadow-xs overflow-hidden transition-all duration-300"
+                  className="bg-surface rounded-2xl border border-border hover:border-primary/40 shadow-low hover:shadow-med overflow-hidden transition-colors duration-200 touch-pressable"
                 >
                   {/* Card Header & Summary */}
                   <div className="p-5 sm:p-6 space-y-4">

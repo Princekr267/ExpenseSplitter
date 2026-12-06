@@ -19,4 +19,11 @@ export {
 export * from './tokens.js';
 export * from './variants.js';
 export { useHoverCapable } from './useHoverCapable.js';
-export { Reveal, Stagger, AnimatedNumber } from './components.jsx';
+export {
+  Reveal,
+  Stagger,
+  AnimatedNumber,
+  ScrollProgressBar,
+  SpotlightCard,
+  AnimatedProgressBar,
+} from './components.jsx';

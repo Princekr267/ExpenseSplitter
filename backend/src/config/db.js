@@ -9,10 +9,14 @@ dns.setDefaultResultOrder('ipv4first');
 
 const { Pool } = pg;
 
-const connectionString =
-  env.NODE_ENV === 'test' && env.TEST_DATABASE_URL
-    ? env.TEST_DATABASE_URL
-    : env.DATABASE_URL;
+if (
+  env.NODE_ENV === 'test' &&
+  (!env.TEST_DATABASE_URL || env.TEST_DATABASE_URL === env.DATABASE_URL)
+) {
+  throw new Error('Tests require a separate TEST_DATABASE_URL; refusing to use DATABASE_URL.');
+}
+
+const connectionString = env.NODE_ENV === 'test' ? env.TEST_DATABASE_URL : env.DATABASE_URL;
 
 const poolConfig = {
   connectionString,

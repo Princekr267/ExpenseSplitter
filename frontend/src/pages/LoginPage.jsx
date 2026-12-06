@@ -67,13 +67,20 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen bg-background text-text flex flex-col justify-center py-12 px-4 sm:px-6 lg:px-8 relative transition-colors">
+    <div className="min-h-screen bg-background text-text flex flex-col justify-center py-12 px-4 sm:px-6 lg:px-8 relative overflow-hidden transition-colors">
+      <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[460px] h-[460px] bg-primary/12 rounded-full blur-[130px] pointer-events-none animate-float-slow" />
+
       {/* Top right Theme Toggle */}
       <div className="absolute top-4 right-4 z-20">
         <ThemeToggle />
       </div>
 
-      <div className="sm:mx-auto sm:w-full sm:max-w-md text-center">
+      <m.div
+        initial={{ opacity: 0, y: 12 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={springs.smooth}
+        className="sm:mx-auto sm:w-full sm:max-w-md text-center relative z-10"
+      >
         <Link to="/" className="inline-flex items-center gap-2 mb-4 group">
           <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-brand-600 to-emerald-400 flex items-center justify-center text-slate-950 shadow-lg shadow-brand-500/20 group-hover:scale-105 transition-transform duration-200">
             <Split className="w-6 h-6 font-bold" />
@@ -94,10 +101,15 @@ export default function LoginPage() {
             create a new account
           </Link>
         </p>
-      </div>
+      </m.div>
 
-      <div className="mt-6 sm:mx-auto sm:w-full sm:max-w-md">
-        <Card className="space-y-5 animate-scale-in">
+      <m.div
+        initial={{ opacity: 0, y: 16, scale: 0.98 }}
+        animate={{ opacity: 1, y: 0, scale: 1 }}
+        transition={{ ...springs.smooth, delay: 0.05 }}
+        className="mt-6 sm:mx-auto sm:w-full sm:max-w-md relative z-10"
+      >
+        <Card elevation="med" className="space-y-5">
           <AnimatePresence>
             {disabledDetails ? (
               <m.div
@@ -201,7 +213,7 @@ export default function LoginPage() {
           </form>
 
         </Card>
-      </div>
+      </m.div>
     </div>
   );
 }

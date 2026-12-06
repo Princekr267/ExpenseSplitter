@@ -52,8 +52,8 @@ export default function Modal({ isOpen, onClose, title, children, maxWidth = 'ma
               stiffness: 340,
               mass: 0.9,
             }}
-            style={{ borderRadius: 16 }}
-            className={`w-full ${maxWidth} bg-surface border border-border rounded-t-2xl sm:rounded-2xl shadow-2xl shadow-slate-950/25 dark:shadow-slate-950/70 overflow-hidden flex flex-col max-h-[90vh] text-text transition-colors ring-1 ring-border/50`}
+            style={{}}
+            className={`w-full ${maxWidth} bg-surface border border-border rounded-t-2xl sm:rounded-2xl shadow-high overflow-hidden flex flex-col max-h-[90vh] text-text transition-colors ring-1 ring-border/50`}
             onClick={(e) => e.stopPropagation()}
           >
             {/* Mobile Sheet Pull Handle */}

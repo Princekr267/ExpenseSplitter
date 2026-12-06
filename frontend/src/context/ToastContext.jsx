@@ -10,7 +10,7 @@ export function ToastProvider({ children }) {
 
   const addToast = useCallback((message, type = 'info', duration = 3500, action = null) => {
     const id = Date.now() + Math.random().toString(36).substring(2, 9);
-    setToasts((prev) => [...prev, { id, message, type, action }]);
+    setToasts((prev) => [...prev, { id, message, type, action, duration }]);
 
     if (duration > 0) {
       setTimeout(() => {
@@ -64,18 +64,25 @@ export function ToastProvider({ children }) {
                   stiffness: 340,
                   mass: 0.85,
                 }}
-                className={`pointer-events-auto w-full max-w-sm flex items-center justify-between gap-3 p-3.5 rounded-xl shadow-xl border backdrop-blur-md transition-colors ${
+                className={`pointer-events-auto relative overflow-hidden w-full max-w-sm flex items-center justify-between gap-3 p-3.5 rounded-xl shadow-med border backdrop-blur-md transition-colors ${
                   isSuccess
-                    ? 'bg-white dark:bg-emerald-950/90 text-slate-900 dark:text-emerald-100 border-emerald-500/40 shadow-emerald-500/10'
+                    ? 'bg-surface/95 text-text border-emerald-500/40'
                     : isError
-                    ? 'bg-white dark:bg-rose-950/90 text-slate-900 dark:text-rose-100 border-rose-500/40 shadow-rose-500/10'
-                    : 'bg-white dark:bg-slate-900/90 text-slate-900 dark:text-slate-100 border-slate-200 dark:border-slate-700/40'
+                    ? 'bg-surface/95 text-text border-rose-500/40'
+                    : 'bg-surface/95 text-text border-border'
                 }`}
               >
                 <div className="flex items-center gap-2.5 min-w-0">
-                  {isSuccess && <CheckCircle2 className="w-5 h-5 text-emerald-400 shrink-0" />}
-                  {isError && <AlertCircle className="w-5 h-5 text-rose-400 shrink-0" />}
-                  {!isSuccess && !isError && <Info className="w-5 h-5 text-sky-400 shrink-0" />}
+                  <m.span
+                    initial={{ scale: 0.5, rotate: -15 }}
+                    animate={{ scale: 1, rotate: 0 }}
+                    transition={{ type: 'spring', stiffness: 450, damping: 20 }}
+                    className="shrink-0 flex items-center"
+                  >
+                    {isSuccess && <CheckCircle2 className="w-5 h-5 text-success" />}
+                    {isError && <AlertCircle className="w-5 h-5 text-danger" />}
+                    {!isSuccess && !isError && <Info className="w-5 h-5 text-info" />}
+                  </m.span>
                   <p className="text-sm font-medium leading-tight break-words">{toast.message}</p>
                 </div>
                 <div className="flex items-center gap-2 shrink-0">
@@ -88,20 +95,32 @@ export function ToastProvider({ children }) {
                         } catch {}
                         removeToast(toast.id);
                       }}
-                      className="px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-100 hover:bg-slate-200 dark:bg-slate-850 dark:hover:bg-slate-750 text-slate-900 dark:text-slate-100 border border-slate-200 dark:border-slate-700 transition cursor-pointer"
+                      className="px-2.5 py-1 rounded-lg text-xs font-bold bg-surface-raised hover:bg-surface text-text border border-border transition cursor-pointer"
                     >
                       {toast.action.label || 'Action'}
                     </button>
                   )}
                   <m.button
+                    type="button"
                     whileTap={{ scale: 0.88 }}
                     onClick={() => removeToast(toast.id)}
-                    className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-1 rounded-lg shrink-0 transition cursor-pointer"
+                    className="text-text-muted hover:text-text p-1 rounded-lg shrink-0 transition cursor-pointer"
                     aria-label="Dismiss notification"
                   >
                     <X className="w-4 h-4" />
                   </m.button>
                 </div>
+                {toast.duration > 0 && (
+                  <m.div
+                    aria-hidden="true"
+                    initial={{ scaleX: 1 }}
+                    animate={{ scaleX: 0 }}
+                    transition={{ duration: toast.duration / 1000, ease: 'linear' }}
+                    className={`absolute bottom-0 left-0 right-0 h-[2.5px] origin-left ${
+                      isSuccess ? 'bg-success' : isError ? 'bg-danger' : 'bg-info'
+                    }`}
+                  />
+                )}
               </m.div>
             );
           })}

@@ -29,49 +29,27 @@ import { groups, people, expenses, expenseSplits, payments, users } from '../mod
  * @param {object} [tx=db] - Optional Drizzle transaction handle
  */
 export async function calculateGroupBalances(groupId, tx = db) {
-  // 1. Fetch all non-deleted members in the group with linked user info
-  const groupPeople = await tx
-    .select({
-      id: people.id,
-      name: people.name,
-      isHost: people.isHost,
-      linkedUserId: people.linkedUserId,
-      accountName: users.name,
-      username: users.username,
-      avatarColor: users.avatarColor,
-      shareEnabled: people.shareEnabled,
-      hasShareLink: sql`CASE WHEN ${people.shareTokenHash} IS NOT NULL THEN true ELSE false END`.mapWith(Boolean),
-      hasInvite: sql`CASE WHEN ${people.inviteCodeHash} IS NOT NULL THEN true ELSE false END`.mapWith(Boolean),
-      inviteExpiresAt: people.inviteExpiresAt,
-      canViewAllBills: people.canViewAllBills,
-      isDeleted: people.isDeleted,
-    })
-    .from(people)
-    .leftJoin(users, eq(people.linkedUserId, users.id))
-    .where(and(eq(people.groupId, groupId), eq(people.isDeleted, false)));
-
-  const personMap = new Map();
-  for (const p of groupPeople) {
-    personMap.set(p.id, {
-      ...p,
-      paidExpensesTotal: 0,
-      shareSplitsTotal: 0,
-      acceptedSentPaymentsTotal: 0,
-      acceptedReceivedPaymentsTotal: 0,
-      pendingSentPaymentsTotal: 0,
-      pendingReceivedPaymentsTotal: 0,
-      rejectedPaymentsTotal: 0,
-      clearedCreditTotal: 0,
-      clearedAbsorbedTotal: 0,
-      net: 0,
-      remainingToPay: 0,
-      groupOwesYou: 0,
-    });
-  }
-
-  // 2, 3, 4: Aggregate expenses paid, splits, payments, and cleared
-  // shares concurrently
-  const [paidExpensesAgg, splitsAgg, paymentsAgg, clearedAgg] = await Promise.all([
+  // These reads are independent, so run them concurrently on the database.
+  const [groupPeople, paidExpensesAgg, splitsAgg, paymentsAgg, clearedAgg] = await Promise.all([
+    tx
+      .select({
+        id: people.id,
+        name: people.name,
+        isHost: people.isHost,
+        linkedUserId: people.linkedUserId,
+        accountName: users.name,
+        username: users.username,
+        avatarColor: users.avatarColor,
+        shareEnabled: people.shareEnabled,
+        hasShareLink: sql`CASE WHEN ${people.shareTokenHash} IS NOT NULL THEN true ELSE false END`.mapWith(Boolean),
+        hasInvite: sql`CASE WHEN ${people.inviteCodeHash} IS NOT NULL THEN true ELSE false END`.mapWith(Boolean),
+        inviteExpiresAt: people.inviteExpiresAt,
+        canViewAllBills: people.canViewAllBills,
+        isDeleted: people.isDeleted,
+      })
+      .from(people)
+      .leftJoin(users, eq(people.linkedUserId, users.id))
+      .where(and(eq(people.groupId, groupId), eq(people.isDeleted, false))),
     tx
       .select({
         personId: expenses.paidByPersonId,
@@ -127,6 +105,25 @@ export async function calculateGroupBalances(groupId, tx = db) {
       )
       .groupBy(expenseSplits.personId, expenses.paidByPersonId),
   ]);
+
+  const personMap = new Map();
+  for (const p of groupPeople) {
+    personMap.set(p.id, {
+      ...p,
+      paidExpensesTotal: 0,
+      shareSplitsTotal: 0,
+      acceptedSentPaymentsTotal: 0,
+      acceptedReceivedPaymentsTotal: 0,
+      pendingSentPaymentsTotal: 0,
+      pendingReceivedPaymentsTotal: 0,
+      rejectedPaymentsTotal: 0,
+      clearedCreditTotal: 0,
+      clearedAbsorbedTotal: 0,
+      net: 0,
+      remainingToPay: 0,
+      groupOwesYou: 0,
+    });
+  }
 
   for (const row of paidExpensesAgg) {
     if (personMap.has(row.personId)) {

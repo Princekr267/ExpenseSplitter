@@ -27,21 +27,23 @@ export default function Button({
   const isHoverCapable = useHoverCapable();
 
   const baseStyles =
-    'relative inline-flex items-center justify-center font-bold tracking-tight rounded-xl overflow-hidden transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2 disabled:opacity-50 disabled:pointer-events-none select-none cursor-pointer';
+    'relative inline-flex items-center justify-center font-bold tracking-tight rounded-xl overflow-hidden transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:opacity-50 disabled:pointer-events-none select-none cursor-pointer';
 
   const variants = {
     primary:
-      'bg-brand-500 text-slate-950 shadow-md shadow-brand-500/20 hover:shadow-brand-500/30',
+      'bg-brand-500 text-slate-950 shadow-low hover:shadow-med',
     secondary:
-      'bg-surface-raised hover:bg-surface border border-border text-text hover:border-border/80 shadow-xs',
+      'bg-surface-raised hover:bg-surface border border-border text-text hover:border-border/80 shadow-none',
     outline:
       'bg-transparent hover:bg-surface-raised border border-border text-text hover:text-text',
     ghost:
       'bg-transparent hover:bg-surface-raised text-text-muted hover:text-text',
     danger:
-      'bg-rose-600 hover:bg-rose-500 text-white shadow-md shadow-rose-600/20',
+      'bg-rose-600 hover:bg-rose-500 text-white shadow-low',
+    'danger-outline':
+      'bg-transparent hover:bg-rose-500/10 border border-border hover:border-rose-500/40 text-rose-600 dark:text-rose-400',
     success:
-      'bg-emerald-600 hover:bg-emerald-500 text-white shadow-md shadow-emerald-600/20',
+      'bg-emerald-600 hover:bg-emerald-500 text-white shadow-low',
   };
 
   const sizes = {

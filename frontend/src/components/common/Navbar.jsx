@@ -23,6 +23,15 @@ export default function Navbar({ onOpenNewGroup }) {
   const navigate = useNavigate();
   const location = useLocation();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [isScrolled, setIsScrolled] = useState(false);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const onScroll = () => setIsScrolled(window.scrollY > 12);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
 
   // Close mobile drawer on route navigation
   useEffect(() => {
@@ -47,7 +56,13 @@ export default function Navbar({ onOpenNewGroup }) {
   };
 
   return (
-    <header className="sticky top-0 z-40 w-full border-b border-border bg-surface transition-colors">
+    <header
+      className={`sticky top-0 z-40 w-full border-b border-border transition-all duration-200 ${
+        isScrolled
+          ? 'bg-surface/85 backdrop-blur-xl shadow-low'
+          : 'bg-surface'
+      }`}
+    >
       {user && <AnnouncementBanner />}
       <div className="mx-auto flex items-center justify-between max-w-6xl h-16 px-4 sm:px-6">
         {/* Brand Logo */}
@@ -89,10 +104,11 @@ export default function Navbar({ onOpenNewGroup }) {
             <>
               {onOpenNewGroup && (
                 <m.button
+                  type="button"
                   whileTap={{ scale: 0.95 }}
                   transition={springs.snappy}
                   onClick={onOpenNewGroup}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-brand-500 text-slate-950 hover:bg-brand-400 transition-colors shadow-md shadow-brand-500/10 cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-brand-500 text-slate-950 hover:bg-brand-400 transition-colors shadow-low cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
                   <PlusCircle className="w-3.5 h-3.5" />
                   New Group
@@ -101,16 +117,40 @@ export default function Navbar({ onOpenNewGroup }) {
 
               <Link
                 to="/dashboard"
-                className="px-2.5 lg:px-3 py-1.5 rounded-lg text-xs font-semibold text-text-muted hover:text-text hover:bg-surface-raised transition-colors"
+                aria-current={location.pathname === '/dashboard' ? 'page' : undefined}
+                className={`relative px-2.5 lg:px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
+                  location.pathname === '/dashboard' || location.pathname.startsWith('/groups/')
+                    ? 'text-text'
+                    : 'text-text-muted hover:text-text hover:bg-surface-raised/70'
+                }`}
               >
-                Dashboard
+                {(location.pathname === '/dashboard' || location.pathname.startsWith('/groups/')) && (
+                  <m.span
+                    layoutId="navbar-active-pill"
+                    transition={springs.smooth}
+                    className="absolute inset-0 rounded-lg bg-surface-raised border border-border/70 -z-10"
+                  />
+                )}
+                <span className="relative z-10">Dashboard</span>
               </Link>
 
               <Link
                 to="/friend"
-                className="px-2.5 lg:px-3 py-1.5 rounded-lg text-xs font-semibold text-text-muted hover:text-text hover:bg-surface-raised transition-colors"
+                aria-current={location.pathname === '/friend' ? 'page' : undefined}
+                className={`relative px-2.5 lg:px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
+                  location.pathname === '/friend'
+                    ? 'text-text'
+                    : 'text-text-muted hover:text-text hover:bg-surface-raised/70'
+                }`}
               >
-                Friend Passbook
+                {location.pathname === '/friend' && (
+                  <m.span
+                    layoutId="navbar-active-pill"
+                    transition={springs.smooth}
+                    className="absolute inset-0 rounded-lg bg-surface-raised border border-border/70 -z-10"
+                  />
+                )}
+                <span className="relative z-10">Friend Passbook</span>
               </Link>
 
               {user.role === 'admin' && (
@@ -147,11 +187,13 @@ export default function Navbar({ onOpenNewGroup }) {
                 </Link>
 
                 <m.button
+                  type="button"
                   whileTap={{ scale: 0.92 }}
                   transition={springs.snappy}
                   onClick={handleLogout}
                   title="Log out"
-                  className="p-1.5 rounded-lg text-text-muted hover:text-rose-500 dark:hover:text-rose-400 hover:bg-surface-raised transition-colors ml-0.5 cursor-pointer"
+                  aria-label="Log out"
+                  className="p-1.5 rounded-lg text-text-muted hover:text-rose-500 dark:hover:text-rose-400 hover:bg-surface-raised transition-colors ml-0.5 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
                   <LogOut className="w-4 h-4" />
                 </m.button>

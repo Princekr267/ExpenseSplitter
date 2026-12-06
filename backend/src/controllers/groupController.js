@@ -30,17 +30,18 @@ export async function getGroups(req, res, next) {
     const userId = req.user.id;
 
     // Groups where user is creator (host)
-    const hostedGroups = await db
-      .select()
-      .from(groups)
-      .where(and(eq(groups.createdBy, userId), eq(groups.isDeleted, false)))
-      .orderBy(desc(groups.createdAt));
-
-    // Groups where user is linked friend
-    const friendProfiles = await db
-      .select({ groupId: people.groupId })
-      .from(people)
-      .where(and(eq(people.linkedUserId, userId), eq(people.isDeleted, false), eq(people.isHost, false)));
+    // Load hosted groups and linked profiles concurrently.
+    const [hostedGroups, friendProfiles] = await Promise.all([
+      db
+        .select()
+        .from(groups)
+        .where(and(eq(groups.createdBy, userId), eq(groups.isDeleted, false)))
+        .orderBy(desc(groups.createdAt)),
+      db
+        .select({ groupId: people.groupId })
+        .from(people)
+        .where(and(eq(people.linkedUserId, userId), eq(people.isDeleted, false), eq(people.isHost, false))),
+    ]);
 
     const friendGroupIds = friendProfiles.map((p) => p.groupId);
 
@@ -109,20 +110,20 @@ export async function getGroupById(req, res, next) {
       });
     }
 
-    // Balances and people
-    const balanceData = await calculateGroupBalances(groupId);
-
-    // Fetch host user details for UPI and host username
-    const [hostUser] = await db
-      .select({
-        id: users.id,
-        name: users.name,
-        username: users.username,
-        upiId: users.upiId,
-        showUpi: users.showUpi,
-      })
-      .from(users)
-      .where(eq(users.id, group.createdBy));
+    const [balanceData, hostUserRows] = await Promise.all([
+      calculateGroupBalances(groupId),
+      db
+        .select({
+          id: users.id,
+          name: users.name,
+          username: users.username,
+          upiId: users.upiId,
+          showUpi: users.showUpi,
+        })
+        .from(users)
+        .where(eq(users.id, group.createdBy)),
+    ]);
+    const hostUser = hostUserRows[0];
 
     // Visibility filtering on balanceData.people:
     // Host/admin sees all linked members' username.

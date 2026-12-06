@@ -139,6 +139,8 @@ Expense Splitter includes comprehensive backend and frontend test coverage:
 ```bash
 # Run backend integration tests against real PostgreSQL test DB
 cd backend
+# Ensure TEST_DATABASE_URL points to an isolated test database first.
+# The backend test setup truncates all application tables.
 npm test
 
 # Run frontend tests

@@ -68,6 +68,12 @@ export default {
           900: '#064e3b',
         },
       },
+      boxShadow: {
+        none: 'var(--shadow-none)',
+        low: 'var(--shadow-low)',
+        med: 'var(--shadow-med)',
+        high: 'var(--shadow-high)',
+      },
       keyframes: {
         fadeIn: {
           '0%': { opacity: '0', transform: 'translateY(6px)' },

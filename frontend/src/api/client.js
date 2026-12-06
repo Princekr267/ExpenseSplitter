@@ -1267,7 +1267,7 @@ function handleOfflineFallback(config) {
     return { success: true, data: newExp };
   }
 
-  // 13b. Update Expense (Status / Category / Title)
+  // 13b. Update Expense
   const expUpdateMatch = cleanUrl.match(/\/expenses\/([^/]+)$/);
   if (expUpdateMatch && (method === 'patch' || method === 'put')) {
     const expId = expUpdateMatch[1];
@@ -1275,6 +1275,7 @@ function handleOfflineFallback(config) {
     if (exp) {
       if (data.title !== undefined) exp.title = data.title;
       if (data.totalAmount !== undefined) exp.totalAmount = Number(data.totalAmount);
+      if (data.date !== undefined) exp.date = data.date;
       if (data.category !== undefined) exp.category = data.category;
       if (data.paymentStatus !== undefined || data.status !== undefined) {
         exp.paymentStatus = data.paymentStatus || data.status;

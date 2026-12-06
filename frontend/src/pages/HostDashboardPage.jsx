@@ -22,8 +22,15 @@ import {
   Clock,
   Sparkles,
 } from 'lucide-react';
-import { m } from 'motion/react';
-import { Stagger, AnimatedNumber } from '../motion/components.jsx';
+import {
+  m,
+  Stagger,
+  AnimatedNumber,
+  AnimatedProgressBar,
+  Reveal,
+  ScrollProgressBar,
+  springs,
+} from '../motion/index.js';
 import { listItem } from '../motion/variants.js';
 
 export default function HostDashboardPage() {
@@ -58,12 +65,13 @@ export default function HostDashboardPage() {
   const totalSettled = hostedGroups.filter((g) => g.status === 'settled').length;
 
   return (
-    <div className="min-h-screen bg-background text-text flex flex-col transition-colors">
+    <div className="min-h-screen bg-background text-text flex flex-col transition-colors relative">
+      <ScrollProgressBar />
       <Navbar onOpenNewGroup={() => setIsCreateOpen(true)} />
 
       <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-8 space-y-8">
         {/* Welcome & Stats Row */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <Reveal className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
             <div className="flex items-center gap-2">
               <span className="text-xs font-bold uppercase tracking-wider text-primary">
@@ -86,18 +94,18 @@ export default function HostDashboardPage() {
           >
             Create Space
           </Button>
-        </div>
+        </Reveal>
 
         {/* Quick Stat Highlights Bento */}
         {loading ? (
           <SkeletonStat count={3} />
         ) : (
           <Stagger className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
-            <m.div variants={listItem}>
-              <div className="stat-card">
+            <m.div variants={listItem} whileHover={{ y: -2 }} transition={springs.snappy}>
+              <div className="stat-card group">
                 <div className="stat-top">
                   <span>Hosted Spaces</span>
-                  <span className="stat-icon green">
+                  <span className="stat-icon green group-hover:scale-110 transition-transform">
                     <Home className="w-4 h-4" />
                   </span>
                 </div>
@@ -107,17 +115,23 @@ export default function HostDashboardPage() {
                 <p>Spaces organized by you</p>
                 <div className="mini-bars" aria-hidden="true">
                   {[36, 52, 44, 65, 59, 78, 70, 92].map((height, index) => (
-                    <i key={index} style={{ height: height * 0.7 }} />
+                    <m.i
+                      key={index}
+                      initial={{ scaleY: 0 }}
+                      animate={{ scaleY: 1 }}
+                      transition={{ ...springs.smooth, delay: 0.06 * index }}
+                      style={{ height: height * 0.7, transformOrigin: 'bottom' }}
+                    />
                   ))}
                 </div>
               </div>
             </m.div>
 
-            <m.div variants={listItem}>
-              <div className="stat-card">
+            <m.div variants={listItem} whileHover={{ y: -2 }} transition={springs.snappy}>
+              <div className="stat-card group">
                 <div className="stat-top">
                   <span>Active Spaces</span>
-                  <span className="stat-icon green">
+                  <span className="stat-icon green group-hover:scale-110 transition-transform">
                     <Clock className="w-4 h-4" />
                   </span>
                 </div>
@@ -125,22 +139,17 @@ export default function HostDashboardPage() {
                   <AnimatedNumber value={totalActive} />
                 </strong>
                 <p>Currently tracking expenses</p>
-                <div className="progress-bar-container">
-                  <div
-                    className="progress-bar-fill"
-                    style={{
-                      width: hostedGroups.length > 0 ? `${(totalActive / hostedGroups.length) * 100}%` : '0%',
-                    }}
-                  />
-                </div>
+                <AnimatedProgressBar
+                  percent={hostedGroups.length > 0 ? (totalActive / hostedGroups.length) * 100 : 0}
+                />
               </div>
             </m.div>
 
-            <m.div variants={listItem} className="col-span-2 sm:col-span-1">
-              <div className="stat-card">
+            <m.div variants={listItem} whileHover={{ y: -2 }} transition={springs.snappy}>
+              <div className="stat-card group">
                 <div className="stat-top">
                   <span>Settled Spaces</span>
-                  <span className="stat-icon amber">
+                  <span className="stat-icon amber group-hover:scale-110 transition-transform">
                     <CheckCircle2 className="w-4 h-4" />
                   </span>
                 </div>
@@ -148,14 +157,10 @@ export default function HostDashboardPage() {
                   <AnimatedNumber value={totalSettled} />
                 </strong>
                 <p>Fully settled & locked ledgers</p>
-                <div className="progress-bar-container">
-                  <div
-                    className="progress-bar-fill amber"
-                    style={{
-                      width: hostedGroups.length > 0 ? `${(totalSettled / hostedGroups.length) * 100}%` : '0%',
-                    }}
-                  />
-                </div>
+                <AnimatedProgressBar
+                  tone="amber"
+                  percent={hostedGroups.length > 0 ? (totalSettled / hostedGroups.length) * 100 : 0}
+                />
               </div>
             </m.div>
           </Stagger>
@@ -201,7 +206,7 @@ export default function HostDashboardPage() {
               {hostedGroups.map((g) => (
                 <m.div key={g.id} variants={listItem}>
                   <Link to={`/groups/${g.id}`} className="group block h-full">
-                    <Card interactive tint="neutral" className="h-full flex flex-col justify-between space-y-4 p-5 hover:border-primary/50 transition-colors">
+                    <Card hover elevation="low" tint="neutral" className="h-full flex flex-col justify-between space-y-4 p-5 hover:border-primary/50 transition-colors">
                       <div className="space-y-2">
                         <div className="flex items-start justify-between gap-3">
                           <h3 className="font-bold text-lg text-text group-hover:text-primary transition truncate">
@@ -261,7 +266,7 @@ export default function HostDashboardPage() {
               {memberGroups.map((g) => (
                 <m.div key={g.id} variants={listItem}>
                   <Link to={`/groups/${g.id}`} className="group block h-full">
-                    <Card interactive tint="neutral" className="h-full flex flex-col justify-between space-y-3 p-5 hover:border-sky-500/50 transition-colors">
+                    <Card hover elevation="low" tint="neutral" className="h-full flex flex-col justify-between space-y-3 p-5 hover:border-sky-500/50 transition-colors">
                       <div className="flex items-start justify-between gap-3">
                         <h3 className="font-bold text-base text-text group-hover:text-sky-500 transition truncate">
                           {g.name}
