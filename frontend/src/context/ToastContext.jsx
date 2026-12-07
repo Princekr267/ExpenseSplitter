@@ -73,16 +73,9 @@ export function ToastProvider({ children }) {
                 }`}
               >
                 <div className="flex items-center gap-2.5 min-w-0">
-                  <m.span
-                    initial={{ scale: 0.5, rotate: -15 }}
-                    animate={{ scale: 1, rotate: 0 }}
-                    transition={{ type: 'spring', stiffness: 450, damping: 20 }}
-                    className="shrink-0 flex items-center"
-                  >
-                    {isSuccess && <CheckCircle2 className="w-5 h-5 text-success" />}
-                    {isError && <AlertCircle className="w-5 h-5 text-danger" />}
-                    {!isSuccess && !isError && <Info className="w-5 h-5 text-info" />}
-                  </m.span>
+                  {isSuccess && <CheckCircle2 className="w-5 h-5 text-success shrink-0" />}
+                  {isError && <AlertCircle className="w-5 h-5 text-danger shrink-0" />}
+                  {!isSuccess && !isError && <Info className="w-5 h-5 text-info shrink-0" />}
                   <p className="text-sm font-medium leading-tight break-words">{toast.message}</p>
                 </div>
                 <div className="flex items-center gap-2 shrink-0">
@@ -110,17 +103,6 @@ export function ToastProvider({ children }) {
                     <X className="w-4 h-4" />
                   </m.button>
                 </div>
-                {toast.duration > 0 && (
-                  <m.div
-                    aria-hidden="true"
-                    initial={{ scaleX: 1 }}
-                    animate={{ scaleX: 0 }}
-                    transition={{ duration: toast.duration / 1000, ease: 'linear' }}
-                    className={`absolute bottom-0 left-0 right-0 h-[2.5px] origin-left ${
-                      isSuccess ? 'bg-success' : isError ? 'bg-danger' : 'bg-info'
-                    }`}
-                  />
-                )}
               </m.div>
             );
           })}

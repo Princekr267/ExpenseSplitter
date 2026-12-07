@@ -1,16 +1,7 @@
-import React, { useEffect, useState, useCallback } from 'react';
-import {
-  m,
-  useMotionValue,
-  useTransform,
-  useScroll,
-  useSpring,
-  useReducedMotion,
-  animate,
-} from 'motion/react';
+import React, { useEffect } from 'react';
+import { m, useMotionValue, useTransform, animate } from 'motion/react';
 import { fadeUp, fadeIn, scaleIn, staggerContainer, listItem } from './variants.js';
-import { durations, easings, springs } from './tokens.js';
-import { useHoverCapable } from './useHoverCapable.js';
+import { durations, easings } from './tokens.js';
 
 /**
  * <Reveal>
@@ -108,88 +99,8 @@ export function AnimatedNumber({
 }
 
 /**
- * <ScrollProgressBar>
- * Thin top progress indicator driven by scroll position with spring smoothing.
- */
-export function ScrollProgressBar({ className = '' }) {
-  const { scrollYProgress } = useScroll();
-  const scaleX = useSpring(scrollYProgress, {
-    stiffness: 220,
-    damping: 30,
-    restDelta: 0.001,
-  });
-  const shouldReduceMotion = useReducedMotion();
-
-  if (shouldReduceMotion) return null;
-
-  return (
-    <m.div
-      aria-hidden="true"
-      style={{ scaleX }}
-      className={`fixed top-0 left-0 right-0 h-[2.5px] origin-left bg-gradient-to-r from-primary via-emerald-400 to-cyan-400 z-50 pointer-events-none ${className}`}
-    />
-  );
-}
-
-/**
- * <SpotlightCard>
- * Interactive surface card with cursor-reactive radial spotlight glow and subtle lift.
- */
-export function SpotlightCard({
-  children,
-  className = '',
-  spotlightColor = 'rgba(8, 185, 141, 0.14)',
-  hoverLift = true,
-  ...props
-}) {
-  const isHoverCapable = useHoverCapable();
-  const shouldReduceMotion = useReducedMotion();
-  const [coords, setCoords] = useState({ x: 0, y: 0, active: false });
-
-  const handleMouseMove = useCallback(
-    (e) => {
-      if (!isHoverCapable || shouldReduceMotion) return;
-      const rect = e.currentTarget.getBoundingClientRect();
-      setCoords({
-        x: e.clientX - rect.left,
-        y: e.clientY - rect.top,
-        active: true,
-      });
-    },
-    [isHoverCapable, shouldReduceMotion]
-  );
-
-  const handleMouseLeave = useCallback(() => {
-    setCoords((prev) => ({ ...prev, active: false }));
-  }, []);
-
-  return (
-    <m.div
-      onMouseMove={handleMouseMove}
-      onMouseLeave={handleMouseLeave}
-      whileHover={isHoverCapable && hoverLift && !shouldReduceMotion ? { y: -3 } : undefined}
-      transition={springs.smooth}
-      className={`relative overflow-hidden bg-surface border border-border rounded-2xl shadow-low hover:border-primary/40 hover:shadow-med transition-colors duration-200 ${className}`}
-      {...props}
-    >
-      {isHoverCapable && !shouldReduceMotion && (
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -inset-px rounded-2xl transition-opacity duration-300"
-          style={{
-            opacity: coords.active ? 1 : 0,
-            background: `radial-gradient(360px circle at ${coords.x}px ${coords.y}px, ${spotlightColor}, transparent 65%)`,
-          }}
-        />
-      )}
-      <div className="relative z-10 h-full">{children}</div>
-    </m.div>
-  );
-}
-
-/**
  * <AnimatedProgressBar>
- * Spring-animated horizontal progress meter with subtle sheen.
+ * Clean horizontal progress meter.
  */
 export function AnimatedProgressBar({
   percent = 0,
@@ -203,8 +114,8 @@ export function AnimatedProgressBar({
       <m.div
         initial={{ width: 0 }}
         animate={{ width: `${clamped}%` }}
-        transition={{ duration: 0.65, ease: easings.premium }}
-        className={`progress-bar-fill progress-shine ${tone === 'amber' ? 'amber' : ''}`}
+        transition={{ duration: 0.4, ease: easings.premium }}
+        className={`progress-bar-fill ${tone === 'amber' ? 'amber' : ''}`}
       />
     </div>
   );

@@ -60,12 +60,9 @@ import {
   AnimatePresence,
   Stagger,
   AnimatedProgressBar,
-  ScrollProgressBar,
   springs,
   easings,
 } from '../motion/index.js';
-import AnimatedAmount from '../components/common/AnimatedAmount.jsx';
-import { emitShardBurst } from '../components/effects/ParticleCanvas.jsx';
 import { listItem } from '../motion/variants.js';
 
 const CATEGORY_COLORS = {
@@ -503,23 +500,10 @@ ${window.location.origin}/dashboard`);
   // stored marker on the bill's split, not a payment, so it opens a
   // reason dialog instead of recording anything. Reversing it is the one
   // way back to "Pending" from this dropdown.
-  const handleUpdateSplitStatus = async (row, newStatus, event) => {
+  const handleUpdateSplitStatus = async (row, newStatus) => {
     // A settled group is locked: no status changes.
     if (group?.status !== 'active') return;
     if (newStatus === row.status) return;
-    if (event?.currentTarget) {
-      const rect = event.currentTarget.getBoundingClientRect();
-      const colorMap = {
-        Paid: ['#10b981', '#20d6a8', '#34d399'],
-        'Half Paid': ['#f59e0b', '#fbbf24'],
-        Cleared: ['#8b5cf6', '#a78bfa'],
-        Pending: ['#f43f5e', '#fb7185'],
-      };
-      emitShardBurst(rect.left + rect.width / 2, rect.top + rect.height / 2, {
-        count: 18,
-        colors: colorMap[newStatus],
-      });
-    }
     const { personId, person } = row;
     // A cleared row shows ₹0 left, but its real remaining share is what
     // is left after payments already recorded on it.
@@ -1059,8 +1043,7 @@ ${window.location.origin}/dashboard`);
   const currentPerson = people.find((p) => p.linkedUserId === user?.id);
 
   return (
-    <div className="min-h-screen bg-background text-text flex flex-col pb-24 sm:pb-12 transition-colors relative">
-      <ScrollProgressBar />
+    <div className="min-h-screen bg-background text-text flex flex-col pb-24 sm:pb-12 transition-colors">
       <Navbar />
 
       <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
@@ -1501,7 +1484,7 @@ ${window.location.origin}/dashboard`);
                           const statusKey = getBillStatusKey(row.status);
 
                           return (
-                            <tr key={row.rowId} className="hover-lift-row hover:bg-surface-raised/50 transition-colors">
+                            <tr key={row.rowId} className="hover:bg-surface-raised/50 transition-colors">
                               <td className="py-3 px-4 pl-6">
                                 <div className="flex items-center gap-3">
                                   <span className="w-8 h-8 rounded-lg flex items-center justify-center text-base bg-surface-raised border border-border shrink-0 shadow-2xs">
@@ -1585,7 +1568,7 @@ ${window.location.origin}/dashboard`);
                                   <select
                                     value={row.status}
                                     disabled={group?.status !== 'active' || (row.isCleared && !isHost)}
-                                    onChange={(e) => handleUpdateSplitStatus(row, e.target.value, e)}
+                                    onChange={(e) => handleUpdateSplitStatus(row, e.target.value)}
                                     className={`text-base sm:text-xs font-semibold py-2.5 sm:py-1 px-2.5 rounded-full border appearance-none pr-6 focus:outline-none transition-all shadow-2xs min-h-11 sm:min-h-0 ${
                                       group?.status !== 'active' || (row.isCleared && !isHost)
                                         ? 'cursor-not-allowed opacity-60'
@@ -1621,7 +1604,7 @@ ${window.location.origin}/dashboard`);
                           {visibleBillRows.map((row) => {
                             const mStatusKey = getBillStatusKey(row.status);
                             return (
-                              <div key={row.rowId} className="hover-lift-row touch-pressable px-4 py-3.5 space-y-2.5 hover:bg-surface-raised/30">
+                              <div key={row.rowId} className="px-4 py-3.5 space-y-2.5">
                                 <div className="flex items-start gap-3">
                                   <span className="w-8 h-8 rounded-lg flex items-center justify-center text-base bg-surface-raised border border-border shrink-0 shadow-2xs">
                                     {row.catInfo.icon}
@@ -1670,7 +1653,7 @@ ${window.location.origin}/dashboard`);
                                     <select
                                       value={row.status}
                                       disabled={group?.status !== 'active' || (row.isCleared && !isHost)}
-                                      onChange={(e) => handleUpdateSplitStatus(row, e.target.value, e)}
+                                      onChange={(e) => handleUpdateSplitStatus(row, e.target.value)}
                                       className={`text-base font-semibold py-2 px-2.5 rounded-full border appearance-none pr-6 focus:outline-none transition-all shadow-2xs min-h-11 ${
                                         group?.status !== 'active' || (row.isCleared && !isHost)
                                           ? 'cursor-not-allowed opacity-60'
@@ -1883,10 +1866,9 @@ ${window.location.origin}/dashboard`);
                 onAction={isHost ? () => setIsExpenseModalOpen(true) : undefined}
               />
             ) : (
-              <Stagger className="bg-surface border border-border rounded-2xl divide-y divide-border overflow-hidden shadow-low">
+              <div className="bg-surface border border-border rounded-2xl divide-y divide-border overflow-hidden shadow-low">
                 {expenses.map((exp) => (
-                  <m.div key={exp.id} variants={listItem}>
-                    <div className="hover-lift-row touch-pressable px-4 sm:px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-surface-raised/50 transition-colors">
+                  <div key={exp.id} className="px-4 sm:px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-surface-raised/50 transition-colors">
                       <div className="space-y-1">
                         <div className="flex items-center gap-2">
                           <h4 className="font-bold text-sm text-text">{exp.title}</h4>
@@ -1922,10 +1904,9 @@ ${window.location.origin}/dashboard`);
                           </Button>
                         )}
                       </div>
-                    </div>
-                  </m.div>
+                  </div>
                 ))}
-              </Stagger>
+              </div>
             )}
           </div>
         )}
@@ -1946,7 +1927,7 @@ ${window.location.origin}/dashboard`);
                 description="When members pay their share, record payments to settle their balance."
               />
             ) : (
-              <Stagger className="bg-surface border border-border rounded-2xl divide-y divide-border overflow-hidden shadow-low">
+              <div className="bg-surface border border-border rounded-2xl divide-y divide-border overflow-hidden shadow-low">
                 {payments.map((pay) => {
                   // What is this request/payment for? The bill comes from
                   // the already-loaded expenses; the full share comes from
@@ -1961,8 +1942,7 @@ ${window.location.origin}/dashboard`);
                       )
                     : null;
                   return (
-                  <m.div key={pay.id} variants={listItem}>
-                    <div className="hover-lift-row touch-pressable px-4 sm:px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-surface-raised/50 transition-colors">
+                  <div key={pay.id} className="px-4 sm:px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-surface-raised/50 transition-colors">
                       <div className="space-y-1">
                         <div className="flex items-center gap-2">
                           <strong className="text-sm text-text">
@@ -2025,11 +2005,10 @@ ${window.location.origin}/dashboard`);
                           </Button>
                         )}
                       </div>
-                    </div>
-                  </m.div>
+                  </div>
                   );
                 })}
-              </Stagger>
+              </div>
             )}
           </div>
         )}
@@ -2037,68 +2016,56 @@ ${window.location.origin}/dashboard`);
         {!isHiddenViewer && summary && (
           <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4" aria-label="Billing summary">
             {/* 1. Overall Bill / Total Spent */}
-            <m.article whileHover={{ y: -2 }} transition={springs.snappy} className="stat-card group">
+            <article className="stat-card">
               <div className="stat-top">
                 <span>Overall Bills</span>
-                <span className="stat-icon green group-hover:scale-110 transition-transform">
+                <span className="stat-icon green">
                   <Receipt className="w-4 h-4" />
                 </span>
               </div>
-              <strong>
-                <AnimatedAmount amount={summary.totalSpent} />
-              </strong>
+              <strong>{formatINR(summary.totalSpent)}</strong>
               <p>Across {expenses.length} bills recorded</p>
               <div className="mini-bars" aria-hidden="true">
                 {[36, 52, 44, 65, 59, 78, 70, 92].map((height, index) => (
-                  <m.i
-                    key={index}
-                    initial={{ scaleY: 0 }}
-                    animate={{ scaleY: 1 }}
-                    transition={{ ...springs.smooth, delay: 0.05 * index }}
-                    style={{ height: height * 0.7, transformOrigin: 'bottom' }}
-                  />
+                  <i key={index} style={{ height: height * 0.7 }} />
                 ))}
               </div>
-            </m.article>
+            </article>
 
             {/* 2. Paid / Repaid Amount */}
-            <m.article whileHover={{ y: -2 }} transition={springs.snappy} className="stat-card group">
+            <article className="stat-card">
               <div className="stat-top">
                 <span>Total Paid</span>
-                <span className="stat-icon green group-hover:scale-110 transition-transform">
+                <span className="stat-icon green">
                   <Check className="w-4 h-4" />
                 </span>
               </div>
-              <strong className="text-primary">
-                <AnimatedAmount amount={summary.totalReceived} />
-              </strong>
+              <strong className="text-primary">{formatINR(summary.totalReceived)}</strong>
               <p>{repaidPercent}% of total bills collected</p>
               <AnimatedProgressBar percent={repaidPercent} />
-            </m.article>
+            </article>
 
             {/* 3. Pending / Amount Left */}
-            <m.article whileHover={{ y: -2 }} transition={springs.snappy} className="stat-card group">
+            <article className="stat-card">
               <div className="stat-top">
                 <span>Pending Dues</span>
-                <span className="stat-icon amber group-hover:scale-110 transition-transform">
+                <span className="stat-icon amber">
                   <Coins className="w-4 h-4" />
                 </span>
               </div>
-              <strong className="text-warning">
-                <AnimatedAmount amount={totalRemainingDues} />
-              </strong>
+              <strong className="text-warning">{formatINR(totalRemainingDues)}</strong>
               <p>{unpaidMembers.length} member{unpaidMembers.length === 1 ? '' : 's'} have balances</p>
               <AnimatedProgressBar
                 tone="amber"
                 percent={Math.min(100, 100 - repaidPercent)}
               />
-            </m.article>
+            </article>
 
             {/* 4. Dues / Settlement Health */}
-            <m.article whileHover={{ y: -2 }} transition={springs.snappy} className="stat-card group">
+            <article className="stat-card">
               <div className="stat-top">
                 <span>Settlement Health</span>
-                <span className="stat-icon red group-hover:scale-110 transition-transform">
+                <span className="stat-icon red">
                   <Clock className="w-4 h-4" />
                 </span>
               </div>
@@ -2130,7 +2097,7 @@ ${window.location.origin}/dashboard`);
                   </span>
                 )}
               </div>
-            </m.article>
+            </article>
           </section>
         )}
 

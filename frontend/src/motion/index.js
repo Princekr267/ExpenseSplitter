@@ -23,7 +23,5 @@ export {
   Reveal,
   Stagger,
   AnimatedNumber,
-  ScrollProgressBar,
-  SpotlightCard,
   AnimatedProgressBar,
 } from './components.jsx';

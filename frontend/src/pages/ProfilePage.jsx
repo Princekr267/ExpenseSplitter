@@ -6,20 +6,15 @@ import api from '../api/client.js';
 import Navbar from '../components/common/Navbar.jsx';
 import AnimatedAmount from '../components/common/AnimatedAmount.jsx';
 import Button from '../components/common/Button.jsx';
+import { Card } from '../components/common/Card.jsx';
 import { SkeletonStat, SkeletonCard } from '../components/common/Skeleton.jsx';
-import { emitShardBurst } from '../components/effects/ParticleCanvas.jsx';
 import {
   m,
   AnimatePresence,
-  Stagger,
   AnimatedNumber,
   AnimatedProgressBar,
-  SpotlightCard,
-  ScrollProgressBar,
   springs,
-  easings,
 } from '../motion/index.js';
-import { listItem } from '../motion/variants.js';
 import {
   User,
   Lock,
@@ -127,12 +122,11 @@ export default function ProfilePage() {
     fetchProfile();
   }, []);
 
-  const handleCopyUsername = async (e) => {
+  const handleCopyUsername = async () => {
     if (!profileData?.user?.username) return;
     try {
       await navigator.clipboard.writeText(`@${profileData.user.username}`);
       setCopiedUsername(true);
-      if (e?.clientX) emitShardBurst(e.clientX, e.clientY, { count: 14 });
       setTimeout(() => setCopiedUsername(false), 2000);
       addToast('Copied username to clipboard!', 'success');
     } catch {
@@ -158,12 +152,6 @@ export default function ProfilePage() {
       const res = await api.patch('/me/profile', payload);
       if (res.success) {
         addToast('Profile updated successfully! ✨', 'success');
-        if (typeof window !== 'undefined') {
-          emitShardBurst(window.innerWidth / 2, window.innerHeight * 0.35, {
-            count: 22,
-            colors: [selectedColorObj.hex, '#10b981', '#20d6a8'],
-          });
-        }
         setProfileData((prev) => ({
           ...prev,
           user: res.data,
@@ -281,8 +269,7 @@ export default function ProfilePage() {
   const receiveRatio = totalVolume > 0 ? Math.round(((stats.totalOwedToMe || 0) / totalVolume) * 100) : 50;
 
   return (
-    <div className="min-h-screen bg-background text-text flex flex-col relative">
-      <ScrollProgressBar />
+    <div className="min-h-screen bg-background text-text flex flex-col">
       <Navbar />
 
       <main className="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
@@ -297,36 +284,15 @@ export default function ProfilePage() {
         ) : (
           <>
         {/* Profile Header Banner */}
-        <m.div
-          initial={{ opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={springs.smooth}
-        >
-          <SpotlightCard
-            spotlightColor={`${selectedColorObj.hex}24`}
-            hoverLift={false}
-            className="p-6 relative overflow-hidden"
-          >
-            <div
-              aria-hidden="true"
-              className="absolute -right-12 -top-12 w-48 h-48 rounded-full blur-3xl opacity-25 pointer-events-none transition-colors duration-500"
-              style={{ background: selectedColorObj.hex }}
-            />
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-6 relative z-10">
+        <Card elevation="low" className="p-6">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-6">
               <div className="flex items-center gap-4">
                 {/* Dynamic Initials Avatar */}
-                <m.div
-                  key={`${avatarColor}-${initials}`}
-                  initial={{ scale: 0.9, rotate: -4 }}
-                  animate={{ scale: 1, rotate: 0 }}
-                  whileHover={{ scale: 1.07, rotate: 2 }}
-                  whileTap={{ scale: 0.94 }}
-                  transition={springs.snappy}
-                  className={`w-16 h-16 rounded-2xl flex items-center justify-center font-black text-xl text-white shadow-med ${selectedColorObj.bg} shrink-0 ring-4 ring-surface select-none cursor-pointer`}
-                  style={{ boxShadow: `0 10px 26px ${selectedColorObj.hex}40` }}
+                <div
+                  className={`w-16 h-16 rounded-2xl flex items-center justify-center font-black text-xl text-white shadow-low ${selectedColorObj.bg} shrink-0 select-none transition-colors duration-200`}
                 >
                   {initials}
-                </m.div>
+                </div>
 
                 <div className="space-y-1 min-w-0">
                   <div className="flex items-center gap-2 flex-wrap">
@@ -341,36 +307,19 @@ export default function ProfilePage() {
                   </div>
 
                   <div className="flex items-center gap-2 flex-wrap">
-                    <m.button
+                    <button
                       type="button"
-                      whileTap={{ scale: 0.95 }}
                       onClick={handleCopyUsername}
                       className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-mono font-semibold bg-surface-raised hover:bg-surface text-text-muted hover:text-text border border-border transition-colors cursor-pointer"
                       title="Click to copy username"
                     >
                       <span>@{user.username}</span>
-                      <AnimatePresence mode="wait" initial={false}>
-                        {copiedUsername ? (
-                          <m.span
-                            key="check"
-                            initial={{ scale: 0.5, opacity: 0 }}
-                            animate={{ scale: 1, opacity: 1 }}
-                            exit={{ scale: 0.5, opacity: 0 }}
-                          >
-                            <Check className="w-3 h-3 text-emerald-500" />
-                          </m.span>
-                        ) : (
-                          <m.span
-                            key="copy"
-                            initial={{ scale: 0.8, opacity: 0 }}
-                            animate={{ scale: 1, opacity: 1 }}
-                            exit={{ scale: 0.8, opacity: 0 }}
-                          >
-                            <Copy className="w-3 h-3 text-text-muted" />
-                          </m.span>
-                        )}
-                      </AnimatePresence>
-                    </m.button>
+                      {copiedUsername ? (
+                        <Check className="w-3 h-3 text-emerald-500" />
+                      ) : (
+                        <Copy className="w-3 h-3 text-text-muted" />
+                      )}
+                    </button>
                     <span className="text-xs text-text-muted">
                       Joined {user.createdAt ? new Date(user.createdAt).toLocaleDateString() : 'recently'}
                     </span>
@@ -393,7 +342,7 @@ export default function ProfilePage() {
               </div>
             </div>
 
-            {/* Live Section Quick-Filter Pills */}
+            {/* Section Filter Pills */}
             <div className="mt-5 pt-4 border-t border-border flex items-center gap-2 overflow-x-auto no-scrollbar">
               {[
                 { id: 'all', label: 'All Sections' },
@@ -408,95 +357,68 @@ export default function ProfilePage() {
                     key={sec.id}
                     type="button"
                     onClick={() => setActiveQuickSection(sec.id)}
-                    className={`relative px-3 py-1.5 rounded-lg text-xs font-semibold shrink-0 transition-colors cursor-pointer ${
-                      isActive ? 'text-text' : 'text-text-muted hover:text-text hover:bg-surface-raised/60'
+                    className={`px-3 py-1.5 rounded-lg text-xs font-semibold shrink-0 transition-colors cursor-pointer ${
+                      isActive
+                        ? 'bg-surface-raised text-text border border-border'
+                        : 'text-text-muted hover:text-text hover:bg-surface-raised/60 border border-transparent'
                     }`}
                   >
-                    {isActive && (
-                      <m.span
-                        layoutId="profile-section-tab"
-                        transition={springs.smooth}
-                        className="absolute inset-0 rounded-lg bg-surface-raised border border-border -z-10"
-                      />
-                    )}
-                    <span className="relative z-10">{sec.label}</span>
+                    {sec.label}
                   </button>
                 );
               })}
             </div>
-          </SpotlightCard>
-        </m.div>
+        </Card>
 
-        {/* Payments Stats + Live Cashflow Bar */}
-        <Stagger className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
-          <m.div variants={listItem} whileHover={{ y: -2 }} transition={springs.snappy}>
-            <SpotlightCard className="p-4 space-y-1 h-full" hoverLift={false}>
-              <span className="text-[11px] font-bold uppercase tracking-wider text-success block">
-                You Receive
-              </span>
-              <div className="text-xl sm:text-2xl font-black text-success block font-mono">
-                <AnimatedAmount amount={stats.totalOwedToMe} />
-              </div>
-              <span className="text-[11px] text-text-muted block">Across hosted groups</span>
-            </SpotlightCard>
-          </m.div>
-
-          <m.div variants={listItem} whileHover={{ y: -2 }} transition={springs.snappy}>
-            <SpotlightCard spotlightColor="rgba(244, 63, 94, 0.14)" className="p-4 space-y-1 h-full" hoverLift={false}>
-              <span className="text-[11px] font-bold uppercase tracking-wider text-danger block">
-                You Pay
-              </span>
-              <div className="text-xl sm:text-2xl font-black text-danger block font-mono">
-                <AnimatedAmount amount={stats.totalIOwe} />
-              </div>
-              <span className="text-[11px] text-text-muted block">Across friend groups</span>
-            </SpotlightCard>
-          </m.div>
-
-          <m.div variants={listItem} whileHover={{ y: -2 }} transition={springs.snappy}>
-            <SpotlightCard spotlightColor="rgba(139, 92, 246, 0.14)" className="p-4 space-y-1 h-full" hoverLift={false}>
-              <span className="text-[11px] font-bold uppercase tracking-wider text-purple-600 dark:text-purple-400 block">
-                Pending Approvals
-              </span>
-              <div className="text-xl sm:text-2xl font-black text-purple-600 dark:text-purple-400 block font-mono">
-                <AnimatedAmount amount={stats.pendingApprovals} />
-              </div>
-              <span className="text-[11px] text-text-muted block">Waiting on host</span>
-            </SpotlightCard>
-          </m.div>
-
-          <m.div variants={listItem} whileHover={{ y: -2 }} transition={springs.snappy}>
-            <SpotlightCard className="p-4 space-y-1 h-full" hoverLift={false}>
-              <span className="text-[11px] font-bold uppercase tracking-wider text-text-muted block">
-                Groups Active
-              </span>
-              <div className="text-xl sm:text-2xl font-black text-text block font-mono">
-                <AnimatedNumber value={stats.groupsHosted + stats.linkedProfiles} />
-              </div>
-              <span className="text-[11px] text-text-muted block">
-                {stats.groupsHosted} hosted • {stats.linkedProfiles} friend
-              </span>
-            </SpotlightCard>
-          </m.div>
-        </Stagger>
-
-        {/* Live Net Cashflow Meter */}
-        <m.div
-          initial={{ opacity: 0, y: 12 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.25 }}
-          transition={springs.smooth}
-          className="bg-surface border border-border rounded-2xl p-4 sm:p-5 shadow-low space-y-2.5"
-        >
-          <div className="flex items-center justify-between gap-2 flex-wrap">
-            <div className="flex items-center gap-2 text-xs font-bold text-text">
-              <span
-                className={`w-2 h-2 rounded-full animate-pulse ${
-                  netFlow > 0 ? 'bg-success' : netFlow < 0 ? 'bg-danger' : 'bg-primary'
-                }`}
-              />
-              <span>Net Ledger Standing</span>
+        {/* Payments Stats */}
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
+          <Card elevation="low" className="p-4 space-y-1">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-success block">
+              You Receive
+            </span>
+            <div className="text-xl sm:text-2xl font-black text-success block font-mono">
+              <AnimatedAmount amount={stats.totalOwedToMe} />
             </div>
+            <span className="text-[11px] text-text-muted block">Across hosted groups</span>
+          </Card>
+
+          <Card elevation="low" className="p-4 space-y-1">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-danger block">
+              You Pay
+            </span>
+            <div className="text-xl sm:text-2xl font-black text-danger block font-mono">
+              <AnimatedAmount amount={stats.totalIOwe} />
+            </div>
+            <span className="text-[11px] text-text-muted block">Across friend groups</span>
+          </Card>
+
+          <Card elevation="low" className="p-4 space-y-1">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-purple-600 dark:text-purple-400 block">
+              Pending Approvals
+            </span>
+            <div className="text-xl sm:text-2xl font-black text-purple-600 dark:text-purple-400 block font-mono">
+              <AnimatedAmount amount={stats.pendingApprovals} />
+            </div>
+            <span className="text-[11px] text-text-muted block">Waiting on host</span>
+          </Card>
+
+          <Card elevation="low" className="p-4 space-y-1">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-text-muted block">
+              Groups Active
+            </span>
+            <div className="text-xl sm:text-2xl font-black text-text block font-mono">
+              <AnimatedNumber value={stats.groupsHosted + stats.linkedProfiles} />
+            </div>
+            <span className="text-[11px] text-text-muted block">
+              {stats.groupsHosted} hosted • {stats.linkedProfiles} friend
+            </span>
+          </Card>
+        </div>
+
+        {/* Net Ledger Standing */}
+        <Card elevation="low" className="p-4 sm:p-5 space-y-2.5">
+          <div className="flex items-center justify-between gap-2 flex-wrap">
+            <span className="text-xs font-bold text-text">Net Ledger Standing</span>
             <div className="flex items-center gap-2 text-xs font-mono font-bold">
               <span className={netFlow > 0 ? 'text-success' : netFlow < 0 ? 'text-danger' : 'text-text-muted'}>
                 {netFlow > 0 ? 'Net + ' : netFlow < 0 ? 'Net - ' : 'Balanced '}
@@ -513,21 +435,15 @@ export default function ProfilePage() {
             <span>Receivable share: {receiveRatio}%</span>
             <span>Payable share: {100 - receiveRatio}%</span>
           </div>
-        </m.div>
+        </Card>
 
         {/* Settings Sections Grid */}
         {(activeQuickSection === 'all' || activeQuickSection === 'personal' || activeQuickSection === 'upi') && (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           {/* 1. Personal Info & Preferences */}
           {(activeQuickSection === 'all' || activeQuickSection === 'personal') && (
-          <m.div
-            initial={{ opacity: 0, y: 14 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.15 }}
-            transition={{ duration: 0.3, ease: easings.premium }}
-            className={activeQuickSection === 'personal' ? 'lg:col-span-2' : ''}
-          >
-          <SpotlightCard hoverLift={false} className="p-5 sm:p-6 space-y-5 h-full">
+          <div className={activeQuickSection === 'personal' ? 'lg:col-span-2' : ''}>
+          <Card elevation="low" className="p-5 sm:p-6 space-y-5 h-full">
             <div className="flex items-center gap-2 pb-3 border-b border-border">
               <User className="w-4 h-4 text-primary" />
               <h2 className="text-sm font-bold text-text uppercase tracking-wider">
@@ -615,28 +531,19 @@ export default function ProfilePage() {
                 </label>
                 <div className="flex items-center gap-2.5 flex-wrap">
                   {AVATAR_COLORS.map((col) => (
-                    <m.button
+                    <button
                       key={col.id}
                       type="button"
-                      whileHover={{ scale: 1.15 }}
-                      whileTap={{ scale: 0.88 }}
-                      transition={springs.snappy}
-                      onClick={(e) => {
-                        setAvatarColor(col.id);
-                        emitShardBurst(e.clientX, e.clientY, {
-                          count: 14,
-                          colors: [col.hex, '#ffffff'],
-                        });
-                      }}
+                      onClick={() => setAvatarColor(col.id)}
                       title={col.name}
-                      className={`w-8 h-8 sm:w-7 sm:h-7 rounded-full ${col.bg} flex items-center justify-center cursor-pointer transition-shadow ${
+                      className={`w-8 h-8 sm:w-7 sm:h-7 rounded-full ${col.bg} flex items-center justify-center cursor-pointer transition-transform ${
                         avatarColor === col.id
                           ? 'ring-2 ring-offset-2 ring-ring ring-offset-surface scale-110 shadow-low'
-                          : 'opacity-75 hover:opacity-100'
+                          : 'opacity-75 hover:opacity-100 hover:scale-105'
                       }`}
                     >
                       {avatarColor === col.id && <Check className="w-3.5 h-3.5 text-white" />}
-                    </m.button>
+                    </button>
                   ))}
                 </div>
               </div>
@@ -684,20 +591,14 @@ export default function ProfilePage() {
                 </Button>
               </div>
             </form>
-          </SpotlightCard>
-          </m.div>
+          </Card>
+          </div>
           )}
 
           {/* 2. UPI Payment Integration & Privacy */}
           {(activeQuickSection === 'all' || activeQuickSection === 'upi') && (
-          <m.div
-            initial={{ opacity: 0, y: 14 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.15 }}
-            transition={{ duration: 0.3, delay: 0.06, ease: easings.premium }}
-            className={activeQuickSection === 'upi' ? 'lg:col-span-2' : ''}
-          >
-          <SpotlightCard hoverLift={false} className="p-5 sm:p-6 space-y-5 h-full">
+          <div className={activeQuickSection === 'upi' ? 'lg:col-span-2' : ''}>
+          <Card elevation="low" className="p-5 sm:p-6 space-y-5 h-full">
             <div className="flex items-center gap-2 pb-3 border-b border-border">
               <CreditCard className="w-4 h-4 text-success" />
               <h2 className="text-sm font-bold text-text uppercase tracking-wider">
@@ -815,21 +716,15 @@ export default function ProfilePage() {
                 {savingProfile ? 'Saving...' : 'Update Payment Settings'}
               </Button>
             </div>
-          </SpotlightCard>
-          </m.div>
+          </Card>
+          </div>
           )}
         </div>
         )}
 
         {/* 3. Security, Password & Session Management */}
         {(activeQuickSection === 'all' || activeQuickSection === 'security') && (
-        <m.div
-          initial={{ opacity: 0, y: 14 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.15 }}
-          transition={{ duration: 0.3, ease: easings.premium }}
-        >
-        <SpotlightCard spotlightColor="rgba(245, 158, 11, 0.12)" hoverLift={false} className="p-5 sm:p-6 space-y-5">
+        <Card elevation="low" className="p-5 sm:p-6 space-y-5">
           <div className="flex items-center justify-between pb-3 border-b border-border flex-wrap gap-2">
             <div className="flex items-center gap-2">
               <KeyRound className="w-4 h-4 text-warning" />
@@ -988,21 +883,14 @@ export default function ProfilePage() {
               </div>
             </div>
           </div>
-        </SpotlightCard>
-        </m.div>
+        </Card>
         )}
 
         {/* 4. My Linked Groups List */}
         {(activeQuickSection === 'all' || activeQuickSection === 'groups') &&
           profileData?.groups &&
           profileData.groups.length > 0 && (
-          <m.div
-            initial={{ opacity: 0, y: 14 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.15 }}
-            transition={{ duration: 0.3, ease: easings.premium }}
-          >
-          <SpotlightCard spotlightColor="rgba(14, 165, 233, 0.14)" hoverLift={false} className="p-5 sm:p-6 space-y-4">
+          <Card elevation="low" className="p-5 sm:p-6 space-y-4">
             <div className="flex items-center gap-2 pb-3 border-b border-border">
               <Users className="w-4 h-4 text-sky-500" />
               <h2 className="text-sm font-bold text-text uppercase tracking-wider">
@@ -1010,18 +898,12 @@ export default function ProfilePage() {
               </h2>
             </div>
 
-            <Stagger className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
               {profileData.groups.map((g) => (
-                <m.div
-                  key={g.personId}
-                  variants={listItem}
-                  whileHover={{ y: -2, scale: 1.01 }}
-                  whileTap={{ scale: 0.985 }}
-                  transition={springs.snappy}
-                >
                   <Link
+                    key={g.personId}
                     to={`/groups/${g.groupId}`}
-                    className="p-3.5 rounded-xl bg-surface-raised hover:bg-surface border border-border hover:border-primary/40 flex items-center justify-between gap-3 transition-colors group shadow-none hover:shadow-low"
+                    className="p-3.5 rounded-xl bg-surface-raised hover:bg-surface border border-border hover:border-primary/40 flex items-center justify-between gap-3 transition-colors group"
                   >
                     <div className="min-w-0">
                       <span className="font-semibold text-xs text-text block truncate group-hover:text-primary transition-colors">
@@ -1031,13 +913,11 @@ export default function ProfilePage() {
                         {g.isHost ? 'Host' : g.canViewAllBills ? 'Member (Full View)' : 'Member (Own Bills)'}
                       </span>
                     </div>
-                    <ChevronRight className="w-4 h-4 text-text-muted group-hover:text-primary group-hover:translate-x-1 transition-all shrink-0" />
+                    <ChevronRight className="w-4 h-4 text-text-muted group-hover:text-primary group-hover:translate-x-0.5 transition-all shrink-0" />
                   </Link>
-                </m.div>
               ))}
-            </Stagger>
-          </SpotlightCard>
-          </m.div>
+            </div>
+          </Card>
         )}
           </>
         )}
