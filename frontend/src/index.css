@@ -730,49 +730,8 @@
 }
 
 /* ==========================================================================
-   Rich Motion, Shimmer, Cursor Glow & Tactile Microinteractions
+   Subtle Loading Shimmer & Progress Transitions
    ========================================================================== */
-.bg-radial-cursor {
-  background: radial-gradient(
-    circle,
-    var(--primary-muted) 0%,
-    rgba(8, 185, 141, 0.04) 45%,
-    transparent 72%
-  );
-}
-
-.hover-lift-row {
-  position: relative;
-  transition: background-color 150ms ease, transform 150ms ease;
-}
-
-.hover-lift-row::before {
-  content: '';
-  position: absolute;
-  left: 0;
-  top: 15%;
-  bottom: 15%;
-  width: 3px;
-  border-radius: 0 3px 3px 0;
-  background: var(--primary);
-  opacity: 0;
-  transform: scaleY(0.4);
-  transition: opacity 150ms ease, transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.hover-lift-row:hover::before {
-  opacity: 1;
-  transform: scaleY(1);
-}
-
-.touch-pressable {
-  transition: transform 140ms ease, border-color 160ms ease, box-shadow 160ms ease;
-}
-
-.touch-pressable:active {
-  transform: scale(0.985);
-}
-
 @keyframes skeletonShimmer {
   0% {
     background-position: -200% 0;
@@ -791,49 +750,6 @@
   );
   background-size: 200% 100%;
   animation: skeletonShimmer 1.6s ease-in-out infinite;
-}
-
-@keyframes floatSlow {
-  0%, 100% {
-    transform: translate3d(0, 0, 0) scale(1);
-  }
-  50% {
-    transform: translate3d(0, -14px, 0) scale(1.03);
-  }
-}
-
-@keyframes progressShine {
-  0% {
-    transform: translateX(-100%);
-  }
-  100% {
-    transform: translateX(250%);
-  }
-}
-
-.progress-shine {
-  position: relative;
-  overflow: hidden;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .animate-float-slow {
-    animation: floatSlow 8s ease-in-out infinite;
-  }
-
-  .progress-shine::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    width: 45%;
-    background: linear-gradient(
-      90deg,
-      transparent,
-      rgba(255, 255, 255, 0.38),
-      transparent
-    );
-    animation: progressShine 2.4s ease-in-out infinite;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1008,11 +924,7 @@
   color: var(--text-muted-soft);
 }
 
-/* Slower ambient motion on the landing page: live-dot ping and the
-   progress-bar sheen both ease off. */
+/* Slower ambient motion on the landing page: the live-dot ping eases off. */
 .landing-soft .live-dot::after {
   animation-duration: 2.8s;
-}
-.landing-soft .progress-shine::after {
-  animation-duration: 5s;
 }

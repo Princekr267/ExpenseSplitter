@@ -31,13 +31,10 @@ import {
 import {
   m,
   AnimatePresence,
-  Stagger,
   CountUp,
-  SpotlightCard,
-  ScrollProgressBar,
   springs,
 } from '../motion/index.js';
-import { listItem } from '../motion/variants.js';
+import { Card } from '../components/common/Card.jsx';
 import AnimatedAmount from '../components/common/AnimatedAmount.jsx';
 import { SkeletonStat, SkeletonCard } from '../components/common/Skeleton.jsx';
 import FriendStatementSkeleton from '../components/charts/FriendStatementSkeleton.jsx';
@@ -331,8 +328,7 @@ export default function FriendDashboardPage() {
   );
 
   return (
-    <div className="min-h-screen bg-background text-text flex flex-col pb-20 sm:pb-8 transition-colors relative">
-      <ScrollProgressBar />
+    <div className="min-h-screen bg-background text-text flex flex-col pb-20 sm:pb-8 transition-colors">
       <Navbar />
 
       <main className="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-8 space-y-6">
@@ -373,53 +369,43 @@ export default function FriendDashboardPage() {
 
         {/* Global Summary Cards Bento */}
         {profiles.length > 0 && (
-          <Stagger className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
-            <m.div variants={listItem} whileHover={{ y: -2 }} transition={springs.snappy}>
-              <SpotlightCard
-                spotlightColor={totalRemainingAcrossGroups > 0 ? 'rgba(244, 63, 94, 0.14)' : 'rgba(16, 185, 129, 0.14)'}
-                hoverLift={false}
-                className="p-4 space-y-1 h-full"
-              >
-                <span className="text-[11px] font-bold uppercase tracking-wider text-text-muted block">
-                  To Pay
-                </span>
-                <span className={`text-xl sm:text-2xl font-black mt-1 block font-mono tabular-nums ${totalRemainingAcrossGroups > 0 ? 'text-danger' : 'text-success'}`}>
-                  <CountUp value={totalRemainingAcrossGroups / 100} prefix="₹" decimals={2} />
-                </span>
-                <span className="text-[11px] text-text-muted block">
-                  Across all groups
-                </span>
-              </SpotlightCard>
-            </m.div>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
+            <Card elevation="low" className="p-4 space-y-1">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-text-muted block">
+                To Pay
+              </span>
+              <span className={`text-xl sm:text-2xl font-black mt-1 block font-mono tabular-nums ${totalRemainingAcrossGroups > 0 ? 'text-danger' : 'text-success'}`}>
+                <CountUp value={totalRemainingAcrossGroups / 100} prefix="₹" decimals={2} />
+              </span>
+              <span className="text-[11px] text-text-muted block">
+                Across all groups
+              </span>
+            </Card>
 
-            <m.div variants={listItem} whileHover={{ y: -2 }} transition={springs.snappy}>
-              <SpotlightCard spotlightColor="rgba(245, 158, 11, 0.14)" hoverLift={false} className="p-4 space-y-1 h-full">
-                <span className="text-[11px] font-bold uppercase tracking-wider text-warning block">
-                  Pending Approvals
-                </span>
-                <span className="text-xl sm:text-2xl font-black text-warning mt-1 block font-mono tabular-nums">
-                  <CountUp value={totalPendingAcrossGroups / 100} prefix="₹" decimals={2} />
-                </span>
-                <span className="text-[11px] text-text-muted block">
-                  Submitted to host
-                </span>
-              </SpotlightCard>
-            </m.div>
+            <Card elevation="low" className="p-4 space-y-1">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-warning block">
+                Pending Approvals
+              </span>
+              <span className="text-xl sm:text-2xl font-black text-warning mt-1 block font-mono tabular-nums">
+                <CountUp value={totalPendingAcrossGroups / 100} prefix="₹" decimals={2} />
+              </span>
+              <span className="text-[11px] text-text-muted block">
+                Submitted to host
+              </span>
+            </Card>
 
-            <m.div variants={listItem} whileHover={{ y: -2 }} transition={springs.snappy}>
-              <SpotlightCard hoverLift={false} className="p-4 space-y-1 h-full">
-                <span className="text-[11px] font-bold uppercase tracking-wider text-text-muted block">
-                  Linked Groups
-                </span>
-                <span className="text-xl sm:text-2xl font-black text-text mt-1 block font-mono tabular-nums">
-                  <CountUp value={profiles.length} />
-                </span>
-                <span className="text-[11px] text-text-muted block">
-                  Active group memberships
-                </span>
-              </SpotlightCard>
-            </m.div>
-          </Stagger>
+            <Card elevation="low" className="p-4 space-y-1">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-text-muted block">
+                Linked Groups
+              </span>
+              <span className="text-xl sm:text-2xl font-black text-text mt-1 block font-mono tabular-nums">
+                <CountUp value={profiles.length} />
+              </span>
+              <span className="text-[11px] text-text-muted block">
+                Active group memberships
+              </span>
+            </Card>
+          </div>
         )}
 
         {/* Loading State */}
@@ -463,12 +449,8 @@ export default function FriendDashboardPage() {
                   key={person.id}
                   id={`profile-card-${person.id}`}
                   layout="position"
-                  initial={{ opacity: 0, y: 12 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, amount: 0.1 }}
-                  whileHover={{ y: -2 }}
                   transition={springs.smooth}
-                  className="bg-surface rounded-2xl border border-border hover:border-primary/40 shadow-low hover:shadow-med overflow-hidden transition-colors duration-200 touch-pressable"
+                  className="bg-surface rounded-2xl border border-border shadow-low overflow-hidden transition-colors duration-200"
                 >
                   {/* Card Header & Summary */}
                   <div className="p-5 sm:p-6 space-y-4">
@@ -686,19 +668,12 @@ export default function FriendDashboardPage() {
                               </div>
 
                               {/* Friend Statement Visualizations */}
-                              <m.div
-                                initial={{ opacity: 0, y: 12 }}
-                                whileInView={{ opacity: 1, y: 0 }}
-                                viewport={{ once: true, amount: 0.15 }}
-                                transition={springs.smooth}
-                              >
-                                <React.Suspense fallback={<FriendStatementSkeleton />}>
-                                  <FriendStatementCharts
-                                    analytics={profileAnalytics[person.id]}
-                                    loading={loadingAnalyticsId === person.id}
-                                  />
-                                </React.Suspense>
-                              </m.div>
+                              <React.Suspense fallback={<FriendStatementSkeleton />}>
+                                <FriendStatementCharts
+                                  analytics={profileAnalytics[person.id]}
+                                  loading={loadingAnalyticsId === person.id}
+                                />
+                              </React.Suspense>
 
                               {/* Payments Section */}
                               <div className="space-y-3">
@@ -801,7 +776,6 @@ export default function FriendDashboardPage() {
                                 <h4 className="text-xs font-bold uppercase tracking-wider text-text flex items-center gap-1.5">
                                   <Receipt className="w-3.5 h-3.5 text-sky-600 dark:text-sky-400" />
                                   Expenses You Were Split In ({statement.expenses?.length || 0})
-                                  <span aria-hidden="true" className="live-dot w-2 h-2 rounded-full bg-sky-500 text-sky-500 inline-block ml-0.5" />
                                 </h4>
 
                                 {statement.expenses?.length === 0 ? (
@@ -1135,11 +1109,10 @@ export default function FriendDashboardPage() {
                   No expenses have been recorded for this group yet.
                 </p>
               ) : (
-                <Stagger className="space-y-3">
+                <div className="space-y-3">
                   {groupBillsData.expenses?.map((exp) => (
-                    <m.div
+                    <div
                       key={exp.id}
-                      variants={listItem}
                       className="p-4 rounded-xl bg-surface border border-border space-y-3 shadow-xs"
                     >
                       <div className="flex items-start justify-between gap-3">
@@ -1194,9 +1167,9 @@ export default function FriendDashboardPage() {
                           ))}
                         </div>
                       </div>
-                    </m.div>
+                    </div>
                   ))}
-                </Stagger>
+                </div>
               )}
             </div>
           </div>

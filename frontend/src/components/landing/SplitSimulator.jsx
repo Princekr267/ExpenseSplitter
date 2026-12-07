@@ -1,4 +1,4 @@
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { m, AnimatePresence } from 'motion/react';
 import {
   Car,
@@ -13,14 +13,11 @@ import {
   Home,
   Zap,
 } from 'lucide-react';
-import { emitShardBurst } from '../effects/ParticleCanvas.jsx';
 import AnimatedAmount from '../common/AnimatedAmount.jsx';
 import {
   AnimatedNumber,
   AnimatedProgressBar,
-  SpotlightCard,
   springs,
-  easings,
 } from '../../motion/index.js';
 
 const PEOPLE = [
@@ -56,13 +53,6 @@ const statusPillClass = (status) => {
   }
 };
 
-const statusBurstColors = {
-  Paid: ['#10b981', '#20d6a8', '#34d399'],
-  'Half Paid': ['#f59e0b', '#fbbf24'],
-  Cleared: ['#8b5cf6', '#a78bfa'],
-  Pending: ['#f43f5e', '#fb7185'],
-};
-
 const inr = (n) => `₹${Number(n || 0).toLocaleString('en-IN')}`;
 
 /**
@@ -76,7 +66,6 @@ export default function SplitSimulator() {
   const [title, setTitle] = useState('Airport Cab');
   const [selected, setSelected] = useState(['aarav', 'diya', 'rohan']);
   const [addedCount, setAddedCount] = useState(0);
-  const addBtnRef = useRef(null);
 
   const amountNum = Math.max(0, parseInt(String(amount).replace(/[^0-9]/g, ''), 10) || 0);
   const share = selected.length > 0 ? amountNum / selected.length : 0;
@@ -106,25 +95,17 @@ export default function SplitSimulator() {
   const left = Math.max(0, totals.total - totals.paid);
   const percent = totals.total > 0 ? Math.round((totals.paid / totals.total) * 100) : 0;
 
-  const cycleBillStatus = (id, event) => {
-    let nextStatus = 'Pending';
+  const cycleBillStatus = (id) => {
     setBills((prev) =>
       prev.map((bill) => {
         if (bill.id !== id) return bill;
         const nextIdx = (STATUS_ORDER.indexOf(bill.status) + 1) % STATUS_ORDER.length;
-        nextStatus = STATUS_ORDER[nextIdx];
-        return { ...bill, status: nextStatus };
+        return { ...bill, status: STATUS_ORDER[nextIdx] };
       })
     );
-    if (event) {
-      emitShardBurst(event.clientX, event.clientY, {
-        count: 20,
-        colors: statusBurstColors[nextStatus],
-      });
-    }
   };
 
-  const addBill = (event) => {
+  const addBill = () => {
     if (amountNum <= 0) return;
     const Icon = ADDED_ICONS[addedCount % ADDED_ICONS.length];
     const trimmedTitle = title.trim() || 'Shared Bill';
@@ -139,14 +120,10 @@ export default function SplitSimulator() {
     };
     setBills((prev) => [newBill, ...prev]);
     setAddedCount((c) => c + 1);
-    const rect = addBtnRef.current?.getBoundingClientRect();
-    const x = event?.clientX ?? (rect ? rect.left + rect.width / 2 : window.innerWidth / 2);
-    const y = event?.clientY ?? (rect ? rect.top + rect.height / 2 : 200);
-    emitShardBurst(x, y, { count: 26, colors: ['#08b98d', '#20d6a8', '#34d399', '#fbbf24'] });
   };
 
   return (
-    <SpotlightCard className="p-5 sm:p-6 shadow-med text-left" hoverLift={false}>
+    <div className="bg-surface border border-border rounded-2xl p-5 sm:p-6 shadow-med text-left">
       {/* Ledger header */}
       <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-border">
         <div>
@@ -245,9 +222,7 @@ export default function SplitSimulator() {
         </div>
 
         <m.button
-          ref={addBtnRef}
           type="button"
-          data-no-pointer-burst
           whileTap={{ scale: 0.98 }}
           transition={springs.calm}
           onClick={addBill}
@@ -323,10 +298,9 @@ export default function SplitSimulator() {
                     </span>
                     <m.button
                       type="button"
-                      data-no-pointer-burst
                       whileTap={{ scale: 0.96 }}
                       transition={springs.calm}
-                      onClick={(e) => cycleBillStatus(bill.id, e)}
+                      onClick={() => cycleBillStatus(bill.id)}
                       aria-label={`Change status of ${bill.title}, currently ${bill.status}`}
                       className={`px-2.5 py-1 rounded-full text-xs font-bold border cursor-pointer transition-colors ${statusPillClass(
                         bill.status
@@ -345,6 +319,6 @@ export default function SplitSimulator() {
           Tap a status pill to cycle it — totals and progress update live.
         </p>
       </div>
-    </SpotlightCard>
+    </div>
   );
 }

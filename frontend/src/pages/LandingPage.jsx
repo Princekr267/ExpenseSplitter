@@ -13,7 +13,6 @@ import {
   m,
   useScroll,
   useTransform,
-  ScrollProgressBar,
   CountUp,
   easings,
 } from '../motion/index.js';
@@ -40,7 +39,6 @@ export default function LandingPage() {
 
   return (
     <div className="landing-soft min-h-screen bg-background text-text flex flex-col transition-colors relative">
-      <ScrollProgressBar />
       <Navbar />
 
       <main className="flex-1">
