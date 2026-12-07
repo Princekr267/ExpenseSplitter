@@ -14,17 +14,20 @@ import {
   Zap,
 } from 'lucide-react';
 import AnimatedAmount from '../common/AnimatedAmount.jsx';
+import RippleRings from '../common/RippleRings.jsx';
 import {
   AnimatedNumber,
   AnimatedProgressBar,
   springs,
 } from '../../motion/index.js';
 
+/* Muted water-palette avatar colours: water blue, ochre, slate blue,
+   mauve. All pass 4.5:1 for white initials. */
 const PEOPLE = [
-  { id: 'aarav', name: 'Aarav', color: '#08b98d' },
-  { id: 'diya', name: 'Diya', color: '#d97706' },
-  { id: 'rohan', name: 'Rohan', color: '#0284c7' },
-  { id: 'meera', name: 'Meera', color: '#db2777' },
+  { id: 'aarav', name: 'Aarav', color: '#3f6e93' },
+  { id: 'diya', name: 'Diya', color: '#8f6f27' },
+  { id: 'rohan', name: 'Rohan', color: '#5f7396' },
+  { id: 'meera', name: 'Meera', color: '#8f5d70' },
 ];
 
 const STATUS_ORDER = ['Pending', 'Half Paid', 'Paid', 'Cleared'];
@@ -43,13 +46,13 @@ const ADDED_ICONS = [ShoppingBag, Coffee, Plane, Utensils, Car, Film];
 const statusPillClass = (status) => {
   switch (status) {
     case 'Paid':
-      return 'bg-emerald-500/[0.07] text-emerald-700 dark:text-emerald-300 border-emerald-500/20';
+      return 'bg-success/[0.07] text-success border-success/20';
     case 'Half Paid':
-      return 'bg-amber-500/[0.07] text-amber-800 dark:text-amber-300 border-amber-500/20';
+      return 'bg-warning/[0.07] text-warning border-warning/20';
     case 'Cleared':
-      return 'bg-violet-500/[0.07] text-violet-700 dark:text-violet-300 border-violet-500/20';
+      return 'bg-info/[0.07] text-info border-info/20';
     default:
-      return 'bg-rose-500/[0.07] text-rose-700 dark:text-rose-300 border-rose-500/20';
+      return 'bg-danger/[0.07] text-danger border-danger/20';
   }
 };
 
@@ -66,6 +69,8 @@ export default function SplitSimulator() {
   const [title, setTitle] = useState('Airport Cab');
   const [selected, setSelected] = useState(['aarav', 'diya', 'rohan']);
   const [addedCount, setAddedCount] = useState(0);
+  // Ripple tick: increments on every add, so the expanding rings replay.
+  const [rippleKey, setRippleKey] = useState(0);
 
   const amountNum = Math.max(0, parseInt(String(amount).replace(/[^0-9]/g, ''), 10) || 0);
   const share = selected.length > 0 ? amountNum / selected.length : 0;
@@ -120,6 +125,8 @@ export default function SplitSimulator() {
     };
     setBills((prev) => [newBill, ...prev]);
     setAddedCount((c) => c + 1);
+    // One drop lands: rings spread once over the ledger, then go still.
+    setRippleKey((k) => k + 1);
   };
 
   return (
@@ -191,7 +198,7 @@ export default function SplitSimulator() {
                   aria-pressed={active}
                   className={`min-h-[44px] px-3.5 rounded-full border text-sm font-bold cursor-pointer transition-colors flex items-center gap-2 ${
                     active
-                      ? 'bg-primary text-white border-primary shadow-low'
+                      ? 'bg-primary text-primary-foreground border-primary shadow-low'
                       : 'bg-surface text-text-muted border-border hover:border-primary/50 hover:text-text'
                   }`}
                 >
@@ -227,7 +234,7 @@ export default function SplitSimulator() {
           transition={springs.calm}
           onClick={addBill}
           disabled={amountNum <= 0}
-          className="w-full min-h-[48px] rounded-xl bg-primary text-white font-extrabold text-sm flex items-center justify-center gap-2 shadow-low hover:shadow-med transition-shadow cursor-pointer disabled:opacity-50 disabled:pointer-events-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+          className="w-full min-h-[48px] rounded-xl bg-primary text-primary-foreground font-extrabold text-sm flex items-center justify-center gap-2 shadow-low hover:shadow-med transition-shadow cursor-pointer disabled:opacity-50 disabled:pointer-events-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
         >
           <Plus className="w-4 h-4" />
           Add &ldquo;{title.trim() || 'Shared Bill'}&rdquo; to the ledger
@@ -262,7 +269,10 @@ export default function SplitSimulator() {
         </div>
 
         {/* Bill list with layout animation */}
-        <div className="divide-y divide-border border border-border rounded-xl overflow-hidden bg-background/40">
+        <div className="relative divide-y divide-border border border-border rounded-xl overflow-hidden bg-background/40">
+          {rippleKey > 0 && (
+            <RippleRings key={rippleKey} expanding size={280} />
+          )}
           <AnimatePresence initial={false}>
             {bills.map((bill) => {
               const Icon = bill.icon;
@@ -274,7 +284,7 @@ export default function SplitSimulator() {
                   animate={{ opacity: 1, y: 0, scale: 1 }}
                   exit={{ opacity: 0, scale: 0.97 }}
                   transition={springs.calm}
-                  className="hover-lift-row touch-pressable px-3.5 py-2.5 flex items-center justify-between gap-3 hover:bg-surface-raised/60 transition-colors"
+                  className="touch-pressable px-3.5 py-2.5 flex items-center justify-between gap-3 hover:bg-surface-raised/60 transition-colors"
                 >
                   <div className="flex items-center gap-3 min-w-0">
                     <span className="w-8 h-8 rounded-lg bg-surface-raised border border-border flex items-center justify-center text-primary shrink-0">

@@ -132,7 +132,7 @@ export default function ResetPasswordPage() {
 
       <div className="sm:mx-auto sm:w-full sm:max-w-md text-center">
         <Link to="/" className="inline-flex items-center gap-2 mb-4 group">
-          <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-brand-600 to-emerald-400 flex items-center justify-center text-slate-950 shadow-lg shadow-brand-500/20 group-hover:scale-105 transition-transform duration-200">
+          <div className="w-10 h-10 rounded-xl bg-primary flex items-center justify-center text-primary-foreground shadow-lg shadow-primary/15  transition-transform duration-200">
             <Split className="w-6 h-6 font-bold" />
           </div>
           <span className="font-extrabold text-2xl tracking-tight text-text">Expense Splitter</span>
@@ -140,7 +140,7 @@ export default function ResetPasswordPage() {
         <h2 className="text-xl font-bold text-text">Set New Password</h2>
         <p className="mt-1 text-xs text-text-muted">
           Remembered your password?{' '}
-          <Link to="/login" className="text-emerald-600 dark:text-emerald-400 hover:underline font-semibold">
+          <Link to="/login" className="text-success hover:underline font-semibold">
             Sign in
           </Link>
         </p>
@@ -150,7 +150,7 @@ export default function ResetPasswordPage() {
         <Card className="space-y-5 animate-scale-in">
           {/* Mode Switch tabs (if not currently loaded with a valid token) */}
           {tokenValidation.status !== 'valid' && (
-            <div className="flex rounded-lg bg-surface-muted p-1 text-xs font-semibold">
+            <div className="flex rounded-lg bg-surface-raised p-1 text-xs font-semibold">
               <button
                 type="button"
                 onClick={() => setMode('code')}
@@ -175,7 +175,7 @@ export default function ResetPasswordPage() {
           {/* Token Validating State */}
           {mode === 'link' && tokenValidation.status === 'checking' && (
             <div className="py-8 text-center space-y-3">
-              <Loader2 className="w-8 h-8 animate-spin text-brand-500 mx-auto" />
+              <Loader2 className="w-8 h-8 animate-spin text-primary mx-auto" />
               <p className="text-xs text-text-muted">Verifying your reset link securely...</p>
             </div>
           )}
@@ -183,10 +183,10 @@ export default function ResetPasswordPage() {
           {/* Token Invalid / Expired State */}
           {mode === 'link' && tokenValidation.status === 'invalid' && (
             <div className="space-y-4">
-              <div className="p-4 rounded-xl bg-rose-500/10 border border-rose-500/20 text-rose-800 dark:text-rose-200 text-xs flex gap-3">
-                <AlertCircle className="w-5 h-5 text-rose-600 dark:text-rose-400 shrink-0" />
+              <div className="p-4 rounded-xl bg-danger/[0.07] border border-danger/20 text-danger text-xs flex gap-3">
+                <AlertCircle className="w-5 h-5 text-danger shrink-0" />
                 <div>
-                  <p className="font-bold text-sm text-rose-900 dark:text-rose-100 mb-1">
+                  <p className="font-bold text-sm text-text mb-1">
                     Invalid or Expired Link
                   </p>
                   <p>{tokenValidation.error}</p>
@@ -195,7 +195,7 @@ export default function ResetPasswordPage() {
               <div className="text-center pt-2">
                 <Link
                   to="/forgot-password"
-                  className="text-xs font-semibold text-brand-600 dark:text-brand-400 hover:underline"
+                  className="text-xs font-semibold text-primary hover:underline"
                 >
                   Return to recovery options
                 </Link>
@@ -205,11 +205,11 @@ export default function ResetPasswordPage() {
 
           {/* Valid Token Notice */}
           {mode === 'link' && tokenValidation.status === 'valid' && (
-            <div className="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-800 dark:text-emerald-200 text-xs flex items-center gap-2">
-              <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
+            <div className="p-3 rounded-xl bg-success/[0.07] border border-success/20 text-success text-xs flex items-center gap-2">
+              <CheckCircle2 className="w-4 h-4 text-success shrink-0" />
               <span>
                 Resetting password for account:{' '}
-                <strong className="text-emerald-950 dark:text-emerald-100">
+                <strong className="text-text">
                   {tokenValidation.data.username}
                 </strong>
               </span>
@@ -223,7 +223,7 @@ export default function ResetPasswordPage() {
                 initial={{ opacity: 0, y: -6 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0 }}
-                className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/20 text-rose-600 dark:text-rose-400 text-xs flex items-center gap-2"
+                className="p-3 rounded-xl bg-danger/[0.07] border border-danger/20 text-danger text-xs flex items-center gap-2"
                 role="alert"
               >
                 <AlertCircle className="w-4 h-4 shrink-0" />

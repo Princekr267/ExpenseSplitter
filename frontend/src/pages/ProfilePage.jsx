@@ -40,15 +40,17 @@ import {
   Building,
 } from 'lucide-react';
 
+/* Avatar colour ids are stored per user, so ids stay stable; names and
+   hexes now use the muted water palette (all pass 4.5:1 for white). */
 const AVATAR_COLORS = [
-  { id: 'indigo', name: 'Indigo', bg: 'bg-indigo-500', hex: '#6366f1' },
-  { id: 'emerald', name: 'Emerald', bg: 'bg-emerald-500', hex: '#10b981' },
-  { id: 'violet', name: 'Violet', bg: 'bg-violet-500', hex: '#8b5cf6' },
-  { id: 'rose', name: 'Rose', bg: 'bg-rose-500', hex: '#f43f5e' },
-  { id: 'amber', name: 'Amber', bg: 'bg-amber-500', hex: '#f59e0b' },
-  { id: 'cyan', name: 'Cyan', bg: 'bg-cyan-500', hex: '#06b6d4' },
-  { id: 'blue', name: 'Blue', bg: 'bg-blue-500', hex: '#3b82f6' },
-  { id: 'teal', name: 'Teal', bg: 'bg-teal-500', hex: '#14b8a6' },
+  { id: 'indigo', name: 'Slate Blue', bg: 'bg-info', hex: '#5f7396' },
+  { id: 'emerald', name: 'Sage', bg: 'bg-success', hex: '#4e7d63' },
+  { id: 'violet', name: 'Mauve', bg: 'bg-[#8f5d70]', hex: '#8f5d70' },
+  { id: 'rose', name: 'Dusty Rose', bg: 'bg-danger', hex: '#9e5656' },
+  { id: 'amber', name: 'Ochre', bg: 'bg-warning', hex: '#8f6f27' },
+  { id: 'cyan', name: 'Steel Blue', bg: 'bg-[#7a8ba0]', hex: '#7a8ba0' },
+  { id: 'blue', name: 'Water Blue', bg: 'bg-primary', hex: '#3f6e93' },
+  { id: 'teal', name: 'Deep Water', bg: 'bg-[#34597a]', hex: '#34597a' },
 ];
 
 export default function ProfilePage() {
@@ -300,7 +302,7 @@ export default function ProfilePage() {
                       {name || user.name || 'User Profile'}
                     </h1>
                     {user.role === 'admin' && (
-                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-bold bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/30">
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-bold bg-warning/[0.07] text-warning border border-warning/25">
                         <Shield className="w-3 h-3" /> Admin
                       </span>
                     )}
@@ -315,7 +317,7 @@ export default function ProfilePage() {
                     >
                       <span>@{user.username}</span>
                       {copiedUsername ? (
-                        <Check className="w-3 h-3 text-emerald-500" />
+                        <Check className="w-3 h-3 text-success" />
                       ) : (
                         <Copy className="w-3 h-3 text-text-muted" />
                       )}
@@ -393,10 +395,10 @@ export default function ProfilePage() {
           </Card>
 
           <Card elevation="low" className="p-4 space-y-1">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-purple-600 dark:text-purple-400 block">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-info block">
               Pending Approvals
             </span>
-            <div className="text-xl sm:text-2xl font-black text-purple-600 dark:text-purple-400 block font-mono">
+            <div className="text-xl sm:text-2xl font-black text-info block font-mono">
               <AnimatedAmount amount={stats.pendingApprovals} />
             </div>
             <span className="text-[11px] text-text-muted block">Waiting on host</span>
@@ -477,7 +479,7 @@ export default function ProfilePage() {
               {/* Display Name */}
               <div>
                 <label className="block text-xs font-semibold text-text mb-1">
-                  Full Name <span className="text-rose-500">*</span>
+                  Full Name <span className="text-danger">*</span>
                 </label>
                 <input
                   type="text"
@@ -644,7 +646,7 @@ export default function ProfilePage() {
                   aria-label="Show UPI to Friends in Groups"
                   onClick={() => setShowUpi((prev) => !prev)}
                   className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full p-0.5 transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
-                    showUpi ? 'bg-emerald-500 justify-end' : 'bg-border justify-start'
+                    showUpi ? 'bg-success justify-end' : 'bg-border justify-start'
                   }`}
                 >
                   <m.span
@@ -670,7 +672,7 @@ export default function ProfilePage() {
                       transition={springs.snappy}
                       className="space-y-2"
                     >
-                      <div className="flex items-center justify-between p-2.5 rounded-lg bg-surface border border-emerald-500/30 text-xs shadow-low">
+                      <div className="flex items-center justify-between p-2.5 rounded-lg bg-surface border border-success/25 text-xs shadow-low">
                         <div className="flex items-center gap-2 min-w-0">
                           <CreditCard className="w-4 h-4 text-success shrink-0" />
                           <div className="min-w-0">
@@ -680,7 +682,7 @@ export default function ProfilePage() {
                             </span>
                           </div>
                         </div>
-                        <span className="px-2 py-1 rounded bg-emerald-500/10 text-success font-bold text-[10px] shrink-0">
+                        <span className="px-2 py-1 rounded bg-success/[0.07] text-success font-bold text-[10px] shrink-0">
                           Pay with UPI App
                         </span>
                       </div>
@@ -862,7 +864,7 @@ export default function ProfilePage() {
                 </p>
               </div>
 
-              <div className="p-3.5 rounded-xl bg-rose-500/5 border border-rose-500/20 space-y-2.5">
+              <div className="p-3.5 rounded-xl bg-danger/5 border border-danger/20 space-y-2.5">
                 <div className="flex items-start gap-2 text-xs text-danger">
                   <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
                   <span>
@@ -892,7 +894,7 @@ export default function ProfilePage() {
           profileData.groups.length > 0 && (
           <Card elevation="low" className="p-5 sm:p-6 space-y-4">
             <div className="flex items-center gap-2 pb-3 border-b border-border">
-              <Users className="w-4 h-4 text-sky-500" />
+              <Users className="w-4 h-4 text-info" />
               <h2 className="text-sm font-bold text-text uppercase tracking-wider">
                 My Linked Groups ({profileData.groups.length})
               </h2>

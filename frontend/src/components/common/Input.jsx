@@ -33,7 +33,7 @@ const Input = forwardRef(function Input(
             htmlFor={inputId}
             className="block text-xs font-semibold uppercase tracking-wider text-text-muted"
           >
-            {label} {required && <span className="text-rose-500">*</span>}
+            {label} {required && <span className="text-danger">*</span>}
           </label>
         </div>
       )}
@@ -63,7 +63,7 @@ const Input = forwardRef(function Input(
             ${leftIcon ? 'pl-10' : 'px-3.5'}
             ${rightIcon ? 'pr-10' : 'px-3.5'}
             py-2.5 min-h-[42px]
-            ${error ? 'border-rose-500/80 focus:ring-rose-500 focus:border-rose-500' : 'border-border'}
+            ${error ? 'border-danger/60 focus:ring-danger focus:border-danger' : 'border-border'}
             ${className}
           `}
           {...props}
@@ -84,7 +84,7 @@ const Input = forwardRef(function Input(
             animate={{ opacity: 1, y: 0, height: 'auto' }}
             exit={{ opacity: 0, y: -4, height: 0 }}
             transition={{ duration: durations.fast, ease: easings.easeOut }}
-            className="text-[11px] font-medium text-rose-500 dark:text-rose-400 mt-1 overflow-hidden"
+            className="text-[11px] font-medium text-danger mt-1 overflow-hidden"
           >
             {error}
           </m.p>

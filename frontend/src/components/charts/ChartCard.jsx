@@ -9,7 +9,7 @@ import { useHoverCapable } from '../../motion/useHoverCapable.js';
  * Reusable Chart Container Card.
  * Includes title, subtitle, optional legend, accessible "View as table" toggle,
  * chart-shaped loading skeleton with transform-based shimmer, empty state,
- * error state with retry, and hover-lift on pointer-fine devices.
+ * error state with retry, and a soft shadow on hover for pointer-fine devices.
  */
 export function ChartCard({
   title,

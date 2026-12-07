@@ -31,26 +31,26 @@ export default function Modal({ isOpen, onClose, title, children, maxWidth = 'ma
           exit={{ opacity: 0 }}
           transition={{ duration: 0.2, ease: easings.easeOut }}
           onClick={onClose}
-          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-slate-950/60 dark:bg-slate-950/80 backdrop-blur-md transition-colors"
+          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-[#1B2A38]/60 dark:bg-[#0C141C]/80 backdrop-blur-md transition-colors"
         >
           <m.div
             key="modal-dialog"
             role="dialog"
             aria-modal="true"
             aria-label={title}
-            initial={{ opacity: 0, scale: 0.92, y: 16 }}
+            initial={{ opacity: 0, scale: 0.97, y: 10 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{
               opacity: 0,
-              scale: 0.94,
-              y: 12,
-              transition: { duration: 0.16, ease: easings.easeIn },
+              scale: 0.98,
+              y: 8,
+              transition: { duration: 0.2, ease: easings.easeIn },
             }}
             transition={{
               type: 'spring',
-              damping: 26,
-              stiffness: 340,
-              mass: 0.9,
+              damping: 28,
+              stiffness: 200,
+              mass: 1,
             }}
             style={{}}
             className={`w-full ${maxWidth} bg-surface border border-border rounded-t-2xl sm:rounded-2xl shadow-high overflow-hidden flex flex-col max-h-[90vh] text-text transition-colors ring-1 ring-border/50`}
@@ -65,12 +65,11 @@ export default function Modal({ isOpen, onClose, title, children, maxWidth = 'ma
             <div className="flex items-center justify-between px-5 py-4 border-b border-border bg-surface shrink-0">
               <h3 className="text-base font-bold text-text tracking-tight">{title}</h3>
               <m.button
-                whileHover={{ scale: 1.08 }}
-                whileTap={{ scale: 0.92 }}
+                whileTap={{ scale: 0.98 }}
                 transition={springs.snappy}
                 onClick={onClose}
                 aria-label="Close dialog"
-                className="p-3 sm:p-1 rounded-lg text-text-muted hover:text-text hover:bg-surface-raised transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 cursor-pointer"
+                className="p-3 sm:p-1 rounded-lg text-text-muted hover:text-text hover:bg-surface-raised transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary cursor-pointer"
               >
                 <X className="w-5 h-5" />
               </m.button>

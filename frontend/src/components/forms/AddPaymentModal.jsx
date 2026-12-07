@@ -167,10 +167,10 @@ export default function AddPaymentModal({
             whileTap={{ scale: 0.99, transition: springs.snappy }}
             onClick={() => setIsBillsExpanded((prev) => !prev)}
             aria-expanded={isBillsExpanded}
-            className="w-full flex items-center justify-between p-3.5 sm:p-4 text-left hover:bg-surface-raised/80 transition cursor-pointer select-none group focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 rounded-2xl"
+            className="w-full flex items-center justify-between p-3.5 sm:p-4 text-left hover:bg-surface-raised/80 transition cursor-pointer select-none group focus:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-2xl"
           >
             <div className="flex items-center gap-3 min-w-0">
-              <div className="w-9 h-9 rounded-xl bg-brand-500/10 border border-brand-500/20 flex items-center justify-center text-brand-600 dark:text-brand-400 group-hover:scale-105 transition-transform shrink-0">
+              <div className="w-9 h-9 rounded-xl bg-primary/[0.07] border border-primary/20 flex items-center justify-center text-primary  transition-transform shrink-0">
                 <Receipt className="w-4 h-4" />
               </div>
               <div className="min-w-0">
@@ -178,7 +178,7 @@ export default function AddPaymentModal({
                   <span className="text-xs sm:text-sm font-bold text-text">
                     Bills & Member Payments Breakdown
                   </span>
-                  <span className="text-[10px] px-2 py-0.5 rounded-full font-bold bg-brand-500/15 text-brand-700 dark:text-brand-300">
+                  <span className="text-[10px] px-2 py-0.5 rounded-full font-bold bg-primary/10 text-primary">
                     {expenses.length} {expenses.length === 1 ? 'Bill' : 'Bills'} • {formatINR(totalExpensesPaise)}
                   </span>
                 </div>
@@ -191,14 +191,14 @@ export default function AddPaymentModal({
             </div>
 
             <div className="flex items-center gap-2 shrink-0 ml-2">
-              <span className="text-xs font-semibold text-brand-600 dark:text-brand-400 hidden sm:inline">
+              <span className="text-xs font-semibold text-primary hidden sm:inline">
                 {isBillsExpanded ? 'Hide' : 'Reveal'}
               </span>
               <m.div
                 animate={{ rotate: isBillsExpanded ? 180 : 0 }}
                 transition={springs.smooth}
                 className={`p-1.5 rounded-lg border border-border bg-surface ${
-                  isBillsExpanded ? 'bg-brand-500/10 border-brand-500/30' : ''
+                  isBillsExpanded ? 'bg-primary/[0.07] border-primary/25' : ''
                 }`}
               >
                 <ChevronDown className="w-4 h-4 text-text-muted" />
@@ -225,7 +225,7 @@ export default function AddPaymentModal({
                   <div className="space-y-2">
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-1.5 text-text-muted">
-                        <Users className="w-3.5 h-3.5 text-brand-500" />
+                        <Users className="w-3.5 h-3.5 text-primary" />
                         <span className="text-[11px] font-bold uppercase tracking-wider text-text">
                           Member Payments
                         </span>
@@ -253,9 +253,9 @@ export default function AddPaymentModal({
                                 setToPersonId(p.id);
                               }
                             }}
-                            className={`p-2.5 rounded-xl border text-xs flex items-center justify-between gap-2 cursor-pointer transition hover:scale-[1.01] ${
+                            className={`p-2.5 rounded-xl border text-xs flex items-center justify-between gap-2 cursor-pointer transition  ${
                               isSelected
-                                ? 'bg-brand-500/10 border-brand-500/30 shadow-xs'
+                                ? 'bg-primary/[0.07] border-primary/25 shadow-xs'
                                 : 'bg-surface-raised/70 hover:bg-surface-raised border-border'
                             }`}
                             title={`Click to autofill from ${p.name}`}
@@ -268,12 +268,12 @@ export default function AddPaymentModal({
                                 <div className="flex items-center gap-1.5">
                                   <span className="font-semibold text-text truncate">{p.name}</span>
                                   {p.isHost && (
-                                    <span className="text-[9px] px-1 py-0.2 rounded bg-amber-500/15 text-amber-700 dark:text-amber-400 font-bold uppercase">
+                                    <span className="text-[9px] px-1 py-0.2 rounded bg-warning/[0.1] text-warning font-bold uppercase">
                                       Host
                                     </span>
                                   )}
                                   {currentPerson && p.id === currentPerson.id && (
-                                    <span className="text-[9px] px-1 py-0.2 rounded bg-brand-500/15 text-brand-700 dark:text-brand-400 font-bold uppercase">
+                                    <span className="text-[9px] px-1 py-0.2 rounded bg-primary/10 text-primary dark:text-primary font-bold uppercase">
                                       You
                                     </span>
                                   )}
@@ -283,11 +283,11 @@ export default function AddPaymentModal({
 
                             <div className="text-right shrink-0">
                               {owes ? (
-                                <span className="font-bold text-rose-600 dark:text-rose-400 font-mono text-[11px] tabular-nums block">
+                                <span className="font-bold text-danger font-mono text-[11px] tabular-nums block">
                                   To pay {formatINR(p.remainingToPay)}
                                 </span>
                               ) : isOwed ? (
-                                <span className="font-bold text-emerald-600 dark:text-emerald-400 font-mono text-[11px] tabular-nums block">
+                                <span className="font-bold text-success font-mono text-[11px] tabular-nums block">
                                   To receive {formatINR(p.groupOwesYou)}
                                 </span>
                               ) : (
@@ -306,7 +306,7 @@ export default function AddPaymentModal({
                   <div className="space-y-2.5 pt-3 border-t border-border">
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-1.5 text-text-muted">
-                        <Receipt className="w-3.5 h-3.5 text-brand-500" />
+                        <Receipt className="w-3.5 h-3.5 text-primary" />
                         <span className="text-[11px] font-bold uppercase tracking-wider text-text">
                           All Group Bills ({expenses.length})
                         </span>
@@ -378,9 +378,9 @@ export default function AddPaymentModal({
                                         key={idx}
                                         className={`p-1.5 rounded-lg border text-[11px] flex items-center justify-between gap-1 transition ${
                                           isSender || isSelf
-                                            ? 'bg-brand-500/10 border-brand-500/30 font-semibold'
+                                            ? 'bg-primary/[0.07] border-primary/25 font-semibold'
                                             : isReceiver
-                                            ? 'bg-emerald-500/10 border-emerald-500/30'
+                                            ? 'bg-success/[0.07] border-success/25'
                                             : 'bg-surface border-border text-text-muted'
                                         }`}
                                       >
@@ -417,7 +417,7 @@ export default function AddPaymentModal({
             {!isHost && currentPerson ? (
               <div className="w-full px-3.5 py-2.5 rounded-xl bg-surface-raised border border-border text-text text-sm flex items-center justify-between">
                 <span className="font-semibold">{currentPerson.name}</span>
-                <span className="text-[10px] px-2 py-0.5 rounded-full bg-brand-500/15 text-brand-600 dark:text-brand-400 font-bold uppercase">
+                <span className="text-[10px] px-2 py-0.5 rounded-full bg-primary/10 text-primary font-bold uppercase">
                   You
                 </span>
               </div>
@@ -431,7 +431,7 @@ export default function AddPaymentModal({
                     setAmountRupees(paiseToRupees(payer.remainingToPay));
                   }
                 }}
-                className="w-full px-3.5 py-2.5 rounded-xl bg-surface-raised border border-border text-text text-sm focus:outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500 transition"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-surface-raised border border-border text-text text-sm focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition"
               >
                 {people.map((p) => (
                   <option key={p.id} value={p.id}>
@@ -449,9 +449,9 @@ export default function AddPaymentModal({
                   <strong
                     className={
                       selectedPayer.remainingToPay > 0
-                        ? 'text-rose-600 dark:text-rose-400 font-mono'
+                        ? 'text-danger font-mono'
                         : selectedPayer.groupOwesYou > 0
-                        ? 'text-emerald-600 dark:text-emerald-400 font-mono'
+                        ? 'text-success font-mono'
                         : 'text-text-muted font-mono'
                     }
                   >
@@ -466,7 +466,7 @@ export default function AddPaymentModal({
                   <button
                     type="button"
                     onClick={() => setAmountRupees(paiseToRupees(selectedPayer.remainingToPay))}
-                    className="text-[10px] font-bold text-brand-600 dark:text-brand-400 hover:underline cursor-pointer"
+                    className="text-[10px] font-bold text-primary hover:underline cursor-pointer"
                   >
                     Fill ₹{(selectedPayer.remainingToPay / 100).toFixed(2)}
                   </button>
@@ -482,7 +482,7 @@ export default function AddPaymentModal({
             <select
               value={toPersonId}
               onChange={(e) => setToPersonId(e.target.value)}
-              className="w-full px-3.5 py-2.5 rounded-xl bg-surface-raised border border-border text-text text-sm focus:outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500 transition"
+              className="w-full px-3.5 py-2.5 rounded-xl bg-surface-raised border border-border text-text text-sm focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition"
             >
               {recipientOptions.map((p) => (
                 <option key={p.id} value={p.id}>
@@ -499,9 +499,9 @@ export default function AddPaymentModal({
                   <strong
                     className={
                       selectedRecipient.remainingToPay > 0
-                        ? 'text-rose-600 dark:text-rose-400 font-mono'
+                        ? 'text-danger font-mono'
                         : selectedRecipient.groupOwesYou > 0
-                        ? 'text-emerald-600 dark:text-emerald-400 font-mono'
+                        ? 'text-success font-mono'
                         : 'text-text-muted font-mono'
                     }
                   >
@@ -528,8 +528,8 @@ export default function AddPaymentModal({
                 type="button"
                 aria-expanded={showCalculator}
                 onClick={() => setShowCalculator((prev) => !prev)}
-                className={`inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-600 dark:text-emerald-400 hover:underline cursor-pointer rounded px-1 ${
-                  showCalculator ? 'bg-emerald-500/10' : ''
+                className={`inline-flex items-center gap-1 text-[11px] font-semibold text-success hover:underline cursor-pointer rounded px-1 ${
+                  showCalculator ? 'bg-success/[0.07]' : ''
                 }`}
                 title="Show calculator to compute repayment"
               >
@@ -546,7 +546,7 @@ export default function AddPaymentModal({
               data-amount-input="true"
               value={amountRupees}
               onChange={(e) => setAmountRupees(e.target.value)}
-              className="w-full px-3.5 py-2.5 rounded-xl bg-surface-raised border border-border text-text placeholder-text-muted text-sm font-semibold focus:outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500 transition font-mono tabular-nums"
+              className="w-full px-3.5 py-2.5 rounded-xl bg-surface-raised border border-border text-text placeholder-text-muted text-sm font-semibold focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition font-mono tabular-nums"
             />
           </div>
 
@@ -560,7 +560,7 @@ export default function AddPaymentModal({
                 onClick={() => setMode('online')}
                 className={`py-1.5 text-xs font-semibold rounded-lg transition cursor-pointer ${
                   mode === 'online'
-                    ? 'bg-brand-500 text-slate-950 shadow'
+                    ? 'bg-primary text-primary-foreground shadow'
                     : 'text-text-muted hover:text-text'
                 }`}
               >
@@ -571,7 +571,7 @@ export default function AddPaymentModal({
                 onClick={() => setMode('cash')}
                 className={`py-1.5 text-xs font-semibold rounded-lg transition cursor-pointer ${
                   mode === 'cash'
-                    ? 'bg-brand-500 text-slate-950 shadow'
+                    ? 'bg-primary text-primary-foreground shadow'
                     : 'text-text-muted hover:text-text'
                 }`}
               >
@@ -595,7 +595,7 @@ export default function AddPaymentModal({
                 addToast(`Filled ₹${rupeesFormatted} into amount field!`, 'success');
               }}
               onClose={() => setShowCalculator(false)}
-              rootClassName="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-xl overflow-hidden flex flex-col max-h-[420px] text-slate-900 dark:text-slate-100 ring-1 ring-border/50"
+              rootClassName="w-full bg-surface border border-border rounded-2xl shadow-xl overflow-hidden flex flex-col max-h-[420px] text-text ring-1 ring-border/50"
             />
           )}
         </AnimatePresence>
@@ -611,7 +611,7 @@ export default function AddPaymentModal({
               placeholder={mode === 'online' ? 'e.g. UPI/1283912903' : 'Handed cash in person'}
               value={reference}
               onChange={(e) => setReference(e.target.value)}
-              className="w-full px-3.5 py-2.5 rounded-xl bg-surface-raised border border-border text-text placeholder-text-muted text-sm focus:outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500 transition"
+              className="w-full px-3.5 py-2.5 rounded-xl bg-surface-raised border border-border text-text placeholder-text-muted text-sm focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition"
             />
           </div>
 
@@ -623,7 +623,7 @@ export default function AddPaymentModal({
               type="date"
               value={date}
               onChange={(e) => setDate(e.target.value)}
-              className="w-full px-3.5 py-2.5 rounded-xl bg-surface-raised border border-border text-text text-sm focus:outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500 transition"
+              className="w-full px-3.5 py-2.5 rounded-xl bg-surface-raised border border-border text-text text-sm focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition"
             />
           </div>
         </div>
@@ -638,16 +638,16 @@ export default function AddPaymentModal({
             placeholder="e.g. Settle dinner split, Part payment"
             value={description}
             onChange={(e) => setDescription(e.target.value)}
-            className="w-full px-3.5 py-2.5 rounded-xl bg-surface-raised border border-border text-text placeholder-text-muted text-sm focus:outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500 transition"
+            className="w-full px-3.5 py-2.5 rounded-xl bg-surface-raised border border-border text-text placeholder-text-muted text-sm focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition"
           />
         </div>
 
         {isHost ? (
-          <p className="text-[11px] text-emerald-600 dark:text-emerald-400/90 bg-emerald-500/10 p-2.5 rounded-lg border border-emerald-500/20">
+          <p className="text-[11px] text-success/90 bg-success/[0.07] p-2.5 rounded-lg border border-success/20">
             ✓ Recorded by you as host. This payment is automatically accepted and immediately updates everyone's payments.
           </p>
         ) : (
-          <p className="text-[11px] text-amber-600 dark:text-amber-400/90 bg-amber-500/10 p-2.5 rounded-lg border border-amber-500/20">
+          <p className="text-[11px] text-warning/90 bg-warning/[0.07] p-2.5 rounded-lg border border-warning/20">
             ⏳ Submitted for approval. This payment will be pending until reviewed and accepted by the host.
           </p>
         )}
@@ -664,7 +664,7 @@ export default function AddPaymentModal({
           <button
             type="submit"
             disabled={loading}
-            className="px-5 py-2 rounded-xl text-xs font-semibold bg-brand-500 text-slate-950 hover:bg-brand-400 transition shadow-lg shadow-brand-500/20 disabled:opacity-50 cursor-pointer"
+            className="px-5 py-2 rounded-xl text-xs font-semibold bg-primary text-primary-foreground hover:bg-primary/90 transition shadow-lg shadow-primary/15 disabled:opacity-50 cursor-pointer"
           >
             {loading
               ? isHost

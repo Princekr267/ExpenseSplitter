@@ -109,7 +109,7 @@ export function CountUp({
   suffix = '',
   decimals = 0,
   className = '',
-  duration = 0.9,
+  duration = 1.4,
 }) {
   const numericVal = typeof value === 'number' ? value : parseFloat(value) || 0;
   const ref = useRef(null);
@@ -154,7 +154,7 @@ export function AnimatedProgressBar({
       <m.div
         initial={{ width: 0 }}
         animate={{ width: `${clamped}%` }}
-        transition={{ duration: 0.4, ease: easings.premium }}
+        transition={{ duration: 0.6, ease: easings.premium }}
         className={`progress-bar-fill ${tone === 'amber' ? 'amber' : ''}`}
       />
     </div>

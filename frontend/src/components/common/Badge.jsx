@@ -16,23 +16,23 @@ export default function Badge({
     default:
       'bg-surface-raised text-text-muted border-border',
     brand:
-      'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/25',
+      'bg-primary/[0.07] text-primary border-primary/20',
     active:
-      'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/30',
+      'bg-success/[0.07] text-success border-success/25',
     accepted:
-      'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/30',
+      'bg-success/[0.07] text-success border-success/25',
     settled:
       'bg-surface-raised text-text-muted border-border',
     pending:
-      'bg-amber-500/10 text-amber-700 dark:text-amber-300 border-amber-500/30',
+      'bg-warning/[0.07] text-warning border-warning/25',
     warning:
-      'bg-amber-500/10 text-amber-700 dark:text-amber-300 border-amber-500/30',
+      'bg-warning/[0.07] text-warning border-warning/25',
     rejected:
-      'bg-rose-500/10 text-rose-700 dark:text-rose-300 border-rose-500/30',
+      'bg-danger/[0.07] text-danger border-danger/25',
     danger:
-      'bg-rose-500/10 text-rose-700 dark:text-rose-300 border-rose-500/30',
+      'bg-danger/[0.07] text-danger border-danger/25',
     info:
-      'bg-sky-500/10 text-sky-700 dark:text-sky-300 border-sky-500/30',
+      'bg-info/[0.07] text-info border-info/25',
   };
 
   const sizes = {
@@ -44,15 +44,15 @@ export default function Badge({
   const defaultIcon = () => {
     switch (variant) {
       case 'pending':
-        return <Clock className="w-3 h-3 text-amber-500 shrink-0" />;
+        return <Clock className="w-3 h-3 text-warning shrink-0" />;
       case 'accepted':
-        return <Check className="w-3 h-3 text-emerald-500 shrink-0" />;
+        return <Check className="w-3 h-3 text-success shrink-0" />;
       case 'rejected':
-        return <X className="w-3 h-3 text-rose-500 shrink-0" />;
+        return <X className="w-3 h-3 text-danger shrink-0" />;
       case 'settled':
         return <Check className="w-3 h-3 text-text-muted shrink-0" />;
       case 'active':
-        return <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0 animate-pulse" />;
+        return <span className="w-1.5 h-1.5 rounded-full bg-success shrink-0 animate-pulse" />;
       default:
         return null;
     }

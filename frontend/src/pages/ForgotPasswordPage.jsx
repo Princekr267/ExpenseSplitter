@@ -120,7 +120,7 @@ export default function ForgotPasswordPage() {
 
       <div className="sm:mx-auto sm:w-full sm:max-w-md text-center">
         <Link to="/" className="inline-flex items-center gap-2 mb-4 group">
-          <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-brand-600 to-emerald-400 flex items-center justify-center text-slate-950 shadow-lg shadow-brand-500/20 group-hover:scale-105 transition-transform duration-200">
+          <div className="w-10 h-10 rounded-xl bg-primary flex items-center justify-center text-primary-foreground shadow-lg shadow-primary/15  transition-transform duration-200">
             <Split className="w-6 h-6 font-bold" />
           </div>
           <span className="font-extrabold text-2xl tracking-tight text-text">Expense Splitter</span>
@@ -134,7 +134,7 @@ export default function ForgotPasswordPage() {
                 ? `/login?next=${encodeURIComponent(validNext)}`
                 : '/login'
             }
-            className="text-emerald-600 dark:text-emerald-400 hover:underline font-semibold"
+            className="text-success hover:underline font-semibold"
           >
             Sign in
           </Link>
@@ -155,15 +155,15 @@ export default function ForgotPasswordPage() {
               {/* Option A */}
               <div
                 onClick={() => setActiveTab('code')}
-                className="p-3.5 rounded-xl border border-border hover:border-brand-500/50 bg-surface hover:bg-surface-muted/60 transition cursor-pointer flex items-start gap-3 group"
+                className="p-3.5 rounded-xl border border-border hover:border-primary/40 bg-surface hover:bg-surface-raised/60 transition cursor-pointer flex items-start gap-3 group"
               >
-                <div className="p-2 rounded-lg bg-brand-500/10 text-brand-600 dark:text-brand-400 shrink-0 group-hover:scale-105 transition-transform">
+                <div className="p-2 rounded-lg bg-primary/[0.07] text-primary shrink-0  transition-transform">
                   <KeyRound className="w-5 h-5" />
                 </div>
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-bold text-text">Option A (Self-Serve)</span>
-                    <span className="text-[10px] uppercase font-semibold px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
+                    <span className="text-[10px] uppercase font-semibold px-1.5 py-0.5 rounded bg-success/[0.07] text-success">
                       Instant
                     </span>
                   </div>
@@ -172,21 +172,21 @@ export default function ForgotPasswordPage() {
                     Enter one of the 8 recovery codes saved during account registration.
                   </p>
                 </div>
-                <ArrowRight className="w-4 h-4 text-text-muted group-hover:text-brand-500 group-hover:translate-x-0.5 transition shrink-0 self-center" />
+                <ArrowRight className="w-4 h-4 text-text-muted group-hover:text-primary group-hover:translate-x-0.5 transition shrink-0 self-center" />
               </div>
 
               {/* Option B: Admin Reset Request */}
               <div
                 onClick={() => setActiveTab('request')}
-                className="p-3.5 rounded-xl border border-border hover:border-amber-500/50 bg-surface hover:bg-surface-muted/60 transition cursor-pointer flex items-start gap-3 group"
+                className="p-3.5 rounded-xl border border-border hover:border-warning/40 bg-surface hover:bg-surface-raised/60 transition cursor-pointer flex items-start gap-3 group"
               >
-                <div className="p-2 rounded-lg bg-amber-500/10 text-amber-600 dark:text-amber-400 shrink-0 group-hover:scale-105 transition-transform">
+                <div className="p-2 rounded-lg bg-warning/[0.07] text-warning shrink-0  transition-transform">
                   <ShieldAlert className="w-5 h-5" />
                 </div>
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-bold text-text">Option B (Admin Assisted)</span>
-                    <span className="text-[10px] uppercase font-semibold px-1.5 py-0.5 rounded bg-amber-500/10 text-amber-600 dark:text-amber-400">
+                    <span className="text-[10px] uppercase font-semibold px-1.5 py-0.5 rounded bg-warning/[0.07] text-warning">
                       Verified
                     </span>
                   </div>
@@ -195,7 +195,7 @@ export default function ForgotPasswordPage() {
                     Lost all recovery codes? Submit an identity verification ticket to the platform administrator to issue a single-use reset credential.
                   </p>
                 </div>
-                <ArrowRight className="w-4 h-4 text-text-muted group-hover:text-amber-500 group-hover:translate-x-0.5 transition shrink-0 self-center" />
+                <ArrowRight className="w-4 h-4 text-text-muted group-hover:text-warning group-hover:translate-x-0.5 transition shrink-0 self-center" />
               </div>
             </Card>
 
@@ -221,7 +221,7 @@ export default function ForgotPasswordPage() {
               <button
                 type="button"
                 onClick={() => setActiveTab('hub')}
-                className="text-xs text-brand-600 dark:text-brand-400 hover:underline font-medium"
+                className="text-xs text-primary hover:underline font-medium"
               >
                 Back to options
               </button>
@@ -233,7 +233,7 @@ export default function ForgotPasswordPage() {
                   initial={{ opacity: 0, y: -6 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0 }}
-                  className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/20 text-rose-600 dark:text-rose-400 text-xs flex items-center gap-2"
+                  className="p-3 rounded-xl bg-danger/[0.07] border border-danger/20 text-danger text-xs flex items-center gap-2"
                   role="alert"
                 >
                   <AlertCircle className="w-4 h-4 shrink-0" />
@@ -315,17 +315,17 @@ export default function ForgotPasswordPage() {
               <button
                 type="button"
                 onClick={() => setActiveTab('hub')}
-                className="text-xs text-brand-600 dark:text-brand-400 hover:underline font-medium"
+                className="text-xs text-primary hover:underline font-medium"
               >
                 Back to options
               </button>
             </div>
 
             {reqSuccess ? (
-              <div className="p-4 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-800 dark:text-emerald-200 text-xs space-y-3">
+              <div className="p-4 rounded-xl bg-success/[0.07] border border-success/20 text-success text-xs space-y-3">
                 <div className="flex items-center gap-2">
-                  <CheckCircle2 className="w-5 h-5 text-emerald-600 dark:text-emerald-400 shrink-0" />
-                  <p className="font-bold text-sm text-emerald-900 dark:text-emerald-100">
+                  <CheckCircle2 className="w-5 h-5 text-success shrink-0" />
+                  <p className="font-bold text-sm text-text">
                     Request Submitted Successfully
                   </p>
                 </div>
@@ -353,7 +353,7 @@ export default function ForgotPasswordPage() {
                       initial={{ opacity: 0, y: -6 }}
                       animate={{ opacity: 1, y: 0 }}
                       exit={{ opacity: 0 }}
-                      className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/20 text-rose-600 dark:text-rose-400 text-xs flex items-center gap-2"
+                      className="p-3 rounded-xl bg-danger/[0.07] border border-danger/20 text-danger text-xs flex items-center gap-2"
                       role="alert"
                     >
                       <AlertCircle className="w-4 h-4 shrink-0" />
@@ -390,7 +390,7 @@ export default function ForgotPasswordPage() {
                     placeholder="e.g. Lost recovery codes, member of Manali Road Trip group"
                     value={reqNote}
                     onChange={(e) => setReqNote(e.target.value)}
-                    className="w-full px-3 py-2 text-xs rounded-xl border border-border bg-surface text-text focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500"
+                    className="w-full px-3 py-2 text-xs rounded-xl border border-border bg-surface text-text focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary"
                   />
                 </div>
 

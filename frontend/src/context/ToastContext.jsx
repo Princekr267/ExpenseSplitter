@@ -50,25 +50,25 @@ export function ToastProvider({ children }) {
               <m.div
                 key={toast.id}
                 layout
-                initial={{ opacity: 0, y: 20, scale: 0.92 }}
+                initial={{ opacity: 0, y: 12, scale: 0.97 }}
                 animate={{ opacity: 1, y: 0, scale: 1 }}
                 exit={{
                   opacity: 0,
-                  scale: 0.9,
-                  y: 10,
-                  transition: { duration: durations.fast, ease: easings.easeIn },
+                  scale: 0.97,
+                  y: 8,
+                  transition: { duration: durations.base, ease: easings.easeIn },
                 }}
                 transition={{
                   type: 'spring',
-                  damping: 25,
-                  stiffness: 340,
-                  mass: 0.85,
+                  damping: 28,
+                  stiffness: 200,
+                  mass: 1,
                 }}
                 className={`pointer-events-auto relative overflow-hidden w-full max-w-sm flex items-center justify-between gap-3 p-3.5 rounded-xl shadow-med border backdrop-blur-md transition-colors ${
                   isSuccess
-                    ? 'bg-surface/95 text-text border-emerald-500/40'
+                    ? 'bg-surface/95 text-text border-success/30'
                     : isError
-                    ? 'bg-surface/95 text-text border-rose-500/40'
+                    ? 'bg-surface/95 text-text border-danger/30'
                     : 'bg-surface/95 text-text border-border'
                 }`}
               >
@@ -95,7 +95,7 @@ export function ToastProvider({ children }) {
                   )}
                   <m.button
                     type="button"
-                    whileTap={{ scale: 0.88 }}
+                    whileTap={{ scale: 0.96 }}
                     onClick={() => removeToast(toast.id)}
                     className="text-text-muted hover:text-text p-1 rounded-lg shrink-0 transition cursor-pointer"
                     aria-label="Dismiss notification"

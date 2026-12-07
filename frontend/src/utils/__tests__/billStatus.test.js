@@ -10,13 +10,13 @@ test('maps each bill status to its pill key, including Cleared', () => {
   assert.equal(getBillStatusKey('anything else'), 'pending');
 });
 
-test('Cleared gets a violet pill, distinct from green Paid', () => {
+test('Cleared gets a muted slate-blue (info) pill, distinct from sage Paid', () => {
   const cleared = getBillStatusPillClass('cleared');
   const paid = getBillStatusPillClass('paid');
-  assert.match(cleared, /violet/);
-  assert.doesNotMatch(cleared, /emerald/);
-  assert.match(paid, /emerald/);
-  assert.doesNotMatch(paid, /violet/);
+  assert.match(cleared, /info/);
+  assert.doesNotMatch(cleared, /success/);
+  assert.match(paid, /success/);
+  assert.doesNotMatch(paid, /info/);
   assert.notEqual(cleared, paid);
 });
 

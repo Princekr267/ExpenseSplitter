@@ -67,16 +67,16 @@ export default function AnnouncementBanner() {
       role="alert"
       className={`w-full px-4 py-2 sm:py-2.5 text-xs font-medium border-b transition-colors relative ${
         isWarning
-          ? 'bg-amber-500/15 border-amber-500/30 text-amber-900 dark:text-amber-200'
-          : 'bg-brand-500/15 border-brand-500/30 text-brand-900 dark:text-brand-200'
+          ? 'bg-warning/[0.1] border-warning/25 text-warning'
+          : 'bg-primary/10 border-primary/25 text-primary'
       }`}
     >
       <div className="max-w-5xl mx-auto relative flex items-center justify-center px-7 sm:px-10 min-h-[1.5rem]">
         <p className="text-center text-xs sm:text-sm font-medium leading-relaxed">
           {isWarning ? (
-            <AlertTriangle className="w-4 h-4 shrink-0 inline-block align-text-bottom mr-1.5 -mt-0.5 text-amber-600 dark:text-amber-400" />
+            <AlertTriangle className="w-4 h-4 shrink-0 inline-block align-text-bottom mr-1.5 -mt-0.5 text-warning" />
           ) : (
-            <Info className="w-4 h-4 shrink-0 inline-block align-text-bottom mr-1.5 -mt-0.5 text-brand-600 dark:text-brand-400" />
+            <Info className="w-4 h-4 shrink-0 inline-block align-text-bottom mr-1.5 -mt-0.5 text-primary" />
           )}
           {/* Strictly plain text rendering - NO dangerouslySetInnerHTML */}
           <span>{String(announcement.message)}</span>

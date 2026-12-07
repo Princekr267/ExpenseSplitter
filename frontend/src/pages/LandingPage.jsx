@@ -9,6 +9,7 @@ import ActivityTicker from '../components/landing/ActivityTicker.jsx';
 import ChaosToggle from '../components/landing/ChaosToggle.jsx';
 import WhatsAppStatement from '../components/landing/WhatsAppStatement.jsx';
 import PersonBreakdown from '../components/landing/PersonBreakdown.jsx';
+import RippleRings from '../components/common/RippleRings.jsx';
 import {
   m,
   useScroll,
@@ -48,20 +49,16 @@ export default function LandingPage() {
             {/* Copy column */}
             <div className="lg:col-span-5 space-y-6 pt-2 relative">
               {/* One quiet ripple: a drop lands, three thin rings spread.
-                  The motif appears here and nowhere else on the page. */}
+                  The motif appears in the hero, the simulator's add-bill
+                  moment, and empty states — and nowhere else. */}
               <m.div
                 aria-hidden="true"
                 initial={{ opacity: 0, scale: 0.96 }}
                 animate={{ opacity: 1, scale: 1 }}
-                transition={{ duration: 0.9, delay: 0.35, ease: easings.premium }}
-                className="pointer-events-none absolute -top-6 -right-2 hidden sm:block text-primary"
+                transition={{ duration: 1.2, delay: 0.35, ease: easings.premium }}
+                className="pointer-events-none absolute -top-8 -right-2 hidden sm:block text-primary"
               >
-                <svg width="180" height="180" viewBox="0 0 180 180" fill="none">
-                  <circle cx="90" cy="90" r="26" stroke="currentColor" strokeOpacity="0.22" strokeWidth="1" />
-                  <circle cx="90" cy="90" r="54" stroke="currentColor" strokeOpacity="0.13" strokeWidth="1" />
-                  <circle cx="90" cy="90" r="82" stroke="currentColor" strokeOpacity="0.07" strokeWidth="1" />
-                  <circle cx="90" cy="90" r="4" fill="currentColor" fillOpacity="0.45" />
-                </svg>
+                <RippleRings size={220} />
               </m.div>
               <m.div
                 initial={{ opacity: 0, y: 12 }}

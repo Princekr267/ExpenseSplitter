@@ -318,7 +318,7 @@ ${balanceStr}${upiStr}`;
             onClick={handleCopyShort}
             className="w-full text-left px-3 py-3 sm:py-2 flex items-center gap-2.5 text-text hover:bg-surface-raised transition-colors cursor-pointer"
           >
-            <AlignLeft className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
+            <AlignLeft className="w-4 h-4 text-success shrink-0" />
             <div>
               <span className="font-semibold block">Copy Short</span>
               <span className="text-[10px] text-text-muted block">Total, paid & remaining</span>
@@ -331,7 +331,7 @@ ${balanceStr}${upiStr}`;
             disabled={loadingStatement}
             className="w-full text-left px-3 py-3 sm:py-2 flex items-center gap-2.5 text-text hover:bg-surface-raised transition-colors disabled:opacity-50 cursor-pointer"
           >
-            <FileText className="w-4 h-4 text-sky-600 dark:text-sky-400 shrink-0" />
+            <FileText className="w-4 h-4 text-info shrink-0" />
             <div>
               <span className="font-semibold block">
                 {loadingStatement ? 'Loading...' : 'Copy Detailed (WhatsApp)'}
@@ -348,7 +348,7 @@ ${balanceStr}${upiStr}`;
                 disabled={generatingLink}
                 className="w-full text-left px-3 py-3 sm:py-2 flex items-center gap-2.5 text-text hover:bg-surface-raised transition-colors disabled:opacity-50 cursor-pointer"
               >
-                <Link2 className="w-4 h-4 text-purple-600 dark:text-purple-400 shrink-0" />
+                <Link2 className="w-4 h-4 text-info shrink-0" />
                 <div>
                   <span className="font-semibold block">
                     {generatingLink
@@ -364,11 +364,11 @@ ${balanceStr}${upiStr}`;
               </m.button>
 
               {person.linkedUserId ? (
-                <div className="px-3 py-3 sm:py-2 flex items-center gap-2.5 text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 rounded-lg mx-1">
+                <div className="px-3 py-3 sm:py-2 flex items-center gap-2.5 text-success bg-success/[0.07] rounded-lg mx-1">
                   <UserCheck className="w-4 h-4 shrink-0" />
                   <div>
                     <span className="font-bold block">Account Linked</span>
-                    <span className="text-[10px] text-emerald-600/80 dark:text-emerald-400/80 block">
+                    <span className="text-[10px] text-success/80 block">
                       Claimed by Expense Splitter user
                     </span>
                   </div>
@@ -380,7 +380,7 @@ ${balanceStr}${upiStr}`;
                   disabled={generatingInvite}
                   className="w-full text-left px-3 py-3 sm:py-2 flex items-center gap-2.5 text-text hover:bg-surface-raised transition-colors disabled:opacity-50 cursor-pointer"
                 >
-                  <UserPlus className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0" />
+                  <UserPlus className="w-4 h-4 text-warning shrink-0" />
                   <div>
                     <span className="font-semibold block">
                       {generatingInvite ? 'Generating...' : 'Invite to Claim Account'}
@@ -399,7 +399,7 @@ ${balanceStr}${upiStr}`;
           <m.button
             whileTap={{ scale: 0.98 }}
             onClick={handleShareWhatsApp}
-            className="w-full text-left px-3 py-3 sm:py-2 flex items-center gap-2.5 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/10 transition-colors font-semibold cursor-pointer"
+            className="w-full text-left px-3 py-3 sm:py-2 flex items-center gap-2.5 text-success hover:bg-success/[0.07] transition-colors font-semibold cursor-pointer"
           >
             <Share2 className="w-4 h-4 shrink-0" />
             <span>Share on WhatsApp</span>
@@ -412,7 +412,7 @@ ${balanceStr}${upiStr}`;
                 whileTap={{ scale: 0.98 }}
                 onClick={handleDeletePerson}
                 disabled={deletingPerson}
-                className="w-full text-left px-3 py-3 sm:py-2 flex items-center gap-2.5 text-rose-600 dark:text-rose-400 hover:bg-rose-500/10 transition-colors font-semibold cursor-pointer disabled:opacity-50"
+                className="w-full text-left px-3 py-3 sm:py-2 flex items-center gap-2.5 text-danger hover:bg-danger/[0.07] transition-colors font-semibold cursor-pointer disabled:opacity-50"
               >
                 <Trash2 className="w-4 h-4 shrink-0" />
                 <span>{deletingPerson ? 'Removing...' : 'Remove Member'}</span>
@@ -430,7 +430,7 @@ ${balanceStr}${upiStr}`;
       <m.button
         type="button"
         ref={triggerRef}
-        whileTap={{ scale: 0.95 }}
+        whileTap={{ scale: 0.98 }}
         transition={springs.snappy}
         onClick={handleToggle}
         className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-surface hover:bg-surface-raised text-text-muted hover:text-text border border-border transition-colors shadow-xs cursor-pointer"
@@ -444,7 +444,7 @@ ${balanceStr}${upiStr}`;
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.6, opacity: 0 }}
               transition={springs.snappy}
-              className="flex items-center text-emerald-500"
+              className="flex items-center text-success"
             >
               <Check className="w-3.5 h-3.5" />
             </m.span>
@@ -461,7 +461,7 @@ ${balanceStr}${upiStr}`;
             </m.span>
           )}
         </AnimatePresence>
-        <span className={justCopied ? 'text-emerald-500 font-bold' : ''}>
+        <span className={justCopied ? 'text-success font-bold' : ''}>
           {justCopied ? 'Copied!' : 'Share'}
         </span>
         <m.span

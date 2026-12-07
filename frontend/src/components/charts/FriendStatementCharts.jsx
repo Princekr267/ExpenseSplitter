@@ -132,7 +132,7 @@ export function FriendStatementCharts({
               )}
 
               <div className="flex items-center gap-1.5">
-                <span className="w-2.5 h-2.5 rounded-full bg-slate-400 dark:bg-slate-600 shrink-0" />
+                <span className="w-2.5 h-2.5 rounded-full bg-text-muted shrink-0" />
                 <span className="text-text-muted">Left to pay:</span>
                 <span className="font-mono font-medium text-text">
                   {formatCompactINR(totals.left, true)}

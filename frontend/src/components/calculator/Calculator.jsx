@@ -212,20 +212,19 @@ export default function Calculator() {
       <m.button
         ref={toggleBtnRef}
         type="button"
-        whileTap={{ scale: 0.92 }}
-        whileHover={{ scale: 1.05 }}
+        whileTap={{ scale: 0.98 }}
         transition={springs.snappy}
         data-calculator-trigger="true"
         onClick={() => setIsOpen((prev) => !prev)}
         title={isOpen ? "Close Calculator" : "Open Calculator"}
         aria-label="Open financial calculator"
         aria-expanded={isOpen}
-        className={`fixed bottom-6 left-4 sm:left-6 z-[60] w-12 h-12 sm:w-14 sm:h-14 rounded-2xl shadow-2xl transition-all duration-200 flex items-center justify-center border focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2 ${
+        className={`fixed bottom-6 left-4 sm:left-6 z-[60] w-12 h-12 sm:w-14 sm:h-14 rounded-2xl shadow-2xl transition-all duration-200 flex items-center justify-center border focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 ${
           'opacity-100'
         } ${
           isOpen
-            ? 'bg-slate-800 text-white border-slate-700 rotate-90 shadow-slate-900/40'
-            : 'bg-emerald-500 hover:bg-emerald-400 text-slate-950 border-emerald-400 shadow-emerald-500/25'
+            ? 'bg-[#1B2A38] text-white border-[#223243] rotate-90 shadow-[#0C141C]/40'
+            : 'bg-success hover:bg-success/90 text-primary-foreground border-success shadow-success/20'
         }`}
       >
         <CalcIcon className="w-6 h-6 stroke-[2.2]" />
@@ -241,7 +240,7 @@ export default function Calculator() {
             hasTargetInput={hasTargetInput}
             onUseResult={fillTargetInput}
             onClose={() => setIsOpen(false)}
-            rootClassName="fixed inset-x-0 bottom-0 sm:inset-auto sm:bottom-24 sm:left-6 z-[70] w-full sm:w-[360px] bg-white dark:bg-slate-900 border-t sm:border border-slate-200 dark:border-slate-800 rounded-t-3xl sm:rounded-2xl shadow-2xl overflow-hidden backdrop-blur-xl flex flex-col max-h-[88vh] sm:max-h-[640px] text-slate-900 dark:text-slate-100 transition-colors ring-1 ring-border/50"
+            rootClassName="fixed inset-x-0 bottom-0 sm:inset-auto sm:bottom-24 sm:left-6 z-[70] w-full sm:w-[360px] bg-surface border-t sm:border border-border rounded-t-3xl sm:rounded-2xl shadow-2xl overflow-hidden backdrop-blur-xl flex flex-col max-h-[88vh] sm:max-h-[640px] text-text transition-colors ring-1 ring-border/50"
           />
         )}
       </AnimatePresence>

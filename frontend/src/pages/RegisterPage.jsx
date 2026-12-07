@@ -26,19 +26,19 @@ import { springs } from '../motion/tokens.js';
 import { isValidNextUrl } from '../utils/url.js';
 
 function getPasswordStrength(password, username) {
-  if (!password) return { score: 0, label: 'Too short', color: 'bg-slate-300 dark:bg-slate-700' };
+  if (!password) return { score: 0, label: 'Too short', color: 'bg-surface-raised' };
 
   const encoder = new TextEncoder();
   const bytes = encoder.encode(password).length;
 
   if (bytes > 72) {
-    return { score: 0, label: 'Exceeds 72 bytes limit', color: 'bg-rose-500' };
+    return { score: 0, label: 'Exceeds 72 bytes limit', color: 'bg-danger' };
   }
   if (password.length < 8) {
-    return { score: 1, label: 'Too short (min 8 chars)', color: 'bg-rose-500' };
+    return { score: 1, label: 'Too short (min 8 chars)', color: 'bg-danger' };
   }
   if (username && password.toLowerCase() === username.toLowerCase()) {
-    return { score: 1, label: 'Cannot match username', color: 'bg-rose-500' };
+    return { score: 1, label: 'Cannot match username', color: 'bg-danger' };
   }
 
   let score = 1;
@@ -46,11 +46,11 @@ function getPasswordStrength(password, username) {
   if (/[0-9]/.test(password)) score += 1;
   if (/[^A-Za-z0-9]/.test(password)) score += 1;
 
-  if (score === 2) return { score: 2, label: 'Fair', color: 'bg-amber-500' };
-  if (score === 3) return { score: 3, label: 'Good', color: 'bg-blue-500' };
-  if (score >= 4) return { score: 4, label: 'Strong', color: 'bg-emerald-500' };
+  if (score === 2) return { score: 2, label: 'Fair', color: 'bg-warning' };
+  if (score === 3) return { score: 3, label: 'Good', color: 'bg-info' };
+  if (score >= 4) return { score: 4, label: 'Strong', color: 'bg-success' };
 
-  return { score: 1, label: 'Weak', color: 'bg-rose-500' };
+  return { score: 1, label: 'Weak', color: 'bg-danger' };
 }
 
 export default function RegisterPage() {
@@ -293,7 +293,7 @@ export default function RegisterPage() {
 
       <div className="sm:mx-auto sm:w-full sm:max-w-md text-center print:hidden">
         <Link to="/" className="inline-flex items-center gap-2 mb-4 group">
-          <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-brand-600 to-emerald-400 flex items-center justify-center text-slate-950 shadow-lg shadow-brand-500/20 group-hover:scale-105 transition-transform duration-200">
+          <div className="w-10 h-10 rounded-xl bg-primary flex items-center justify-center text-primary-foreground shadow-lg shadow-primary/15  transition-transform duration-200">
             <Split className="w-6 h-6 font-bold" />
           </div>
           <span className="font-extrabold text-2xl tracking-tight text-text">Expense Splitter</span>
@@ -310,7 +310,7 @@ export default function RegisterPage() {
                   ? `/login?next=${encodeURIComponent(validNext)}`
                   : '/login'
               }
-              className="text-emerald-600 dark:text-emerald-400 hover:underline font-semibold"
+              className="text-success hover:underline font-semibold"
             >
               Sign in
             </Link>
@@ -322,10 +322,10 @@ export default function RegisterPage() {
         {registeredRecoveryCodes ? (
           /* STEP 2: Post-Registration Recovery Codes Screen */
           <Card className="space-y-6 animate-scale-in">
-            <div className="p-4 rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-800 dark:text-amber-200 text-xs flex gap-3">
-              <ShieldAlert className="w-5 h-5 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
+            <div className="p-4 rounded-xl bg-warning/[0.07] border border-warning/20 text-warning text-xs flex gap-3">
+              <ShieldAlert className="w-5 h-5 text-warning shrink-0 mt-0.5" />
               <div>
-                <p className="font-bold text-sm text-amber-900 dark:text-amber-100 mb-1">
+                <p className="font-bold text-sm text-text mb-1">
                   Save these now
                 </p>
                 <p>
@@ -336,7 +336,7 @@ export default function RegisterPage() {
             </div>
 
             {/* 2x4 Grid of Recovery Codes */}
-            <div className="grid grid-cols-2 gap-2.5 p-4 rounded-xl bg-surface-muted/50 border border-border">
+            <div className="grid grid-cols-2 gap-2.5 p-4 rounded-xl bg-surface-raised/50 border border-border">
               {registeredRecoveryCodes.map((code, index) => (
                 <div
                   key={index}
@@ -386,7 +386,7 @@ export default function RegisterPage() {
                   id="confirm-saved-checkbox"
                   checked={confirmedSaved}
                   onChange={(e) => setConfirmedSaved(e.target.checked)}
-                  className="mt-0.5 rounded border-border text-brand-600 focus:ring-brand-500 w-4 h-4"
+                  className="mt-0.5 rounded border-border text-primary focus:ring-primary w-4 h-4"
                 />
                 <span className="font-medium">
                   I have saved my recovery codes in a safe place.
@@ -415,7 +415,7 @@ export default function RegisterPage() {
                   animate={{ opacity: 1, y: 0, scale: 1 }}
                   exit={{ opacity: 0, y: -4, scale: 0.98 }}
                   transition={springs.snappy}
-                  className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/20 text-rose-600 dark:text-rose-400 text-xs flex items-center gap-2"
+                  className="p-3 rounded-xl bg-danger/[0.07] border border-danger/20 text-danger text-xs flex items-center gap-2"
                   role="alert"
                 >
                   <AlertCircle className="w-4 h-4 shrink-0" />
@@ -425,8 +425,8 @@ export default function RegisterPage() {
             </AnimatePresence>
 
             {!allowRegistration && (
-              <div className="p-3 rounded-xl bg-amber-500/10 border border-amber-500/20 text-xs text-amber-800 dark:text-amber-200 flex items-start gap-2.5">
-                <ShieldAlert className="w-4 h-4 shrink-0 text-amber-600 dark:text-amber-400 mt-0.5" />
+              <div className="p-3 rounded-xl bg-warning/[0.07] border border-warning/20 text-xs text-warning flex items-start gap-2.5">
+                <ShieldAlert className="w-4 h-4 shrink-0 text-warning mt-0.5" />
                 <span>
                   Self-registration is currently closed. A valid group invitation code is required to join.
                 </span>
@@ -435,11 +435,11 @@ export default function RegisterPage() {
 
             <form onSubmit={handleSubmit} className="space-y-4">
               {invitePreview && (
-                <div className="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-xs text-text flex items-center gap-2">
-                  <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
+                <div className="p-3 rounded-xl bg-success/[0.07] border border-success/20 text-xs text-text flex items-center gap-2">
+                  <CheckCircle2 className="w-4 h-4 text-success shrink-0" />
                   <span className="leading-snug">
                     Joining <strong>{invitePreview.groupName}</strong> as profile{' '}
-                    <strong className="text-emerald-600 dark:text-emerald-400">
+                    <strong className="text-success">
                       {invitePreview.profileLabel}
                     </strong>
                   </span>
@@ -481,9 +481,9 @@ export default function RegisterPage() {
                     usernameStatus.state === 'checking' ? (
                       <Loader2 className="w-4 h-4 animate-spin text-text-muted" />
                     ) : usernameStatus.state === 'available' ? (
-                      <CheckCircle2 className="w-4 h-4 text-emerald-500" />
+                      <CheckCircle2 className="w-4 h-4 text-success" />
                     ) : usernameStatus.state === 'taken' || usernameStatus.state === 'invalid' ? (
-                      <AlertCircle className="w-4 h-4 text-rose-500" />
+                      <AlertCircle className="w-4 h-4 text-danger" />
                     ) : null
                   }
                 />
@@ -491,10 +491,10 @@ export default function RegisterPage() {
                   <p
                     className={`mt-1 text-[11px] ${
                       usernameStatus.state === 'available'
-                        ? 'text-emerald-600 dark:text-emerald-400'
+                        ? 'text-success'
                         : usernameStatus.state === 'checking'
                         ? 'text-text-muted'
-                        : 'text-rose-500'
+                        : 'text-danger'
                     }`}
                   >
                     {usernameStatus.message}
@@ -535,7 +535,7 @@ export default function RegisterPage() {
                           className={`flex-1 rounded-full transition-colors ${
                             passwordStrength.score >= step
                               ? passwordStrength.color
-                              : 'bg-slate-200 dark:bg-slate-700'
+                              : 'bg-border'
                           }`}
                         />
                       ))}

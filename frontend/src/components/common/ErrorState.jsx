@@ -57,9 +57,9 @@ export default function ErrorState({
   const content = (
     <div
       role="alert"
-      className={`p-6 rounded-2xl bg-surface border border-rose-500/25 shadow-lg space-y-4 text-center max-w-md w-full transition-colors ${className}`}
+      className={`p-6 rounded-2xl bg-surface border border-danger/20 shadow-lg space-y-4 text-center max-w-md w-full transition-colors ${className}`}
     >
-      <div className="w-12 h-12 rounded-2xl bg-rose-500/10 border border-rose-500/20 text-rose-600 dark:text-rose-400 flex items-center justify-center mx-auto shadow-sm">
+      <div className="w-12 h-12 rounded-2xl bg-danger/[0.07] border border-danger/20 text-danger flex items-center justify-center mx-auto shadow-sm">
         <IconComponent className="w-6 h-6" />
       </div>
 

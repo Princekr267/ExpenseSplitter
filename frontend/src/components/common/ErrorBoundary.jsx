@@ -45,8 +45,8 @@ export default class ErrorBoundary extends React.Component {
 
       if (isChunkError) {
         return (
-          <div className="p-8 max-w-md mx-auto my-12 rounded-2xl bg-surface border border-brand-500/30 text-center space-y-4 shadow-xl">
-            <div className="w-12 h-12 rounded-2xl bg-brand-500/10 text-brand-500 flex items-center justify-center mx-auto">
+          <div className="p-8 max-w-md mx-auto my-12 rounded-2xl bg-surface border border-primary/25 text-center space-y-4 shadow-xl">
+            <div className="w-12 h-12 rounded-2xl bg-primary/[0.07] text-primary flex items-center justify-center mx-auto">
               <Sparkles className="w-6 h-6 animate-pulse" />
             </div>
             <div className="space-y-1.5">
@@ -61,7 +61,7 @@ export default class ErrorBoundary extends React.Component {
               <button
                 type="button"
                 onClick={this.handleReload}
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-brand-500 text-white hover:bg-brand-600 transition shadow-sm cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-primary text-primary-foreground hover:bg-primary/90 transition shadow-sm cursor-pointer"
               >
                 <RefreshCw className="w-3.5 h-3.5" />
                 <span>Reload App</span>
@@ -73,7 +73,7 @@ export default class ErrorBoundary extends React.Component {
 
       return (
         <div className="p-6 max-w-lg mx-auto rounded-2xl bg-surface border border-border text-center space-y-4 my-8 shadow-sm">
-          <div className="w-12 h-12 rounded-2xl bg-rose-500/10 border border-rose-500/20 text-rose-500 flex items-center justify-center mx-auto">
+          <div className="w-12 h-12 rounded-2xl bg-danger/[0.07] border border-danger/20 text-danger flex items-center justify-center mx-auto">
             <AlertCircle className="w-6 h-6" />
           </div>
           <div className="space-y-1.5">
@@ -105,7 +105,7 @@ export default class ErrorBoundary extends React.Component {
             <button
               type="button"
               onClick={this.handleGoHome}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-brand-500 text-white hover:bg-brand-600 transition shadow-sm cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-primary text-primary-foreground hover:bg-primary/90 transition shadow-sm cursor-pointer"
             >
               <Home className="w-3.5 h-3.5" />
               <span>Go Home</span>

@@ -1,14 +1,14 @@
 import React from 'react';
 import { Loader2 } from 'lucide-react';
 import { m, AnimatePresence } from 'motion/react';
-import { useHoverCapable } from '../../motion/useHoverCapable.js';
 import { springs, durations } from '../../motion/tokens.js';
 
 /**
- * Modern, accessible Button component with physics motion:
- * - Rising fill on primary variant
- * - Snappy tap compression (scale: 0.97)
- * - Layout-stable crossfade for loading spinner
+ * Calm, accessible Button (Lentic conversion):
+ * - No magnetic hover, no rising fill layer — hover is a soft colour
+ *   change and a slightly deeper shadow only.
+ * - Gentle press feedback (scale 0.98) with a slow spring.
+ * - Layout-stable crossfade for the loading spinner.
  */
 export default function Button({
   children,
@@ -24,14 +24,12 @@ export default function Button({
   onClick,
   ...props
 }) {
-  const isHoverCapable = useHoverCapable();
-
   const baseStyles =
-    'relative inline-flex items-center justify-center font-bold tracking-tight rounded-xl overflow-hidden transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:opacity-50 disabled:pointer-events-none select-none cursor-pointer';
+    'relative inline-flex items-center justify-center font-bold tracking-tight rounded-xl overflow-hidden transition-colors duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:opacity-50 disabled:pointer-events-none select-none cursor-pointer';
 
   const variants = {
     primary:
-      'bg-brand-500 text-slate-950 shadow-low hover:shadow-med',
+      'bg-primary text-primary-foreground shadow-low hover:bg-primary/90 hover:shadow-med',
     secondary:
       'bg-surface-raised hover:bg-surface border border-border text-text hover:border-border/80 shadow-none',
     outline:
@@ -39,11 +37,11 @@ export default function Button({
     ghost:
       'bg-transparent hover:bg-surface-raised text-text-muted hover:text-text',
     danger:
-      'bg-rose-600 hover:bg-rose-500 text-white shadow-low',
+      'bg-danger hover:bg-danger/90 text-danger-foreground shadow-low',
     'danger-outline':
-      'bg-transparent hover:bg-rose-500/10 border border-border hover:border-rose-500/40 text-rose-600 dark:text-rose-400',
+      'bg-transparent hover:bg-danger/[0.07] border border-border hover:border-danger/30 text-danger',
     success:
-      'bg-emerald-600 hover:bg-emerald-500 text-white shadow-low',
+      'bg-success hover:bg-success/90 text-success-foreground shadow-low',
   };
 
   const sizes = {
@@ -55,31 +53,13 @@ export default function Button({
     lg: 'text-sm sm:text-base px-5 py-2.5 min-h-12 gap-2.5',
   };
 
-  const isPrimary = variant === 'primary';
-
-  const layerVariants = {
-    idle: { y: '100%' },
-    hover: { y: '0%', transition: springs.smooth },
-  };
-
-  // Primary-only magnetic hover: gentle 1.02 lift on hover-capable pointers.
-  // Shares the 'hover' variant label with the rising-fill layer so both fire
-  // together; non-primary variants get no hover scale.
-  const buttonVariants = {
-    idle: { scale: 1 },
-    hover: { scale: 1.02, transition: springs.snappy },
-  };
-
   return (
     <m.button
       type={type}
       disabled={disabled || loading}
       aria-busy={loading}
       onClick={onClick}
-      initial="idle"
-      variants={buttonVariants}
-      whileHover={isHoverCapable && isPrimary ? 'hover' : undefined}
-      whileTap={{ scale: 0.97, transition: springs.snappy }}
+      whileTap={{ scale: 0.98, transition: springs.calm }}
       className={`
         ${baseStyles}
         ${variants[variant] || variants.primary}
@@ -89,23 +69,15 @@ export default function Button({
       `}
       {...props}
     >
-      {/* Primary variant rising color highlight layer */}
-      {isPrimary && (
-        <m.div
-          variants={layerVariants}
-          className="absolute inset-0 bg-brand-400 pointer-events-none rounded-xl"
-        />
-      )}
-
       {/* Button Content with smooth crossfade on loading */}
       <div className="relative z-10 inline-flex items-center justify-center gap-1.5">
         <AnimatePresence mode="wait" initial={false}>
           {loading ? (
             <m.div
               key="loader"
-              initial={{ opacity: 0, scale: 0.8 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.8 }}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
               transition={{ duration: durations.fast }}
               className="inline-flex items-center gap-1.5"
             >

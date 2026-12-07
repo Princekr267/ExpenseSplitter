@@ -3,11 +3,13 @@ import { m, AnimatePresence } from 'motion/react';
 import { MessageCircleQuestion, Receipt, CheckCircle2 } from 'lucide-react';
 import { springs, easings } from '../../motion/tokens.js';
 
+/* Chat notes are flat and still now — no tilt. The chaos is in the
+   words, not the angle. */
 const CHAOTIC = [
-  { text: '“who paid for the cab??”', tilt: '-1.5deg' },
-  { text: '“i think i owe 450… or was it 540”', tilt: '1deg' },
-  { text: '“screenshot of the bill is lost in the group chat”', tilt: '-0.5deg' },
-  { text: '“did anyone pay the wifi guy yet”', tilt: '1deg' },
+  { text: '“who paid for the cab??”' },
+  { text: '“i think i owe 450… or was it 540”' },
+  { text: '“screenshot of the bill is lost in the group chat”' },
+  { text: '“did anyone pay the wifi guy yet”' },
 ];
 
 const ORGANISED = [
@@ -112,8 +114,7 @@ export default function ChaosToggle() {
                 {CHAOTIC.map((note) => (
                   <div
                     key={note.text}
-                    style={{ transform: `rotate(${note.tilt})` }}
-                    className="rounded-xl bg-amber-500/[0.07] border border-amber-500/20 px-4 py-3 text-sm font-semibold text-text"
+                    className="rounded-xl bg-warning/[0.07] border border-warning/20 px-4 py-3 text-sm font-semibold text-text"
                   >
                     {note.text}
                   </div>

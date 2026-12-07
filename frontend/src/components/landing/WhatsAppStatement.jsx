@@ -23,7 +23,7 @@ export default function WhatsAppStatement() {
       <div className="rounded-[2rem] border border-border bg-surface shadow-med overflow-hidden">
         {/* Chat header */}
         <div className="flex items-center gap-3 bg-surface-raised border-b border-border px-4 py-3">
-          <span className="w-9 h-9 rounded-full bg-primary text-white grid place-items-center text-sm font-extrabold shrink-0" aria-hidden="true">
+          <span className="w-9 h-9 rounded-full bg-primary text-primary-foreground grid place-items-center text-sm font-extrabold shrink-0" aria-hidden="true">
             ES
           </span>
           <span className="min-w-0">

@@ -57,7 +57,7 @@ export default function EditGroupModal({ isOpen, onClose, group, onGroupUpdated 
       <form onSubmit={handleSubmit} className="space-y-4">
         <div>
           <label className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-text-muted mb-1.5">
-            <Type className="w-3.5 h-3.5 text-brand-500" />
+            <Type className="w-3.5 h-3.5 text-primary" />
             Group Name *
           </label>
           <input
@@ -67,26 +67,26 @@ export default function EditGroupModal({ isOpen, onClose, group, onGroupUpdated 
             placeholder="e.g. Goa Trip 2026, Flat 402 Expenses"
             value={name}
             onChange={(e) => setName(e.target.value)}
-            className="w-full px-3.5 py-2.5 rounded-xl bg-surface-raised border border-border text-text placeholder-text-muted text-sm focus:outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500 transition"
+            className="w-full px-3.5 py-2.5 rounded-xl bg-surface-raised border border-border text-text placeholder-text-muted text-sm focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition"
           />
         </div>
 
         <div>
           <label className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-text-muted mb-1.5">
-            <Calendar className="w-3.5 h-3.5 text-sky-500" />
+            <Calendar className="w-3.5 h-3.5 text-info" />
             Trip / Event Date
           </label>
           <input
             type="date"
             value={date}
             onChange={(e) => setDate(e.target.value)}
-            className="w-full px-3.5 py-2.5 rounded-xl bg-surface-raised border border-border text-text placeholder-text-muted text-sm focus:outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500 transition"
+            className="w-full px-3.5 py-2.5 rounded-xl bg-surface-raised border border-border text-text placeholder-text-muted text-sm focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition"
           />
         </div>
 
         <div>
           <label className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-text-muted mb-1.5">
-            <FileText className="w-3.5 h-3.5 text-amber-500" />
+            <FileText className="w-3.5 h-3.5 text-warning" />
             Description / Notes (Optional)
           </label>
           <textarea
@@ -95,7 +95,7 @@ export default function EditGroupModal({ isOpen, onClose, group, onGroupUpdated 
             placeholder="Add trip notes, itinerary, or details..."
             value={description}
             onChange={(e) => setDescription(e.target.value)}
-            className="w-full px-3.5 py-2.5 rounded-xl bg-surface-raised border border-border text-text placeholder-text-muted text-sm focus:outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500 transition resize-none"
+            className="w-full px-3.5 py-2.5 rounded-xl bg-surface-raised border border-border text-text placeholder-text-muted text-sm focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition resize-none"
           />
         </div>
 
@@ -111,7 +111,7 @@ export default function EditGroupModal({ isOpen, onClose, group, onGroupUpdated 
           <button
             type="submit"
             disabled={loading || !name.trim()}
-            className="px-5 py-2 rounded-xl text-xs font-semibold bg-brand-500 text-slate-950 hover:bg-brand-400 transition shadow-lg shadow-brand-500/20 disabled:opacity-50 cursor-pointer"
+            className="px-5 py-2 rounded-xl text-xs font-semibold bg-primary text-primary-foreground hover:bg-primary/90 transition shadow-lg shadow-primary/15 disabled:opacity-50 cursor-pointer"
           >
             {loading ? 'Saving...' : 'Save Changes'}
           </button>

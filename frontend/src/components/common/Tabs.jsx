@@ -35,7 +35,7 @@ export default function Tabs({
             transition={springs.snappy}
             onClick={() => onChange(tab.id)}
             className={`
-              relative pb-3 pt-1 min-h-11 sm:min-h-0 text-xs sm:text-sm font-bold flex items-center gap-2 shrink-0 cursor-pointer select-none focus-visible:ring-2 focus-visible:ring-brand-500 rounded-t-lg transition-colors ${tab.className || ''}
+              relative pb-3 pt-1 min-h-11 sm:min-h-0 text-xs sm:text-sm font-bold flex items-center gap-2 shrink-0 cursor-pointer select-none focus-visible:ring-2 focus-visible:ring-primary rounded-t-lg transition-colors ${tab.className || ''}
               ${
                 isActive
                   ? 'text-text'
@@ -49,7 +49,7 @@ export default function Tabs({
                 transition={springs.snappy}
                 className="flex items-center"
               >
-                <Icon className={`w-4 h-4 ${isActive ? 'text-brand-500' : 'text-text-muted'}`} />
+                <Icon className={`w-4 h-4 ${isActive ? 'text-primary' : 'text-text-muted'}`} />
               </m.div>
             )}
             <span>{tab.label}</span>
@@ -59,7 +59,7 @@ export default function Tabs({
                   px-1.5 py-0.5 rounded-full text-[10px] font-mono font-bold leading-none transition-colors
                   ${
                     isActive
-                      ? 'bg-brand-500/15 text-emerald-600 dark:text-emerald-400'
+                      ? 'bg-primary/10 text-success'
                       : 'bg-surface-raised text-text-muted'
                   }
                 `}
@@ -68,7 +68,7 @@ export default function Tabs({
               </span>
             )}
             {tab.badgeAlert && (
-              <span className="w-2 h-2 rounded-full bg-amber-500 animate-pulse" />
+              <span className="w-2 h-2 rounded-full bg-warning animate-pulse" />
             )}
 
             {/* Sliding Active Underline */}
@@ -76,7 +76,7 @@ export default function Tabs({
               <m.div
                 layoutId={layoutId}
                 transition={springs.smooth}
-                className="absolute bottom-0 left-0 right-0 h-0.5 bg-brand-500 rounded-full"
+                className="absolute bottom-0 left-0 right-0 h-0.5 bg-primary rounded-full"
               />
             )}
           </m.button>

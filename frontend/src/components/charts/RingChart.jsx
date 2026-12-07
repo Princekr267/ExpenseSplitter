@@ -171,8 +171,8 @@ export function RingChart({
               {primarySegment?.label || 'Collected'}
             </span>
             {pendingPercent > 0 && (
-              <span className="text-[10px] font-medium text-amber-500 dark:text-amber-400 mt-1 flex items-center gap-1">
-                <span className="w-1.5 h-1.5 rounded-full bg-amber-500" />
+              <span className="text-[10px] font-medium text-warning mt-1 flex items-center gap-1">
+                <span className="w-1.5 h-1.5 rounded-full bg-warning" />
                 +{pendingPercent}% pending
               </span>
             )}

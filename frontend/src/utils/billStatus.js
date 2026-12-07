@@ -2,7 +2,8 @@
  * Bill status pill helpers for the Bills table.
  * "Cleared" is a host-set status for a bill settled without a payment
  * (adjusted against an earlier payment, or forgiven). It gets its own
- * violet pill so it is never confused with green "Paid" — no money moved.
+ * muted slate-blue pill so it is never confused with sage "Paid" —
+ * no money moved. All pills use the muted water-palette tokens.
  */
 
 export function getBillStatusKey(status) {
@@ -15,12 +16,12 @@ export function getBillStatusKey(status) {
 export function getBillStatusPillClass(statusKey) {
   switch (statusKey) {
     case 'paid':
-      return 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/30 hover:bg-emerald-500/20';
+      return 'bg-success/[0.07] text-success border-success/20 hover:bg-success/[0.12]';
     case 'half':
-      return 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/30 hover:bg-amber-500/20';
+      return 'bg-warning/[0.07] text-warning border-warning/20 hover:bg-warning/[0.12]';
     case 'cleared':
-      return 'bg-violet-500/10 text-violet-600 dark:text-violet-400 border-violet-500/30 hover:bg-violet-500/20';
+      return 'bg-info/[0.07] text-info border-info/20 hover:bg-info/[0.12]';
     default:
-      return 'bg-rose-500/10 text-rose-600 dark:text-rose-400 border-rose-500/30 hover:bg-rose-500/20';
+      return 'bg-danger/[0.07] text-danger border-danger/20 hover:bg-danger/[0.12]';
   }
 }

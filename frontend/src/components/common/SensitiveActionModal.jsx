@@ -54,7 +54,7 @@ export default function SensitiveActionModal({
     <Modal isOpen={isOpen} onClose={handleClose} title={title} size="md">
       <form onSubmit={handleSubmit} className="space-y-4">
         {description && (
-          <div className="p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/20 text-xs text-amber-700 dark:text-amber-300 flex items-start gap-2.5">
+          <div className="p-3.5 rounded-xl bg-warning/[0.07] border border-warning/20 text-xs text-warning flex items-start gap-2.5">
             <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
             <div className="leading-relaxed">{description}</div>
           </div>
@@ -64,7 +64,7 @@ export default function SensitiveActionModal({
 
         <div>
           <label className="block text-xs font-semibold text-text mb-1">
-            Reason for Action <span className="text-red-500">*</span>
+            Reason for Action <span className="text-danger">*</span>
           </label>
           <textarea
             value={reason}
@@ -73,7 +73,7 @@ export default function SensitiveActionModal({
             maxLength={500}
             placeholder="Explain why this action is being taken (logged in immutable audit logs)..."
             required
-            className="w-full px-3 py-2 rounded-xl bg-surface-raised border border-border text-xs text-text placeholder-text-muted focus:outline-none focus:border-brand-500 transition"
+            className="w-full px-3 py-2 rounded-xl bg-surface-raised border border-border text-xs text-text placeholder-text-muted focus:outline-none focus:border-primary transition"
           />
           <div className="flex justify-between items-center text-[10px] text-text-muted mt-0.5">
             <span>Min 3, Max 500 characters</span>
@@ -83,7 +83,7 @@ export default function SensitiveActionModal({
 
         <div>
           <label className="block text-xs font-semibold text-text mb-1">
-            Admin Password Confirmation <span className="text-red-500">*</span>
+            Admin Password Confirmation <span className="text-danger">*</span>
           </label>
           <div className="relative">
             <input
@@ -92,14 +92,14 @@ export default function SensitiveActionModal({
               onChange={(e) => setCurrentPassword(e.target.value)}
               placeholder="Enter your admin password to sign this action"
               required
-              className="w-full pl-8 pr-3 py-2 rounded-xl bg-surface-raised border border-border text-xs text-text placeholder-text-muted focus:outline-none focus:border-brand-500 transition"
+              className="w-full pl-8 pr-3 py-2 rounded-xl bg-surface-raised border border-border text-xs text-text placeholder-text-muted focus:outline-none focus:border-primary transition"
             />
             <Lock className="w-3.5 h-3.5 text-text-muted absolute left-2.5 top-1/2 -translate-y-1/2" />
           </div>
         </div>
 
         {error && (
-          <div className="p-2.5 rounded-xl bg-red-500/10 border border-red-500/20 text-xs text-red-600 dark:text-red-400">
+          <div className="p-2.5 rounded-xl bg-danger/[0.07] border border-danger/20 text-xs text-danger">
             {error}
           </div>
         )}

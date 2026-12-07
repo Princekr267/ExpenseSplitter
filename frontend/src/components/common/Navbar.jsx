@@ -72,14 +72,13 @@ export default function Navbar({ onOpenNewGroup }) {
         {/* Brand Logo */}
         <Link to="/" className="flex items-center gap-2.5 group">
           <m.div
-            whileHover={{ scale: 1.05 }}
-            whileTap={{ scale: 0.95 }}
+            whileTap={{ scale: 0.98 }}
             transition={springs.snappy}
-            className="w-9 h-9 rounded-xl bg-gradient-to-tr from-brand-600 to-emerald-400 flex items-center justify-center text-slate-950 shadow-lg shadow-brand-500/20 shrink-0"
+            className="w-9 h-9 rounded-xl bg-primary flex items-center justify-center text-primary-foreground shadow-lg shadow-primary/15 shrink-0"
           >
             <Split className="w-5 h-5 font-bold" />
           </m.div>
-          <span className="font-extrabold text-xl tracking-tight text-text group-hover:text-emerald-500 dark:group-hover:text-emerald-400 transition-colors">
+          <span className="font-extrabold text-xl tracking-tight text-text group-hover:text-primary transition-colors">
             Expense Splitter
           </span>
         </Link>
@@ -96,10 +95,10 @@ export default function Navbar({ onOpenNewGroup }) {
                 disableDemoMode();
                 window.location.href = '/login';
               }}
-              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30 hover:bg-amber-500/25 transition cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold bg-warning/[0.1] text-warning border border-warning/25 hover:bg-warning/[0.15] transition cursor-pointer"
               title="Currently viewing offline mock data. Click to reconnect to your real database account."
             >
-              <span className="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse" />
+              <span className="w-1.5 h-1.5 rounded-full bg-warning animate-pulse" />
               Demo Mode • Exit
             </button>
           )}
@@ -109,10 +108,10 @@ export default function Navbar({ onOpenNewGroup }) {
               {onOpenNewGroup && (
                 <m.button
                   type="button"
-                  whileTap={{ scale: 0.95 }}
+                  whileTap={{ scale: 0.98 }}
                   transition={springs.snappy}
                   onClick={onOpenNewGroup}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-brand-500 text-slate-950 hover:bg-brand-400 transition-colors shadow-low cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-primary text-primary-foreground hover:bg-primary/90 transition-colors shadow-low cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
                   <PlusCircle className="w-3.5 h-3.5" />
                   New Group
@@ -160,7 +159,7 @@ export default function Navbar({ onOpenNewGroup }) {
               {user.role === 'admin' && (
                 <Link
                   to="/admin"
-                  className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-bold text-amber-700 dark:text-amber-400 bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/30 transition-colors shadow-xs"
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-bold text-warning bg-warning/[0.07] hover:bg-warning/[0.12] border border-warning/25 transition-colors shadow-xs"
                 >
                   <Shield className="w-3.5 h-3.5" />
                   Admin
@@ -175,7 +174,7 @@ export default function Navbar({ onOpenNewGroup }) {
                   className="flex items-center gap-2 p-1 -m-1 rounded-xl hover:bg-surface-raised transition-colors group"
                   title={`View Profile (@${user.username})`}
                 >
-                  <div className="w-8 h-8 rounded-full bg-brand-500/15 border border-brand-500/30 flex items-center justify-center text-text text-xs font-bold shrink-0 group-hover:scale-105 transition-transform">
+                  <div className="w-8 h-8 rounded-full bg-primary/10 border border-primary/25 flex items-center justify-center text-text text-xs font-bold shrink-0  transition-transform">
                     {user.name.charAt(0).toUpperCase()}
                   </div>
                   <div className="flex flex-col min-w-0">
@@ -192,12 +191,12 @@ export default function Navbar({ onOpenNewGroup }) {
 
                 <m.button
                   type="button"
-                  whileTap={{ scale: 0.92 }}
+                  whileTap={{ scale: 0.98 }}
                   transition={springs.snappy}
                   onClick={handleLogout}
                   title="Log out"
                   aria-label="Log out"
-                  className="p-1.5 rounded-lg text-text-muted hover:text-rose-500 dark:hover:text-rose-400 hover:bg-surface-raised transition-colors ml-0.5 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  className="p-1.5 rounded-lg text-text-muted hover:text-danger dark:hover:text-danger hover:bg-surface-raised transition-colors ml-0.5 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
                   <LogOut className="w-4 h-4" />
                 </m.button>
@@ -213,7 +212,7 @@ export default function Navbar({ onOpenNewGroup }) {
               </Link>
               <Link
                 to="/register"
-                className="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-brand-500 text-slate-950 hover:bg-brand-400 transition-colors shadow-sm"
+                className="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-primary text-primary-foreground hover:bg-primary/90 transition-colors shadow-sm"
               >
                 Get Started
               </Link>
@@ -229,12 +228,12 @@ export default function Navbar({ onOpenNewGroup }) {
           {/* Mobile Hamburger / Close Button */}
           <m.button
             type="button"
-            whileTap={{ scale: 0.9 }}
+            whileTap={{ scale: 0.98 }}
             transition={springs.snappy}
             onClick={() => setIsMobileMenuOpen((prev) => !prev)}
             aria-label={isMobileMenuOpen ? "Close navigation menu" : "Open navigation menu"}
             aria-expanded={isMobileMenuOpen}
-            className="p-2 min-h-11 min-w-11 sm:min-h-0 sm:min-w-0 rounded-xl text-text-muted hover:text-text hover:bg-surface-raised transition-colors border border-border focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 cursor-pointer"
+            className="p-2 min-h-11 min-w-11 sm:min-h-0 sm:min-w-0 rounded-xl text-text-muted hover:text-text hover:bg-surface-raised transition-colors border border-border focus:outline-none focus-visible:ring-2 focus-visible:ring-primary cursor-pointer"
           >
             <AnimatePresence mode="wait" initial={false}>
               {isMobileMenuOpen ? (
@@ -243,7 +242,7 @@ export default function Navbar({ onOpenNewGroup }) {
                   initial={{ rotate: -90, opacity: 0 }}
                   animate={{ rotate: 0, opacity: 1 }}
                   exit={{ rotate: 90, opacity: 0 }}
-                  transition={{ duration: 0.15 }}
+                  transition={{ duration: 0.3 }}
                   className="flex items-center justify-center text-text"
                 >
                   <X className="w-5 h-5" />
@@ -273,7 +272,7 @@ export default function Navbar({ onOpenNewGroup }) {
             initial={{ opacity: 0, height: 0 }}
             animate={{ opacity: 1, height: 'auto' }}
             exit={{ opacity: 0, height: 0 }}
-            transition={{ type: 'spring', damping: 28, stiffness: 320 }}
+            transition={{ type: 'spring', damping: 26, stiffness: 180 }}
             className="md:hidden border-b border-border bg-surface/95 backdrop-blur-xl overflow-hidden shadow-2xl transition-colors"
           >
             <div className="px-4 py-4 space-y-3">
@@ -281,7 +280,7 @@ export default function Navbar({ onOpenNewGroup }) {
               {user && (
                 <div className="flex items-center justify-between p-3 rounded-xl bg-surface-raised border border-border">
                   <div className="flex items-center gap-3 min-w-0">
-                    <div className="w-10 h-10 rounded-full bg-brand-500/15 border border-brand-500/30 text-brand-500 flex items-center justify-center font-bold text-sm shrink-0">
+                    <div className="w-10 h-10 rounded-full bg-primary/10 border border-primary/25 text-primary flex items-center justify-center font-bold text-sm shrink-0">
                       {user.name.charAt(0).toUpperCase()}
                     </div>
                     <div className="min-w-0">
@@ -290,7 +289,7 @@ export default function Navbar({ onOpenNewGroup }) {
                     </div>
                   </div>
                   {user.role === 'admin' && (
-                    <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-amber-500/15 text-amber-500 border border-amber-500/30">
+                    <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-warning/[0.1] text-warning border border-warning/25">
                       ADMIN
                     </span>
                   )}
@@ -308,7 +307,7 @@ export default function Navbar({ onOpenNewGroup }) {
                           setIsMobileMenuOpen(false);
                           onOpenNewGroup();
                         }}
-                        className="w-full flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl text-xs font-bold bg-brand-500 text-slate-950 active:scale-98 transition shadow-sm mb-2 cursor-pointer"
+                        className="w-full flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl text-xs font-bold bg-primary text-primary-foreground active:scale-98 transition shadow-sm mb-2 cursor-pointer"
                       >
                         <PlusCircle className="w-4 h-4" />
                         <span>Create New Group</span>
@@ -320,7 +319,7 @@ export default function Navbar({ onOpenNewGroup }) {
                       onClick={() => setIsMobileMenuOpen(false)}
                       className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold text-text hover:bg-surface-raised active:bg-surface-raised transition"
                     >
-                      <LayoutDashboard className="w-4 h-4 text-emerald-500 shrink-0" />
+                      <LayoutDashboard className="w-4 h-4 text-success shrink-0" />
                       <span>Dashboard</span>
                     </Link>
 
@@ -329,7 +328,7 @@ export default function Navbar({ onOpenNewGroup }) {
                       onClick={() => setIsMobileMenuOpen(false)}
                       className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold text-text hover:bg-surface-raised active:bg-surface-raised transition"
                     >
-                      <Users className="w-4 h-4 text-sky-500 shrink-0" />
+                      <Users className="w-4 h-4 text-info shrink-0" />
                       <span>Friend Passbook</span>
                     </Link>
 
@@ -337,7 +336,7 @@ export default function Navbar({ onOpenNewGroup }) {
                       <Link
                         to="/admin"
                         onClick={() => setIsMobileMenuOpen(false)}
-                        className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-bold text-amber-600 dark:text-amber-400 bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/20 transition"
+                        className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-bold text-warning bg-warning/[0.07] hover:bg-warning/[0.12] border border-warning/20 transition"
                       >
                         <Shield className="w-4 h-4 shrink-0" />
                         <span>Admin Console</span>
@@ -349,7 +348,7 @@ export default function Navbar({ onOpenNewGroup }) {
                       onClick={() => setIsMobileMenuOpen(false)}
                       className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold text-text hover:bg-surface-raised active:bg-surface-raised transition"
                     >
-                      <User className="w-4 h-4 text-brand-500 shrink-0" />
+                      <User className="w-4 h-4 text-primary shrink-0" />
                       <span>My Profile</span>
                     </Link>
 
@@ -361,7 +360,7 @@ export default function Navbar({ onOpenNewGroup }) {
                       <button
                         type="button"
                         onClick={handleLogout}
-                        className="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold text-rose-500 hover:bg-rose-500/10 active:bg-rose-500/20 transition cursor-pointer"
+                        className="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold text-danger hover:bg-danger/[0.07] active:bg-danger/[0.12] transition cursor-pointer"
                       >
                         <LogOut className="w-3.5 h-3.5" />
                         <span>Sign Out</span>
@@ -380,7 +379,7 @@ export default function Navbar({ onOpenNewGroup }) {
                     <Link
                       to="/register"
                       onClick={() => setIsMobileMenuOpen(false)}
-                      className="w-full flex items-center justify-center py-2.5 px-4 rounded-xl text-sm font-bold bg-brand-500 text-slate-950 hover:bg-brand-400 transition shadow-sm"
+                      className="w-full flex items-center justify-center py-2.5 px-4 rounded-xl text-sm font-bold bg-primary text-primary-foreground hover:bg-primary/90 transition shadow-sm"
                     >
                       Get Started Free
                     </Link>

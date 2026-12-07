@@ -65,17 +65,18 @@ import {
 } from '../motion/index.js';
 import { listItem } from '../motion/variants.js';
 
+/* Bill-icon category colours, muted water palette. */
 const CATEGORY_COLORS = {
-  cab: '#f59e0b',
-  bus: '#06b6d4',
-  food: '#10b981',
-  movie: '#8b5cf6',
-  others: '#64748b',
-  Rent: '#08b98d',
-  Utilities: '#2f6fbd',
-  Food: '#10b981',
-  Groceries: '#10b981',
-  Other: '#64748b',
+  cab: '#8f6f27',
+  bus: '#5f7396',
+  food: '#4e7d63',
+  movie: '#8f5d70',
+  others: '#7a8ba0',
+  Rent: '#3f6e93',
+  Utilities: '#5f7396',
+  Food: '#4e7d63',
+  Groceries: '#4e7d63',
+  Other: '#7a8ba0',
 };
 
 const getBillCategory = (bill) => {
@@ -91,15 +92,15 @@ const getCategoryDetails = (catKey) => {
   const norm = (catKey || '').toLowerCase();
   switch (norm) {
     case 'cab':
-      return { label: 'Cab', icon: '🚕', color: '#f59e0b', badgeClass: 'bg-amber-500/10 text-amber-500 border-amber-500/20' };
+      return { label: 'Cab', icon: '🚕', color: '#8f6f27', badgeClass: 'bg-warning/[0.07] text-warning border-warning/20' };
     case 'bus':
-      return { label: 'Bus', icon: '🚌', color: '#06b6d4', badgeClass: 'bg-cyan-500/10 text-cyan-500 border-cyan-500/20' };
+      return { label: 'Bus', icon: '🚌', color: '#5f7396', badgeClass: 'bg-info/[0.07] text-info border-info/20' };
     case 'food':
-      return { label: 'Food', icon: '🍔', color: '#10b981', badgeClass: 'bg-emerald-500/10 text-emerald-500 border-emerald-500/20' };
+      return { label: 'Food', icon: '🍔', color: '#4e7d63', badgeClass: 'bg-success/[0.07] text-success border-success/20' };
     case 'movie':
-      return { label: 'Movie', icon: '🎬', color: '#8b5cf6', badgeClass: 'bg-purple-500/10 text-purple-500 border-purple-500/20' };
+      return { label: 'Movie', icon: '🎬', color: '#8f5d70', badgeClass: 'bg-info/[0.07] text-info border-info/20' };
     default:
-      return { label: 'Others', icon: '📦', color: '#64748b', badgeClass: 'bg-slate-500/10 text-slate-400 border-slate-500/20' };
+      return { label: 'Others', icon: '📦', color: '#7a8ba0', badgeClass: 'bg-surface-raised text-text-muted border-border' };
   }
 };
 
@@ -708,7 +709,7 @@ ${window.location.origin}/dashboard`);
     const total = summary?.totalSpent || 1;
     const categories = Object.keys(map).map((catName) => {
       const catKey = catName.toLowerCase();
-      const color = CATEGORY_COLORS[catKey] || CATEGORY_COLORS[catName] || '#64748b';
+      const color = CATEGORY_COLORS[catKey] || CATEGORY_COLORS[catName] || '#7a8ba0';
       return {
         name: catName,
         amount: map[catName],
@@ -718,7 +719,7 @@ ${window.location.origin}/dashboard`);
     });
 
     if (categories.length === 0) {
-      categories.push({ name: 'General', amount: summary?.totalSpent || 0, percent: 100, color: '#08b98d' });
+      categories.push({ name: 'General', amount: summary?.totalSpent || 0, percent: 100, color: '#3f6e93' });
     }
     categories.sort((a, b) => b.amount - a.amount);
     return categories;
@@ -726,7 +727,7 @@ ${window.location.origin}/dashboard`);
 
   // Donut chart conic gradient
   const donutGradient = useMemo(() => {
-    if (!categoryStats.length) return 'conic-gradient(#08b98d 0% 100%)';
+    if (!categoryStats.length) return 'conic-gradient(#3f6e93 0% 100%)';
     let curr = 0;
     const slices = categoryStats.map((item) => {
       const start = curr;
@@ -1251,24 +1252,24 @@ ${window.location.origin}/dashboard`);
                     onClick={handleToggleGroupVisibility}
                     className={`px-3 py-2.5 sm:py-1.5 min-h-11 sm:min-h-0 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 border shadow-2xs cursor-pointer ${
                       groupBillsVisible
-                        ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/30'
+                        ? 'bg-success/[0.07] text-success border-success/25'
                         : 'bg-surface-raised text-text-muted border-border hover:text-text'
                     }`}
                     title="Toggle whether roommate cards and bills are visible to the group or kept private"
                   >
                     {groupBillsVisible ? (
                       <>
-                        <Eye className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
+                        <Eye className="w-3.5 h-3.5 text-success shrink-0" />
                         <span className="whitespace-nowrap hidden sm:inline">Bills Visible to Group</span>
                         <span className="whitespace-nowrap sm:hidden">Visible</span>
-                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0" />
+                        <span className="w-1.5 h-1.5 rounded-full bg-success shrink-0" />
                       </>
                     ) : (
                       <>
                         <EyeOff className="w-3.5 h-3.5 text-text-muted shrink-0" />
                         <span className="whitespace-nowrap hidden sm:inline">Cards & Bills Private</span>
                         <span className="whitespace-nowrap sm:hidden">Private</span>
-                        <span className="w-1.5 h-1.5 rounded-full bg-slate-400 shrink-0" />
+                        <span className="w-1.5 h-1.5 rounded-full bg-text-muted shrink-0" />
                       </>
                     )}
                   </button>
@@ -1415,7 +1416,7 @@ ${window.location.origin}/dashboard`);
                         size="xs"
                         variant="secondary"
                         onClick={() => handleWhatsAppQuickShare(sel)}
-                        iconLeft={<MessageCircle className="w-3.5 h-3.5 text-emerald-500" />}
+                        iconLeft={<MessageCircle className="w-3.5 h-3.5 text-success" />}
                       >
                         WhatsApp
                       </Button>
@@ -1507,7 +1508,7 @@ ${window.location.origin}/dashboard`);
                                       )}
                                     </span>
                                     {row.isCleared && row.clearedReason && (
-                                      <span className="text-[11px] text-violet-600 dark:text-violet-400 block mt-0.5">
+                                      <span className="text-[11px] text-info block mt-0.5">
                                         Cleared: {row.clearedReason}
                                       </span>
                                     )}
@@ -1524,7 +1525,7 @@ ${window.location.origin}/dashboard`);
                                   <span className="text-xs font-semibold text-text">
                                     {row.person?.name}
                                     {row.person?.isHost && (
-                                      <span className="ml-1 text-[10px] font-medium text-emerald-600 dark:text-emerald-400">
+                                      <span className="ml-1 text-[10px] font-medium text-success">
                                         (Host)
                                       </span>
                                     )}
@@ -1546,7 +1547,7 @@ ${window.location.origin}/dashboard`);
 
                               {/* Paid Column */}
                               <td className="py-3 px-4">
-                                <strong className="text-xs sm:text-sm font-bold text-emerald-600 dark:text-emerald-400 font-mono">
+                                <strong className="text-xs sm:text-sm font-bold text-success font-mono">
                                   {formatINR(row.paidShare)}
                                 </strong>
                               </td>
@@ -1555,7 +1556,7 @@ ${window.location.origin}/dashboard`);
                               <td className="py-3 px-4">
                                   <strong
                                   className={`text-xs sm:text-sm font-bold font-mono ${
-                                    row.leftShare > 0 ? 'text-warning' : 'text-emerald-600 dark:text-emerald-400'
+                                    row.leftShare > 0 ? 'text-warning' : 'text-success'
                                   }`}
                                 >
                                   {formatINR(row.leftShare)}
@@ -1612,7 +1613,7 @@ ${window.location.origin}/dashboard`);
                                   <div className="flex-1 min-w-0">
                                     <strong className="text-sm font-bold text-text block">{row.title}</strong>
                                     {row.isCleared && row.clearedReason && (
-                                      <span className="text-[11px] text-violet-600 dark:text-violet-400 block mt-0.5">
+                                      <span className="text-[11px] text-info block mt-0.5">
                                         Cleared: {row.clearedReason}
                                       </span>
                                     )}
@@ -1640,11 +1641,11 @@ ${window.location.origin}/dashboard`);
                                   </div>
                                   <div className="px-2 py-1.5 rounded-lg bg-surface-raised border border-border">
                                     <span className="text-[10px] uppercase font-bold text-text-muted block">Paid</span>
-                                    <strong className="text-[11px] font-bold text-emerald-600 dark:text-emerald-400 font-mono block">{formatINR(row.paidShare)}</strong>
+                                    <strong className="text-[11px] font-bold text-success font-mono block">{formatINR(row.paidShare)}</strong>
                                   </div>
                                   <div className="px-2 py-1.5 rounded-lg bg-surface-raised border border-border">
                                     <span className="text-[10px] uppercase font-bold text-text-muted block">Left</span>
-                                    <strong className={`text-[11px] font-bold font-mono block ${row.leftShare > 0 ? 'text-warning' : 'text-emerald-600 dark:text-emerald-400'}`}>{formatINR(row.leftShare)}</strong>
+                                    <strong className={`text-[11px] font-bold font-mono block ${row.leftShare > 0 ? 'text-warning' : 'text-success'}`}>{formatINR(row.leftShare)}</strong>
                                   </div>
                                 </div>
                                 <div className="flex items-center justify-between gap-2">
@@ -1813,7 +1814,7 @@ ${window.location.origin}/dashboard`);
                                     size="xs"
                                     variant="secondary"
                                     onClick={() => handleWhatsAppQuickShare(person)}
-                                    iconLeft={<MessageCircle className="w-3.5 h-3.5 text-emerald-500" />}
+                                    iconLeft={<MessageCircle className="w-3.5 h-3.5 text-success" />}
                                     title="Send statement via WhatsApp"
                                   >
                                     WhatsApp
@@ -1860,6 +1861,7 @@ ${window.location.origin}/dashboard`);
             {expenses.length === 0 ? (
               <EmptyState
                 icon={<Receipt className="w-6 h-6 text-text-muted" />}
+                ripple
                 title="No expenses recorded"
                 description="Log the first bill or shared expense to start splitting."
                 actionText={isHost ? "Add Expense" : null}
@@ -1923,6 +1925,7 @@ ${window.location.origin}/dashboard`);
             {payments.length === 0 ? (
               <EmptyState
                 icon={<CreditCard className="w-6 h-6 text-text-muted" />}
+                ripple
                 title="No payments recorded"
                 description="When members pay their share, record payments to settle their balance."
               />
@@ -2385,7 +2388,7 @@ ${window.location.origin}/dashboard`);
               </div>
               <div>
                 <span className="text-[10px] uppercase font-bold text-text-muted block">Current Left</span>
-                <strong className="font-mono text-amber-500 text-[11px] sm:text-xs mt-0.5 block">{formatINR(quickPayPerson.remainingToPay)}</strong>
+                <strong className="font-mono text-warning text-[11px] sm:text-xs mt-0.5 block">{formatINR(quickPayPerson.remainingToPay)}</strong>
               </div>
             </div>
 
@@ -2410,7 +2413,7 @@ ${window.location.origin}/dashboard`);
                         name="quickpay-bill"
                         checked={quickPayExpenseId === r.expenseId}
                         onChange={() => handleQuickPayBillSelect(r)}
-                        className="accent-emerald-500 shrink-0"
+                        className="accent-primary shrink-0"
                       />
                       <span className="flex-1 min-w-0">
                         <span className="block truncate font-semibold text-text">{r.title}</span>
@@ -2433,7 +2436,7 @@ ${window.location.origin}/dashboard`);
                       name="quickpay-bill"
                       checked={quickPayExpenseId === null}
                       onChange={() => handleQuickPayBillSelect(null)}
-                      className="accent-emerald-500 shrink-0"
+                      className="accent-primary shrink-0"
                     />
                     <span className="flex-1 min-w-0">
                       <span className="block truncate font-semibold text-text">Entire remaining balance</span>
@@ -2450,7 +2453,7 @@ ${window.location.origin}/dashboard`);
             {quickPayExpenseId && quickPayPerson && payments.some(
               (p) => p.status === 'pending' && p.expenseId === quickPayExpenseId && p.fromPersonId === quickPayPerson.id
             ) && (
-              <p className="text-[11px] leading-relaxed text-amber-600 dark:text-amber-400 bg-amber-500/10 border border-amber-500/25 rounded-lg px-3 py-2">
+              <p className="text-[11px] leading-relaxed text-warning bg-warning/[0.07] border border-warning/20 rounded-lg px-3 py-2">
                 You already have a pending request for this bill — the host hasn&apos;t decided yet. You can still send another.
               </p>
             )}
@@ -2494,7 +2497,7 @@ ${window.location.origin}/dashboard`);
                 </div>
                 <div className="flex justify-between items-center text-text pt-1 border-t border-primary/20">
                   <span className="font-bold">Amount Left to Pay:</span>
-                  <strong className="font-mono text-base font-black text-amber-500">
+                  <strong className="font-mono text-base font-black text-warning">
                     ₹{Math.max(0, paiseToRupees(quickPayPreviewBasePaise) - parseFloat(quickPayAmount)).toLocaleString('en-IN')}
                   </strong>
                 </div>
@@ -2574,7 +2577,7 @@ ${window.location.origin}/dashboard`);
             <div className="p-4 rounded-xl bg-surface-raised border border-border space-y-2">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-bold text-text flex items-center gap-1.5">
-                  <MessageCircle className="w-4 h-4 text-emerald-500" />
+                  <MessageCircle className="w-4 h-4 text-success" />
                   WhatsApp Group Summary
                 </span>
                 <Button size="xs" variant="primary" onClick={handleGroupWhatsAppShare}>
@@ -2639,7 +2642,7 @@ ${window.location.origin}/dashboard`);
               </div>
               <div>
                 <span className="text-[10px] uppercase font-bold text-text-muted block">Remaining Left</span>
-                <strong className="font-mono text-[11px] sm:text-sm text-amber-500 mt-0.5 block">{formatINR(detailPerson.remainingToPay)}</strong>
+                <strong className="font-mono text-[11px] sm:text-sm text-warning mt-0.5 block">{formatINR(detailPerson.remainingToPay)}</strong>
               </div>
             </div>
 

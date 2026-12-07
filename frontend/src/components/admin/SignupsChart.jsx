@@ -43,8 +43,8 @@ export default function SignupsChart({ data = [] }) {
       >
         <defs>
           <linearGradient id="signupGradient" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="var(--color-brand-500, #3b82f6)" stopOpacity="0.35" />
-            <stop offset="100%" stopColor="var(--color-brand-500, #3b82f6)" stopOpacity="0.0" />
+            <stop offset="0%" stopColor="var(--primary)" stopOpacity="0.35" />
+            <stop offset="100%" stopColor="var(--primary)" stopOpacity="0.0" />
           </linearGradient>
         </defs>
 
@@ -81,7 +81,7 @@ export default function SignupsChart({ data = [] }) {
         <path
           d={pathD}
           fill="none"
-          stroke="var(--color-brand-500, #3b82f6)"
+          stroke="var(--primary)"
           strokeWidth="2.5"
           strokeLinecap="round"
           strokeLinejoin="round"
@@ -102,7 +102,7 @@ export default function SignupsChart({ data = [] }) {
                 cy={pt.y}
                 r={isHovered ? 5.5 : 3}
                 fill="var(--color-surface, #ffffff)"
-                stroke="var(--color-brand-500, #3b82f6)"
+                stroke="var(--primary)"
                 strokeWidth={isHovered ? 2.5 : 2}
                 className="transition-all"
               />

@@ -55,7 +55,7 @@ export default function EditExpenseDateModal({
             htmlFor="expense-date"
             className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-text-muted mb-1.5"
           >
-            <Calendar className="w-3.5 h-3.5 text-sky-500" />
+            <Calendar className="w-3.5 h-3.5 text-info" />
             Bill date
           </label>
           <input
@@ -64,7 +64,7 @@ export default function EditExpenseDateModal({
             required
             value={date}
             onChange={(event) => setDate(event.target.value)}
-            className="w-full px-3.5 py-2.5 rounded-xl bg-surface-raised border border-border text-text text-base sm:text-sm focus:outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500 transition"
+            className="w-full px-3.5 py-2.5 rounded-xl bg-surface-raised border border-border text-text text-base sm:text-sm focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition"
           />
         </div>
 

@@ -1,28 +1,32 @@
 /**
  * Motion Tokens: Springs, Durations, and Bezier Easings
- * Central source of truth for physics-based animations across Expense Splitter.
+ * Central source of truth for animations across Expense Splitter.
+ *
+ * Lentic conversion: slow and calm only. No snappy or bouncy springs —
+ * every spring is soft, every duration is 400–700ms. Press feedback is
+ * a gentle 0.98 scale, never a snap.
  */
 
 export const springs = {
-  // Snappy: button presses, toggles, chips, quick feedback
+  // Soft: button presses, toggles, chips, quick feedback (was "snappy")
   snappy: {
     type: 'spring',
-    stiffness: 500,
-    damping: 32,
+    stiffness: 200,
+    damping: 28,
     mass: 1,
   },
   // Smooth: card expansions, dialogs, segmented controls, tabs
   smooth: {
     type: 'spring',
-    stiffness: 260,
-    damping: 28,
+    stiffness: 180,
+    damping: 26,
     mass: 1,
   },
   // Gentle: floating sheets, tooltips, ambient indicators
   gentle: {
     type: 'spring',
-    stiffness: 140,
-    damping: 20,
+    stiffness: 150,
+    damping: 24,
     mass: 1,
   },
   // Calm: landing-page motion — slow, soft, no snap. Used for simulator
@@ -36,9 +40,9 @@ export const springs = {
 };
 
 export const durations = {
-  fast: 0.15, // Micro-interactions (hover, active, icon swaps)
-  base: 0.25, // Dropdowns, cards, reveals
-  slow: 0.4,  // Full-page transitions, bottom sheets
+  fast: 0.2, // Micro-interactions (hover, active, icon swaps)
+  base: 0.5, // Dropdowns, cards, reveals
+  slow: 0.7, // Full-page transitions, bottom sheets
 };
 
 export const easings = {
@@ -56,5 +60,5 @@ export const transitions = {
   gentle: { ...springs.gentle },
   fadeEnter: { duration: durations.base, ease: easings.easeOut },
   fadeExit: { duration: durations.fast, ease: easings.easeIn },
-  reveal: { duration: durations.base, ease: easings.premium },
+  reveal: { duration: durations.slow, ease: easings.premium },
 };

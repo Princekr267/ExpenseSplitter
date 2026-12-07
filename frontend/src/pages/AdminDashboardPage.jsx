@@ -545,7 +545,7 @@ export default function AdminDashboardPage() {
       extraContent: (
         <div className="space-y-1">
           <label className="block text-xs font-semibold text-text">
-            Target User ID (UUID) <span className="text-red-500">*</span>
+            Target User ID (UUID) <span className="text-danger">*</span>
           </label>
           <input
             type="text"
@@ -553,7 +553,7 @@ export default function AdminDashboardPage() {
             value={transferTargetUserId}
             onChange={(e) => setTransferTargetUserId(e.target.value)}
             required
-            className="w-full px-3 py-2 rounded-xl bg-surface-raised border border-border text-xs text-text placeholder-text-muted focus:outline-none focus:border-brand-500 transition"
+            className="w-full px-3 py-2 rounded-xl bg-surface-raised border border-border text-xs text-text placeholder-text-muted focus:outline-none focus:border-primary transition"
           />
         </div>
       ),
@@ -635,9 +635,9 @@ export default function AdminDashboardPage() {
             <button
               type="button"
               onClick={() => setExportModalOpen(true)}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-surface hover:bg-surface-raised border border-border text-text transition shadow-sm hover:scale-[1.02] active:scale-95 cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-surface hover:bg-surface-raised border border-border text-text transition shadow-sm hover:scale-[1.02] active:scale-[0.98] cursor-pointer"
             >
-              <Download className="w-3.5 h-3.5 text-brand-500" />
+              <Download className="w-3.5 h-3.5 text-primary" />
               <span>Export CSV</span>
             </button>
             <button
@@ -649,7 +649,7 @@ export default function AdminDashboardPage() {
                 if (activeTab === 'settings') fetchSettings();
                 if (activeTab === 'audit') fetchAuditLogs();
               }}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-surface hover:bg-surface-raised border border-border text-text transition shadow-sm hover:scale-[1.02] active:scale-95 cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-surface hover:bg-surface-raised border border-border text-text transition shadow-sm hover:scale-[1.02] active:scale-[0.98] cursor-pointer"
             >
               <RefreshCw className="w-3.5 h-3.5" />
               <span>Refresh All</span>
@@ -687,11 +687,11 @@ export default function AdminDashboardPage() {
                   transition={springs.snappy}
                   className="flex items-center"
                 >
-                  <Icon className={`w-4 h-4 ${isActive ? 'text-brand-500' : 'text-text-muted'}`} />
+                  <Icon className={`w-4 h-4 ${isActive ? 'text-primary' : 'text-text-muted'}`} />
                 </m.div>
                 <span>{tab.label}</span>
                 {tab.badge !== undefined && tab.badge > 0 && (
-                  <span className="px-1.5 py-0.2 rounded-full text-[10px] font-bold bg-amber-500 text-slate-950 shrink-0">
+                  <span className="px-1.5 py-0.2 rounded-full text-[10px] font-bold bg-warning text-primary-foreground shrink-0">
                     {tab.badge}
                   </span>
                 )}
@@ -699,7 +699,7 @@ export default function AdminDashboardPage() {
                   <m.div
                     layoutId="admin-active-tab-indicator"
                     transition={springs.smooth}
-                    className="absolute bottom-0 left-0 right-0 h-0.5 bg-brand-500 rounded-full"
+                    className="absolute bottom-0 left-0 right-0 h-0.5 bg-primary rounded-full"
                   />
                 )}
               </m.button>
@@ -712,7 +712,7 @@ export default function AdminDashboardPage() {
           <div className="space-y-6">
             {loadingStats ? (
               <div className="py-16 flex flex-col items-center justify-center gap-3 text-xs text-text-muted">
-                <div className="w-6 h-6 rounded-full border-2 border-brand-500 border-t-transparent animate-spin" />
+                <div className="w-6 h-6 rounded-full border-2 border-primary border-t-transparent animate-spin" />
                 <span>Aggregating platform health metrics...</span>
               </div>
             ) : stats ? (
@@ -724,7 +724,7 @@ export default function AdminDashboardPage() {
                     <div className="p-4 rounded-2xl bg-surface border border-border shadow-xs space-y-1">
                       <div className="flex items-center justify-between text-text-muted">
                         <span className="text-[10px] sm:text-xs font-bold uppercase tracking-wider">Total Users</span>
-                        <Users className="w-4 h-4 text-brand-500" />
+                        <Users className="w-4 h-4 text-primary" />
                       </div>
                       <div className="text-2xl font-black text-text tabular-nums">
                         <AnimatedNumber value={stats.overview?.totalUsers || stats.users.total} />
@@ -740,7 +740,7 @@ export default function AdminDashboardPage() {
                     <div className="p-4 rounded-2xl bg-surface border border-border shadow-xs space-y-1">
                       <div className="flex items-center justify-between text-text-muted">
                         <span className="text-[10px] sm:text-xs font-bold uppercase tracking-wider">Active Groups</span>
-                        <Layers className="w-4 h-4 text-emerald-500" />
+                        <Layers className="w-4 h-4 text-success" />
                       </div>
                       <div className="text-2xl font-black text-text tabular-nums">
                         <AnimatedNumber value={stats.overview?.activeGroups || stats.groups.active} />
@@ -756,7 +756,7 @@ export default function AdminDashboardPage() {
                     <div className="p-4 rounded-2xl bg-surface border border-border shadow-xs space-y-1">
                       <div className="flex items-center justify-between text-text-muted">
                         <span className="text-[10px] sm:text-xs font-bold uppercase tracking-wider">Total Tracked</span>
-                        <CreditCard className="w-4 h-4 text-blue-500" />
+                        <CreditCard className="w-4 h-4 text-info" />
                       </div>
                       <div className="text-2xl font-black text-text tabular-nums truncate">
                         <AnimatedAmount amount={stats.overview?.totalTracked || stats.expenses.volume} />
@@ -772,9 +772,9 @@ export default function AdminDashboardPage() {
                     <div className="p-4 rounded-2xl bg-surface border border-border shadow-xs space-y-1">
                       <div className="flex items-center justify-between text-text-muted">
                         <span className="text-[10px] sm:text-xs font-bold uppercase tracking-wider">Total Pending</span>
-                        <Clock className="w-4 h-4 text-amber-500" />
+                        <Clock className="w-4 h-4 text-warning" />
                       </div>
-                      <div className="text-2xl font-black text-amber-600 dark:text-amber-400 tabular-nums truncate">
+                      <div className="text-2xl font-black text-warning tabular-nums truncate">
                         <AnimatedAmount amount={stats.overview?.totalPending || stats.payments.pendingVolume} />
                       </div>
                       <span className="text-[10px] text-text-muted block">
@@ -788,9 +788,9 @@ export default function AdminDashboardPage() {
                     <div className="p-4 rounded-2xl bg-surface border border-border shadow-xs space-y-1">
                       <div className="flex items-center justify-between text-text-muted">
                         <span className="text-[10px] sm:text-xs font-bold uppercase tracking-wider">Pending &gt; {stats.overview?.pendingAlertDays || 3}d</span>
-                        <AlertTriangle className="w-4 h-4 text-orange-500" />
+                        <AlertTriangle className="w-4 h-4 text-warning" />
                       </div>
-                      <div className="text-2xl font-black text-orange-600 dark:text-orange-400 tabular-nums truncate">
+                      <div className="text-2xl font-black text-warning tabular-nums truncate">
                         <AnimatedAmount amount={stats.overview?.pendingOlderVolume || 0} />
                       </div>
                       <span className="text-[10px] text-text-muted block">
@@ -804,7 +804,7 @@ export default function AdminDashboardPage() {
                     <div className="p-4 rounded-2xl bg-surface border border-border shadow-xs space-y-1">
                       <div className="flex items-center justify-between text-text-muted">
                         <span className="text-[10px] sm:text-xs font-bold uppercase tracking-wider">Voided Records</span>
-                        <XCircle className="w-4 h-4 text-rose-500" />
+                        <XCircle className="w-4 h-4 text-danger" />
                       </div>
                       <div className="text-2xl font-black text-text tabular-nums">
                         <AnimatedNumber value={stats.overview?.voidedRecords || 0} />
@@ -820,7 +820,7 @@ export default function AdminDashboardPage() {
                     <div className="p-4 rounded-2xl bg-surface border border-border shadow-xs space-y-1">
                       <div className="flex items-center justify-between text-text-muted">
                         <span className="text-[10px] sm:text-xs font-bold uppercase tracking-wider">Reset Requests</span>
-                        <KeyRound className="w-4 h-4 text-purple-500" />
+                        <KeyRound className="w-4 h-4 text-info" />
                       </div>
                       <div className="text-2xl font-black text-text tabular-nums">
                         <AnimatedNumber value={stats.overview?.openResetRequests || resetRequests.length} />
@@ -836,7 +836,7 @@ export default function AdminDashboardPage() {
                     <div className="p-4 rounded-2xl bg-surface border border-border shadow-xs space-y-1">
                       <div className="flex items-center justify-between text-text-muted">
                         <span className="text-[10px] sm:text-xs font-bold uppercase tracking-wider">Admin Actions Today</span>
-                        <Shield className="w-4 h-4 text-brand-500" />
+                        <Shield className="w-4 h-4 text-primary" />
                       </div>
                       <div className="text-2xl font-black text-text tabular-nums">
                         <AnimatedNumber value={stats.overview?.adminActionsToday || 0} />
@@ -853,7 +853,7 @@ export default function AdminDashboardPage() {
                   <div className="flex items-center justify-between">
                     <div>
                       <h3 className="text-sm font-bold text-text flex items-center gap-2">
-                        <TrendingUp className="w-4 h-4 text-brand-500" />
+                        <TrendingUp className="w-4 h-4 text-primary" />
                         <span>Daily User Registrations (Last 14 Days)</span>
                       </h3>
                       <p className="text-xs text-text-muted mt-0.5">
@@ -870,7 +870,7 @@ export default function AdminDashboardPage() {
                     <h3 className="text-sm font-bold text-text">Recent Platform Actions</h3>
                     <button
                       onClick={() => setActiveTab('audit')}
-                      className="text-xs text-brand-600 dark:text-brand-400 font-bold hover:underline cursor-pointer"
+                      className="text-xs text-primary font-bold hover:underline cursor-pointer"
                     >
                       View All Logs &rarr;
                     </button>
@@ -932,12 +932,12 @@ export default function AdminDashboardPage() {
 
             {loadingResets ? (
               <div className="py-12 flex flex-col items-center justify-center gap-2 text-xs text-text-muted">
-                <div className="w-5 h-5 rounded-full border-2 border-brand-500 border-t-transparent animate-spin" />
+                <div className="w-5 h-5 rounded-full border-2 border-primary border-t-transparent animate-spin" />
                 <span>Checking reset requests queue...</span>
               </div>
             ) : resetRequests.length === 0 ? (
               <div className="p-8 rounded-2xl bg-surface border border-border text-center space-y-2">
-                <CheckCircle2 className="w-8 h-8 text-emerald-500 mx-auto" />
+                <CheckCircle2 className="w-8 h-8 text-success mx-auto" />
                 <h3 className="text-sm font-bold text-text">No pending reset requests</h3>
                 <p className="text-xs text-text-muted max-w-md mx-auto">
                   All users are either logged in or have had their credentials addressed.
@@ -952,13 +952,13 @@ export default function AdminDashboardPage() {
                   >
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                       <div className="flex items-center gap-2.5">
-                        <div className="w-9 h-9 rounded-xl bg-purple-500/10 border border-purple-500/20 text-purple-600 dark:text-purple-400 flex items-center justify-center font-bold text-sm">
+                        <div className="w-9 h-9 rounded-xl bg-info/[0.07] border border-info/20 text-info flex items-center justify-center font-bold text-sm">
                           {req.name?.charAt(0) || 'U'}
                         </div>
                         <div>
                           <div className="flex items-center gap-1.5 flex-wrap">
                             <span className="font-bold text-text text-xs">{req.name}</span>
-                            <span className="text-[11px] font-mono text-brand-600 dark:text-brand-400 font-semibold">@{req.username}</span>
+                            <span className="text-[11px] font-mono text-primary font-semibold">@{req.username}</span>
                           </div>
                           <span className="text-[11px] text-text-muted">
                             Submitted: {formatDate(req.createdAt)}
@@ -1022,7 +1022,7 @@ export default function AdminDashboardPage() {
                       setUserPage(1);
                     }}
                     placeholder="Search by full name or @username..."
-                    className="w-full pl-9 pr-3 py-2 rounded-xl bg-surface-raised border border-border text-xs text-text placeholder-text-muted focus:outline-none focus:border-brand-500 transition"
+                    className="w-full pl-9 pr-3 py-2 rounded-xl bg-surface-raised border border-border text-xs text-text placeholder-text-muted focus:outline-none focus:border-primary transition"
                   />
                 </div>
 
@@ -1033,7 +1033,7 @@ export default function AdminDashboardPage() {
                       setUserRoleFilter(e.target.value);
                       setUserPage(1);
                     }}
-                    className="px-3 py-2 rounded-xl bg-surface-raised border border-border text-xs text-text focus:outline-none focus:border-brand-500 cursor-pointer"
+                    className="px-3 py-2 rounded-xl bg-surface-raised border border-border text-xs text-text focus:outline-none focus:border-primary cursor-pointer"
                   >
                     <option value="">All Roles</option>
                     <option value="admin">Admin</option>
@@ -1046,7 +1046,7 @@ export default function AdminDashboardPage() {
                       setUserStatusFilter(e.target.value);
                       setUserPage(1);
                     }}
-                    className="px-3 py-2 rounded-xl bg-surface-raised border border-border text-xs text-text focus:outline-none focus:border-brand-500 cursor-pointer"
+                    className="px-3 py-2 rounded-xl bg-surface-raised border border-border text-xs text-text focus:outline-none focus:border-primary cursor-pointer"
                   >
                     <option value="">All Statuses</option>
                     <option value="active">Active</option>
@@ -1061,7 +1061,7 @@ export default function AdminDashboardPage() {
                         setNeverLoggedInFilter(e.target.checked);
                         setUserPage(1);
                       }}
-                      className="rounded text-brand-500 focus:ring-brand-500 cursor-pointer"
+                      className="rounded text-primary focus:ring-primary cursor-pointer"
                     />
                     <span>Never logged in</span>
                   </label>
@@ -1072,7 +1072,7 @@ export default function AdminDashboardPage() {
             {/* Users Table / List */}
             {loadingUsers ? (
               <div className="py-12 flex flex-col items-center justify-center gap-2 text-xs text-text-muted">
-                <div className="w-5 h-5 rounded-full border-2 border-brand-500 border-t-transparent animate-spin" />
+                <div className="w-5 h-5 rounded-full border-2 border-primary border-t-transparent animate-spin" />
                 <span>Loading users catalog...</span>
               </div>
             ) : usersList.length === 0 ? (
@@ -1095,7 +1095,7 @@ export default function AdminDashboardPage() {
                     className="p-3.5 rounded-xl bg-surface border border-border shadow-xs flex flex-col lg:grid lg:grid-cols-12 gap-3 items-start lg:items-center text-xs"
                   >
                     <div className="col-span-4 flex items-center gap-2.5 min-w-0">
-                      <div className="w-8 h-8 rounded-xl bg-brand-500/10 border border-brand-500/20 text-brand-500 font-bold flex items-center justify-center text-xs shrink-0">
+                      <div className="w-8 h-8 rounded-xl bg-primary/[0.07] border border-primary/20 text-primary font-bold flex items-center justify-center text-xs shrink-0">
                         {u.name?.charAt(0) || 'U'}
                       </div>
                       <div className="min-w-0">
@@ -1105,10 +1105,10 @@ export default function AdminDashboardPage() {
                           title="Click to view full user details"
                         >
                           <div className="flex items-center gap-1.5 min-w-0">
-                            <span className="font-bold text-text group-hover:text-brand-500 transition-colors truncate">
+                            <span className="font-bold text-text group-hover:text-primary transition-colors truncate">
                               {u.name}
                             </span>
-                            <span className="text-[11px] font-mono text-brand-600 dark:text-brand-400 font-semibold shrink-0">
+                            <span className="text-[11px] font-mono text-primary font-semibold shrink-0">
                               @{u.username}
                             </span>
                           </div>
@@ -1129,7 +1129,7 @@ export default function AdminDashboardPage() {
                         </Badge>
                       </div>
                       {!u.isActive && u.deactivatedReason && (
-                        <span className="text-[10px] text-rose-500 italic block leading-tight truncate max-w-[140px]" title={u.deactivatedReason}>
+                        <span className="text-[10px] text-danger italic block leading-tight truncate max-w-[140px]" title={u.deactivatedReason}>
                           &ldquo;{u.deactivatedReason}&rdquo;
                         </span>
                       )}
@@ -1172,7 +1172,7 @@ export default function AdminDashboardPage() {
                           onClick={() => handleOpenResetModal(u)}
                           title="Generate reset credentials"
                         >
-                          <KeyRound className="w-3 h-3 text-purple-500" />
+                          <KeyRound className="w-3 h-3 text-info" />
                         </Button>
                       )}
 
@@ -1184,9 +1184,9 @@ export default function AdminDashboardPage() {
                               variant="ghost"
                               onClick={() => triggerImpersonateUser(u)}
                               title={`Log in as ${u.name} (@${u.username})`}
-                              className="text-purple-600 dark:text-purple-400 hover:bg-purple-500/10"
+                              className="text-info hover:bg-info/[0.07]"
                             >
-                              <LogIn className="w-3 h-3 text-purple-500" />
+                              <LogIn className="w-3 h-3 text-info" />
                             </Button>
                           )}
 
@@ -1196,7 +1196,7 @@ export default function AdminDashboardPage() {
                             onClick={() => triggerChangeUserRole(u)}
                             title={u.role === 'admin' ? 'Demote to user' : 'Promote to admin'}
                           >
-                            <Shield className="w-3 h-3 text-amber-500" />
+                            <Shield className="w-3 h-3 text-warning" />
                           </Button>
 
                           <Button
@@ -1206,9 +1206,9 @@ export default function AdminDashboardPage() {
                             title={u.isActive ? 'Disable account' : 'Enable account'}
                           >
                             {u.isActive ? (
-                              <UserX className="w-3 h-3 text-rose-500" />
+                              <UserX className="w-3 h-3 text-danger" />
                             ) : (
-                              <UserCheck className="w-3 h-3 text-emerald-500" />
+                              <UserCheck className="w-3 h-3 text-success" />
                             )}
                           </Button>
                         </>
@@ -1278,7 +1278,7 @@ export default function AdminDashboardPage() {
                       setGroupPage(1);
                     }}
                     placeholder="Search by group title..."
-                    className="w-full pl-9 pr-3 py-2 rounded-xl bg-surface-raised border border-border text-xs text-text placeholder-text-muted focus:outline-none focus:border-brand-500 transition"
+                    className="w-full pl-9 pr-3 py-2 rounded-xl bg-surface-raised border border-border text-xs text-text placeholder-text-muted focus:outline-none focus:border-primary transition"
                   />
                 </div>
 
@@ -1289,7 +1289,7 @@ export default function AdminDashboardPage() {
                       setGroupStatusFilter(e.target.value);
                       setGroupPage(1);
                     }}
-                    className="px-3 py-2 rounded-xl bg-surface-raised border border-border text-xs text-text focus:outline-none focus:border-brand-500 cursor-pointer"
+                    className="px-3 py-2 rounded-xl bg-surface-raised border border-border text-xs text-text focus:outline-none focus:border-primary cursor-pointer"
                   >
                     <option value="">All Statuses</option>
                     <option value="active">Active</option>
@@ -1302,7 +1302,7 @@ export default function AdminDashboardPage() {
                       setGroupFrozenFilter(e.target.value);
                       setGroupPage(1);
                     }}
-                    className="px-3 py-2 rounded-xl bg-surface-raised border border-border text-xs text-text focus:outline-none focus:border-brand-500 cursor-pointer"
+                    className="px-3 py-2 rounded-xl bg-surface-raised border border-border text-xs text-text focus:outline-none focus:border-primary cursor-pointer"
                   >
                     <option value="">All Locks</option>
                     <option value="true">Frozen (Locked)</option>
@@ -1315,7 +1315,7 @@ export default function AdminDashboardPage() {
                       setGroupDeletedFilter(e.target.value);
                       setGroupPage(1);
                     }}
-                    className="px-3 py-2 rounded-xl bg-surface-raised border border-border text-xs text-text focus:outline-none focus:border-brand-500 cursor-pointer"
+                    className="px-3 py-2 rounded-xl bg-surface-raised border border-border text-xs text-text focus:outline-none focus:border-primary cursor-pointer"
                   >
                     <option value="">All Lifecycles</option>
                     <option value="false">Active Only</option>
@@ -1328,7 +1328,7 @@ export default function AdminDashboardPage() {
             {/* Groups Table / List */}
             {loadingGroups ? (
               <div className="py-12 flex flex-col items-center justify-center gap-2 text-xs text-text-muted">
-                <div className="w-5 h-5 rounded-full border-2 border-brand-500 border-t-transparent animate-spin" />
+                <div className="w-5 h-5 rounded-full border-2 border-primary border-t-transparent animate-spin" />
                 <span>Loading groups directory...</span>
               </div>
             ) : groupsList.length === 0 ? (
@@ -1352,7 +1352,7 @@ export default function AdminDashboardPage() {
                     <div className="col-span-4 min-w-0">
                       <button
                         onClick={() => setInspectedGroupId(g.id)}
-                        className="font-bold text-text hover:text-brand-500 text-left block truncate cursor-pointer transition"
+                        className="font-bold text-text hover:text-primary text-left block truncate cursor-pointer transition"
                       >
                         {g.name}
                       </button>
@@ -1371,7 +1371,7 @@ export default function AdminDashboardPage() {
                             🔒 Frozen
                           </Badge>
                           {g.frozenReason && (
-                            <span className="text-[10px] text-amber-500 italic block leading-tight truncate max-w-[140px] mt-0.5" title={g.frozenReason}>
+                            <span className="text-[10px] text-warning italic block leading-tight truncate max-w-[140px] mt-0.5" title={g.frozenReason}>
                               &ldquo;{g.frozenReason}&rdquo;
                             </span>
                           )}
@@ -1407,7 +1407,7 @@ export default function AdminDashboardPage() {
                         onClick={() => triggerFreezeGroup(g)}
                         title={g.isFrozen ? 'Unfreeze group' : 'Freeze group with dispute lock'}
                       >
-                        {g.isFrozen ? <Unlock className="w-3 h-3" /> : <Lock className="w-3 h-3 text-amber-500" />}
+                        {g.isFrozen ? <Unlock className="w-3 h-3" /> : <Lock className="w-3 h-3 text-warning" />}
                       </Button>
 
                       {g.status === 'settled' && (
@@ -1438,7 +1438,7 @@ export default function AdminDashboardPage() {
                         onClick={() => triggerTransferHost(g)}
                         title="Transfer host ownership"
                       >
-                        <ArrowLeftRight className="w-3 h-3 text-brand-500" />
+                        <ArrowLeftRight className="w-3 h-3 text-primary" />
                       </Button>
                     </div>
                   </div>
@@ -1510,7 +1510,7 @@ export default function AdminDashboardPage() {
 
             {loadingSettings ? (
               <div className="py-12 flex flex-col items-center justify-center gap-2 text-xs text-text-muted">
-                <div className="w-5 h-5 rounded-full border-2 border-brand-500 border-t-transparent animate-spin" />
+                <div className="w-5 h-5 rounded-full border-2 border-primary border-t-transparent animate-spin" />
                 <span>Loading system settings...</span>
               </div>
             ) : (
@@ -1532,7 +1532,7 @@ export default function AdminDashboardPage() {
                       }
                       className="sr-only peer"
                     />
-                    <div className="w-11 h-6 bg-surface-raised border border-border peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-brand-500" />
+                    <div className="w-11 h-6 bg-surface-raised border border-border peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-border after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary" />
                   </label>
                 </div>
 
@@ -1555,7 +1555,7 @@ export default function AdminDashboardPage() {
                         pendingAlertDays: Math.min(30, Math.max(1, parseInt(e.target.value, 10) || 1)),
                       })
                     }
-                    className="w-32 px-3 py-2 rounded-xl bg-surface-raised border border-border text-xs text-text font-bold focus:outline-none focus:border-brand-500 transition"
+                    className="w-32 px-3 py-2 rounded-xl bg-surface-raised border border-border text-xs text-text font-bold focus:outline-none focus:border-primary transition"
                   />
                 </div>
 
@@ -1580,7 +1580,7 @@ export default function AdminDashboardPage() {
                         }
                         className="sr-only peer"
                       />
-                      <div className="w-11 h-6 bg-surface-raised border border-border peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-brand-500" />
+                      <div className="w-11 h-6 bg-surface-raised border border-border peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-border after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary" />
                     </label>
                   </div>
                   <p className="text-xs text-text-muted leading-relaxed">
@@ -1602,7 +1602,7 @@ export default function AdminDashboardPage() {
                         })
                       }
                       placeholder="e.g. Scheduled maintenance tonight from 11 PM to midnight IST..."
-                      className="w-full px-3 py-2 rounded-xl bg-surface-raised border border-border text-xs text-text placeholder-text-muted focus:outline-none focus:border-brand-500 transition"
+                      className="w-full px-3 py-2 rounded-xl bg-surface-raised border border-border text-xs text-text placeholder-text-muted focus:outline-none focus:border-primary transition"
                     />
                     <div className="flex items-center justify-between text-[10px] text-text-muted">
                       <span>Rendered securely as plain text only.</span>
@@ -1622,7 +1622,7 @@ export default function AdminDashboardPage() {
                               announcement: { ...settingsData.announcement, level: 'info' },
                             })
                           }
-                          className="text-brand-500 focus:ring-brand-500 cursor-pointer"
+                          className="text-primary focus:ring-primary cursor-pointer"
                         />
                         <span>Info (Blue)</span>
                       </label>
@@ -1639,7 +1639,7 @@ export default function AdminDashboardPage() {
                               announcement: { ...settingsData.announcement, level: 'warning' },
                             })
                           }
-                          className="text-amber-500 focus:ring-amber-500 cursor-pointer"
+                          className="text-warning focus:ring-warning cursor-pointer"
                         />
                         <span>Warning (Amber)</span>
                       </label>
@@ -1666,21 +1666,21 @@ export default function AdminDashboardPage() {
                 value={auditSearchFilter}
                 onChange={(e) => setAuditSearchFilter(e.target.value)}
                 placeholder="Search reason or actor..."
-                className="flex-1 min-w-[150px] px-3 py-2 rounded-xl bg-surface-raised border border-border text-xs text-text placeholder-text-muted focus:outline-none focus:border-brand-500 transition"
+                className="flex-1 min-w-[150px] px-3 py-2 rounded-xl bg-surface-raised border border-border text-xs text-text placeholder-text-muted focus:outline-none focus:border-primary transition"
               />
               <input
                 type="text"
                 value={auditActionFilter}
                 onChange={(e) => setAuditActionFilter(e.target.value)}
                 placeholder="Filter by action (e.g. admin.user)..."
-                className="flex-1 min-w-[150px] px-3 py-2 rounded-xl bg-surface-raised border border-border text-xs text-text placeholder-text-muted focus:outline-none focus:border-brand-500 transition"
+                className="flex-1 min-w-[150px] px-3 py-2 rounded-xl bg-surface-raised border border-border text-xs text-text placeholder-text-muted focus:outline-none focus:border-primary transition"
               />
               <input
                 type="text"
                 value={auditEntityFilter}
                 onChange={(e) => setAuditEntityFilter(e.target.value)}
                 placeholder="Filter entity (User, Group...)..."
-                className="flex-1 min-w-[130px] px-3 py-2 rounded-xl bg-surface-raised border border-border text-xs text-text placeholder-text-muted focus:outline-none focus:border-brand-500 transition"
+                className="flex-1 min-w-[130px] px-3 py-2 rounded-xl bg-surface-raised border border-border text-xs text-text placeholder-text-muted focus:outline-none focus:border-primary transition"
               />
               <select
                 value={auditRoleFilter}
@@ -1697,7 +1697,7 @@ export default function AdminDashboardPage() {
                 onClick={() => setAuditAdminOnly((prev) => !prev)}
                 className={`px-3 py-2 rounded-xl text-xs font-semibold border transition cursor-pointer ${
                   auditAdminOnly
-                    ? 'bg-brand-500/20 border-brand-500/40 text-brand-400'
+                    ? 'bg-primary/15 border-primary/30 text-primary'
                     : 'bg-surface-raised border-border text-text-muted hover:text-text'
                 }`}
               >
@@ -1707,7 +1707,7 @@ export default function AdminDashboardPage() {
 
             {loadingAudit ? (
               <div className="py-12 flex flex-col items-center justify-center gap-2 text-xs text-text-muted">
-                <div className="w-5 h-5 rounded-full border-2 border-brand-500 border-t-transparent animate-spin" />
+                <div className="w-5 h-5 rounded-full border-2 border-primary border-t-transparent animate-spin" />
                 <span>Loading immutable audit trail...</span>
               </div>
             ) : auditLogs.length === 0 ? (
@@ -1813,7 +1813,7 @@ export default function AdminDashboardPage() {
                 onChange={(e) => setNewDisplayName(e.target.value)}
                 required
                 maxLength={255}
-                className="w-full px-3 py-2 rounded-xl bg-surface-raised border border-border text-xs text-text focus:outline-none focus:border-brand-500"
+                className="w-full px-3 py-2 rounded-xl bg-surface-raised border border-border text-xs text-text focus:outline-none focus:border-primary"
               />
               <span className="text-[10px] text-text-muted block">
                 Usernames (@{editingNameUser.username}) are permanent and cannot be modified.
@@ -1841,7 +1841,7 @@ export default function AdminDashboardPage() {
           size="md"
         >
           <div className="space-y-4 text-xs">
-            <div className="p-3.5 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-800 dark:text-emerald-200">
+            <div className="p-3.5 rounded-xl bg-success/[0.07] border border-success/20 text-success">
               <strong className="block font-bold">Credential Active</strong>
               <span>
                 These credentials will expire on {formatDate(resetResult.expiresAt)} and can only be used once. Send them directly to the user.
@@ -1860,10 +1860,10 @@ export default function AdminDashboardPage() {
                 <button
                   type="button"
                   onClick={() => handleCopyField('link', resetResult.link)}
-                  className="p-1.5 rounded-lg hover:bg-surface text-brand-500 cursor-pointer transition shrink-0"
+                  className="p-1.5 rounded-lg hover:bg-surface text-primary cursor-pointer transition shrink-0"
                   title="Copy link"
                 >
-                  {copiedField === 'link' ? <Check className="w-4 h-4 text-emerald-500" /> : <Copy className="w-4 h-4" />}
+                  {copiedField === 'link' ? <Check className="w-4 h-4 text-success" /> : <Copy className="w-4 h-4" />}
                 </button>
               </div>
             </div>
@@ -1871,16 +1871,16 @@ export default function AdminDashboardPage() {
             <div className="space-y-1.5">
               <span className="font-semibold text-text block">6-Digit Code</span>
               <div className="flex items-center gap-2 p-2 rounded-xl bg-surface-raised border border-border">
-                <span className="font-mono text-base font-extrabold text-brand-500 flex-1 tracking-widest pl-2">
+                <span className="font-mono text-base font-extrabold text-primary flex-1 tracking-widest pl-2">
                   {resetResult.code}
                 </span>
                 <button
                   type="button"
                   onClick={() => handleCopyField('code', resetResult.code)}
-                  className="p-1.5 rounded-lg hover:bg-surface text-brand-500 cursor-pointer transition shrink-0"
+                  className="p-1.5 rounded-lg hover:bg-surface text-primary cursor-pointer transition shrink-0"
                   title="Copy code"
                 >
-                  {copiedField === 'code' ? <Check className="w-4 h-4 text-emerald-500" /> : <Copy className="w-4 h-4" />}
+                  {copiedField === 'code' ? <Check className="w-4 h-4 text-success" /> : <Copy className="w-4 h-4" />}
                 </button>
               </div>
             </div>
@@ -1897,10 +1897,10 @@ export default function AdminDashboardPage() {
                 <button
                   type="button"
                   onClick={() => handleCopyField('message', resetResult.whatsappMessage)}
-                  className="absolute right-2 top-2 p-1.5 rounded-lg bg-surface border border-border text-brand-500 hover:bg-surface-raised cursor-pointer transition"
+                  className="absolute right-2 top-2 p-1.5 rounded-lg bg-surface border border-border text-primary hover:bg-surface-raised cursor-pointer transition"
                   title="Copy message"
                 >
-                  {copiedField === 'message' ? <Check className="w-4 h-4 text-emerald-500" /> : <Copy className="w-4 h-4" />}
+                  {copiedField === 'message' ? <Check className="w-4 h-4 text-success" /> : <Copy className="w-4 h-4" />}
                 </button>
               </div>
             </div>
@@ -1932,7 +1932,7 @@ export default function AdminDashboardPage() {
 
             <div>
               <label className="block font-semibold text-text mb-1">
-                Reason for Password Reset <span className="text-red-500">*</span>
+                Reason for Password Reset <span className="text-danger">*</span>
               </label>
               <textarea
                 value={resetReason}
@@ -1940,7 +1940,7 @@ export default function AdminDashboardPage() {
                 placeholder="e.g. Identity confirmed by phone call, ticket #491"
                 rows={2}
                 required
-                className="w-full px-3 py-2 rounded-xl bg-surface-raised border border-border text-xs text-text placeholder-text-muted focus:outline-none focus:border-brand-500"
+                className="w-full px-3 py-2 rounded-xl bg-surface-raised border border-border text-xs text-text placeholder-text-muted focus:outline-none focus:border-primary"
               />
             </div>
 
@@ -1949,7 +1949,7 @@ export default function AdminDashboardPage() {
               <select
                 value={resetExpiresIn}
                 onChange={(e) => setResetExpiresIn(e.target.value)}
-                className="w-full px-3 py-2 rounded-xl bg-surface-raised border border-border text-xs text-text focus:outline-none focus:border-brand-500 cursor-pointer"
+                className="w-full px-3 py-2 rounded-xl bg-surface-raised border border-border text-xs text-text focus:outline-none focus:border-primary cursor-pointer"
               >
                 <option value="1">1 hour (Recommended)</option>
                 <option value="4">4 hours</option>
@@ -1960,7 +1960,7 @@ export default function AdminDashboardPage() {
 
             <div>
               <label className="block font-semibold text-text mb-1">
-                Admin Password Confirmation <span className="text-red-500">*</span>
+                Admin Password Confirmation <span className="text-danger">*</span>
               </label>
               <div className="relative">
                 <input
@@ -1969,7 +1969,7 @@ export default function AdminDashboardPage() {
                   onChange={(e) => setResetAdminPassword(e.target.value)}
                   placeholder="Enter your current admin password"
                   required
-                  className="w-full pl-8 pr-3 py-2 rounded-xl bg-surface-raised border border-border text-xs text-text placeholder-text-muted focus:outline-none focus:border-brand-500"
+                  className="w-full pl-8 pr-3 py-2 rounded-xl bg-surface-raised border border-border text-xs text-text placeholder-text-muted focus:outline-none focus:border-primary"
                 />
                 <Lock className="w-3.5 h-3.5 text-text-muted absolute left-2.5 top-1/2 -translate-y-1/2" />
               </div>

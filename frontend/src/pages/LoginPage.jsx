@@ -75,7 +75,7 @@ export default function LoginPage() {
 
       <div className="sm:mx-auto sm:w-full sm:max-w-md text-center">
         <Link to="/" className="inline-flex items-center gap-2 mb-4 group">
-          <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-brand-600 to-emerald-400 flex items-center justify-center text-slate-950 shadow-lg shadow-brand-500/20 group-hover:scale-105 transition-transform duration-200">
+          <div className="w-10 h-10 rounded-xl bg-primary flex items-center justify-center text-primary-foreground shadow-lg shadow-primary/15  transition-transform duration-200">
             <Split className="w-6 h-6 font-bold" />
           </div>
           <span className="font-extrabold text-2xl tracking-tight text-text">Expense Splitter</span>
@@ -89,7 +89,7 @@ export default function LoginPage() {
                 ? `/register?next=${encodeURIComponent(validNext)}`
                 : '/register'
             }
-            className="text-emerald-600 dark:text-emerald-400 hover:underline font-semibold"
+            className="text-success hover:underline font-semibold"
           >
             create a new account
           </Link>
@@ -105,17 +105,17 @@ export default function LoginPage() {
                 animate={{ opacity: 1, y: 0, scale: 1 }}
                 exit={{ opacity: 0, y: -4, scale: 0.98 }}
                 transition={springs.snappy}
-                className="p-4 rounded-xl bg-rose-500/10 border border-rose-500/20 text-rose-700 dark:text-rose-300 text-xs space-y-2.5"
+                className="p-4 rounded-xl bg-danger/[0.07] border border-danger/20 text-danger text-xs space-y-2.5"
                 role="alert"
               >
-                <div className="flex items-center gap-2 font-bold text-rose-800 dark:text-rose-200">
-                  <AlertCircle className="w-4 h-4 shrink-0 text-rose-600 dark:text-rose-400" />
+                <div className="flex items-center gap-2 font-bold text-danger">
+                  <AlertCircle className="w-4 h-4 shrink-0 text-danger" />
                   <span>Account Deactivated</span>
                 </div>
                 <p>Your account has been deactivated by an administrator.</p>
-                <div className="p-2.5 rounded-lg bg-surface/80 border border-rose-500/30 text-[11px]">
+                <div className="p-2.5 rounded-lg bg-surface/80 border border-danger/25 text-[11px]">
                   <span className="font-semibold text-text block mb-0.5">Reason:</span>
-                  <p className="italic text-rose-600 dark:text-rose-400">&ldquo;{disabledDetails.reason}&rdquo;</p>
+                  <p className="italic text-danger">&ldquo;{disabledDetails.reason}&rdquo;</p>
                 </div>
                 <p className="text-[11px] text-text-muted">
                   If you believe this was done in error, please contact your workspace administrator.
@@ -127,7 +127,7 @@ export default function LoginPage() {
                 animate={{ opacity: 1, y: 0, scale: 1 }}
                 exit={{ opacity: 0, y: -4, scale: 0.98 }}
                 transition={springs.snappy}
-                className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/20 text-rose-600 dark:text-rose-400 text-xs flex items-center gap-2"
+                className="p-3 rounded-xl bg-danger/[0.07] border border-danger/20 text-danger text-xs flex items-center gap-2"
                 role="alert"
               >
                 <AlertCircle className="w-4 h-4 shrink-0" />
@@ -160,7 +160,7 @@ export default function LoginPage() {
                       ? `/forgot-password?next=${encodeURIComponent(validNext)}`
                       : '/forgot-password'
                   }
-                  className="text-xs text-brand-600 dark:text-brand-400 hover:underline flex items-center gap-1 font-medium"
+                  className="text-xs text-primary hover:underline flex items-center gap-1 font-medium"
                 >
                   <KeyRound className="w-3 h-3" />
                   Forgot password?

@@ -47,11 +47,11 @@ export default function UserDetailDrawer({ userId, isOpen, onClose, onImpersonat
     >
       {loading ? (
         <div className="py-12 flex flex-col items-center justify-center gap-3 text-xs text-text-muted">
-          <div className="w-5 h-5 rounded-full border-2 border-brand-500 border-t-transparent animate-spin" />
+          <div className="w-5 h-5 rounded-full border-2 border-primary border-t-transparent animate-spin" />
           <span>Loading account details...</span>
         </div>
       ) : error ? (
-        <div className="p-4 rounded-xl bg-red-500/10 border border-red-500/20 text-xs text-red-600 dark:text-red-400 flex items-center gap-2">
+        <div className="p-4 rounded-xl bg-danger/[0.07] border border-danger/20 text-xs text-danger flex items-center gap-2">
           <AlertCircle className="w-4 h-4 shrink-0" />
           <span>{error}</span>
         </div>
@@ -60,13 +60,13 @@ export default function UserDetailDrawer({ userId, isOpen, onClose, onImpersonat
           {/* Identity & Status */}
           <div className="p-4 rounded-2xl bg-surface-raised border border-border flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
             <div className="flex items-center gap-3">
-              <div className="w-12 h-12 rounded-2xl bg-brand-500/10 border border-brand-500/30 flex items-center justify-center text-brand-500 font-black text-lg">
+              <div className="w-12 h-12 rounded-2xl bg-primary/[0.07] border border-primary/25 flex items-center justify-center text-primary font-black text-lg">
                 {data.user.name?.charAt(0)?.toUpperCase() || 'U'}
               </div>
               <div>
                 <div className="flex items-center gap-1.5 flex-wrap">
                   <span className="text-base font-extrabold text-text">{data.user.name}</span>
-                  <span className="text-xs font-mono font-semibold text-brand-600 dark:text-brand-400">@{data.user.username}</span>
+                  <span className="text-xs font-mono font-semibold text-primary">@{data.user.username}</span>
                 </div>
                 <span className="text-[11px] text-text-muted">
                   Account ID: <code className="font-mono text-[10px]">{data.user.id}</code>
@@ -85,7 +85,7 @@ export default function UserDetailDrawer({ userId, isOpen, onClose, onImpersonat
                 <button
                   type="button"
                   onClick={() => onImpersonate(data.user)}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-semibold text-xs shadow-xs transition cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-info hover:bg-info/90 text-white font-semibold text-xs shadow-xs transition cursor-pointer"
                   title={`Log in as ${data.user.name}`}
                 >
                   <LogIn className="w-3.5 h-3.5" />
@@ -97,9 +97,9 @@ export default function UserDetailDrawer({ userId, isOpen, onClose, onImpersonat
 
           {/* Account Deactivated Banner with Reason */}
           {!data.user.isActive && (
-            <div className="p-3.5 rounded-xl bg-rose-500/10 border border-rose-500/20 text-rose-700 dark:text-rose-300 text-xs space-y-1">
-              <div className="flex items-center gap-1.5 font-bold text-rose-800 dark:text-rose-200">
-                <AlertCircle className="w-4 h-4 text-rose-600 dark:text-rose-400 shrink-0" />
+            <div className="p-3.5 rounded-xl bg-danger/[0.07] border border-danger/20 text-danger text-xs space-y-1">
+              <div className="flex items-center gap-1.5 font-bold text-danger">
+                <AlertCircle className="w-4 h-4 text-danger shrink-0" />
                 <span>Account Deactivated</span>
               </div>
               <p className="text-[11px] text-text">
@@ -159,7 +159,7 @@ export default function UserDetailDrawer({ userId, isOpen, onClose, onImpersonat
           <div className="space-y-2.5">
             <div className="flex items-center justify-between">
               <h4 className="text-xs font-bold text-text uppercase tracking-wider flex items-center gap-1.5">
-                <Layers className="w-3.5 h-3.5 text-brand-500" />
+                <Layers className="w-3.5 h-3.5 text-primary" />
                 <span>Groups Hosted ({data.groupsHosted?.length || 0})</span>
               </h4>
             </div>
@@ -201,7 +201,7 @@ export default function UserDetailDrawer({ userId, isOpen, onClose, onImpersonat
           <div className="space-y-2.5">
             <div className="flex items-center justify-between">
               <h4 className="text-xs font-bold text-text uppercase tracking-wider flex items-center gap-1.5">
-                <Users className="w-3.5 h-3.5 text-emerald-500" />
+                <Users className="w-3.5 h-3.5 text-success" />
                 <span>Linked Member Profiles ({data.linkedProfiles?.length || 0})</span>
               </h4>
             </div>
