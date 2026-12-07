@@ -25,9 +25,11 @@ import {
 import {
   m,
   Stagger,
-  AnimatedNumber,
+  CountUp,
   AnimatedProgressBar,
   Reveal,
+  ScrollProgressBar,
+  springs,
 } from '../motion/index.js';
 import { listItem } from '../motion/variants.js';
 
@@ -63,7 +65,8 @@ export default function HostDashboardPage() {
   const totalSettled = hostedGroups.filter((g) => g.status === 'settled').length;
 
   return (
-    <div className="min-h-screen bg-background text-text flex flex-col transition-colors">
+    <div className="min-h-screen bg-background text-text flex flex-col transition-colors relative">
+      <ScrollProgressBar />
       <Navbar onOpenNewGroup={() => setIsCreateOpen(true)} />
 
       <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-8 space-y-8">
@@ -98,36 +101,42 @@ export default function HostDashboardPage() {
           <SkeletonStat count={3} />
         ) : (
           <Stagger className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
-            <m.div variants={listItem}>
-              <div className="stat-card">
+            <m.div variants={listItem} whileHover={{ y: -2 }} transition={springs.snappy}>
+              <div className="stat-card group">
                 <div className="stat-top">
                   <span>Hosted Spaces</span>
-                  <span className="stat-icon green">
+                  <span className="stat-icon green group-hover:scale-110 transition-transform">
                     <Home className="w-4 h-4" />
                   </span>
                 </div>
                 <strong>
-                  <AnimatedNumber value={hostedGroups.length} />
+                  <CountUp value={hostedGroups.length} />
                 </strong>
                 <p>Spaces organized by you</p>
                 <div className="mini-bars" aria-hidden="true">
                   {[36, 52, 44, 65, 59, 78, 70, 92].map((height, index) => (
-                    <i key={index} style={{ height: height * 0.7 }} />
+                    <m.i
+                      key={index}
+                      initial={{ scaleY: 0 }}
+                      animate={{ scaleY: 1 }}
+                      transition={{ ...springs.smooth, delay: 0.06 * index }}
+                      style={{ height: height * 0.7, transformOrigin: 'bottom' }}
+                    />
                   ))}
                 </div>
               </div>
             </m.div>
 
-            <m.div variants={listItem}>
-              <div className="stat-card">
+            <m.div variants={listItem} whileHover={{ y: -2 }} transition={springs.snappy}>
+              <div className="stat-card group">
                 <div className="stat-top">
                   <span>Active Spaces</span>
-                  <span className="stat-icon green">
+                  <span className="stat-icon green group-hover:scale-110 transition-transform">
                     <Clock className="w-4 h-4" />
                   </span>
                 </div>
                 <strong className="text-primary">
-                  <AnimatedNumber value={totalActive} />
+                  <CountUp value={totalActive} />
                 </strong>
                 <p>Currently tracking expenses</p>
                 <AnimatedProgressBar
@@ -136,16 +145,16 @@ export default function HostDashboardPage() {
               </div>
             </m.div>
 
-            <m.div variants={listItem}>
-              <div className="stat-card">
+            <m.div variants={listItem} whileHover={{ y: -2 }} transition={springs.snappy}>
+              <div className="stat-card group">
                 <div className="stat-top">
                   <span>Settled Spaces</span>
-                  <span className="stat-icon amber">
+                  <span className="stat-icon amber group-hover:scale-110 transition-transform">
                     <CheckCircle2 className="w-4 h-4" />
                   </span>
                 </div>
                 <strong>
-                  <AnimatedNumber value={totalSettled} />
+                  <CountUp value={totalSettled} />
                 </strong>
                 <p>Fully settled & locked ledgers</p>
                 <AnimatedProgressBar

@@ -59,12 +59,16 @@ export default function Navbar({ onOpenNewGroup }) {
     <header
       className={`sticky top-0 z-40 w-full border-b border-border transition-all duration-200 ${
         isScrolled
-          ? 'bg-surface/85 backdrop-blur-xl shadow-low'
+          ? 'bg-surface/90 backdrop-blur-2xl shadow-med'
           : 'bg-surface'
       }`}
     >
       {user && <AnnouncementBanner />}
-      <div className="mx-auto flex items-center justify-between max-w-6xl h-16 px-4 sm:px-6">
+      <div
+        className={`mx-auto flex items-center justify-between max-w-6xl px-4 sm:px-6 transition-all duration-200 ${
+          isScrolled ? 'h-14' : 'h-16'
+        }`}
+      >
         {/* Brand Logo */}
         <Link to="/" className="flex items-center gap-2.5 group">
           <m.div

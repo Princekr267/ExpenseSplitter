@@ -25,6 +25,14 @@ export const springs = {
     damping: 20,
     mass: 1,
   },
+  // Calm: landing-page motion — slow, soft, no snap. Used for simulator
+  // chips/buttons, bill rows and the ChaosToggle pill on the landing page.
+  calm: {
+    type: 'spring',
+    stiffness: 170,
+    damping: 26,
+    mass: 1,
+  },
 };
 
 export const durations = {

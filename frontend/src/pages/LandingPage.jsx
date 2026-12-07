@@ -1,368 +1,401 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
-import {
-  ArrowRight,
-  CheckCircle2,
-  Receipt,
-  CreditCard,
-  Share2,
-  Calculator,
-  Lock,
-  Sparkles,
-  Car,
-  Utensils,
-  Film,
-} from 'lucide-react';
+import { ArrowRight, MessageCircle, Rows3 } from 'lucide-react';
 import Navbar from '../components/common/Navbar.jsx';
 import Button from '../components/common/Button.jsx';
-import { Card } from '../components/common/Card.jsx';
-import AnimatedAmount from '../components/common/AnimatedAmount.jsx';
-import { AnimatedProgressBar } from '../motion/index.js';
+import SplitSimulator from '../components/landing/SplitSimulator.jsx';
+import ActivityTicker from '../components/landing/ActivityTicker.jsx';
+import ChaosToggle from '../components/landing/ChaosToggle.jsx';
+import WhatsAppStatement from '../components/landing/WhatsAppStatement.jsx';
+import PersonBreakdown from '../components/landing/PersonBreakdown.jsx';
+import {
+  m,
+  useScroll,
+  useTransform,
+  ScrollProgressBar,
+  CountUp,
+  easings,
+} from '../motion/index.js';
 
-const DEMO_BILLS = [
-  { id: 'cab', title: 'Airport Cab', person: 'Aarav', amount: 120000, icon: Car, status: 'Paid' },
-  { id: 'food', title: 'Cafe & Dinner', person: 'Diya', amount: 180000, icon: Utensils, status: 'Half Paid' },
-  { id: 'movie', title: 'IMAX Tickets', person: 'Rohan', amount: 90000, icon: Film, status: 'Pending' },
+/* The three bills in the hero ledger excerpt match the simulator seeds,
+   so the page tells one coherent story. */
+const HERO_LEDGER = [
+  { title: 'Rent', amount: '₹12,000', who: 'Aarav paid', share: '₹4,000 each', status: 'Paid', tone: 'text-success' },
+  { title: 'Electricity', amount: '₹1,850', who: 'Diya paid half so far', share: '₹617 each', status: 'Half Paid', tone: 'text-warning' },
+  { title: 'Goa cab', amount: '₹900', who: 'Rohan hasn’t paid yet', share: '₹300 each', status: 'Pending', tone: 'text-danger' },
 ];
 
-const STATUS_ORDER = ['Pending', 'Half Paid', 'Paid', 'Cleared'];
+const LEDGER_FACTS = [
+  { value: 0, prefix: '₹', label: 'lost to rounding. Every split is exact to the paisa.' },
+  { value: 4, label: 'statuses on every bill. Pending, Half Paid, Paid, Cleared.' },
+  { value: 100, suffix: '%', label: 'read-only friend links. They see their numbers, nothing else.' },
+];
 
 export default function LandingPage() {
   const { user } = useAuth();
-  const [previewBills, setPreviewBills] = useState(DEMO_BILLS);
-
-  const cycleBillStatus = (id) => {
-    setPreviewBills((prev) =>
-      prev.map((bill) => {
-        if (bill.id !== id) return bill;
-        const nextIdx = (STATUS_ORDER.indexOf(bill.status) + 1) % STATUS_ORDER.length;
-        return { ...bill, status: STATUS_ORDER[nextIdx] };
-      })
-    );
-  };
-
-  const previewTotals = previewBills.reduce(
-    (acc, bill) => {
-      acc.total += bill.amount;
-      if (bill.status === 'Paid' || bill.status === 'Cleared') {
-        acc.paid += bill.amount;
-      } else if (bill.status === 'Half Paid') {
-        acc.paid += Math.round(bill.amount / 2);
-      }
-      return acc;
-    },
-    { total: 0, paid: 0 }
-  );
-  const previewLeft = Math.max(0, previewTotals.total - previewTotals.paid);
-  const previewPercent =
-    previewTotals.total > 0 ? Math.round((previewTotals.paid / previewTotals.total) * 100) : 0;
-
-  const statusPillClass = (status) => {
-    switch (status) {
-      case 'Paid':
-        return 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/30';
-      case 'Half Paid':
-        return 'bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-500/30';
-      case 'Cleared':
-        return 'bg-violet-500/10 text-violet-600 dark:text-violet-400 border-violet-500/30';
-      default:
-        return 'bg-rose-500/10 text-rose-600 dark:text-rose-400 border-rose-500/30';
-    }
-  };
+  const { scrollY } = useScroll();
+  const previewScale = useTransform(scrollY, [0, 420], [1, 0.99]);
+  const previewY = useTransform(scrollY, [0, 420], [0, 10]);
 
   return (
-    <div className="min-h-screen bg-background text-text flex flex-col transition-colors">
+    <div className="landing-soft min-h-screen bg-background text-text flex flex-col transition-colors relative">
+      <ScrollProgressBar />
       <Navbar />
 
       <main className="flex-1">
-        {/* Hero Section */}
-        <section className="pt-14 sm:pt-20 pb-14 px-4 sm:px-6">
-          <div className="max-w-4xl mx-auto text-center space-y-6">
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-surface border border-border text-xs text-primary font-semibold shadow-low">
-              <Sparkles className="w-3.5 h-3.5 text-primary shrink-0" />
-              <span>Smart billing dashboard for roommates, groups & trips</span>
-            </div>
-
-            <h1 className="text-4xl sm:text-5xl font-black tracking-tight text-text leading-[1.15]">
-              Shared expenses, <br className="hidden sm:inline" />
-              <span className="text-primary">crystal-clear repayments.</span>
-            </h1>
-
-            <p className="text-sm sm:text-base text-text-muted max-w-2xl mx-auto leading-relaxed">
-              When roommates or friends share rent, electricity, and trip costs, tracking who paid what gets chaotic.
-              Expense Splitter organizes bills by person, tracks real-time status (<strong>Paid</strong>, <strong>Half Paid</strong>, <strong>Pending</strong>),
-              and lets you share private statements in one click.
-            </p>
-
-            <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
-              <Link to={user ? '/dashboard' : '/register'} className="w-full sm:w-auto">
-                <Button size="lg" variant="primary" fullWidth iconRight={<ArrowRight className="w-4 h-4" />}>
-                  {user ? 'Go to Dashboard' : 'Get Started Free'}
-                </Button>
-              </Link>
-              {!user && (
-                <Link to="/login" className="w-full sm:w-auto">
-                  <Button size="lg" variant="secondary" fullWidth>
-                    Sign In to Account
-                  </Button>
-                </Link>
-              )}
-            </div>
-          </div>
-
-          {/* Interactive Live Preview Widget */}
-          <div className="max-w-3xl mx-auto mt-12">
-            <Card elevation="low" className="p-5 sm:p-6">
-              <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-border">
-                <div className="text-left">
-                  <span className="text-[11px] font-bold uppercase tracking-wider text-primary block">
-                    Interactive Preview
-                  </span>
-                  <h2 className="text-base sm:text-lg font-extrabold text-text mt-0.5">
-                    Weekend Trip • Live Split Tracker
-                  </h2>
-                </div>
-                <span className="text-xs text-text-muted">
-                  Click any status pill to preview
+        {/* Hero — asymmetric: concrete copy left, working simulator right. */}
+        <section className="section-wash relative pt-12 sm:pt-16 pb-10 px-4 sm:px-6 overflow-hidden">
+          <div className="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start relative z-10">
+            {/* Copy column */}
+            <div className="lg:col-span-5 space-y-6 pt-2 relative">
+              {/* One quiet ripple: a drop lands, three thin rings spread.
+                  The motif appears here and nowhere else on the page. */}
+              <m.div
+                aria-hidden="true"
+                initial={{ opacity: 0, scale: 0.96 }}
+                animate={{ opacity: 1, scale: 1 }}
+                transition={{ duration: 0.9, delay: 0.35, ease: easings.premium }}
+                className="pointer-events-none absolute -top-6 -right-2 hidden sm:block text-primary"
+              >
+                <svg width="180" height="180" viewBox="0 0 180 180" fill="none">
+                  <circle cx="90" cy="90" r="26" stroke="currentColor" strokeOpacity="0.22" strokeWidth="1" />
+                  <circle cx="90" cy="90" r="54" stroke="currentColor" strokeOpacity="0.13" strokeWidth="1" />
+                  <circle cx="90" cy="90" r="82" stroke="currentColor" strokeOpacity="0.07" strokeWidth="1" />
+                  <circle cx="90" cy="90" r="4" fill="currentColor" fillOpacity="0.45" />
+                </svg>
+              </m.div>
+              <m.div
+                initial={{ opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.4, ease: easings.premium }}
+                className="flex items-center gap-3"
+              >
+                <span className="text-xs font-bold uppercase tracking-[0.2em] text-primary">
+                  Shared bills, written down
                 </span>
-              </div>
+                <span className="h-px w-12 bg-primary/50" aria-hidden="true" />
+              </m.div>
 
-              <div className="grid grid-cols-3 gap-2.5 sm:gap-3 my-4 text-left">
-                <div className="p-3 rounded-xl bg-surface-raised border border-border">
-                  <span className="text-[11px] font-semibold uppercase tracking-wider text-text-muted block">
-                    Total
-                  </span>
-                  <strong className="text-sm sm:text-lg font-extrabold text-text mt-0.5 block">
-                    <AnimatedAmount amount={previewTotals.total} />
-                  </strong>
-                </div>
-                <div className="p-3 rounded-xl bg-surface-raised border border-border">
-                  <span className="text-[11px] font-semibold uppercase tracking-wider text-text-muted block">
-                    Paid
-                  </span>
-                  <strong className="text-sm sm:text-lg font-extrabold text-success mt-0.5 block">
-                    <AnimatedAmount amount={previewTotals.paid} />
-                  </strong>
-                </div>
-                <div className="p-3 rounded-xl bg-surface-raised border border-border">
-                  <span className="text-[11px] font-semibold uppercase tracking-wider text-text-muted block">
-                    Left
-                  </span>
-                  <strong
-                    className={`text-sm sm:text-lg font-extrabold mt-0.5 block ${
-                      previewLeft > 0 ? 'text-warning' : 'text-success'
-                    }`}
-                  >
-                    <AnimatedAmount amount={previewLeft} />
-                  </strong>
-                </div>
-              </div>
+              <m.h1
+                initial={{ opacity: 0, y: 16 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.5, delay: 0.06, ease: easings.premium }}
+                className="text-4xl sm:text-5xl font-black tracking-tight text-text leading-[1.15]"
+              >
+                The cab was ₹1,200.
+                <br />
+                <span className="headline-accent">Diya paid.</span> Everyone else forgot.
+              </m.h1>
 
-              <div className="space-y-1.5 mb-4">
-                <div className="flex items-center justify-between text-xs text-text-muted">
-                  <span>Collection progress</span>
-                  <span className="font-mono font-bold text-text">{previewPercent}%</span>
-                </div>
-                <AnimatedProgressBar percent={previewPercent} className="!mt-0" />
-              </div>
+              <m.p
+                initial={{ opacity: 0, y: 14 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.5, delay: 0.12, ease: easings.premium }}
+                className="text-sm sm:text-base text-text-muted max-w-lg leading-relaxed"
+              >
+                Expense Splitter writes every shared bill down the moment it happens —
+                who paid, who owes what, and how much is left. Then it sends each person
+                their own statement on WhatsApp, so the group chat can go back to arguing
+                about dinner.
+              </m.p>
 
-              <div className="divide-y divide-border border border-border rounded-xl overflow-hidden bg-background/40">
-                {previewBills.map((bill) => {
-                  const Icon = bill.icon;
-                  return (
-                    <div
-                      key={bill.id}
-                      className="px-3.5 py-2.5 flex items-center justify-between gap-3 hover:bg-surface-raised/60 transition-colors"
-                    >
-                      <div className="flex items-center gap-3 min-w-0">
-                        <span className="w-8 h-8 rounded-lg bg-surface-raised border border-border flex items-center justify-center text-primary shrink-0">
-                          <Icon className="w-4 h-4" />
-                        </span>
-                        <div className="text-left min-w-0">
-                          <strong className="text-xs sm:text-sm font-bold text-text block truncate">
-                            {bill.title}
-                          </strong>
-                          <span className="text-xs text-text-muted">{bill.person}</span>
-                        </div>
-                      </div>
-                      <div className="flex items-center gap-3 shrink-0">
-                        <span className="font-mono font-bold text-xs sm:text-sm text-text">
-                          ₹{(bill.amount / 100).toLocaleString('en-IN')}
-                        </span>
-                        <button
-                          type="button"
-                          onClick={() => cycleBillStatus(bill.id)}
-                          className={`px-2.5 py-1 rounded-full text-xs font-bold border cursor-pointer transition-colors ${statusPillClass(
-                            bill.status
-                          )}`}
-                        >
-                          {bill.status}
-                        </button>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            </Card>
-          </div>
-        </section>
-
-        {/* How It Works in 3 Quick Steps */}
-        <section className="max-w-5xl mx-auto px-4 sm:px-6 py-10">
-          <div className="text-center space-y-2 mb-10">
-            <span className="text-xs font-bold uppercase tracking-wider text-primary">
-              Simple & Fast
-            </span>
-            <h2 className="text-2xl sm:text-3xl font-extrabold text-text tracking-tight">
-              How Expense Splitter Works in 3 Easy Steps
-            </h2>
-            <p className="text-xs sm:text-sm text-text-muted max-w-xl mx-auto">
-              Everything you need to manage your household or outing bills without stress.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            <Card elevation="low" className="h-full p-6 flex flex-col justify-between space-y-4">
-              <div className="space-y-3">
-                <div className="flex items-center justify-between">
-                  <div className="w-10 h-10 rounded-xl bg-primary/10 border border-primary/25 flex items-center justify-center text-primary font-black text-sm">
-                    1
-                  </div>
-                  <span className="text-xs font-bold text-text-muted uppercase tracking-wider">
-                    Create Space
-                  </span>
-                </div>
-                <h3 className="text-base font-bold text-text">Create Room & Add People</h3>
-                <p className="text-xs text-text-muted leading-relaxed">
-                  Start a group for your apartment, house, or trip. Add roommates by name—they don't even need an account to be included.
-                </p>
-              </div>
-              <div className="pt-3 border-t border-border text-xs text-text-muted flex items-center gap-2">
-                <CheckCircle2 className="w-4 h-4 text-primary shrink-0" />
-                <span>Zero signup barrier for roommates</span>
-              </div>
-            </Card>
-
-            <Card elevation="low" className="h-full p-6 flex flex-col justify-between space-y-4">
-              <div className="space-y-3">
-                <div className="flex items-center justify-between">
-                  <div className="w-10 h-10 rounded-xl bg-sky-500/10 border border-sky-500/25 flex items-center justify-center text-sky-500 font-black text-sm">
-                    2
-                  </div>
-                  <span className="text-xs font-bold text-text-muted uppercase tracking-wider">
-                    Add Bills
-                  </span>
-                </div>
-                <h3 className="text-base font-bold text-text">Assign Bills Individually</h3>
-                <p className="text-xs text-text-muted leading-relaxed">
-                  Log rent, electricity, groceries, or Wi-Fi. Assign expenses to individual persons or split equally with exact math.
-                </p>
-              </div>
-              <div className="pt-3 border-t border-border text-xs text-text-muted flex items-center gap-2">
-                <Receipt className="w-4 h-4 text-sky-500 shrink-0" />
-                <span>Precise calculations with zero rounding errors</span>
-              </div>
-            </Card>
-
-            <Card elevation="low" className="h-full p-6 flex flex-col justify-between space-y-4">
-              <div className="space-y-3">
-                <div className="flex items-center justify-between">
-                  <div className="w-10 h-10 rounded-xl bg-amber-500/10 border border-amber-500/25 flex items-center justify-center text-warning font-black text-sm">
-                    3
-                  </div>
-                  <span className="text-xs font-bold text-text-muted uppercase tracking-wider">
-                    Track & Share
-                  </span>
-                </div>
-                <h3 className="text-base font-bold text-text">Track Status & Share Bills</h3>
-                <p className="text-xs text-text-muted leading-relaxed">
-                  Monitor <strong>Paid</strong>, <strong>Half Paid</strong>, and <strong>Pending</strong> dues. Enter payments to see remaining balances update automatically, and share private WhatsApp links.
-                </p>
-              </div>
-              <div className="pt-3 border-t border-border text-xs text-text-muted flex items-center gap-2">
-                <Share2 className="w-4 h-4 text-warning shrink-0" />
-                <span>One-click WhatsApp statements & invite links</span>
-              </div>
-            </Card>
-          </div>
-        </section>
-
-        {/* Feature Highlights Grid */}
-        <section className="max-w-5xl mx-auto px-4 sm:px-6 py-10">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-            <Card className="h-full p-5 space-y-3">
-              <div className="w-10 h-10 rounded-xl bg-primary/10 border border-primary/25 flex items-center justify-center text-primary">
-                <CreditCard className="w-5 h-5" />
-              </div>
-              <h3 className="text-base font-bold text-text">Full Breakdown per Person</h3>
-              <p className="text-xs text-text-muted leading-relaxed">
-                See Total Share, Amount Paid, and Remaining Left to pay for each roommate at a glance, with visual progress bars.
-              </p>
-            </Card>
-
-            <Card className="h-full p-5 space-y-3">
-              <div className="w-10 h-10 rounded-xl bg-sky-500/10 border border-sky-500/25 flex items-center justify-center text-sky-500">
-                <Calculator className="w-5 h-5" />
-              </div>
-              <h3 className="text-base font-bold text-text">Spending Charts & Insights</h3>
-              <p className="text-xs text-text-muted leading-relaxed">
-                Visual spending graphs over time and category donut breakdowns show where the household budget is going.
-              </p>
-            </Card>
-
-            <Card className="h-full p-5 space-y-3">
-              <div className="w-10 h-10 rounded-xl bg-purple-500/10 border border-purple-500/25 flex items-center justify-center text-purple-500">
-                <Lock className="w-5 h-5" />
-              </div>
-              <h3 className="text-base font-bold text-text">Private & Transparent</h3>
-              <p className="text-xs text-text-muted leading-relaxed">
-                Send friends their individual read-only statement links so they can verify their bills without seeing sensitive details.
-              </p>
-            </Card>
-          </div>
-        </section>
-
-        {/* Ready to Start CTA */}
-        <section className="max-w-5xl mx-auto px-4 sm:px-6 pb-20 pt-6">
-          <div className="rounded-3xl bg-surface border border-border p-8 sm:p-12 text-center space-y-5 shadow-low">
-            <div className="max-w-xl mx-auto space-y-2">
-              <h2 className="text-2xl sm:text-3xl font-black text-text tracking-tight">
-                Ready to manage your household bills?
-              </h2>
-              <p className="text-xs sm:text-sm text-text-muted leading-relaxed">
-                Start tracking rent, utilities, and shared expenses cleanly today.
-              </p>
-            </div>
-            <div className="pt-2 flex flex-col sm:flex-row items-center justify-center gap-3">
-              {user ? (
-                <Link to="/dashboard">
-                  <Button size="lg" variant="primary" iconRight={<ArrowRight className="w-4 h-4" />}>
-                    Go to Dashboard
+              <m.div
+                initial={{ opacity: 0, y: 14 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.5, delay: 0.18, ease: easings.premium }}
+                className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3"
+              >
+                <Link to={user ? '/dashboard' : '/register'} className="w-full sm:w-auto">
+                  <Button size="lg" variant="primary" fullWidth iconRight={<ArrowRight className="w-4 h-4" />}>
+                    {user ? 'Go to Dashboard' : 'Start Your Ledger'}
                   </Button>
                 </Link>
-              ) : (
-                <>
-                  <Link to="/register">
-                    <Button size="lg" variant="primary" iconRight={<ArrowRight className="w-4 h-4" />}>
-                      Create Free Account
-                    </Button>
-                  </Link>
-                  <Link to="/login">
-                    <Button size="lg" variant="secondary">
+                {!user && (
+                  <Link to="/login" className="w-full sm:w-auto">
+                    <Button size="lg" variant="secondary" fullWidth>
                       Sign In
                     </Button>
                   </Link>
-                </>
+                )}
+              </m.div>
+              {!user && (
+                <p className="text-xs text-text-muted">
+                  Free to start. Your roommates don&rsquo;t need an account.
+                </p>
               )}
+
+              {/* Ledger excerpt — the same three bills the simulator holds. */}
+              <m.div
+                initial={{ opacity: 0, y: 16 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.5, delay: 0.24, ease: easings.premium }}
+                className="ledger-paper rounded-2xl border border-border px-4 py-3"
+              >
+                <p className="text-[11px] font-bold uppercase tracking-wider text-text-muted pb-2">
+                  Flat 402 — this month so far
+                </p>
+                <ul className="divide-y divide-border">
+                  {HERO_LEDGER.map((row) => (
+                    <li key={row.title} className="py-2.5 flex items-center justify-between gap-3 text-sm">
+                      <span className="min-w-0">
+                        <strong className="font-bold text-text block truncate">{row.title} · {row.amount}</strong>
+                        <span className="text-xs text-text-muted">{row.who} — {row.share}</span>
+                      </span>
+                      <span className={`text-xs font-bold shrink-0 ${row.tone}`}>{row.status}</span>
+                    </li>
+                  ))}
+                </ul>
+              </m.div>
             </div>
+
+            {/* Simulator column */}
+            <m.div
+              id="try-it"
+              initial={{ opacity: 0, y: 24, scale: 0.98 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              style={{ y: previewY, scale: previewScale }}
+              transition={{ duration: 0.5, delay: 0.24, ease: easings.premium }}
+              className="lg:col-span-7 relative z-10 scroll-mt-24"
+            >
+              <SplitSimulator />
+              <p className="text-xs text-text-muted mt-3 text-center">
+                That&rsquo;s a real split, not a screenshot. Type an amount, tap the people, add it.
+              </p>
+            </m.div>
+          </div>
+        </section>
+
+        {/* Live activity — full-bleed ledger strip. */}
+        <section id="live" className="border-y border-border bg-surface/60 scroll-mt-24">
+          <div className="max-w-6xl mx-auto px-4 sm:px-6 py-4">
+            <m.div
+              initial={{ opacity: 0, y: 16 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.4 }}
+              transition={{ duration: 0.4, ease: easings.premium }}
+            >
+              <ActivityTicker />
+            </m.div>
+          </div>
+        </section>
+
+        {/* Before / after */}
+        <section id="before-after" className="section-wash max-w-6xl mx-auto px-4 sm:px-6 py-12 sm:py-16 scroll-mt-24">
+          <m.div
+            initial={{ opacity: 0, y: 16 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.3 }}
+            transition={{ duration: 0.4, ease: easings.premium }}
+            className="space-y-2 mb-8"
+          >
+            <span className="text-xs font-bold uppercase tracking-wider text-primary">
+              The before and after
+            </span>
+            <h2 className="text-2xl sm:text-3xl font-extrabold text-text tracking-tight">
+              Stop settling up in the group chat
+            </h2>
+            <p className="text-sm text-text-muted max-w-xl leading-relaxed">
+              Same trip, same bills. Flip the toggle and see the difference between
+              47 unread messages and one ledger.
+            </p>
+          </m.div>
+
+          <m.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.2 }}
+            transition={{ duration: 0.5, ease: easings.premium }}
+          >
+            <ChaosToggle />
+          </m.div>
+        </section>
+
+        {/* WhatsApp statement — copy left, phone mock right. */}
+        <section id="statement" className="border-y border-border bg-surface/60 scroll-mt-24">
+          <div className="max-w-6xl mx-auto px-4 sm:px-6 py-12 sm:py-16 grid grid-cols-1 lg:grid-cols-2 gap-10 items-center">
+            <m.div
+              initial={{ opacity: 0, y: 16 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.3 }}
+              transition={{ duration: 0.4, ease: easings.premium }}
+              className="space-y-4"
+            >
+              <span className="text-xs font-bold uppercase tracking-wider text-primary flex items-center gap-2">
+                <MessageCircle className="w-4 h-4" />
+                Statements
+              </span>
+              <h2 className="text-2xl sm:text-3xl font-extrabold text-text tracking-tight leading-tight">
+                No one opens a spreadsheet to check what they owe.
+              </h2>
+              <p className="text-sm sm:text-base text-text-muted leading-relaxed max-w-lg">
+                Diya doesn&rsquo;t log in anywhere. She gets a message with her numbers
+                and nothing else. When a bill changes, the statement updates and goes
+                out again.
+              </p>
+              <ul className="space-y-2.5 pt-1">
+                {[
+                  'Each person sees only their own share — never anyone else’s.',
+                  'No account needed for roommates. The message is the whole thing.',
+                  'Send it again any time a bill moves. The numbers are always current.',
+                ].map((point) => (
+                  <li key={point} className="flex items-start gap-2.5 text-sm text-text">
+                    <span className="mt-1.5 w-1.5 h-1.5 rounded-full bg-primary shrink-0" aria-hidden="true" />
+                    {point}
+                  </li>
+                ))}
+              </ul>
+            </m.div>
+
+            <m.div
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.2 }}
+              transition={{ duration: 0.5, ease: easings.premium }}
+            >
+              <WhatsAppStatement />
+            </m.div>
+          </div>
+        </section>
+
+        {/* Per-person breakdown — ledger rows, not cards. */}
+        <section id="breakdown" className="section-wash max-w-6xl mx-auto px-4 sm:px-6 py-12 sm:py-16 scroll-mt-24">
+          <m.div
+            initial={{ opacity: 0, y: 16 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.3 }}
+            transition={{ duration: 0.4, ease: easings.premium }}
+            className="space-y-2 mb-8"
+          >
+            <span className="text-xs font-bold uppercase tracking-wider text-primary flex items-center gap-2">
+              <Rows3 className="w-4 h-4" />
+              Per person
+            </span>
+            <h2 className="text-2xl sm:text-3xl font-extrabold text-text tracking-tight">
+              One row per person. The maths is already done.
+            </h2>
+            <p className="text-sm text-text-muted max-w-xl leading-relaxed">
+              Flat 402, November. Four bills, three people, no calculator.
+              Aarav paid the most, so the ledger says the others owe him — not the
+              other way round.
+            </p>
+          </m.div>
+
+          <m.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.2 }}
+            transition={{ duration: 0.5, ease: easings.premium }}
+          >
+            <PersonBreakdown />
+          </m.div>
+        </section>
+
+        {/* Ledger facts — a ruled strip, not four identical cards. */}
+        <section className="max-w-6xl mx-auto px-4 sm:px-6 pb-12">
+          <div className="border-y border-border divide-y sm:divide-y-0 sm:grid sm:grid-cols-3 sm:divide-x divide-border">
+            {LEDGER_FACTS.map((fact, i) => (
+              <m.div
+                key={fact.label}
+                initial={{ opacity: 0, y: 16 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.4 }}
+                transition={{ duration: 0.4, delay: 0.06 * i, ease: easings.premium }}
+                className="py-5 sm:px-6 first:pl-0 last:pr-0 text-center sm:text-left"
+              >
+                <div className="text-3xl sm:text-4xl font-black text-text tabular-nums tracking-tight">
+                  <CountUp
+                    value={fact.value}
+                    prefix={fact.prefix || ''}
+                    suffix={fact.suffix || ''}
+                    duration={1.4}
+                  />
+                </div>
+                <p className="text-xs text-text-muted font-semibold mt-1.5 max-w-[240px] mx-auto sm:mx-0">
+                  {fact.label}
+                </p>
+              </m.div>
+            ))}
+          </div>
+        </section>
+
+        {/* Closing line — plain text, no card, no restated hero. */}
+        <section className="max-w-6xl mx-auto px-4 sm:px-6 pb-16">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-t border-border pt-8">
+            <p className="text-2xl sm:text-3xl font-extrabold text-text tracking-tight">
+              Your next bill is coming. Write it down this time.
+            </p>
+            <Link to={user ? '/dashboard' : '/register'} className="shrink-0">
+              <Button size="lg" variant="primary" iconRight={<ArrowRight className="w-4 h-4" />}>
+                {user ? 'Go to Dashboard' : 'Start Your Ledger'}
+              </Button>
+            </Link>
           </div>
         </section>
       </main>
 
-      {/* Footer */}
-      <footer className="border-t border-border py-6 text-center text-xs text-text-muted">
-        Expense Splitter © {new Date().getFullYear()} — Shared Household & Expense Billing System
+      {/* Real footer — only routes that exist, plus anchors to this page. */}
+      <footer className="border-t border-border bg-surface/60">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+          <div className="space-y-2">
+            <p className="text-base font-black text-text">Expense Splitter</p>
+            <p className="text-xs text-text-muted leading-relaxed max-w-[260px]">
+              The ledger for shared living — rent, trips, dinners, and everything
+              your group splits.
+            </p>
+          </div>
+          <nav aria-label="Product">
+            <p className="text-xs font-bold uppercase tracking-wider text-text-muted mb-3">Product</p>
+            <ul className="space-y-1">
+              {[
+                { label: 'Start your ledger', to: '/register' },
+                { label: 'Sign in', to: '/login' },
+                { label: 'Dashboard', to: '/dashboard' },
+                { label: 'Your profile', to: '/profile' },
+              ].map((link) => (
+                <li key={link.label}>
+                  <Link to={link.to} className="inline-flex items-center min-h-[44px] sm:min-h-0 text-sm text-text hover:text-primary transition-colors">
+                    {link.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+          <nav aria-label="On this page">
+            <p className="text-xs font-bold uppercase tracking-wider text-text-muted mb-3">On this page</p>
+            <ul className="space-y-1">
+              {[
+                { label: 'Try the simulator', href: '#try-it' },
+                { label: 'Live activity', href: '#live' },
+                { label: 'Before & after', href: '#before-after' },
+                { label: 'WhatsApp statement', href: '#statement' },
+                { label: 'Per-person breakdown', href: '#breakdown' },
+              ].map((link) => (
+                <li key={link.label}>
+                  <a href={link.href} className="inline-flex items-center min-h-[44px] sm:min-h-0 text-sm text-text hover:text-primary transition-colors">
+                    {link.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+          <nav aria-label="Help">
+            <p className="text-xs font-bold uppercase tracking-wider text-text-muted mb-3">Help</p>
+            <ul className="space-y-1">
+              <li>
+                <Link to="/forgot-password" className="inline-flex items-center min-h-[44px] sm:min-h-0 text-sm text-text hover:text-primary transition-colors">
+                  Forgot password
+                </Link>
+              </li>
+            </ul>
+          </nav>
+        </div>
+        <div className="border-t border-border">
+          <div className="max-w-6xl mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-text-muted">
+            <span>Expense Splitter © {new Date().getFullYear()} — Made for roommates, flatmates and trip groups.</span>
+            <span>No spreadsheets were harmed.</span>
+          </div>
+        </div>
       </footer>
     </div>
   );

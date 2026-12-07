@@ -13,6 +13,9 @@ import PasswordChangedBanner from './components/common/PasswordChangedBanner.jsx
 import ImpersonationBanner from './components/common/ImpersonationBanner.jsx';
 import ErrorBoundary from './components/common/ErrorBoundary.jsx';
 import ServerWakingIndicator from './components/common/ServerWakingIndicator.jsx';
+import BackToTop from './components/common/BackToTop.jsx';
+import InteractiveCursor from './components/effects/InteractiveCursor.jsx';
+import ParticleCanvas from './components/effects/ParticleCanvas.jsx';
 import { safeLazy } from './utils/safeLazy.js';
 import { forceResetAllOverlays } from './utils/overlayManager.js';
 
@@ -81,8 +84,16 @@ export default function App() {
     forceResetAllOverlays();
   }, [location.pathname]);
 
+  const ambientRoutes = ['/login', '/register', '/forgot-password', '/reset-password'];
+  const showAmbientParticles = ambientRoutes.includes(location.pathname);
+  // Landing page only: the global effects run in their calm mode.
+  const isLanding = location.pathname === '/';
+
   return (
     <>
+      <ParticleCanvas showAmbient={showAmbientParticles} calm={isLanding} />
+      <InteractiveCursor calm={isLanding} />
+      <BackToTop />
       <ServerWakingIndicator />
       <AnimatePresence initial={false} mode="wait">
         <m.div
