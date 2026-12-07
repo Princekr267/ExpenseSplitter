@@ -30,6 +30,9 @@
     --ring: #08b98d;
     --overlay-hover: rgba(15, 23, 42, 0.04);
     --overlay-pressed: rgba(15, 23, 42, 0.08);
+    /* Muted grey-green for secondary text on the landing page only:
+       4.5:1+ contrast on background, surface, raised and mint wash. */
+    --text-muted-soft: #557065;
 
     /* Semantic elevation scale (Astryx-inspired: none -> low -> med -> high) */
     --shadow-none: none;
@@ -77,6 +80,8 @@
     --ring: #20d6a8;
     --overlay-hover: rgba(248, 250, 252, 0.05);
     --overlay-pressed: rgba(248, 250, 252, 0.1);
+    /* Muted grey-green for secondary text on the landing page only. */
+    --text-muted-soft: #8fa89c;
 
     /* Semantic elevation scale (dark mode) */
     --shadow-none: none;
@@ -928,4 +933,86 @@
   .live-dot::after {
     animation: none;
   }
+}
+
+/* ==========================================================================
+   Landing softness (round 3) — everything in this block is scoped under
+   .landing-soft, so dashboards, group pages and modals are untouched.
+   Soft diffuse shadows, hairline borders, muted grey-green secondary
+   text, pale mint section washes, and slower ambient motion. Teal primary
+   and fonts are unchanged.
+   ========================================================================== */
+
+/* Very subtle pale-mint wash for alternating landing sections. */
+.section-wash {
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--primary) 4.5%, var(--background)),
+    color-mix(in srgb, var(--primary) 2%, var(--background))
+  );
+}
+
+/* Soft, diffuse shadows — larger blur, lower opacity than the app scale. */
+.landing-soft .shadow-low {
+  box-shadow:
+    0 1px 2px rgba(15, 23, 42, 0.03),
+    0 6px 20px rgba(15, 23, 42, 0.05);
+}
+.landing-soft .shadow-med {
+  box-shadow:
+    0 2px 4px rgba(15, 23, 42, 0.03),
+    0 14px 36px rgba(15, 23, 42, 0.07);
+}
+.landing-soft .shadow-high {
+  box-shadow:
+    0 4px 8px rgba(15, 23, 42, 0.04),
+    0 28px 64px rgba(15, 23, 42, 0.1);
+}
+.landing-soft .hover\:shadow-med:hover {
+  box-shadow:
+    0 2px 4px rgba(15, 23, 42, 0.03),
+    0 14px 36px rgba(15, 23, 42, 0.07);
+}
+
+.dark .landing-soft .shadow-low {
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.2),
+    0 6px 20px rgba(0, 0, 0, 0.28);
+}
+.dark .landing-soft .shadow-med {
+  box-shadow:
+    0 2px 4px rgba(0, 0, 0, 0.22),
+    0 14px 36px rgba(0, 0, 0, 0.38);
+}
+.dark .landing-soft .shadow-high {
+  box-shadow:
+    0 4px 8px rgba(0, 0, 0, 0.28),
+    0 28px 64px rgba(0, 0, 0, 0.5);
+}
+.dark .landing-soft .hover\:shadow-med:hover {
+  box-shadow:
+    0 2px 4px rgba(0, 0, 0, 0.22),
+    0 14px 36px rgba(0, 0, 0, 0.38);
+}
+
+/* Hairline borders instead of hard ones, on the landing page only. */
+.landing-soft .border-border {
+  border-color: color-mix(in srgb, var(--border) 60%, transparent);
+}
+.landing-soft .divide-border > :not([hidden]) ~ :not([hidden]) {
+  border-color: color-mix(in srgb, var(--border) 60%, transparent);
+}
+
+/* Muted grey-green secondary text on the landing page only. */
+.landing-soft .text-text-muted {
+  color: var(--text-muted-soft);
+}
+
+/* Slower ambient motion on the landing page: live-dot ping and the
+   progress-bar sheen both ease off. */
+.landing-soft .live-dot::after {
+  animation-duration: 2.8s;
+}
+.landing-soft .progress-shine::after {
+  animation-duration: 5s;
 }

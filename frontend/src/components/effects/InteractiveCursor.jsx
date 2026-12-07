@@ -5,20 +5,28 @@ import { useHoverCapable } from '../../motion/useHoverCapable.js';
 /**
  * Spring-driven cursor follower ring & soft ambient glow.
  * Zero React re-renders per mousemove via motion values; disabled on touch or reduced motion.
+ *
+ * calm (landing page only): smaller, fainter glow, lazier springs, a
+ * smaller ring that grows less over interactive elements.
  */
-export default function InteractiveCursor() {
+export default function InteractiveCursor({ calm = false }) {
   const isHoverCapable = useHoverCapable();
   const shouldReduceMotion = useReducedMotion();
 
   const cursorX = useMotionValue(-200);
   const cursorY = useMotionValue(-200);
 
-  const springConfig = { stiffness: 360, damping: 28, mass: 0.45 };
+  const springConfig = calm
+    ? { stiffness: 220, damping: 30, mass: 0.6 }
+    : { stiffness: 360, damping: 28, mass: 0.45 };
   const ringX = useSpring(cursorX, springConfig);
   const ringY = useSpring(cursorY, springConfig);
 
-  const glowX = useSpring(cursorX, { stiffness: 120, damping: 24, mass: 0.8 });
-  const glowY = useSpring(cursorY, { stiffness: 120, damping: 24, mass: 0.8 });
+  const glowSpring = calm
+    ? { stiffness: 80, damping: 26, mass: 0.9 }
+    : { stiffness: 120, damping: 24, mass: 0.8 };
+  const glowX = useSpring(cursorX, glowSpring);
+  const glowY = useSpring(cursorY, glowSpring);
 
   const [visible, setVisible] = useState(false);
   const [isPointerInteractive, setIsPointerInteractive] = useState(false);
@@ -69,9 +77,11 @@ export default function InteractiveCursor() {
           y: glowY,
           translateX: '-50%',
           translateY: '-50%',
-          opacity: visible ? 0.55 : 0,
+          opacity: visible ? (calm ? 0.3 : 0.55) : 0,
         }}
-        className="fixed top-0 left-0 w-72 h-72 rounded-full bg-radial-cursor blur-2xl transition-opacity duration-300"
+        className={`fixed top-0 left-0 rounded-full bg-radial-cursor blur-2xl transition-opacity duration-300 ${
+          calm ? 'w-56 h-56' : 'w-72 h-72'
+        }`}
       />
 
       {/* Precision lagging ring */}
@@ -84,7 +94,7 @@ export default function InteractiveCursor() {
         }}
         animate={{
           opacity: visible ? 1 : 0,
-          scale: isPressed ? 0.72 : isPointerInteractive ? 1.55 : 1,
+          scale: isPressed ? 0.8 : isPointerInteractive ? (calm ? 1.25 : 1.55) : 1,
           borderColor: isPointerInteractive ? 'var(--primary)' : 'rgba(8, 185, 141, 0.45)',
         }}
         transition={{ duration: 0.16, ease: 'easeOut' }}

@@ -24,8 +24,13 @@ export function emitShardBurst(x, y, options = {}) {
  * Interactive high-DPI canvas layer:
  * - Ambient floating micro-particles (when showAmbient is true) with cursor repulsion & constellation links
  * - Interactive polygonal particle sharding bursts triggered by clicks and custom status events
+ *
+ * calm (landing page only): bursts are fewer, slower, smaller and more
+ * transparent, tap rings are smaller and fade slower, and the touch drag
+ * trail is off — the page stays quiet. Dashboards and modals keep the
+ * full effect.
  */
-export default function ParticleCanvas({ showAmbient = false }) {
+export default function ParticleCanvas({ showAmbient = false, calm = false }) {
   const canvasRef = useRef(null);
   const shouldReduceMotion = useReducedMotion();
 
@@ -86,7 +91,7 @@ export default function ParticleCanvas({ showAmbient = false }) {
         x,
         y,
         r: 4,
-        maxR: 46,
+        maxR: calm ? 32 : 46,
         life: 1,
         color: color || palette[0],
       });
@@ -99,10 +104,13 @@ export default function ParticleCanvas({ showAmbient = false }) {
         shards.splice(0, shards.length - maxShards);
       }
 
-      for (let i = 0; i < count; i++) {
-        const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.45;
-        const speed = 2.2 + Math.random() * 5.2;
-        const size = 3 + Math.random() * 5.5;
+      // Calm mode: half as many shards, slower, smaller, longer-lived.
+      const shardCount = calm ? Math.max(1, Math.round(count * 0.5)) : count;
+
+      for (let i = 0; i < shardCount; i++) {
+        const angle = (Math.PI * 2 * i) / shardCount + (Math.random() - 0.5) * 0.45;
+        const speed = calm ? 1.4 + Math.random() * 2.6 : 2.2 + Math.random() * 5.2;
+        const size = calm ? 2 + Math.random() * 3.5 : 3 + Math.random() * 5.5;
         const shapeType = i % 3; // 0: triangle shard, 1: diamond shard, 2: spark dot
 
         shards.push({
@@ -114,9 +122,10 @@ export default function ParticleCanvas({ showAmbient = false }) {
           rotation: Math.random() * Math.PI * 2,
           vRot: (Math.random() - 0.5) * 0.24,
           life: 1,
-          decay: 0.02 + Math.random() * 0.022,
+          decay: calm ? 0.012 + Math.random() * 0.012 : 0.02 + Math.random() * 0.022,
           color: palette[Math.floor(Math.random() * palette.length)],
           shapeType,
+          calm,
         });
       }
     };
@@ -126,8 +135,8 @@ export default function ParticleCanvas({ showAmbient = false }) {
       pointer.y = e.clientY;
       pointer.active = true;
 
-      // Mobile / touch drag particle trail
-      if (e.pointerType === 'touch') {
+      // Mobile / touch drag particle trail — off in calm mode.
+      if (e.pointerType === 'touch' && !calm) {
         const now = performance.now();
         if (now - lastTouchTrailAt > 28) {
           lastTouchTrailAt = now;
@@ -166,7 +175,7 @@ export default function ParticleCanvas({ showAmbient = false }) {
         const dy = p.y - e.clientY;
         const dist = Math.hypot(dx, dy);
         if (dist > 0 && dist < 170) {
-          const force = ((170 - dist) / 170) * 5.5;
+          const force = ((170 - dist) / 170) * (calm ? 3 : 5.5);
           p.vx += (dx / dist) * force;
           p.vy += (dy / dist) * force;
         }
@@ -265,13 +274,13 @@ export default function ParticleCanvas({ showAmbient = false }) {
       for (let i = ripples.length - 1; i >= 0; i--) {
         const rp = ripples[i];
         rp.r += (rp.maxR - rp.r) * 0.14;
-        rp.life -= 0.045;
+        rp.life -= calm ? 0.03 : 0.045;
         if (rp.life <= 0) {
           ripples.splice(i, 1);
           continue;
         }
         ctx.save();
-        ctx.globalAlpha = Math.max(0, rp.life * 0.45);
+        ctx.globalAlpha = Math.max(0, rp.life * (calm ? 0.28 : 0.45));
         ctx.strokeStyle = rp.color;
         ctx.lineWidth = 1.6;
         ctx.beginPath();
@@ -297,7 +306,7 @@ export default function ParticleCanvas({ showAmbient = false }) {
         }
 
         ctx.save();
-        ctx.globalAlpha = Math.max(0, s.life);
+        ctx.globalAlpha = Math.max(0, s.life * (s.calm ? 0.55 : 1));
         ctx.translate(s.x, s.y);
         ctx.rotate(s.rotation);
         ctx.fillStyle = s.color;
@@ -342,7 +351,7 @@ export default function ParticleCanvas({ showAmbient = false }) {
       document.removeEventListener('mouseleave', handlePointerLeave);
       window.removeEventListener(SHARD_EVENT, handleCustomShard);
     };
-  }, [showAmbient, shouldReduceMotion]);
+  }, [showAmbient, shouldReduceMotion, calm]);
 
   if (shouldReduceMotion) return null;
 

@@ -42,16 +42,17 @@ const SEED_BILLS = [
 // Rotating icons for bills the visitor adds.
 const ADDED_ICONS = [ShoppingBag, Coffee, Plane, Utensils, Car, Film];
 
+/* Muted status pills: lower-saturation fills and text, still readable. */
 const statusPillClass = (status) => {
   switch (status) {
     case 'Paid':
-      return 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/30';
+      return 'bg-emerald-500/[0.07] text-emerald-700 dark:text-emerald-300 border-emerald-500/20';
     case 'Half Paid':
-      return 'bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-500/30';
+      return 'bg-amber-500/[0.07] text-amber-800 dark:text-amber-300 border-amber-500/20';
     case 'Cleared':
-      return 'bg-violet-500/10 text-violet-600 dark:text-violet-400 border-violet-500/30';
+      return 'bg-violet-500/[0.07] text-violet-700 dark:text-violet-300 border-violet-500/20';
     default:
-      return 'bg-rose-500/10 text-rose-600 dark:text-rose-400 border-rose-500/30';
+      return 'bg-rose-500/[0.07] text-rose-700 dark:text-rose-300 border-rose-500/20';
   }
 };
 
@@ -207,8 +208,8 @@ export default function SplitSimulator() {
                 <m.button
                   key={person.id}
                   type="button"
-                  whileTap={{ scale: 0.92 }}
-                  transition={springs.snappy}
+                  whileTap={{ scale: 0.96 }}
+                  transition={springs.calm}
                   onClick={() => togglePerson(person.id)}
                   aria-pressed={active}
                   className={`min-h-[44px] px-3.5 rounded-full border text-sm font-bold cursor-pointer transition-colors flex items-center gap-2 ${
@@ -247,9 +248,8 @@ export default function SplitSimulator() {
           ref={addBtnRef}
           type="button"
           data-no-pointer-burst
-          whileTap={{ scale: 0.97 }}
-          whileHover={{ scale: 1.01 }}
-          transition={springs.snappy}
+          whileTap={{ scale: 0.98 }}
+          transition={springs.calm}
           onClick={addBill}
           disabled={amountNum <= 0}
           className="w-full min-h-[48px] rounded-xl bg-primary text-white font-extrabold text-sm flex items-center justify-center gap-2 shadow-low hover:shadow-med transition-shadow cursor-pointer disabled:opacity-50 disabled:pointer-events-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
@@ -295,10 +295,10 @@ export default function SplitSimulator() {
                 <m.div
                   key={bill.id}
                   layout
-                  initial={{ opacity: 0, y: -12, scale: 0.98 }}
+                  initial={{ opacity: 0, y: -8, scale: 0.99 }}
                   animate={{ opacity: 1, y: 0, scale: 1 }}
-                  exit={{ opacity: 0, scale: 0.96 }}
-                  transition={springs.smooth}
+                  exit={{ opacity: 0, scale: 0.97 }}
+                  transition={springs.calm}
                   className="hover-lift-row touch-pressable px-3.5 py-2.5 flex items-center justify-between gap-3 hover:bg-surface-raised/60 transition-colors"
                 >
                   <div className="flex items-center gap-3 min-w-0">
@@ -324,9 +324,8 @@ export default function SplitSimulator() {
                     <m.button
                       type="button"
                       data-no-pointer-burst
-                      whileTap={{ scale: 0.92 }}
-                      whileHover={{ scale: 1.04 }}
-                      transition={springs.snappy}
+                      whileTap={{ scale: 0.96 }}
+                      transition={springs.calm}
                       onClick={(e) => cycleBillStatus(bill.id, e)}
                       aria-label={`Change status of ${bill.title}, currently ${bill.status}`}
                       className={`px-2.5 py-1 rounded-full text-xs font-bold border cursor-pointer transition-colors ${statusPillClass(

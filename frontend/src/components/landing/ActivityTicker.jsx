@@ -24,7 +24,7 @@ export default function ActivityTicker() {
     if (shouldReduceMotion || paused) return;
     const timer = window.setInterval(() => {
       setIndex((i) => (i + 1) % ENTRIES.length);
-    }, 3200);
+    }, 5200);
     return () => window.clearInterval(timer);
   }, [shouldReduceMotion, paused]);
 
@@ -60,10 +60,10 @@ export default function ActivityTicker() {
             <m.div
               key={`${entry.name}-${entry.text}-${i}`}
               layout
-              initial={{ opacity: 0, y: 10 }}
+              initial={{ opacity: 0, y: 6 }}
               animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -10 }}
-              transition={{ duration: 0.3, ease: easings.premium }}
+              exit={{ opacity: 0, y: -6 }}
+              transition={{ duration: 0.45, ease: easings.premium }}
             >
               <TickerRow entry={entry} dim={i === 1} />
             </m.div>

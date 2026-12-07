@@ -16,7 +16,7 @@ const PEOPLE = [
     share: 5733,
     paid: 12999,
     status: 'Cleared',
-    pill: 'bg-violet-500/10 text-violet-600 dark:text-violet-400 border-violet-500/30',
+    pill: 'bg-violet-500/[0.07] text-violet-700 dark:text-violet-300 border-violet-500/20',
     note: 'Aarav is owed ₹7,266',
   },
   {
@@ -25,7 +25,7 @@ const PEOPLE = [
     share: 5733,
     paid: 1800,
     status: 'Pending',
-    pill: 'bg-rose-500/10 text-rose-600 dark:text-rose-400 border-rose-500/30',
+    pill: 'bg-rose-500/[0.07] text-rose-700 dark:text-rose-300 border-rose-500/20',
     note: 'Still to pay ₹3,933',
   },
   {
@@ -34,7 +34,7 @@ const PEOPLE = [
     share: 5733,
     paid: 2400,
     status: 'Pending',
-    pill: 'bg-rose-500/10 text-rose-600 dark:text-rose-400 border-rose-500/30',
+    pill: 'bg-rose-500/[0.07] text-rose-700 dark:text-rose-300 border-rose-500/20',
     note: 'Still to pay ₹3,333',
   },
 ];

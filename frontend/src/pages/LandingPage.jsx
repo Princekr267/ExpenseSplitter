@@ -35,24 +35,40 @@ const LEDGER_FACTS = [
 export default function LandingPage() {
   const { user } = useAuth();
   const { scrollY } = useScroll();
-  const previewScale = useTransform(scrollY, [0, 420], [1, 0.975]);
-  const previewY = useTransform(scrollY, [0, 420], [0, 18]);
+  const previewScale = useTransform(scrollY, [0, 420], [1, 0.99]);
+  const previewY = useTransform(scrollY, [0, 420], [0, 10]);
 
   return (
-    <div className="min-h-screen bg-background text-text flex flex-col transition-colors relative">
+    <div className="landing-soft min-h-screen bg-background text-text flex flex-col transition-colors relative">
       <ScrollProgressBar />
       <Navbar />
 
       <main className="flex-1">
         {/* Hero — asymmetric: concrete copy left, working simulator right. */}
-        <section className="relative pt-12 sm:pt-16 pb-10 px-4 sm:px-6 overflow-hidden">
+        <section className="section-wash relative pt-12 sm:pt-16 pb-10 px-4 sm:px-6 overflow-hidden">
           <div className="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start relative z-10">
             {/* Copy column */}
-            <div className="lg:col-span-5 space-y-6 pt-2">
+            <div className="lg:col-span-5 space-y-6 pt-2 relative">
+              {/* One quiet ripple: a drop lands, three thin rings spread.
+                  The motif appears here and nowhere else on the page. */}
+              <m.div
+                aria-hidden="true"
+                initial={{ opacity: 0, scale: 0.96 }}
+                animate={{ opacity: 1, scale: 1 }}
+                transition={{ duration: 0.9, delay: 0.35, ease: easings.premium }}
+                className="pointer-events-none absolute -top-6 -right-2 hidden sm:block text-primary"
+              >
+                <svg width="180" height="180" viewBox="0 0 180 180" fill="none">
+                  <circle cx="90" cy="90" r="26" stroke="currentColor" strokeOpacity="0.22" strokeWidth="1" />
+                  <circle cx="90" cy="90" r="54" stroke="currentColor" strokeOpacity="0.13" strokeWidth="1" />
+                  <circle cx="90" cy="90" r="82" stroke="currentColor" strokeOpacity="0.07" strokeWidth="1" />
+                  <circle cx="90" cy="90" r="4" fill="currentColor" fillOpacity="0.45" />
+                </svg>
+              </m.div>
               <m.div
                 initial={{ opacity: 0, y: 12 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.35, ease: easings.premium }}
+                transition={{ duration: 0.4, ease: easings.premium }}
                 className="flex items-center gap-3"
               >
                 <span className="text-xs font-bold uppercase tracking-[0.2em] text-primary">
@@ -64,7 +80,7 @@ export default function LandingPage() {
               <m.h1
                 initial={{ opacity: 0, y: 16 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.45, delay: 0.06, ease: easings.premium }}
+                transition={{ duration: 0.5, delay: 0.06, ease: easings.premium }}
                 className="text-4xl sm:text-5xl font-black tracking-tight text-text leading-[1.15]"
               >
                 The cab was ₹1,200.
@@ -75,7 +91,7 @@ export default function LandingPage() {
               <m.p
                 initial={{ opacity: 0, y: 14 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.45, delay: 0.12, ease: easings.premium }}
+                transition={{ duration: 0.5, delay: 0.12, ease: easings.premium }}
                 className="text-sm sm:text-base text-text-muted max-w-lg leading-relaxed"
               >
                 Expense Splitter writes every shared bill down the moment it happens —
@@ -87,7 +103,7 @@ export default function LandingPage() {
               <m.div
                 initial={{ opacity: 0, y: 14 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.45, delay: 0.18, ease: easings.premium }}
+                transition={{ duration: 0.5, delay: 0.18, ease: easings.premium }}
                 className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3"
               >
                 <Link to={user ? '/dashboard' : '/register'} className="w-full sm:w-auto">
@@ -113,7 +129,7 @@ export default function LandingPage() {
               <m.div
                 initial={{ opacity: 0, y: 16 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.45, delay: 0.24, ease: easings.premium }}
+                transition={{ duration: 0.5, delay: 0.24, ease: easings.premium }}
                 className="ledger-paper rounded-2xl border border-border px-4 py-3"
               >
                 <p className="text-[11px] font-bold uppercase tracking-wider text-text-muted pb-2">
@@ -139,7 +155,7 @@ export default function LandingPage() {
               initial={{ opacity: 0, y: 24, scale: 0.98 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
               style={{ y: previewY, scale: previewScale }}
-              transition={{ duration: 0.55, delay: 0.24, ease: easings.premium }}
+              transition={{ duration: 0.5, delay: 0.24, ease: easings.premium }}
               className="lg:col-span-7 relative z-10 scroll-mt-24"
             >
               <SplitSimulator />
@@ -165,7 +181,7 @@ export default function LandingPage() {
         </section>
 
         {/* Before / after */}
-        <section id="before-after" className="max-w-5xl mx-auto px-4 sm:px-6 py-12 sm:py-16 scroll-mt-24">
+        <section id="before-after" className="section-wash max-w-6xl mx-auto px-4 sm:px-6 py-12 sm:py-16 scroll-mt-24">
           <m.div
             initial={{ opacity: 0, y: 16 }}
             whileInView={{ opacity: 1, y: 0 }}
@@ -189,7 +205,7 @@ export default function LandingPage() {
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 0.2 }}
-            transition={{ duration: 0.45, ease: easings.premium }}
+            transition={{ duration: 0.5, ease: easings.premium }}
           >
             <ChaosToggle />
           </m.div>
@@ -235,7 +251,7 @@ export default function LandingPage() {
               initial={{ opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, amount: 0.2 }}
-              transition={{ duration: 0.45, ease: easings.premium }}
+              transition={{ duration: 0.5, ease: easings.premium }}
             >
               <WhatsAppStatement />
             </m.div>
@@ -243,7 +259,7 @@ export default function LandingPage() {
         </section>
 
         {/* Per-person breakdown — ledger rows, not cards. */}
-        <section id="breakdown" className="max-w-5xl mx-auto px-4 sm:px-6 py-12 sm:py-16 scroll-mt-24">
+        <section id="breakdown" className="section-wash max-w-6xl mx-auto px-4 sm:px-6 py-12 sm:py-16 scroll-mt-24">
           <m.div
             initial={{ opacity: 0, y: 16 }}
             whileInView={{ opacity: 1, y: 0 }}
@@ -269,14 +285,14 @@ export default function LandingPage() {
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 0.2 }}
-            transition={{ duration: 0.45, ease: easings.premium }}
+            transition={{ duration: 0.5, ease: easings.premium }}
           >
             <PersonBreakdown />
           </m.div>
         </section>
 
         {/* Ledger facts — a ruled strip, not four identical cards. */}
-        <section className="max-w-5xl mx-auto px-4 sm:px-6 pb-12">
+        <section className="max-w-6xl mx-auto px-4 sm:px-6 pb-12">
           <div className="border-y border-border divide-y sm:divide-y-0 sm:grid sm:grid-cols-3 sm:divide-x divide-border">
             {LEDGER_FACTS.map((fact, i) => (
               <m.div
@@ -292,6 +308,7 @@ export default function LandingPage() {
                     value={fact.value}
                     prefix={fact.prefix || ''}
                     suffix={fact.suffix || ''}
+                    duration={1.4}
                   />
                 </div>
                 <p className="text-xs text-text-muted font-semibold mt-1.5 max-w-[240px] mx-auto sm:mx-0">
@@ -303,9 +320,9 @@ export default function LandingPage() {
         </section>
 
         {/* Closing line — plain text, no card, no restated hero. */}
-        <section className="max-w-5xl mx-auto px-4 sm:px-6 pb-16">
+        <section className="max-w-6xl mx-auto px-4 sm:px-6 pb-16">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-t border-border pt-8">
-            <p className="text-xl sm:text-2xl font-extrabold text-text tracking-tight">
+            <p className="text-2xl sm:text-3xl font-extrabold text-text tracking-tight">
               Your next bill is coming. Write it down this time.
             </p>
             <Link to={user ? '/dashboard' : '/register'} className="shrink-0">

@@ -4,10 +4,10 @@ import { MessageCircleQuestion, Receipt, CheckCircle2 } from 'lucide-react';
 import { springs, easings } from '../../motion/tokens.js';
 
 const CHAOTIC = [
-  { text: '“who paid for the cab??”', tilt: '-2.5deg' },
-  { text: '“i think i owe 450… or was it 540”', tilt: '1.5deg' },
-  { text: '“screenshot of the bill is lost in the group chat”', tilt: '-1deg' },
-  { text: '“did anyone pay the wifi guy yet”', tilt: '2deg' },
+  { text: '“who paid for the cab??”', tilt: '-1.5deg' },
+  { text: '“i think i owe 450… or was it 540”', tilt: '1deg' },
+  { text: '“screenshot of the bill is lost in the group chat”', tilt: '-0.5deg' },
+  { text: '“did anyone pay the wifi guy yet”', tilt: '1deg' },
 ];
 
 const ORGANISED = [
@@ -49,7 +49,7 @@ export default function ChaosToggle() {
               {organised === option.key && (
                 <m.span
                   layoutId="chaos-toggle-pill"
-                  transition={springs.smooth}
+                  transition={springs.calm}
                   className="absolute inset-0 rounded-full bg-primary -z-10"
                 />
               )}
@@ -65,10 +65,10 @@ export default function ChaosToggle() {
           {organised ? (
             <m.div
               key="after"
-              initial={{ opacity: 0, x: 24 }}
+              initial={{ opacity: 0, x: 12 }}
               animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: -24 }}
-              transition={{ duration: 0.3, ease: easings.premium }}
+              exit={{ opacity: 0, x: -12 }}
+              transition={{ duration: 0.45, ease: easings.premium }}
               className="space-y-3"
             >
               <p className="text-sm text-text-muted">
@@ -98,10 +98,10 @@ export default function ChaosToggle() {
           ) : (
             <m.div
               key="before"
-              initial={{ opacity: 0, x: -24 }}
+              initial={{ opacity: 0, x: -12 }}
               animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: 24 }}
-              transition={{ duration: 0.3, ease: easings.premium }}
+              exit={{ opacity: 0, x: 12 }}
+              transition={{ duration: 0.45, ease: easings.premium }}
               className="space-y-3"
             >
               <p className="text-sm text-text-muted flex items-center gap-2">
@@ -113,7 +113,7 @@ export default function ChaosToggle() {
                   <div
                     key={note.text}
                     style={{ transform: `rotate(${note.tilt})` }}
-                    className="rounded-xl bg-amber-500/10 border border-amber-500/25 px-4 py-3 text-sm font-semibold text-text"
+                    className="rounded-xl bg-amber-500/[0.07] border border-amber-500/20 px-4 py-3 text-sm font-semibold text-text"
                   >
                     {note.text}
                   </div>

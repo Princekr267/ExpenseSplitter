@@ -86,11 +86,13 @@ export default function App() {
 
   const ambientRoutes = ['/login', '/register', '/forgot-password', '/reset-password'];
   const showAmbientParticles = ambientRoutes.includes(location.pathname);
+  // Landing page only: the global effects run in their calm mode.
+  const isLanding = location.pathname === '/';
 
   return (
     <>
-      <ParticleCanvas showAmbient={showAmbientParticles} />
-      <InteractiveCursor />
+      <ParticleCanvas showAmbient={showAmbientParticles} calm={isLanding} />
+      <InteractiveCursor calm={isLanding} />
       <BackToTop />
       <ServerWakingIndicator />
       <AnimatePresence initial={false} mode="wait">
