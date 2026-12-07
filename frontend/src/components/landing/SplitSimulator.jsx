@@ -10,6 +10,8 @@ import {
   ShoppingBag,
   Coffee,
   Plane,
+  Home,
+  Zap,
 } from 'lucide-react';
 import { emitShardBurst } from '../effects/ParticleCanvas.jsx';
 import AnimatedAmount from '../common/AnimatedAmount.jsx';
@@ -30,10 +32,11 @@ const PEOPLE = [
 
 const STATUS_ORDER = ['Pending', 'Half Paid', 'Paid', 'Cleared'];
 
+/* Seeds match the hero ledger excerpt, so the page tells one story. */
 const SEED_BILLS = [
-  { id: 'cab', title: 'Airport Cab', person: 'Aarav', amount: 1200, icon: Car, status: 'Paid' },
-  { id: 'food', title: 'Cafe & Dinner', person: 'Diya', amount: 1800, icon: Utensils, status: 'Half Paid' },
-  { id: 'movie', title: 'IMAX Tickets', person: 'Rohan', amount: 900, icon: Film, status: 'Pending' },
+  { id: 'rent', title: 'Rent', person: 'Aarav', amount: 12000, icon: Home, status: 'Paid' },
+  { id: 'electricity', title: 'Electricity', person: 'Diya', amount: 1850, icon: Zap, status: 'Half Paid' },
+  { id: 'goa-cab', title: 'Goa Cab', person: 'Rohan', amount: 900, icon: Car, status: 'Pending' },
 ];
 
 // Rotating icons for bills the visitor adds.
@@ -69,7 +72,7 @@ const inr = (n) => `₹${Number(n || 0).toLocaleString('en-IN')}`;
 export default function SplitSimulator() {
   const [bills, setBills] = useState(SEED_BILLS);
   const [amount, setAmount] = useState('1200');
-  const [title, setTitle] = useState('Weekend Trip');
+  const [title, setTitle] = useState('Airport Cab');
   const [selected, setSelected] = useState(['aarav', 'diya', 'rohan']);
   const [addedCount, setAddedCount] = useState(0);
   const addBtnRef = useRef(null);
@@ -151,7 +154,7 @@ export default function SplitSimulator() {
             Live Split Simulator
           </span>
           <h2 className="text-base sm:text-lg font-extrabold text-text mt-0.5">
-            Weekend Trip • Try a real split
+            Flat 402 • Try a real split
           </h2>
         </div>
         <span className="stamp text-primary">No signup</span>
@@ -187,7 +190,7 @@ export default function SplitSimulator() {
               onChange={(e) => setTitle(e.target.value.slice(0, 40))}
               aria-label="Bill title"
               className="mt-1 w-full rounded-xl border border-border bg-background px-3 py-2.5 min-h-[44px] text-base font-semibold text-text focus:border-primary focus:ring-2 focus:ring-primary/30 transition placeholder:text-text-muted/50"
-              placeholder="Weekend Trip"
+              placeholder="Airport Cab"
             />
           </label>
         </div>
@@ -243,6 +246,7 @@ export default function SplitSimulator() {
         <m.button
           ref={addBtnRef}
           type="button"
+          data-no-pointer-burst
           whileTap={{ scale: 0.97 }}
           whileHover={{ scale: 1.01 }}
           transition={springs.snappy}
@@ -319,6 +323,7 @@ export default function SplitSimulator() {
                     </span>
                     <m.button
                       type="button"
+                      data-no-pointer-burst
                       whileTap={{ scale: 0.92 }}
                       whileHover={{ scale: 1.04 }}
                       transition={springs.snappy}

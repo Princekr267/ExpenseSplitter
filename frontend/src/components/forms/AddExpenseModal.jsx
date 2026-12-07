@@ -522,6 +522,7 @@ export default function AddExpenseModal({
           <button
             type="submit"
             disabled={loading}
+            data-no-pointer-burst
             onClick={(e) => {
               saveButtonPos.current = { x: e.clientX, y: e.clientY };
             }}

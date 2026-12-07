@@ -84,7 +84,7 @@ export default function App() {
     forceResetAllOverlays();
   }, [location.pathname]);
 
-  const ambientRoutes = ['/', '/login', '/register', '/forgot-password', '/reset-password'];
+  const ambientRoutes = ['/login', '/register', '/forgot-password', '/reset-password'];
   const showAmbientParticles = ambientRoutes.includes(location.pathname);
 
   return (

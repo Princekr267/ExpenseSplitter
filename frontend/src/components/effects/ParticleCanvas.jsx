@@ -147,7 +147,17 @@ export default function ParticleCanvas({ showAmbient = false }) {
         typeof target.closest === 'function' &&
         Boolean(target.closest('button, a, [role="button"], [role="tab"], input, select'));
 
-      spawnShards(e.clientX, e.clientY, isInteractive ? 18 : 10);
+      // Buttons that fire their own explicit burst on click (modal saves,
+      // simulator actions) opt out of the generic pointer burst, so a
+      // successful save produces exactly one burst instead of two.
+      const skipShards =
+        target &&
+        typeof target.closest === 'function' &&
+        Boolean(target.closest('[data-no-pointer-burst]'));
+
+      if (!skipShards) {
+        spawnShards(e.clientX, e.clientY, isInteractive ? 18 : 10);
+      }
       spawnRipple(e.clientX, e.clientY);
 
       // Push ambient particles outward on click shockwave
