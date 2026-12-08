@@ -114,7 +114,7 @@ export default function ChaosToggle() {
                 {CHAOTIC.map((note) => (
                   <div
                     key={note.text}
-                    className="rounded-xl bg-warning/[0.07] border border-warning/20 px-4 py-3 text-sm font-semibold text-text"
+                    className="rounded-xl bg-[var(--warning-muted)] border border-[color:var(--warning-muted)] px-4 py-3 text-sm font-semibold text-text"
                   >
                     {note.text}
                   </div>

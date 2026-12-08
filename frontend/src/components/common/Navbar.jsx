@@ -93,7 +93,7 @@ export default function Navbar({ onOpenNewGroup }) {
                 disableDemoMode();
                 window.location.href = '/login';
               }}
-              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-warning/[0.1] text-warning hover:bg-warning/[0.15] transition cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-[var(--warning-muted)] text-warning hover:bg-[var(--warning-muted-hover)] transition cursor-pointer"
               title="Currently viewing offline mock data. Click to reconnect to your real database account."
             >
               <span className="w-1.5 h-1.5 rounded-full bg-warning animate-pulse" />
@@ -143,7 +143,7 @@ export default function Navbar({ onOpenNewGroup }) {
               {user.role === 'admin' && (
                 <Link
                   to="/admin"
-                  className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-xs font-bold text-warning bg-warning/[0.07] hover:bg-warning/[0.12] transition-colors"
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-xs font-bold text-warning bg-[var(--warning-muted)] hover:bg-[var(--warning-muted-hover)] transition-colors"
                 >
                   <Shield className="w-3.5 h-3.5" />
                   Admin
@@ -273,7 +273,7 @@ export default function Navbar({ onOpenNewGroup }) {
                     </div>
                   </div>
                   {user.role === 'admin' && (
-                    <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-warning/[0.1] text-warning">
+                    <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[var(--warning-muted)] text-warning">
                       ADMIN
                     </span>
                   )}

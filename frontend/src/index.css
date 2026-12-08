@@ -32,6 +32,7 @@
     --success-foreground: #ffffff;
     --warning: #7e6122;
     --warning-muted: rgba(126, 97, 34, 0.12);
+    --warning-muted-hover: rgba(126, 97, 34, 0.18);
     --warning-foreground: #ffffff;
     --danger: #975252;
     --danger-muted: rgba(151, 82, 82, 0.12);
@@ -137,6 +138,7 @@
     --success-foreground: #0c141c;
     --warning: #c9a86a;
     --warning-muted: rgba(201, 168, 106, 0.16);
+    --warning-muted-hover: rgba(201, 168, 106, 0.22);
     --warning-foreground: #0c141c;
     --danger: #c98f8f;
     --danger-muted: rgba(201, 143, 143, 0.16);
@@ -1677,6 +1679,51 @@ a:focus-visible {
   will-change: transform, opacity;
 }
 
+/* HERO POND (landing hero only): the water goes loud. Same ring
+   keyframes as the calm motif, but on a faster 6s loop so the train
+   of rings never thins out, and the drops actually fall — from above,
+   landing with a visible splash of rings, then sinking away so the
+   next drop can fall. `both` fill mode matters here: each drop's
+   inline delay staggers it by a third of the cycle, and before its
+   delay elapses the drop must hold the 0% keyframe (invisible, up
+   high) instead of sitting visible on the water. */
+.ripple-ring-hero {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: rippleRingEmanate 6s cubic-bezier(0.33, 1, 0.68, 1) infinite both;
+  will-change: transform, opacity;
+}
+
+@keyframes rippleDropFall {
+  0% {
+    transform: translateY(-46px);
+    opacity: 0;
+  }
+  12% {
+    transform: translateY(0);
+    opacity: 1;
+  }
+  60% {
+    transform: translateY(0);
+    opacity: 1;
+  }
+  85% {
+    transform: translateY(0);
+    opacity: 0.5;
+  }
+  100% {
+    transform: translateY(0);
+    opacity: 0;
+  }
+}
+
+.ripple-drop-hero {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: rippleDropFall 6s ease-in infinite both;
+  will-change: transform, opacity;
+}
+
 /* Slow shimmer for skeleton/loading bars (auth skeleton). */
 @keyframes slowShimmer {
   0% {
@@ -1700,7 +1747,9 @@ a:focus-visible {
   .ripple-expand,
   .animate-shimmer,
   .ripple-ring-anim,
-  .ripple-drop-anim {
+  .ripple-drop-anim,
+  .ripple-ring-hero,
+  .ripple-drop-hero {
     animation: none;
   }
 }

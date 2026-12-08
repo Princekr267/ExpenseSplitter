@@ -46,17 +46,10 @@ export default function LandingPage() {
       <Navbar />
 
       <main className="flex-1">
-        {/* Hero — left-aligned headline, ripple right, cropped by the edge. */}
+        {/* Hero — left-aligned headline; the water is a wide pond
+            anchoring the bottom of the hero, not a small decoration
+            cropped by the edge. */}
         <section className="relative pt-14 sm:pt-20 pb-16 px-4 sm:px-6 overflow-hidden">
-          {/* Sculpted ripple, partly behind the headline, outermost ring
-              cropped by the right edge. */}
-          <div
-            aria-hidden="true"
-            className="neu-breathe pointer-events-none absolute right-[-160px] top-6 hidden lg:block opacity-90"
-          >
-            <RippleRings size={620} rings={7} />
-          </div>
-
           <div className="max-w-6xl mx-auto relative z-10">
             <div className="max-w-[560px]">
               <m.h1
@@ -123,6 +116,25 @@ export default function LandingPage() {
                 );
               })}
             </m.div>
+
+            {/* Wide water surface anchoring the bottom of the hero:
+                three drops fall in sequence and big rings sweep across
+                the whole width. The pond sits below the pill strip, so
+                it never crowds the headline or the CTA, on any screen. */}
+            <div
+              aria-hidden="true"
+              className="neu-inset mt-10 sm:mt-12 h-[180px] sm:h-[260px] lg:h-[300px] overflow-hidden rounded-[28px]"
+            >
+              <RippleRings
+                size={720}
+                rings={5}
+                drops={[0.18, 0.5, 0.82]}
+                bold
+                cycle={6}
+                cover
+                className="h-full w-full"
+              />
+            </div>
           </div>
         </section>
 
@@ -304,9 +316,15 @@ export default function LandingPage() {
           </button>
         </div>
 
-        {/* Giant tone-on-tone wordmark, cropped by the bottom edge. */}
+        {/* Giant tone-on-tone wordmark, cropped by the bottom edge.
+            NOTE: the faintness is element `opacity`, not a colour
+            opacity modifier on the text colour — Tailwind silently
+            drops opacity modifiers for colours defined as a plain
+            CSS variable (no alpha-value placeholder), so the old
+            modifier class rendered the wordmark solid #111111.
+            `opacity-[0.09]` always applies. */}
         <div aria-hidden="true" className="overflow-hidden select-none">
-          <p className="text-center font-bold tracking-tight leading-[0.72] text-[17vw] text-text/[0.09] translate-y-[30%] lowercase">
+          <p className="text-center font-bold tracking-tight leading-[0.72] text-[17vw] text-text opacity-[0.09] translate-y-[30%] lowercase">
             expense splitter
           </p>
         </div>
