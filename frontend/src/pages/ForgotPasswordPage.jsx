@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useToast } from '../context/ToastContext.jsx';
-import api from '../api/client.js';
+import api, { disableDemoMode } from '../api/client.js';
 import { isValidNextUrl } from '../utils/url.js';
 import {
   Split,
@@ -71,6 +71,9 @@ export default function ForgotPasswordPage() {
 
     try {
       setCodeLoading(true);
+      // Recovery must reach the real backend: in demo mode this request
+      // would be answered with a fake success and no password would change.
+      disableDemoMode();
       await api.post('/auth/recover-with-code', {
         username: codeUsername.trim().toLowerCase(),
         recoveryCode: recoveryCode.trim().toUpperCase(),
@@ -96,6 +99,9 @@ export default function ForgotPasswordPage() {
 
     try {
       setReqLoading(true);
+      // Same as above: a reset request must reach the real backend, never
+      // be faked by the demo engine.
+      disableDemoMode();
       await api.post('/auth/request-reset', {
         username: reqUsername.trim().toLowerCase(),
         contactChannel: reqContact.trim() || undefined,

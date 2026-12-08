@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useToast } from '../context/ToastContext.jsx';
-import api from '../api/client.js';
+import api, { disableDemoMode } from '../api/client.js';
 import {
   Split,
   KeyRound,
@@ -104,6 +104,9 @@ export default function ResetPasswordPage() {
 
     try {
       setLoading(true);
+      // A new password must be set on the real backend: in demo mode this
+      // request would be answered with a fake success and nothing would change.
+      disableDemoMode();
       const payload = { newPassword };
       if (mode === 'link') {
         payload.token = token;
