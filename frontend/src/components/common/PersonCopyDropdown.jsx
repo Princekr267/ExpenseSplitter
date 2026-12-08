@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect, useCallback } from 'react';
+import React, { useState, useRef, useEffect, useLayoutEffect, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 import {
   Copy,
@@ -36,6 +36,9 @@ export default function PersonCopyDropdown({ group, person, isHost = false, onDe
   const [justCopied, setJustCopied] = useState(false);
   // Fixed viewport position of the portaled menu, measured from the trigger.
   const [menuPos, setMenuPos] = useState(null);
+  // Last applied position, so the re-measure loop below only triggers a
+  // re-render when the menu actually moved (>= 1px).
+  const lastPosRef = useRef(null);
 
   const triggerRef = useRef(null);
   const menuRef = useRef(null);
@@ -57,10 +60,18 @@ export default function PersonCopyDropdown({ group, person, isHost = false, onDe
   // Measure the trigger button and place the menu fixed in the viewport:
   // right-aligned to the button's right edge, below it when there is room,
   // flipped above it when there is not, and clamped inside the viewport.
+  // The height used is the REAL menu height once mounted — the old code
+  // always used a fixed 360px estimate, which is nearly double the real
+  // ~180px menu for a host's own card, so it flipped above (and clamped
+  // to the top of the screen) whenever the trigger sat in the lower half
+  // of a laptop viewport. The estimate only covers the very first paint
+  // before the menu exists in the DOM; the layout effect below refines
+  // it with the measured height before anything is painted.
   const updatePosition = useCallback(() => {
     const trigger = triggerRef.current;
-    if (!trigger) return;
+    if (!trigger) return false;
     const rect = trigger.getBoundingClientRect();
+    const menuHeight = menuRef.current?.offsetHeight || MENU_HEIGHT_ESTIMATE;
 
     const left = Math.max(
       VIEWPORT_MARGIN,
@@ -68,11 +79,28 @@ export default function PersonCopyDropdown({ group, person, isHost = false, onDe
     );
 
     const belowTop = rect.bottom + MENU_GAP;
-    const fitsBelow = belowTop + MENU_HEIGHT_ESTIMATE <= window.innerHeight - VIEWPORT_MARGIN;
-    const aboveTop = rect.top - MENU_GAP - MENU_HEIGHT_ESTIMATE;
-    const top = fitsBelow ? belowTop : Math.max(VIEWPORT_MARGIN, aboveTop);
+    const fitsBelow = belowTop + menuHeight <= window.innerHeight - VIEWPORT_MARGIN;
+    let top;
+    if (fitsBelow) {
+      top = belowTop;
+    } else {
+      const aboveTop = rect.top - MENU_GAP - menuHeight;
+      // Flip above only when the whole menu fits there. Otherwise keep
+      // it below the trigger but clamped inside the viewport — never pin
+      // it to the top of the screen, far away from the button that
+      // opened it.
+      top =
+        aboveTop >= VIEWPORT_MARGIN
+          ? aboveTop
+          : Math.max(VIEWPORT_MARGIN, window.innerHeight - VIEWPORT_MARGIN - menuHeight);
+    }
 
-    setMenuPos({ top, left });
+    const prev = lastPosRef.current;
+    if (!prev || Math.abs(prev.top - top) >= 1 || Math.abs(prev.left - left) >= 1) {
+      lastPosRef.current = { top, left };
+      setMenuPos({ top, left });
+    }
+    return true;
   }, []);
 
   const handleToggle = () => {
@@ -80,9 +108,42 @@ export default function PersonCopyDropdown({ group, person, isHost = false, onDe
       setIsOpen(false);
       return;
     }
+    // First paint is positioned from the trigger (estimate height); the
+    // layout effect below refines it with the real menu height before
+    // anything reaches the screen.
     updatePosition();
     setIsOpen(true);
   };
+
+  // While the menu is open, keep it glued to the trigger. The scroll
+  // and resize listeners cover window moves, but the position was
+  // previously measured only once in the click handler — any movement
+  // of the trigger after that (layout settling once data loads,
+  // entrance animations, content above resizing) moved the button
+  // without firing a scroll event, leaving the menu stranded at the
+  // stale position. So the position is re-measured in a layout effect
+  // on open (before first paint) and then every animation frame while
+  // open; the >= 1px guard in updatePosition means the loop only
+  // re-renders when the menu actually moved.
+  useLayoutEffect(() => {
+    if (!isOpen) {
+      lastPosRef.current = null;
+      return;
+    }
+    updatePosition();
+    let raf = 0;
+    let stopped = false;
+    const tick = () => {
+      if (stopped) return;
+      updatePosition();
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => {
+      stopped = true;
+      cancelAnimationFrame(raf);
+    };
+  }, [isOpen, updatePosition]);
 
   // While the menu is open: keep it glued to the trigger on scroll/resize,
   // close it on outside click (outside BOTH the trigger and the portaled

@@ -13,6 +13,7 @@ import PasswordChangedBanner from './components/common/PasswordChangedBanner.jsx
 import ImpersonationBanner from './components/common/ImpersonationBanner.jsx';
 import ErrorBoundary from './components/common/ErrorBoundary.jsx';
 import ServerWakingIndicator from './components/common/ServerWakingIndicator.jsx';
+import ClickRipple from './components/common/ClickRipple.jsx';
 import { safeLazy } from './utils/safeLazy.js';
 import { forceResetAllOverlays } from './utils/overlayManager.js';
 
@@ -84,6 +85,9 @@ export default function App() {
   return (
     <>
       <ServerWakingIndicator />
+      {/* Global click ripple: one soft ring at every click point, on
+          every route. pointer-events: none, so it never interferes. */}
+      <ClickRipple />
       <AnimatePresence initial={false} mode="wait">
         <m.div
           key={location.pathname}

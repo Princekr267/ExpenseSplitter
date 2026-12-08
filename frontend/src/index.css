@@ -40,6 +40,8 @@
     --info-muted: rgba(85, 102, 134, 0.12);
     --info-foreground: #ffffff;
     --ring: #4f6880;
+    /* Avatar initials (light): white on the darker muted fills. */
+    --avatar-text: #ffffff;
     /* Modal backdrop tint (theme-aware; was a hardcoded hex). */
     --overlay-backdrop: rgba(27, 42, 56, 0.6);
     /* Muted-palette decorative fills (avatars, category icons, status
@@ -81,6 +83,11 @@
     --ripple-shadow: #8f99a6;
     --ripple-highlight: #ffffff;
     --ripple-drop: #7e8894;
+
+    /* Global click ripple (light): slate ring + soft glow at the
+       click point. */
+    --click-ripple-ring: rgba(79, 104, 128, 0.55);
+    --click-ripple-glow: rgba(79, 104, 128, 0.18);
 
     /* Elevation scale = neumorphic raised stacks, so existing
        shadow-low/med/high call sites convert automatically. */
@@ -142,8 +149,11 @@
     --overlay-pressed: rgba(233, 239, 244, 0.1);
     /* Muted slate-blue for secondary text on the landing page only. */
     --text-muted-soft: #a5b6c4;
-    /* Modal backdrop tint (dark) + decorative fills (lightened). */
-    --overlay-backdrop: rgba(12, 20, 28, 0.8);
+    /* Avatar initials: white in light mode; dark ink in dark mode,
+       because the decor/primary fills lighten on the dark ground and
+       white initials on them drop to ~2.5:1. Dark ink on those fills
+       is ~7:1. */
+    --avatar-text: #0c141c;
     --decor-blue: #7fa8c9;
     --decor-ochre: #c9a86a;
     --decor-slate: #93a3c9;
@@ -154,7 +164,12 @@
 
     /* Neumorphic shadow colours + stacks (dark). */
     --neu-dark: rgba(0, 0, 0, 0.55);
-    --neu-light: rgba(233, 239, 244, 0.08);
+    /* The top-left light shadow is the edge that makes a raised surface
+       read as raised on a dark ground — at 8% it was too faint, so
+       raised / inset / flat blurred together. 12% keeps it soft but
+       clearly visible; the dark shadow stays at 55% for the inset
+       depth. */
+    --neu-light: rgba(233, 239, 244, 0.12);
     --neu-raised-sm: 4px 4px 8px var(--neu-dark), -4px -4px 8px var(--neu-light);
     --neu-raised: 8px 8px 16px var(--neu-dark), -8px -8px 16px var(--neu-light);
     --neu-raised-lg: 12px 12px 24px var(--neu-dark), -12px -12px 24px var(--neu-light);
@@ -171,6 +186,11 @@
     --ripple-shadow: #22303e;
     --ripple-highlight: rgba(233, 239, 244, 0.35);
     --ripple-drop: #5b7286;
+
+    /* Global click ripple (dark): lighter slate so the ring reads on
+       the dark ground. */
+    --click-ripple-ring: rgba(127, 168, 201, 0.6);
+    --click-ripple-glow: rgba(127, 168, 201, 0.22);
 
     /* Elevation scale = neumorphic raised stacks. */
     --shadow-none: none;
@@ -768,6 +788,52 @@
   will-change: transform;
 }
 
+/* --- Global click ripple: a soft neumorphic ring that blooms from the
+   click point. Rendered by <ClickRipple /> (mounted once in App.jsx)
+   inside a fixed full-viewport layer with pointer-events: none, so it
+   never blocks the click underneath. One ring expands 12px -> ~60px
+   and fades over 650ms. Subtle by design: it complements the :active
+   inset press on buttons and cards, it does not replace it. --- */
+.click-ripple-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  pointer-events: none;
+  overflow: hidden;
+}
+.click-ripple {
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  margin: -6px 0 0 -6px;
+  border-radius: 9999px;
+  border: 2px solid var(--click-ripple-ring);
+  box-shadow:
+    0 0 12px var(--click-ripple-glow),
+    inset 0 0 6px var(--click-ripple-glow);
+  pointer-events: none;
+  animation: clickRipple 650ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  will-change: transform, opacity;
+}
+@keyframes clickRipple {
+  0% {
+    transform: scale(1);
+    opacity: 0.7;
+  }
+  100% {
+    transform: scale(5);
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  /* Backstop for a mid-session preference change: the component also
+     gates on matchMedia at mount, so no ripples spawn in the first
+     place — this only hides any already-rendered ones. */
+  .click-ripple-layer {
+    display: none;
+  }
+}
+
 /* --- Animated focus rings: a slate ring (var(--ring) is #5f7d99 in
    light mode, #7fa8c9 in dark) layered over the element's own shadow,
    so the raised/inset surface stays visible under the ring. The ring
@@ -1008,7 +1074,10 @@ a:focus-visible {
   border-radius: 50%;
   display: grid;
   place-items: center;
-  color: white;
+  /* Theme-aware: white in light mode, dark ink in dark mode (the
+     primary fill lightens on the dark ground, so white initials on it
+     would drop to ~2.5:1). */
+  color: var(--avatar-text);
   font-size: 11px;
   font-weight: 700;
   box-shadow: 0 0 0 2px var(--surface);

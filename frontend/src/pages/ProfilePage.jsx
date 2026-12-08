@@ -45,16 +45,20 @@ import {
 } from 'lucide-react';
 
 /* Avatar colour ids are stored per user, so ids stay stable; names and
-   hexes use the muted water palette. */
+   hexes use the muted water palette. `darkText` is the initials/check
+   colour in dark mode only: the theme-aware fills (bg-info/success/
+   danger/warning/primary) lighten on the dark ground, so white on them
+   drops to ~2.5:1 and they need dark ink; the two hardcoded dark fills
+   (Mauve, Deep Water) keep white. Empty means "keep white". */
 const AVATAR_COLORS = [
-  { id: 'indigo', name: 'Indigo Slate', bg: 'bg-info', hex: '#5f7396' },
-  { id: 'emerald', name: 'Sage', bg: 'bg-success', hex: '#4e7d63' },
-  { id: 'violet', name: 'Mauve', bg: 'bg-[#8f5d70]', hex: '#8f5d70' },
-  { id: 'rose', name: 'Dusty Rose', bg: 'bg-danger', hex: '#9e5656' },
-  { id: 'amber', name: 'Ochre', bg: 'bg-warning', hex: '#8f6f27' },
-  { id: 'cyan', name: 'Steel Blue', bg: 'bg-[#7a8ba0]', hex: '#7a8ba0' },
-  { id: 'blue', name: 'Slate Blue', bg: 'bg-primary', hex: '#5f7d99' },
-  { id: 'teal', name: 'Deep Water', bg: 'bg-[#34597a]', hex: '#34597a' },
+  { id: 'indigo', name: 'Indigo Slate', bg: 'bg-info', hex: '#5f7396', darkText: 'dark:text-[#0c141c]' },
+  { id: 'emerald', name: 'Sage', bg: 'bg-success', hex: '#4e7d63', darkText: 'dark:text-[#0c141c]' },
+  { id: 'violet', name: 'Mauve', bg: 'bg-[#8f5d70]', hex: '#8f5d70', darkText: '' },
+  { id: 'rose', name: 'Dusty Rose', bg: 'bg-danger', hex: '#9e5656', darkText: 'dark:text-[#0c141c]' },
+  { id: 'amber', name: 'Ochre', bg: 'bg-warning', hex: '#8f6f27', darkText: 'dark:text-[#0c141c]' },
+  { id: 'cyan', name: 'Steel Blue', bg: 'bg-[#7a8ba0]', hex: '#7a8ba0', darkText: 'dark:text-[#0c141c]' },
+  { id: 'blue', name: 'Slate Blue', bg: 'bg-primary', hex: '#5f7d99', darkText: 'dark:text-[#0c141c]' },
+  { id: 'teal', name: 'Deep Water', bg: 'bg-[#34597a]', hex: '#34597a', darkText: '' },
 ];
 
 export default function ProfilePage() {
@@ -334,7 +338,7 @@ export default function ProfilePage() {
               <div className="flex items-center gap-4">
                 {/* Dynamic Initials Avatar */}
                 <div
-                  className={`w-16 h-16 rounded-2xl flex items-center justify-center font-semibold text-xl text-white shadow-low ${selectedColorObj.bg} shrink-0 select-none transition-colors duration-200`}
+                  className={`w-16 h-16 rounded-2xl flex items-center justify-center font-semibold text-xl text-white ${selectedColorObj.darkText} shadow-low ${selectedColorObj.bg} shrink-0 select-none transition-colors duration-200`}
                 >
                   {initials}
                 </div>
@@ -587,7 +591,7 @@ export default function ProfilePage() {
                           : 'opacity-75 hover:opacity-100 hover:scale-105'
                       }`}
                     >
-                      {avatarColor === col.id && <Check className="w-3.5 h-3.5 text-white" />}
+                      {avatarColor === col.id && <Check className={`w-3.5 h-3.5 text-white ${col.darkText}`} />}
                     </button>
                   ))}
                 </div>

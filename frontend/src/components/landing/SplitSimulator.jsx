@@ -202,7 +202,7 @@ export default function SplitSimulator() {
                   }`}
                 >
                   <span
-                    className="w-6 h-6 rounded-full grid place-items-center text-[11px] font-extrabold text-white shrink-0"
+                    className="w-6 h-6 rounded-full grid place-items-center text-[11px] font-extrabold text-[var(--avatar-text)] shrink-0"
                     style={{ backgroundColor: person.color }}
                     aria-hidden="true"
                   >

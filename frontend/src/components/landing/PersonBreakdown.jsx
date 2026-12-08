@@ -56,7 +56,7 @@ export default function PersonBreakdown() {
               {/* Person */}
               <div className="flex items-center gap-3 min-w-0">
                 <span
-                  className="w-9 h-9 rounded-full grid place-items-center text-sm font-semibold text-white shrink-0"
+                  className="w-9 h-9 rounded-full grid place-items-center text-sm font-semibold text-[var(--avatar-text)] shrink-0"
                   style={{ backgroundColor: person.color }}
                   aria-hidden="true"
                 >
