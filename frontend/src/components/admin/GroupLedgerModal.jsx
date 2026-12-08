@@ -58,7 +58,7 @@ export default function GroupLedgerModal({ groupId, isOpen, onClose }) {
           <span>{error}</span>
         </div>
       ) : data?.group ? (
-        <div className="space-y-6 max-h-[75vh] overflow-y-auto pr-1 text-xs">
+        <div className="space-y-6 max-h-[75dvh] overflow-y-auto pr-1 text-xs">
           {/* Header Summary */}
           <div className="p-4 rounded-[20px] neu-raised-sm flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
             <div>
@@ -79,7 +79,7 @@ export default function GroupLedgerModal({ groupId, isOpen, onClose }) {
                 )}
               </div>
               <p className="text-[11px] text-text-muted mt-1">
-                Created: {formatDate(data.group.createdAt)} • Group ID: <code className="font-mono text-[10px]">{data.group.id}</code>
+                Created: {formatDate(data.group.createdAt)} • Group ID: <code className="font-mono text-[10px] break-all">{data.group.id}</code>
               </p>
             </div>
           </div>

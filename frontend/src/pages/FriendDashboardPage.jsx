@@ -519,7 +519,7 @@ export default function FriendDashboardPage() {
                             {group.status === 'active' ? 'Active' : 'Settled'}
                           </Badge>
                         </div>
-                        <span className="text-xs text-text-muted block mt-0.5">
+                        <span className="text-xs text-text-muted block mt-0.5 break-all">
                           Profile: <strong className="text-text font-semibold">{person.name}</strong>
                           {group.hostName && (
                             <>
@@ -629,7 +629,7 @@ export default function FriendDashboardPage() {
                         whileTap={{ scale: 0.98 }}
                         transition={springs.snappy}
                         onClick={() => loadStatementForProfile(item)}
-                        className="inline-flex items-center gap-1.5 text-xs font-semibold text-text-muted hover:text-text transition-colors py-1 cursor-pointer"
+                        className="inline-flex items-center gap-1.5 text-xs font-semibold text-text-muted hover:text-text transition-colors py-1 min-h-11 px-1 cursor-pointer"
                       >
                         <m.span
                           animate={{ rotate: isExpanded ? 180 : 0 }}
@@ -896,7 +896,7 @@ export default function FriendDashboardPage() {
                   <button
                     type="button"
                     onClick={() => setPaymentAmount((activeProfileForPayment.summary.remainingToPay / 100).toFixed(2))}
-                    className="text-[10px] font-bold text-primary hover:underline cursor-pointer"
+                    className="text-[10px] font-bold text-primary hover:underline cursor-pointer min-h-11 px-2"
                   >
                     Fill Full Dues
                   </button>
@@ -922,7 +922,7 @@ export default function FriendDashboardPage() {
               />
             </div>
 
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <label className="block text-xs font-semibold uppercase tracking-wider text-text-muted mb-1.5">
                   Payment Mode *
@@ -964,7 +964,7 @@ export default function FriendDashboardPage() {
                 value={paymentRef}
                 onChange={(e) => setPaymentRef(e.target.value)}
                 placeholder="e.g. UPI Ref 3249019283"
-                className="w-full px-3.5 py-2.5 neu-input neu-input-rect text-text placeholder-text-muted text-xs focus:outline-none"
+                className="w-full px-3.5 py-2.5 neu-input neu-input-rect text-text placeholder-text-muted text-base sm:text-xs focus:outline-none"
               />
             </div>
 
@@ -977,7 +977,7 @@ export default function FriendDashboardPage() {
                 value={paymentDesc}
                 onChange={(e) => setPaymentDesc(e.target.value)}
                 placeholder="e.g. Paid for dinner & cab"
-                className="w-full px-3.5 py-2.5 neu-input neu-input-rect text-text placeholder-text-muted text-xs focus:outline-none"
+                className="w-full px-3.5 py-2.5 neu-input neu-input-rect text-text placeholder-text-muted text-base sm:text-xs focus:outline-none"
               />
             </div>
 
@@ -1039,7 +1039,7 @@ export default function FriendDashboardPage() {
               />
             </div>
 
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <label className="block text-xs font-semibold uppercase tracking-wider text-text-muted mb-1.5">
                   Payment Mode *
@@ -1063,7 +1063,7 @@ export default function FriendDashboardPage() {
                   type="date"
                   value={paymentDate}
                   onChange={(e) => setPaymentDate(e.target.value)}
-                  className="w-full px-3.5 py-2.5 neu-input neu-input-rect text-text text-xs focus:outline-none"
+                  className="w-full px-3.5 py-2.5 neu-input neu-input-rect text-text text-base sm:text-xs focus:outline-none"
                 />
               </div>
             </div>
@@ -1077,7 +1077,7 @@ export default function FriendDashboardPage() {
                 value={resubmitRef}
                 onChange={(e) => setResubmitRef(e.target.value)}
                 placeholder="Updated transaction ID or reference"
-                className="w-full px-3.5 py-2.5 neu-input neu-input-rect text-text placeholder-text-muted text-xs focus:outline-none"
+                className="w-full px-3.5 py-2.5 neu-input neu-input-rect text-text placeholder-text-muted text-base sm:text-xs focus:outline-none"
               />
             </div>
 
@@ -1090,7 +1090,7 @@ export default function FriendDashboardPage() {
                 value={resubmitDesc}
                 onChange={(e) => setResubmitDesc(e.target.value)}
                 placeholder="Add clarification for the host"
-                className="w-full px-3.5 py-2.5 neu-input neu-input-rect text-text placeholder-text-muted text-xs focus:outline-none"
+                className="w-full px-3.5 py-2.5 neu-input neu-input-rect text-text placeholder-text-muted text-base sm:text-xs focus:outline-none"
               />
             </div>
 

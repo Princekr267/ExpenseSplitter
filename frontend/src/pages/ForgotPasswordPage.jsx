@@ -325,7 +325,7 @@ export default function ForgotPasswordPage() {
                     <button
                       type="button"
                       onClick={() => setShowPassword((prev) => !prev)}
-                      className="neu-btn neu-btn-icon-sm neu-btn-ghost"
+                      className="neu-btn neu-btn-icon-sm neu-btn-ghost min-h-11 min-w-11"
                     >
                       {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                     </button>
@@ -449,7 +449,7 @@ export default function ForgotPasswordPage() {
                     placeholder="e.g. Lost recovery codes, member of Manali Road Trip group"
                     value={reqNote}
                     onChange={(e) => setReqNote(e.target.value)}
-                    className="neu-input neu-input-rect w-full px-3 py-2 text-xs text-text placeholder-text-muted"
+                    className="neu-input neu-input-rect w-full px-3 py-2 text-base sm:text-xs text-text placeholder-text-muted"
                   />
                 </div>
 

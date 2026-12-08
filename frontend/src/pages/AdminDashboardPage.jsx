@@ -655,7 +655,7 @@ export default function AdminDashboardPage() {
             <button
               type="button"
               onClick={() => setExportModalOpen(true)}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold neu-btn text-text cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 min-h-11 sm:min-h-[36px] rounded-full text-xs font-semibold neu-btn text-text cursor-pointer"
             >
               <Download className="w-3.5 h-3.5 text-primary" />
               <span>Export CSV</span>
@@ -669,7 +669,7 @@ export default function AdminDashboardPage() {
                 if (activeTab === 'settings') fetchSettings();
                 if (activeTab === 'audit') fetchAuditLogs();
               }}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold neu-btn text-text cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 min-h-11 sm:min-h-[36px] rounded-full text-xs font-semibold neu-btn text-text cursor-pointer"
             >
               <RefreshCw className="w-3.5 h-3.5" />
               <span>Refresh All</span>
@@ -749,7 +749,7 @@ export default function AdminDashboardPage() {
                   </m.div>
 
                   {/* Active Groups */}
-                  <m.div variants={listItem}>
+                  <m.div variants={listItem} className="col-span-2 md:col-span-1">
                     <div className="p-4 rounded-[20px] bg-surface shadow-low space-y-1">
                       <div className="flex items-center justify-between text-text-muted">
                         <span className="text-[10px] sm:text-xs font-bold uppercase tracking-wider">Active Groups</span>
@@ -765,7 +765,7 @@ export default function AdminDashboardPage() {
                   </m.div>
 
                   {/* Total Tracked Volume */}
-                  <m.div variants={listItem}>
+                  <m.div variants={listItem} className="col-span-2 md:col-span-1">
                     <div className="p-4 rounded-[20px] bg-surface shadow-low space-y-1">
                       <div className="flex items-center justify-between text-text-muted">
                         <span className="text-[10px] sm:text-xs font-bold uppercase tracking-wider">Total Tracked</span>
@@ -781,7 +781,7 @@ export default function AdminDashboardPage() {
                   </m.div>
 
                   {/* Total Pending Volume */}
-                  <m.div variants={listItem}>
+                  <m.div variants={listItem} className="col-span-2 md:col-span-1">
                     <div className="p-4 rounded-[20px] bg-surface shadow-low space-y-1">
                       <div className="flex items-center justify-between text-text-muted">
                         <span className="text-[10px] sm:text-xs font-bold uppercase tracking-wider">Total Pending</span>
@@ -883,7 +883,7 @@ export default function AdminDashboardPage() {
                     <h3 className="text-sm font-medium text-text tracking-tight">Recent Platform Actions</h3>
                     <button
                       onClick={() => setActiveTab('audit')}
-                      className="text-xs text-primary font-bold hover:underline cursor-pointer"
+                      className="text-xs text-primary font-bold hover:underline cursor-pointer min-h-11 px-1 inline-flex items-center"
                     >
                       View All Logs &rarr;
                     </button>
@@ -1035,7 +1035,7 @@ export default function AdminDashboardPage() {
                       setUserPage(1);
                     }}
                     placeholder="Search by full name or @username..."
-                    className="w-full pl-9 pr-3 py-2 neu-input neu-input-rect text-xs text-text placeholder-text-muted focus:outline-none transition"
+                    className="w-full pl-9 pr-3 py-2 min-h-11 neu-input neu-input-rect text-base sm:text-xs text-text placeholder-text-muted focus:outline-none transition"
                   />
                 </div>
 
@@ -1070,7 +1070,7 @@ export default function AdminDashboardPage() {
                     buttonClassName="is-inline is-compact"
                   />
 
-                  <label className="flex items-center gap-1.5 text-xs text-text-muted px-2 cursor-pointer select-none">
+                  <label className="flex items-center gap-1.5 text-xs text-text-muted px-2 min-h-11 cursor-pointer select-none">
                     <input
                       type="checkbox"
                       checked={neverLoggedInFilter}
@@ -1104,7 +1104,7 @@ export default function AdminDashboardPage() {
               </div>
             ) : (
               <div className="space-y-2">
-                <div className="hidden lg:grid grid-cols-12 gap-3 px-4 py-2 text-[10px] font-bold uppercase tracking-wider text-text-muted">
+                <div className="hidden lg:grid grid-cols-12 gap-3 px-4 py-2 text-[11px] font-bold uppercase tracking-wider text-text-muted">
                   <div className="col-span-4">User Identity</div>
                   <div className="col-span-2">Role & Status</div>
                   <div className="col-span-2">Groups / Linked</div>
@@ -1301,7 +1301,7 @@ export default function AdminDashboardPage() {
                       setGroupPage(1);
                     }}
                     placeholder="Search by group title..."
-                    className="w-full pl-9 pr-3 py-2 neu-input neu-input-rect text-xs text-text placeholder-text-muted focus:outline-none transition"
+                    className="w-full pl-9 pr-3 py-2 min-h-11 neu-input neu-input-rect text-base sm:text-xs text-text placeholder-text-muted focus:outline-none transition"
                   />
                 </div>
 
@@ -1366,7 +1366,7 @@ export default function AdminDashboardPage() {
               </div>
             ) : (
               <div className="space-y-2">
-                <div className="hidden lg:grid grid-cols-12 gap-3 px-4 py-2 text-[10px] font-bold uppercase tracking-wider text-text-muted">
+                <div className="hidden lg:grid grid-cols-12 gap-3 px-4 py-2 text-[11px] font-bold uppercase tracking-wider text-text-muted">
                   <div className="col-span-4">Group Name & Host</div>
                   <div className="col-span-2">Status & Lock</div>
                   <div className="col-span-3">Members & Total Spent</div>
@@ -1583,7 +1583,7 @@ export default function AdminDashboardPage() {
                         pendingAlertDays: Math.min(30, Math.max(1, parseInt(e.target.value, 10) || 1)),
                       })
                     }
-                    className="w-32 px-3 py-2 neu-input neu-input-rect text-xs text-text font-bold focus:outline-none transition"
+                    className="w-32 px-3 py-2 min-h-11 neu-input neu-input-rect text-base sm:text-xs text-text font-bold focus:outline-none transition"
                   />
                 </div>
 
@@ -1631,7 +1631,7 @@ export default function AdminDashboardPage() {
                         })
                       }
                       placeholder="e.g. Scheduled maintenance tonight from 11 PM to midnight IST..."
-                      className="w-full px-3 py-2 neu-input neu-input-rect text-xs text-text placeholder-text-muted focus:outline-none transition"
+                      className="w-full px-3 py-2 neu-input neu-input-rect text-base sm:text-xs text-text placeholder-text-muted focus:outline-none transition"
                     />
                     <div className="flex items-center justify-between text-[10px] text-text-muted">
                       <span>Rendered securely as plain text only.</span>
@@ -1711,21 +1711,21 @@ export default function AdminDashboardPage() {
                 value={auditSearchFilter}
                 onChange={(e) => setAuditSearchFilter(e.target.value)}
                 placeholder="Search reason or actor..."
-                className="flex-1 min-w-[150px] px-3 py-2 neu-input neu-input-rect text-xs text-text placeholder-text-muted focus:outline-none transition"
+                className="flex-1 min-w-[150px] px-3 py-2 min-h-11 neu-input neu-input-rect text-base sm:text-xs text-text placeholder-text-muted focus:outline-none transition"
               />
               <input
                 type="text"
                 value={auditActionFilter}
                 onChange={(e) => setAuditActionFilter(e.target.value)}
                 placeholder="Filter by action (e.g. admin.user)..."
-                className="flex-1 min-w-[150px] px-3 py-2 neu-input neu-input-rect text-xs text-text placeholder-text-muted focus:outline-none transition"
+                className="flex-1 min-w-[150px] px-3 py-2 min-h-11 neu-input neu-input-rect text-base sm:text-xs text-text placeholder-text-muted focus:outline-none transition"
               />
               <input
                 type="text"
                 value={auditEntityFilter}
                 onChange={(e) => setAuditEntityFilter(e.target.value)}
                 placeholder="Filter entity (User, Group...)..."
-                className="flex-1 min-w-[130px] px-3 py-2 neu-input neu-input-rect text-xs text-text placeholder-text-muted focus:outline-none transition"
+                className="flex-1 min-w-[130px] px-3 py-2 min-h-11 neu-input neu-input-rect text-base sm:text-xs text-text placeholder-text-muted focus:outline-none transition"
               />
               <Dropdown
                 value={auditRoleFilter}
@@ -1774,7 +1774,7 @@ export default function AdminDashboardPage() {
                           {log.actorName} ({log.actorRole})
                         </span>
                         <span className="text-text-muted text-[11px]">
-                          &bull; {log.entityType} ID: <code className="font-mono">{log.entityId}</code>
+                          &bull; {log.entityType} ID: <code className="font-mono break-all">{log.entityId}</code>
                         </span>
                       </div>
                       {log.reason && (
@@ -1855,7 +1855,7 @@ export default function AdminDashboardPage() {
                   }}
                   aria-invalid={transferTargetError ? true : undefined}
                   aria-describedby={transferTargetError ? 'transfer-target-error' : undefined}
-                  className={`w-full px-3 py-2 neu-input neu-input-rect text-xs text-text placeholder-text-muted focus:outline-none transition ${
+                  className={`w-full px-3 py-2 neu-input neu-input-rect text-base sm:text-xs text-text placeholder-text-muted focus:outline-none transition ${
                     transferTargetError ? 'neu-input-error' : ''
                   }`}
                 />
@@ -2020,7 +2020,7 @@ export default function AdminDashboardPage() {
                   rows={2}
                   aria-invalid={resetErrors.reason ? true : undefined}
                   aria-describedby={resetErrors.reason ? 'reset-reason-error' : undefined}
-                  className={`w-full px-3 py-2 neu-input neu-input-rect text-xs text-text placeholder-text-muted focus:outline-none ${
+                  className={`w-full px-3 py-2 neu-input neu-input-rect text-base sm:text-xs text-text placeholder-text-muted focus:outline-none ${
                     resetErrors.reason ? 'neu-input-error' : ''
                   }`}
                 />

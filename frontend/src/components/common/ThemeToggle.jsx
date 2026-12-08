@@ -70,7 +70,9 @@ export default function ThemeToggle({ className = '', compact = false, id = 'the
             title={opt.label}
             whileTap={{ scale: 0.98 }}
             onClick={() => setTheme(opt.id)}
-            className={`neu-segmented-item relative p-1.5 flex items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+            // 44px tap targets on phones (the drawer theme control);
+            // desktop keeps the original compact 26px size.
+            className={`neu-segmented-item relative p-1.5 min-h-11 min-w-11 md:min-h-0 md:min-w-0 flex items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
               isSelected ? 'is-active text-primary font-bold' : 'text-text-muted hover:text-text'
             }`}
           >

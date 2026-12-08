@@ -48,7 +48,7 @@ function FeatureCard({ label, caption, children, className = '', index = 0 }) {
       transition={{ duration: 0.35, delay: index * 0.05, ease: easings.premium }}
       className={`neu-raised rounded-[20px] p-5 sm:p-6 flex flex-col min-h-[220px] ${className}`}
     >
-      <p className="text-[11px] font-medium uppercase tracking-wider text-text-muted">{label}</p>
+      <p className="text-xs font-medium uppercase tracking-wider text-text-muted">{label}</p>
       <div className="flex-1 grid place-items-center py-6 min-h-0">{children}</div>
       <p className="text-xs text-text-muted leading-relaxed">{caption}</p>
     </m.div>
@@ -133,7 +133,7 @@ export default function FeaturesSection() {
                   className="neu-raised-sm w-7 rounded-t-[8px]"
                   style={{ height: `${Math.max(8, Math.round((bar.amount / MAX_SPENDING) * 100))}%` }}
                 />
-                <span className="text-[10px] text-text-muted">{bar.label}</span>
+                <span className="text-[11px] text-text-muted">{bar.label}</span>
               </span>
             ))}
           </div>

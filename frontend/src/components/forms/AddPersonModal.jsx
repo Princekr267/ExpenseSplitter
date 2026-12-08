@@ -68,7 +68,7 @@ export default function AddPersonModal({ isOpen, onClose, groupId, onPersonAdded
             placeholder="e.g. +91 98765 43210"
             value={phone}
             onChange={(e) => setPhone(e.target.value)}
-            className="neu-input w-full px-3.5 py-2.5 text-text placeholder-text-muted text-sm"
+            className="neu-input w-full px-3.5 py-2.5 text-text placeholder-text-muted text-base sm:text-sm"
           />
         </div>
 
@@ -81,7 +81,7 @@ export default function AddPersonModal({ isOpen, onClose, groupId, onPersonAdded
             placeholder="e.g. College friend, Roommate"
             value={note}
             onChange={(e) => setNote(e.target.value)}
-            className="neu-input w-full px-3.5 py-2.5 text-text placeholder-text-muted text-sm"
+            className="neu-input w-full px-3.5 py-2.5 text-text placeholder-text-muted text-base sm:text-sm"
           />
         </div>
 
@@ -93,14 +93,14 @@ export default function AddPersonModal({ isOpen, onClose, groupId, onPersonAdded
           <button
             type="button"
             onClick={onClose}
-            className="neu-btn neu-btn-ghost px-4 py-2 text-xs"
+            className="neu-btn neu-btn-ghost px-4 py-2 min-h-11 sm:min-h-[36px] text-xs"
           >
             Cancel
           </button>
           <button
             type="submit"
             disabled={loading}
-            className="neu-btn neu-btn-primary px-5 py-2 text-xs"
+            className="neu-btn neu-btn-primary px-5 py-2 min-h-11 sm:min-h-[36px] text-xs"
           >
             {loading ? 'Adding...' : 'Add Person'}
           </button>

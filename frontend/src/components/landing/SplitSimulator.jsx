@@ -131,11 +131,11 @@ export default function SplitSimulator() {
   };
 
   return (
-    <div className="neu-raised-lg rounded-[20px] p-5 sm:p-6 text-left">
+    <div className="neu-raised-lg rounded-[20px] p-4 sm:p-6 text-left">
       {/* Ledger header */}
       <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-border/60">
         <div>
-          <span className="text-[11px] font-semibold uppercase tracking-wider text-text-muted flex items-center gap-1.5">
+          <span className="text-xs font-semibold uppercase tracking-wider text-text-muted flex items-center gap-1.5">
             <span className="w-2 h-2 rounded-full bg-accent inline-block" />
             Live Split Simulator
           </span>
@@ -143,14 +143,14 @@ export default function SplitSimulator() {
             Flat 402 • Try a real split
           </h2>
         </div>
-        <span className="text-[11px] font-medium text-text-muted">No signup</span>
+        <span className="text-xs font-medium text-text-muted">No signup</span>
       </div>
 
       {/* Simulator controls */}
       <div className="pt-4 space-y-4">
         <div className="grid grid-cols-1 sm:grid-cols-[1fr_1.4fr] gap-3">
           <label className="block">
-            <span className="text-[11px] font-semibold uppercase tracking-wider text-text-muted">
+            <span className="text-xs font-semibold uppercase tracking-wider text-text-muted">
               Bill amount
             </span>
             <div className="neu-input mt-1 flex items-center gap-1.5 px-3 focus-within:ring-2 focus-within:ring-ring transition">
@@ -167,7 +167,7 @@ export default function SplitSimulator() {
             </div>
           </label>
           <label className="block">
-            <span className="text-[11px] font-semibold uppercase tracking-wider text-text-muted">
+            <span className="text-xs font-semibold uppercase tracking-wider text-text-muted">
               What&rsquo;s it for?
             </span>
             <input
@@ -183,7 +183,7 @@ export default function SplitSimulator() {
 
         {/* People chips */}
         <div>
-          <span className="text-[11px] font-semibold uppercase tracking-wider text-text-muted flex items-center gap-1.5">
+          <span className="text-xs font-semibold uppercase tracking-wider text-text-muted flex items-center gap-1.5">
             <Users className="w-3.5 h-3.5" /> Split between
           </span>
           <div className="mt-2 flex flex-wrap gap-2" role="group" aria-label="People sharing this bill">
@@ -242,17 +242,21 @@ export default function SplitSimulator() {
 
       {/* Totals */}
       <div className="receipt-tear mt-5 pt-4">
-        <div className="grid grid-cols-3 gap-2.5 sm:gap-3 text-left">
+        {/* Totals: three columns from 360px up. Below that the amounts
+            (₹14,700.00 = 10 mono chars) cannot fit three-across at any
+            readable size, so the stats stack full-width instead of
+            overflowing or clipping. */}
+        <div className="grid grid-cols-1 min-[360px]:grid-cols-3 gap-2 sm:gap-3 text-left">
           {[
             { label: 'Total', value: totals.total, tone: 'text-text' },
             { label: 'Paid', value: totals.paid, tone: 'text-success' },
             { label: 'Left', value: left, tone: left > 0 ? 'text-warning' : 'text-success' },
           ].map((stat) => (
-            <div key={stat.label} className="neu-raised-sm p-3 rounded-[16px]">
-              <span className="text-[11px] font-medium uppercase tracking-wider text-text-muted block">
+            <div key={stat.label} className="neu-raised-sm p-2 sm:p-3 rounded-[16px]">
+              <span className="text-xs font-medium uppercase tracking-wider text-text-muted block">
                 {stat.label}
               </span>
-              <strong className={`text-sm sm:text-lg font-semibold mt-0.5 block ${stat.tone}`}>
+              <strong className={`text-xs sm:text-lg font-semibold mt-0.5 block ${stat.tone}`}>
                 <AnimatedAmount amount={stat.value * 100} />
               </strong>
             </div>
@@ -293,7 +297,7 @@ export default function SplitSimulator() {
                       <strong className="text-xs sm:text-sm font-medium text-text flex items-center gap-2 truncate">
                         {bill.title}
                         {bill.fresh && (
-                          <span className="text-[9px] font-bold uppercase tracking-wider bg-accent/10 text-accent px-1.5 py-0.5 rounded-full shrink-0">
+                          <span className="text-[11px] font-bold uppercase tracking-wider bg-accent/10 text-accent px-1.5 py-0.5 rounded-full shrink-0">
                             New
                           </span>
                         )}
@@ -311,7 +315,7 @@ export default function SplitSimulator() {
                       transition={springs.calm}
                       onClick={() => cycleBillStatus(bill.id)}
                       aria-label={`Change status of ${bill.title}, currently ${bill.status}`}
-                      className={`cursor-pointer transition-colors ${statusPillClass(
+                      className={`sim-status-btn cursor-pointer transition-colors ${statusPillClass(
                         bill.status
                       )}`}
                     >
@@ -323,7 +327,7 @@ export default function SplitSimulator() {
             })}
           </AnimatePresence>
         </div>
-        <p className="text-[11px] text-text-muted mt-3 flex items-center gap-1.5">
+        <p className="text-xs text-text-muted mt-3 flex items-center gap-1.5">
           <Receipt className="w-3.5 h-3.5 shrink-0" />
           Tap a status pill to cycle it — totals and progress update live.
         </p>

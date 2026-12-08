@@ -267,9 +267,9 @@ export default function OversightTab() {
       {/* Table view */}
       <div className="rounded-[20px] neu-raised overflow-hidden">
         <div className="overflow-x-auto">
-          <table className="w-full text-left border-collapse">
+          <table className="w-full min-w-[600px] text-left border-collapse">
             <thead>
-              <tr className="border-b border-border bg-surface text-[10px] font-bold text-text-muted uppercase tracking-wider">
+              <tr className="border-b border-border bg-surface text-[11px] font-bold text-text-muted uppercase tracking-wider">
                 <th className="py-3 px-4">Group</th>
                 {subTab === 'expenses' ? (
                   <>

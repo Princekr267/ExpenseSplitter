@@ -42,7 +42,12 @@ export default function LandingPage() {
   const previewY = useTransform(scrollY, [0, 420], [0, 10]);
 
   return (
-    <div className="landing-soft min-h-screen bg-background text-text flex flex-col transition-colors relative">
+    <div className="landing-soft min-h-screen bg-background text-text flex flex-col transition-colors relative overflow-x-clip">
+      {/* overflow-x-clip is a safety net for the landing page only: it
+          clips any stray horizontal overflow without creating a scroll
+          container, so the sticky navbar keeps working. The real fixes
+          below remove the overflow sources themselves — this only
+          catches anything missed. */}
       <Navbar />
 
       <main className="flex-1">
@@ -181,7 +186,7 @@ export default function LandingPage() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 0.3 }}
             transition={{ duration: 0.4, ease: easings.premium }}
-            className="space-y-2 lg:col-span-4 lg:col-start-9 lg:order-2 lg:pt-12"
+            className="space-y-2 order-2 lg:order-2 lg:col-span-4 lg:col-start-9 lg:pt-12"
           >
             <h2 className="text-2xl sm:text-3xl font-light text-text tracking-tight leading-[1.15]">
               One bill in, the maths done.
@@ -198,7 +203,7 @@ export default function LandingPage() {
               entrance and the simulator jumped. */}
           <m.div
             style={{ y: previewY, scale: previewScale }}
-            className="scroll-mt-24 lg:col-span-7 lg:order-1"
+            className="scroll-mt-24 order-1 lg:order-1 lg:col-span-7"
           >
             <m.div
               initial={{ opacity: 0, y: 20 }}
@@ -223,7 +228,7 @@ export default function LandingPage() {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, amount: 0.3 }}
               transition={{ duration: 0.4, ease: easings.premium }}
-              className="space-y-4 lg:col-span-6 lg:col-start-7 lg:order-2 lg:mt-20"
+              className="space-y-4 order-2 lg:order-2 lg:col-span-6 lg:col-start-7 lg:mt-20"
             >
               <span className="text-xs font-medium text-text-muted flex items-center gap-2">
                 <MessageCircle className="w-4 h-4" />
@@ -256,7 +261,7 @@ export default function LandingPage() {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, amount: 0.2 }}
               transition={{ duration: 0.5, ease: easings.premium }}
-              className="lg:col-span-5 lg:order-1"
+              className="order-1 lg:order-1 lg:col-span-5"
             >
               <WhatsAppStatement />
             </m.div>
@@ -274,7 +279,7 @@ export default function LandingPage() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 0.3 }}
             transition={{ duration: 0.4, ease: easings.premium }}
-            className="space-y-2 lg:col-span-4"
+            className="space-y-2 order-2 lg:order-1 lg:col-span-4"
           >
             <span className="text-xs font-medium text-text-muted flex items-center gap-2">
               <Rows3 className="w-4 h-4" />
@@ -295,7 +300,7 @@ export default function LandingPage() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 0.2 }}
             transition={{ duration: 0.5, ease: easings.premium }}
-            className="lg:col-span-8"
+            className="order-1 lg:order-2 lg:col-span-8"
           >
             <PersonBreakdown />
           </m.div>

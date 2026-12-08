@@ -28,7 +28,7 @@ export default function WhatsAppStatement() {
           </span>
           <span className="min-w-0">
             <span className="block text-sm font-medium text-text truncate">Expense Splitter</span>
-            <span className="flex items-center gap-1.5 text-[11px] text-text-muted">
+            <span className="flex items-center gap-1.5 text-xs text-text-muted">
               <span className="w-1.5 h-1.5 rounded-full bg-accent inline-block" />
               statement · just now
             </span>
@@ -41,11 +41,11 @@ export default function WhatsAppStatement() {
             <p className="text-[13px] leading-relaxed text-text whitespace-pre-line">
               {MESSAGE}
             </p>
-            <span className="block text-right text-[10px] text-text-muted mt-1.5 tabular-nums">
+            <span className="block text-right text-xs text-text-muted mt-1.5 tabular-nums">
               19:42&nbsp;&nbsp;✓✓
             </span>
           </div>
-          <p className="text-[11px] text-text-muted text-center pt-3">
+          <p className="text-xs text-text-muted text-center pt-3">
             Diya sees only her own numbers.
           </p>
         </div>

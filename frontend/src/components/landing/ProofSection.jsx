@@ -99,13 +99,18 @@ export default function ProofSection() {
           {ROWS.map((row, index) => {
             const Icon = row.icon;
             return (
+              /* Mobile: figure on its own line, label below it,
+                 left-aligned — at 320px the ₹17,199 figure alone is
+                 ~230px wide, so a side-by-side label would be squeezed
+                 to a few px and overflow. The size hierarchy
+                 (6xl / 5xl / 5xl / 3xl) is unchanged. */
               <m.div
                 key={row.value + row.label}
                 initial={{ opacity: 0, y: 6 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, margin: '-60px' }}
                 transition={{ duration: 0.35, delay: index * 0.05, ease: easings.premium }}
-                className={`flex items-baseline gap-4 sm:gap-6 py-5 border-t border-border/60 ${row.span}`}
+                className={`flex flex-col items-start gap-2 sm:flex-row sm:items-baseline sm:gap-6 py-5 border-t border-border/60 ${row.span}`}
               >
                 <span className="flex items-baseline gap-4 min-w-0">
                   {Icon && <Icon className="w-5 h-5 text-text-muted shrink-0 self-center" aria-hidden="true" />}
@@ -117,7 +122,7 @@ export default function ProofSection() {
                     <CountUp value={row.value} prefix={row.prefix} duration={0.6} />
                   </dt>
                 </span>
-                <dd className="text-xs sm:text-sm text-text-muted leading-relaxed ml-auto max-w-[300px] text-right">
+                <dd className="text-xs sm:text-sm text-text-muted leading-relaxed sm:ml-auto sm:max-w-[300px] sm:text-right">
                   {row.label}
                 </dd>
               </m.div>

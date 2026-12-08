@@ -1733,18 +1733,18 @@ ${window.location.origin}/dashboard`);
                                     </span>
                                   </div>
                                 </div>
-                                <div className="grid grid-cols-3 gap-1.5 text-center">
-                                  <div className="px-2 py-1.5 rounded-[20px] neu-inset-sm">
+                                <div className="grid grid-cols-3 gap-1 text-center">
+                                  <div className="px-1.5 py-1.5 rounded-[20px] neu-inset-sm min-w-0">
                                     <span className="text-[10px] uppercase font-bold text-text-muted block">Total</span>
-                                    <strong className="text-[11px] font-bold text-text font-mono block">{formatINR(row.totalShare)}</strong>
+                                    <strong className="text-[10px] font-bold text-text font-mono block break-all">{formatINR(row.totalShare)}</strong>
                                   </div>
-                                  <div className="px-2 py-1.5 rounded-[20px] neu-inset-sm">
+                                  <div className="px-1.5 py-1.5 rounded-[20px] neu-inset-sm min-w-0">
                                     <span className="text-[10px] uppercase font-bold text-text-muted block">Paid</span>
-                                    <strong className="text-[11px] font-bold text-success font-mono block">{formatINR(row.paidShare)}</strong>
+                                    <strong className="text-[10px] font-bold text-success font-mono block break-all">{formatINR(row.paidShare)}</strong>
                                   </div>
-                                  <div className="px-2 py-1.5 rounded-[20px] neu-inset-sm">
+                                  <div className="px-1.5 py-1.5 rounded-[20px] neu-inset-sm min-w-0">
                                     <span className="text-[10px] uppercase font-bold text-text-muted block">Left</span>
-                                    <strong className={`text-[11px] font-bold font-mono block ${row.leftShare > 0 ? 'text-warning' : 'text-success'}`}>{formatINR(row.leftShare)}</strong>
+                                    <strong className={`text-[10px] font-bold font-mono block break-all ${row.leftShare > 0 ? 'text-warning' : 'text-success'}`}>{formatINR(row.leftShare)}</strong>
                                   </div>
                                 </div>
                                 <div className="flex items-center justify-between gap-2">
@@ -2057,7 +2057,7 @@ ${window.location.origin}/dashboard`);
                         )}
                       </div>
 
-                      <div className="flex items-center gap-3">
+                      <div className="flex items-center gap-3 flex-wrap">
                         <strong className="text-base font-black text-primary font-mono">
                           {formatINR(pay.amount)}
                         </strong>
@@ -2153,12 +2153,12 @@ ${window.location.origin}/dashboard`);
                   </p>
                 )}
                 <div className="chart-area flex gap-3 h-[210px] pt-2 relative w-full">
-                  <div className="y-labels flex flex-col justify-between h-[155px] w-14 text-right pr-2 text-[10px] font-semibold text-text-muted shrink-0 select-none">
-                    <span>₹{Math.round(chartData.maxVal).toLocaleString('en-IN')}</span>
-                    <span>₹{Math.round(chartData.maxVal * 0.75).toLocaleString('en-IN')}</span>
-                    <span>₹{Math.round(chartData.maxVal * 0.5).toLocaleString('en-IN')}</span>
-                    <span>₹{Math.round(chartData.maxVal * 0.25).toLocaleString('en-IN')}</span>
-                    <span>₹0</span>
+                  <div className="y-labels flex flex-col justify-between h-[155px] w-14 text-right pr-2 text-[10px] font-semibold text-text-muted shrink-0 select-none overflow-hidden">
+                    <span className="truncate">₹{Math.round(chartData.maxVal).toLocaleString('en-IN')}</span>
+                    <span className="truncate">₹{Math.round(chartData.maxVal * 0.75).toLocaleString('en-IN')}</span>
+                    <span className="truncate">₹{Math.round(chartData.maxVal * 0.5).toLocaleString('en-IN')}</span>
+                    <span className="truncate">₹{Math.round(chartData.maxVal * 0.25).toLocaleString('en-IN')}</span>
+                    <span className="truncate">₹0</span>
                   </div>
                   <div
                     className="line-chart relative flex-1 min-w-0 h-[185px] flex flex-col"
@@ -2795,7 +2795,7 @@ ${window.location.origin}/dashboard`);
                 placeholder="e.g. UPI transaction ID not found in bank statement"
                 aria-invalid={rejectError ? true : undefined}
                 aria-describedby={rejectError ? 'reject-reason-error' : undefined}
-                className={`w-full p-2.5 text-xs neu-input neu-input-rect text-text ${
+                className={`w-full p-2.5 text-base sm:text-xs neu-input neu-input-rect text-text ${
                   rejectError ? 'neu-input-error' : ''
                 }`}
               />
@@ -2846,7 +2846,7 @@ ${window.location.origin}/dashboard`);
             value={clearReason}
             onChange={(e) => setClearReason(e.target.value)}
             placeholder="e.g. Adjusted against earlier payment"
-            className="w-full p-2.5 text-xs neu-input neu-input-rect text-text"
+            className="w-full p-2.5 text-base sm:text-xs neu-input neu-input-rect text-text"
           />
           <div className="flex justify-end gap-2">
             <Button

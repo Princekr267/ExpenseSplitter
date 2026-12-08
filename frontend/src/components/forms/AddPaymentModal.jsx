@@ -237,7 +237,7 @@ export default function AddPaymentModal({
                   <button
                     type="button"
                     onClick={() => setAmountRupees(paiseToRupees(selectedPayer.remainingToPay))}
-                    className="text-[10px] font-bold text-primary hover:underline cursor-pointer"
+                    className="text-[10px] font-bold text-primary hover:underline cursor-pointer min-h-11 px-1.5 inline-flex items-center"
                   >
                     Fill ₹{(selectedPayer.remainingToPay / 100).toFixed(2)}
                   </button>
@@ -303,7 +303,7 @@ export default function AddPaymentModal({
                 type="button"
                 aria-expanded={showCalculator}
                 onClick={() => setShowCalculator((prev) => !prev)}
-                className={`inline-flex items-center gap-1 text-[11px] font-semibold !text-success rounded-full px-1.5 py-0.5 cursor-pointer ${
+                className={`inline-flex items-center gap-1 text-[11px] font-semibold !text-success rounded-full px-2 py-0.5 min-h-11 cursor-pointer ${
                   showCalculator ? 'neu-inset-sm' : 'neu-btn neu-btn-ghost'
                 }`}
                 title="Show calculator to compute repayment"
@@ -334,7 +334,7 @@ export default function AddPaymentModal({
               <button
                 type="button"
                 onClick={() => setMode('online')}
-                className={`neu-segmented-item py-1.5 text-xs cursor-pointer ${
+                className={`neu-segmented-item py-1.5 min-h-11 sm:min-h-[36px] text-xs cursor-pointer ${
                   mode === 'online' ? 'is-active' : ''
                 }`}
               >
@@ -343,7 +343,7 @@ export default function AddPaymentModal({
               <button
                 type="button"
                 onClick={() => setMode('cash')}
-                className={`neu-segmented-item py-1.5 text-xs cursor-pointer ${
+                className={`neu-segmented-item py-1.5 min-h-11 sm:min-h-[36px] text-xs cursor-pointer ${
                   mode === 'cash' ? 'is-active' : ''
                 }`}
               >
@@ -639,7 +639,7 @@ export default function AddPaymentModal({
               placeholder={mode === 'online' ? 'e.g. UPI/1283912903' : 'Handed cash in person'}
               value={reference}
               onChange={(e) => setReference(e.target.value)}
-              className="neu-input w-full px-3.5 py-2.5 text-text placeholder-text-muted text-sm"
+              className="neu-input w-full px-3.5 py-2.5 text-text placeholder-text-muted text-base sm:text-sm"
             />
           </div>
 
@@ -669,7 +669,7 @@ export default function AddPaymentModal({
             placeholder="e.g. Settle dinner split, Part payment"
             value={description}
             onChange={(e) => setDescription(e.target.value)}
-            className="neu-input w-full px-3.5 py-2.5 text-text placeholder-text-muted text-sm"
+            className="neu-input w-full px-3.5 py-2.5 text-text placeholder-text-muted text-base sm:text-sm"
           />
         </div>
 
@@ -688,14 +688,14 @@ export default function AddPaymentModal({
           <button
             type="button"
             onClick={onClose}
-            className="neu-btn neu-btn-ghost px-4 py-2 text-xs cursor-pointer"
+            className="neu-btn neu-btn-ghost px-4 py-2 min-h-11 sm:min-h-[36px] text-xs cursor-pointer"
           >
             Cancel
           </button>
           <button
             type="submit"
             disabled={loading}
-            className="neu-btn neu-btn-primary px-5 py-2 text-xs cursor-pointer"
+            className="neu-btn neu-btn-primary px-5 py-2 min-h-11 sm:min-h-[36px] text-xs cursor-pointer"
           >
             {loading
               ? isHost

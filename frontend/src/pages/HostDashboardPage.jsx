@@ -192,7 +192,7 @@ export default function HostDashboardPage() {
                     <Card hover elevation="low" tint="neutral" className="h-full flex flex-col justify-between space-y-4 p-5 transition-colors">
                       <div className="space-y-2">
                         <div className="flex items-start justify-between gap-3">
-                          <h3 className="font-medium text-lg text-text group-hover:text-primary transition truncate tracking-tight">
+                          <h3 className="font-medium text-lg text-text group-hover:text-primary transition truncate tracking-tight min-w-0">
                             {g.name}
                           </h3>
                           <Badge
@@ -251,7 +251,7 @@ export default function HostDashboardPage() {
                   <Link to={`/groups/${g.id}`} className="group block h-full">
                     <Card hover elevation="low" tint="neutral" className="h-full flex flex-col justify-between space-y-3 p-5 transition-colors">
                       <div className="flex items-start justify-between gap-3">
-                        <h3 className="font-medium text-base text-text group-hover:text-info transition truncate tracking-tight">
+                        <h3 className="font-medium text-base text-text group-hover:text-info transition truncate tracking-tight min-w-0">
                           {g.name}
                         </h3>
                         <Badge variant="info" size="xs">
