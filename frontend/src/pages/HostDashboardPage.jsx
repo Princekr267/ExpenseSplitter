@@ -63,7 +63,7 @@ export default function HostDashboardPage() {
   const totalSettled = hostedGroups.filter((g) => g.status === 'settled').length;
 
   return (
-    <div className="min-h-screen bg-background text-text flex flex-col transition-colors">
+    <div className="min-h-screen bg-bg text-text flex flex-col transition-colors">
       <Navbar onOpenNewGroup={() => setIsCreateOpen(true)} />
 
       <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-8 space-y-8">
@@ -71,14 +71,14 @@ export default function HostDashboardPage() {
         <Reveal className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
             <div className="flex items-center gap-2">
-              <span className="text-xs font-bold uppercase tracking-wider text-primary">
+              <span className="text-xs font-bold uppercase tracking-wider text-accent">
                 Household & Spaces
               </span>
             </div>
-            <h1 className="text-2xl sm:text-3xl font-light text-text tracking-tight mt-1 leading-tight">
+            <h1 className="text-2xl sm:text-3xl font-display uppercase tracking-wide text-text mt-1 leading-tight">
               Welcome back, {user?.name?.split(' ')[0]} 👋
             </h1>
-            <p className="text-xs sm:text-sm text-text-muted mt-1">
+            <p className="text-xs sm:text-sm text-muted mt-1">
               Manage your shared spaces, track individual bills, and monitor member payments.
             </p>
           </div>
@@ -126,7 +126,7 @@ export default function HostDashboardPage() {
                     <Clock className="w-4 h-4" />
                   </span>
                 </div>
-                <strong className="text-primary">
+                <strong className="text-accent">
                   <CountUp value={totalActive} />
                 </strong>
                 <p>Currently tracking expenses</p>
@@ -170,11 +170,11 @@ export default function HostDashboardPage() {
         {/* Hosted Groups Section */}
         <section className="space-y-4">
           <div className="flex items-center justify-between">
-            <h2 className="text-base font-medium text-text tracking-tight flex items-center gap-2">
-              <Layers className="w-4 h-4 text-primary" />
+            <h2 className="text-base font-display text-text tracking-wide flex items-center gap-2">
+              <Layers className="w-4 h-4 text-accent" />
               Spaces Hosted by You
             </h2>
-            <span className="text-xs text-text-muted font-medium">
+            <span className="text-xs text-muted font-medium">
               {hostedGroups.length} total
             </span>
           </div>
@@ -185,7 +185,7 @@ export default function HostDashboardPage() {
             </div>
           ) : hostedGroups.length === 0 ? (
             <EmptyState
-              icon={<Users className="w-6 h-6 text-text-muted" />}
+              icon={<Users className="w-6 h-6 text-muted" />}
               ripple
               title="No spaces created yet"
               description="Create a space for your apartment, shared room, trip, or household bills."
@@ -201,7 +201,7 @@ export default function HostDashboardPage() {
                     <Card hover elevation="low" tint="neutral" className="h-full flex flex-col justify-between space-y-4 p-5 transition-colors">
                       <div className="space-y-2">
                         <div className="flex items-start justify-between gap-3">
-                          <h3 className="font-medium text-lg text-text group-hover:text-primary transition truncate tracking-tight">
+                          <h3 className="font-medium text-lg text-text group-hover:text-accent transition truncate tracking-tight">
                             {g.name}
                           </h3>
                           <Badge
@@ -213,22 +213,22 @@ export default function HostDashboardPage() {
                           </Badge>
                         </div>
                         {g.description ? (
-                          <p className="text-xs text-text-muted line-clamp-2 leading-relaxed">
+                          <p className="text-xs text-muted line-clamp-2 leading-relaxed">
                             {g.description}
                           </p>
                         ) : (
-                          <p className="text-xs text-text-muted italic">
+                          <p className="text-xs text-muted italic">
                             Household billing & expense tracker
                           </p>
                         )}
                       </div>
 
-                      <div className="flex items-center justify-between pt-3 border-t border-border text-xs text-text-muted">
+                      <div className="flex items-center justify-between pt-3 border-t border-line text-xs text-muted">
                         <span className="flex items-center gap-1.5 font-medium">
-                          <Calendar className="w-3.5 h-3.5 text-text-muted" />
+                          <Calendar className="w-3.5 h-3.5 text-muted" />
                           {formatDate(g.date)}
                         </span>
-                        <span className="font-semibold text-primary transition flex items-center gap-1 text-xs">
+                        <span className="font-semibold text-accent transition flex items-center gap-1 text-xs">
                           Open Dashboard
                           <ChevronRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
                         </span>
@@ -243,13 +243,13 @@ export default function HostDashboardPage() {
 
         {/* Member Groups Section (Friend Profile) */}
         {memberGroups.length > 0 && (
-          <section className="space-y-4 pt-4 border-t border-border">
+          <section className="space-y-4 pt-4 border-t border-line">
             <div className="flex items-center justify-between">
-              <h2 className="text-base font-medium text-text tracking-tight flex items-center gap-2">
+              <h2 className="text-base font-display text-text tracking-wide flex items-center gap-2">
                 <Users className="w-4 h-4 text-info" />
                 Spaces You Belong To
               </h2>
-              <span className="text-xs text-text-muted font-medium">
+              <span className="text-xs text-muted font-medium">
                 {memberGroups.length} spaces
               </span>
             </div>
@@ -268,9 +268,9 @@ export default function HostDashboardPage() {
                         </Badge>
                       </div>
 
-                      <div className="flex items-center justify-between pt-2 border-t border-border text-xs text-text-muted">
+                      <div className="flex items-center justify-between pt-2 border-t border-line text-xs text-muted">
                         <span className="flex items-center gap-1.5">
-                          <Calendar className="w-3.5 h-3.5 text-text-muted" />
+                          <Calendar className="w-3.5 h-3.5 text-muted" />
                           {formatDate(g.date)}
                         </span>
                         <span className="font-semibold text-info transition flex items-center gap-1 text-xs">

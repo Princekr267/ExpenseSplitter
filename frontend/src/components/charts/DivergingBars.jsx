@@ -24,7 +24,7 @@ export function DivergingBars({ balances = [], summary = '' }) {
 
   if (!balances || balances.length === 0) {
     return (
-      <div className="py-8 text-center text-xs text-text-muted">
+      <div className="py-8 text-center text-xs text-muted">
         No participant balances recorded.
       </div>
     );
@@ -73,7 +73,7 @@ export function DivergingBars({ balances = [], summary = '' }) {
       className="w-full space-y-2 select-none"
     >
       {/* Zero-axis indicator bar */}
-      <div className="relative flex items-center justify-between text-[10px] text-text-muted font-medium px-2 py-0.5 border-b border-border/60">
+      <div className="relative flex items-center justify-between text-[10px] text-muted font-medium px-2 py-0.5 border-b border-line">
         <span className="text-danger">← To Pay</span>
         <span className="font-semibold text-text">Zero (₹0)</span>
         <span className="text-success">To Receive →</span>
@@ -107,7 +107,7 @@ export function DivergingBars({ balances = [], summary = '' }) {
                 setTooltipData(null);
               }}
               onKeyDown={(e) => handleKeyDown(e, idx)}
-              className={`group flex items-center gap-2 py-1.5 px-2 rounded-full transition-opacity duration-150 cursor-pointer focus:outline-none focus:ring-1 focus:ring-primary ${
+              className={`group flex items-center gap-2 py-1.5 px-2 rounded-sm transition-opacity duration-150 cursor-pointer focus:outline-none focus:ring-1 focus:ring-ring ${
                 isDimmed ? 'opacity-55' : 'opacity-100'
               }`}
             >
@@ -117,16 +117,16 @@ export function DivergingBars({ balances = [], summary = '' }) {
                   {person.name}
                 </span>
                 {person.username && (
-                  <span className="text-[10px] text-text-muted block truncate font-mono">
+                  <span className="text-[10px] text-muted block truncate font-mono">
                     @{person.username}
                   </span>
                 )}
               </div>
 
               {/* Bar visualization (middle flex-1 with center axis at 50%) */}
-              <div className="flex-1 h-6 relative flex items-center  rounded">
+              <div className="flex-1 h-6 relative flex items-center rounded-sm">
                 {/* Center line */}
-                <div className="absolute left-1/2 top-0 bottom-0 w-px bg-border z-10" />
+                <div className="absolute left-1/2 top-0 bottom-0 w-px bg-line z-10" />
 
                 {/* Left bar (To Pay - danger) */}
                 {isOwes && (
@@ -151,7 +151,7 @@ export function DivergingBars({ balances = [], summary = '' }) {
                             }
                       }
                       viewport={{ once: true, margin: '-10%' }}
-                      className="h-full bg-danger rounded-l-md"
+                      className="h-full bg-danger rounded-l-sm"
                     />
                   </div>
                 )}
@@ -179,14 +179,14 @@ export function DivergingBars({ balances = [], summary = '' }) {
                             }
                       }
                       viewport={{ once: true, margin: '-10%' }}
-                      className="h-full bg-success rounded-r-md"
+                      className="h-full bg-success rounded-r-sm"
                     />
                   </div>
                 )}
 
                 {/* Settled pip if net == 0 */}
                 {net === 0 && (
-                  <div className="absolute left-1/2 -translate-x-1/2 w-2 h-2 rounded-full bg-text-muted/40" />
+                  <div className="absolute left-1/2 -translate-x-1/2 w-2 h-2 rounded-sm bg-muted" />
                 )}
               </div>
 
@@ -194,7 +194,7 @@ export function DivergingBars({ balances = [], summary = '' }) {
               <div className="w-20 sm:w-24 flex-shrink-0 text-right font-mono text-xs font-semibold tabular-nums">
                 {isOwes && <span className="text-danger">-{formatFullINR(absNet, true)}</span>}
                 {isOwed && <span className="text-success">+{formatFullINR(absNet, true)}</span>}
-                {net === 0 && <span className="text-text-muted">₹0</span>}
+                {net === 0 && <span className="text-muted">₹0</span>}
               </div>
             </div>
           );
@@ -208,7 +208,7 @@ export function DivergingBars({ balances = [], summary = '' }) {
             type="button"
             onClick={() => setExpanded((prev) => !prev)}
             aria-expanded={expanded}
-            className="neu-btn inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-primary min-h-[44px]"
+            className="btn inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-accent min-h-[44px]"
           >
             <span>{expanded ? 'Show top 6' : `Show all ${balances.length} members`}</span>
             {expanded ? (
@@ -240,7 +240,7 @@ export function DivergingBars({ balances = [], summary = '' }) {
         {tooltipData && (
           <div className="space-y-1">
             <div className="font-semibold text-text">{tooltipData.item.name}</div>
-            <div className="text-[11px] text-text-muted">
+            <div className="text-[11px] text-muted">
               {Number(tooltipData.item.net) < 0
                 ? 'Remaining due to group'
                 : Number(tooltipData.item.net) > 0
@@ -253,7 +253,7 @@ export function DivergingBars({ balances = [], summary = '' }) {
                   ? 'text-danger'
                   : Number(tooltipData.item.net) > 0
                   ? 'text-success'
-                  : 'text-text-muted'
+                  : 'text-muted'
               }`}
             >
               {Number(tooltipData.item.net) < 0 && '-'}

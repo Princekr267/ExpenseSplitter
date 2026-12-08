@@ -22,7 +22,7 @@ export default function ConfirmDialog({
       <div className="space-y-4">
         <div className="flex items-start gap-3">
           <div
-            className={`neu-icon-well shrink-0 ${
+            className={`grid h-12 w-12 shrink-0 place-items-center rounded-sm border-2 border-line-strong bg-surface-2 text-muted ${
               variant === 'danger' ? '!text-danger' : '!text-warning'
             }`}
           >
@@ -32,12 +32,12 @@ export default function ConfirmDialog({
               <Info className="w-5 h-5" />
             )}
           </div>
-          <div className="text-sm text-text-muted leading-relaxed">
+          <div className="text-sm text-muted leading-relaxed">
             {description}
           </div>
         </div>
 
-        <div className="flex items-center justify-end gap-2.5 pt-3 border-t border-border">
+        <div className="flex items-center justify-end gap-2.5 pt-3 border-t border-line">
           <Button
             variant="ghost"
             size="sm"

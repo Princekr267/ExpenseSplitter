@@ -45,7 +45,7 @@ export default function AddPersonModal({ isOpen, onClose, groupId, onPersonAdded
     <Modal isOpen={isOpen} onClose={onClose} title="Add Friend to Group">
       <form onSubmit={handleSubmit} noValidate className="space-y-4">
         <div>
-          <label className="block text-xs font-semibold uppercase tracking-wider text-text-muted mb-1.5">
+          <label className="block text-xs font-semibold uppercase tracking-wider text-muted mb-1.5">
             Full Name *
           </label>
           <Input
@@ -60,7 +60,7 @@ export default function AddPersonModal({ isOpen, onClose, groupId, onPersonAdded
         </div>
 
         <div>
-          <label className="block text-xs font-semibold uppercase tracking-wider text-text-muted mb-1.5">
+          <label className="block text-xs font-semibold uppercase tracking-wider text-muted mb-1.5">
             Phone Number (Optional)
           </label>
           <input
@@ -68,12 +68,12 @@ export default function AddPersonModal({ isOpen, onClose, groupId, onPersonAdded
             placeholder="e.g. +91 98765 43210"
             value={phone}
             onChange={(e) => setPhone(e.target.value)}
-            className="neu-input w-full px-3.5 py-2.5 text-text placeholder-text-muted text-sm"
+            className="input-hard w-full px-3.5 py-2.5 text-text placeholder:text-faint text-sm"
           />
         </div>
 
         <div>
-          <label className="block text-xs font-semibold uppercase tracking-wider text-text-muted mb-1.5">
+          <label className="block text-xs font-semibold uppercase tracking-wider text-muted mb-1.5">
             Private Note (Optional)
           </label>
           <input
@@ -81,26 +81,26 @@ export default function AddPersonModal({ isOpen, onClose, groupId, onPersonAdded
             placeholder="e.g. College friend, Roommate"
             value={note}
             onChange={(e) => setNote(e.target.value)}
-            className="neu-input w-full px-3.5 py-2.5 text-text placeholder-text-muted text-sm"
+            className="input-hard w-full px-3.5 py-2.5 text-text placeholder:text-faint text-sm"
           />
         </div>
 
-        <p className="text-[11px] text-text-muted">
+        <p className="text-[11px] text-muted">
           💡 No account or phone verification required. You can share a private view link with them anytime.
         </p>
 
-        <div className="flex items-center justify-end gap-3 pt-3 border-t border-border">
+        <div className="flex items-center justify-end gap-3 pt-3 border-t border-line">
           <button
             type="button"
             onClick={onClose}
-            className="neu-btn neu-btn-ghost px-4 py-2 text-xs"
+            className="btn btn-ghost px-4 py-2 text-xs"
           >
             Cancel
           </button>
           <button
             type="submit"
             disabled={loading}
-            className="neu-btn neu-btn-primary px-5 py-2 text-xs"
+            className="btn btn-primary px-5 py-2 text-xs"
           >
             {loading ? 'Adding...' : 'Add Person'}
           </button>

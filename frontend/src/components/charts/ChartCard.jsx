@@ -8,8 +8,8 @@ import { useHoverCapable } from '../../motion/useHoverCapable.js';
 /**
  * Reusable Chart Container Card.
  * Includes title, subtitle, optional legend, accessible "View as table" toggle,
- * chart-shaped loading skeleton with transform-based shimmer, empty state,
- * error state with retry, and a soft shadow on hover for pointer-fine devices.
+ * chart-shaped loading skeleton with the flat pulse shimmer, empty state,
+ * error state with retry, and a hard shadow on hover for pointer-fine devices.
  */
 export function ChartCard({
   title,
@@ -35,8 +35,8 @@ export function ChartCard({
       initial="hidden"
       whileInView="visible"
       viewport={{ once: true, margin: '-10%' }}
-      className={`glass-card rounded-[20px] p-4 sm:p-5 flex flex-col justify-between transition-shadow duration-200 ${
-        isHoverCapable ? 'hover:shadow-neu-lg' : ''
+      className={`border-2 border-line-strong bg-surface rounded-sm p-4 sm:p-5 flex flex-col justify-between transition-shadow duration-200 ${
+        isHoverCapable ? 'hover:shadow-hard' : ''
       } ${className}`}
       style={{ minHeight }}
     >
@@ -44,12 +44,12 @@ export function ChartCard({
       <div className="flex items-start justify-between gap-3 mb-3">
         <div className="flex-1 min-w-0 pr-2">
           {title && (
-            <h3 className="text-sm sm:text-base font-semibold text-text tracking-tight leading-snug">
+            <h3 className="text-sm sm:text-base font-display text-text tracking-wide leading-snug">
               {title}
             </h3>
           )}
           {subtitle && (
-            <p className="text-xs text-text-muted mt-0.5 leading-relaxed">
+            <p className="text-xs text-muted mt-0.5 leading-relaxed">
               {subtitle}
             </p>
           )}
@@ -62,7 +62,7 @@ export function ChartCard({
               onClick={() => setShowTable((prev) => !prev)}
               aria-expanded={showTable}
               aria-label={showTable ? 'Switch to graphical chart' : 'View chart data as table'}
-              className="neu-btn inline-flex items-center gap-1.5 px-2.5 py-1 min-h-11 sm:min-h-[36px] text-xs font-medium text-text-muted hover:text-text"
+              className="btn inline-flex items-center gap-1.5 px-2.5 py-1 min-h-11 sm:min-h-[36px] text-xs font-medium text-muted hover:text-text"
             >
               {showTable ? (
                 <>
@@ -82,7 +82,7 @@ export function ChartCard({
 
       {/* Dedicated Legend Bar */}
       {legend && !showTable && !loading && !error && !empty && (
-        <div className="mb-3 pt-2 border-t border-border/40 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-text-muted">
+        <div className="mb-3 pt-2 border-t border-line flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-muted">
           {legend}
         </div>
       )}
@@ -90,29 +90,22 @@ export function ChartCard({
       {/* Main body area */}
       <div className="flex-1 flex flex-col justify-center relative min-h-[220px]">
         {loading ? (
-          /* Transform-based shimmer skeleton */
+          /* Flat pulse skeleton (skeleton-shimmer, no gradient sweep) */
           <div className="w-full h-full flex flex-col justify-center items-center py-6 space-y-4">
-            <div className="w-full h-44 rounded-[20px] bg-surface relative overflow-hidden">
-              <div
-                className="absolute inset-0 bg-gradient-to-r from-transparent via-text/5 to-transparent -translate-x-full animate-[shimmer_1.6s_infinite]"
-                style={{
-                  animation: 'shimmer 1.8s infinite',
-                }}
-              />
-            </div>
-            <div className="w-1/2 h-3 rounded-md bg-surface" />
+            <div className="w-full h-44 rounded-sm skeleton-shimmer" />
+            <div className="w-1/2 h-3 rounded-sm skeleton-shimmer" />
           </div>
         ) : error ? (
           /* Error State */
           <div className="flex flex-col items-center justify-center text-center p-6 space-y-3">
-            <div className="w-10 h-10 rounded-full neu-inset-sm text-danger flex items-center justify-center">
+            <div className="w-10 h-10 rounded-sm border-2 border-line-strong bg-surface-2 text-danger flex items-center justify-center">
               <AlertCircle className="w-5 h-5" aria-hidden="true" />
             </div>
             <div className="space-y-1">
               <p className="text-xs sm:text-sm font-medium text-text">
                 {typeof error === 'string' ? error : 'Unable to render chart'}
               </p>
-              <p className="text-xs text-text-muted">
+              <p className="text-xs text-muted">
                 Something went wrong loading this visualization.
               </p>
             </div>
@@ -120,7 +113,7 @@ export function ChartCard({
               <button
                 type="button"
                 onClick={onRetry}
-                className="neu-btn inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold min-h-[44px] min-w-[44px]"
+                className="btn inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold min-h-[44px] min-w-[44px]"
               >
                 <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>Retry</span>
@@ -130,22 +123,22 @@ export function ChartCard({
         ) : empty ? (
           /* Empty State */
           <div className="flex flex-col items-center justify-center text-center p-6 space-y-2.5">
-            <div className="w-10 h-10 rounded-full bg-surface text-text-muted flex items-center justify-center">
+            <div className="w-10 h-10 rounded-sm border border-line bg-surface-2 text-muted flex items-center justify-center">
               <Inbox className="w-5 h-5" aria-hidden="true" />
             </div>
-            <p className="text-xs sm:text-sm font-medium text-text-muted max-w-xs">
+            <p className="text-xs sm:text-sm font-medium text-muted max-w-xs">
               {emptyMessage}
             </p>
             {emptyAction && <div className="pt-1">{emptyAction}</div>}
           </div>
         ) : showTable && tableData ? (
           /* Accessible Data Table View */
-          <div className="w-full overflow-x-auto rounded-[20px]">
+          <div className="w-full overflow-x-auto rounded-sm">
             <table className="w-full text-left text-xs">
               {tableData.caption && (
                 <caption className="sr-only">{tableData.caption}</caption>
               )}
-              <thead className="bg-surface border-b border-border text-text-muted">
+              <thead className="bg-surface-2 border-b border-line text-muted">
                 <tr>
                   {tableData.headers.map((h, i) => (
                     <th key={i} scope="col" className="px-3 py-2 font-medium">
@@ -154,7 +147,7 @@ export function ChartCard({
                   ))}
                 </tr>
               </thead>
-              <tbody className="divide-y divide-border/60">
+              <tbody className="divide-y divide-line">
                 {tableData.rows.map((row, rIdx) => (
                   <tr key={rIdx} className="hover: transition-colors">
                     {row.map((cell, cIdx) => (

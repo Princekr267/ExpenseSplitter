@@ -53,26 +53,26 @@ export default function IntegrityCard({ onSelectGroup }) {
   const isClean = report && report.status === 'clean';
 
   return (
-    <div className="rounded-[20px] neu-raised p-5 sm:p-6 space-y-6">
+    <div className="rounded-sm border-2 border-line-strong bg-surface shadow-hard p-5 sm:p-6 space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="flex items-center gap-3">
-          <div className={`p-3 rounded-2xl ${isClean ? 'neu-raised-sm text-success' : 'neu-raised-sm text-danger'}`}>
+          <div className={`p-3 rounded-sm ${isClean ? 'border border-line bg-surface text-success' : 'border border-line bg-surface text-danger'}`}>
             {isClean ? <ShieldCheck className="w-6 h-6" /> : <AlertTriangle className="w-6 h-6" />}
           </div>
           <div>
             <div className="flex items-center gap-2">
               <h2 className="text-base sm:text-lg font-medium text-text tracking-tight">Database Integrity Engine</h2>
               {report && (
-                <span className={`px-2 py-0.5 text-[10px] font-bold rounded-full uppercase tracking-wider ${
+                <span className={`px-2 py-0.5 text-[10px] font-bold rounded-sm uppercase tracking-wider ${
                   isClean
-                    ? 'neu-raised-sm text-success'
-                    : 'neu-raised-sm text-danger'
+                    ? 'border border-line bg-surface text-success'
+                    : 'border border-line bg-surface text-danger'
                 }`}>
                   {report.status}
                 </span>
               )}
             </div>
-            <p className="text-xs text-text-muted mt-0.5">
+            <p className="text-xs text-muted mt-0.5">
               Validates 0-sum balances, split totals, identity bounds, and settlement invariants in a read-only snapshot.
             </p>
           </div>
@@ -92,8 +92,8 @@ export default function IntegrityCard({ onSelectGroup }) {
       {report ? (
         <div className="space-y-4">
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <div className="p-3.5 rounded-[20px] neu-inset-sm">
-              <span className="text-[10px] font-bold text-text-muted uppercase tracking-wider block mb-1">
+            <div className="p-3.5 rounded-sm border border-line bg-surface-2">
+              <span className="text-[10px] font-bold text-muted uppercase tracking-wider block mb-1">
                 Last Verified
               </span>
               <span className="text-xs sm:text-sm font-bold text-text">
@@ -103,16 +103,16 @@ export default function IntegrityCard({ onSelectGroup }) {
                 })}
               </span>
             </div>
-            <div className="p-3.5 rounded-[20px] neu-inset-sm">
-              <span className="text-[10px] font-bold text-text-muted uppercase tracking-wider block mb-1">
+            <div className="p-3.5 rounded-sm border border-line bg-surface-2">
+              <span className="text-[10px] font-bold text-muted uppercase tracking-wider block mb-1">
                 Execution Duration
               </span>
               <span className="text-xs sm:text-sm font-bold text-text font-mono">
                 {report.durationMs} ms
               </span>
             </div>
-            <div className="p-3.5 rounded-[20px] neu-inset-sm">
-              <span className="text-[10px] font-bold text-text-muted uppercase tracking-wider block mb-1">
+            <div className="p-3.5 rounded-sm border border-line bg-surface-2">
+              <span className="text-[10px] font-bold text-muted uppercase tracking-wider block mb-1">
                 Issues Detected
               </span>
               <span className={`text-xs sm:text-sm font-bold ${report.issues?.length === 0 ? 'text-success' : 'text-danger'}`}>
@@ -122,7 +122,7 @@ export default function IntegrityCard({ onSelectGroup }) {
           </div>
 
           {report.issues?.length === 0 ? (
-            <div className="p-4 rounded-xl neu-raised-sm flex items-center gap-3">
+            <div className="p-4 rounded-sm border border-line bg-surface flex items-center gap-3">
               <CheckCircle2 className="w-5 h-5 text-success flex-shrink-0" />
               <div className="text-xs text-success font-medium">
                 All 7 core database invariants hold: zero-sum balance pools, consistent split sums, zero-sum settled groups, and valid group relations.
@@ -137,11 +137,11 @@ export default function IntegrityCard({ onSelectGroup }) {
                 {report.issues.map((issue, idx) => (
                   <div
                     key={idx}
-                    className="p-3 rounded-xl neu-raised-sm text-xs flex items-start justify-between gap-3"
+                    className="p-3 rounded-sm border border-line bg-surface text-xs flex items-start justify-between gap-3"
                   >
                     <div>
                       <div className="flex items-center gap-2 mb-1">
-                        <span className="px-1.5 py-0.5 rounded neu-inset-sm text-[10px] font-mono font-bold text-danger uppercase">
+                        <span className="px-1.5 py-0.5 rounded border border-line bg-surface-2 text-[10px] font-mono font-bold text-danger uppercase">
                           {issue.check}
                         </span>
                         {issue.groupName && (
@@ -150,13 +150,13 @@ export default function IntegrityCard({ onSelectGroup }) {
                           </span>
                         )}
                       </div>
-                      <p className="text-text-muted">{issue.message}</p>
+                      <p className="text-muted">{issue.message}</p>
                     </div>
                     {issue.groupId && onSelectGroup && (
                       <button
                         type="button"
                         onClick={() => onSelectGroup(issue.groupId)}
-                        className="text-primary hover:underline text-xs font-semibold flex items-center gap-1 flex-shrink-0 cursor-pointer"
+                        className="text-accent hover:underline text-xs font-semibold flex items-center gap-1 flex-shrink-0 cursor-pointer"
                       >
                         Inspect
                         <ArrowRight className="w-3.5 h-3.5" />
@@ -169,7 +169,7 @@ export default function IntegrityCard({ onSelectGroup }) {
           )}
         </div>
       ) : (
-        <div className="text-center py-6 text-xs text-text-muted">
+        <div className="text-center py-6 text-xs text-muted">
           No integrity check records yet. Click &ldquo;Run Integrity Check&rdquo; above to scan the database.
         </div>
       )}

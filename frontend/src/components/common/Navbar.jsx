@@ -64,19 +64,19 @@ export default function Navbar({ onOpenNewGroup }) {
   };
 
   return (
-    <header className="sticky top-0 z-40 w-full transition-all duration-200 neu-raised">
+    <header className="sticky top-0 z-40 w-full bg-bg border-b-2 border-line-strong transition-all duration-200">
       {user && <AnnouncementBanner />}
       <div
         className={`mx-auto flex items-center justify-between max-w-6xl px-4 sm:px-6 transition-all duration-200 ${
           isScrolled ? 'h-14' : 'h-16'
         }`}
       >
-        {/* Brand: small ripple mark + lowercase wordmark. */}
+        {/* Brand: small ripple mark + uppercase display wordmark. */}
         <Link to="/" className="flex items-center gap-2 group shrink-0">
-          <span className="text-ink shrink-0">
+          <span className="text-accent shrink-0">
             <RippleMark size={26} />
           </span>
-          <span className="font-semibold text-lg tracking-tight text-text lowercase">
+          <span className="font-display uppercase text-lg tracking-wide text-text">
             expense splitter
           </span>
         </Link>
@@ -93,11 +93,11 @@ export default function Navbar({ onOpenNewGroup }) {
                 disableDemoMode();
                 window.location.href = '/login';
               }}
-              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-[var(--warning-muted)] text-warning hover:bg-[var(--warning-muted-hover)] transition cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-2.5 py-1 border-2 border-warning text-warning bg-surface hover:bg-surface-2 transition cursor-pointer"
               title="Currently viewing offline mock data. Click to reconnect to your real database account."
             >
-              <span className="w-1.5 h-1.5 rounded-full bg-warning animate-pulse" />
-              Demo Mode • Exit
+              <span className="w-1.5 h-1.5 bg-warning animate-pulse" />
+              <span className="font-mono text-[11px] font-bold uppercase">Demo Mode • Exit</span>
             </button>
           )}
 
@@ -109,7 +109,7 @@ export default function Navbar({ onOpenNewGroup }) {
                   whileTap={{ scale: 0.98 }}
                   transition={springs.snappy}
                   onClick={onOpenNewGroup}
-                  className="neu-btn neu-btn-primary inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  className="btn btn-primary inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
                   <PlusCircle className="w-3.5 h-3.5" />
                   New Group
@@ -119,10 +119,10 @@ export default function Navbar({ onOpenNewGroup }) {
               <Link
                 to="/dashboard"
                 aria-current={location.pathname === '/dashboard' ? 'page' : undefined}
-                className={`px-2.5 lg:px-3 py-1.5 text-xs font-medium transition-colors ${
+                className={`px-2.5 lg:px-3 py-1.5 text-xs font-semibold transition-colors ${
                   location.pathname === '/dashboard' || location.pathname.startsWith('/groups/')
                     ? 'text-text'
-                    : 'text-text-muted hover:text-text'
+                    : 'text-muted hover:text-text'
                 }`}
               >
                 Dashboard
@@ -131,10 +131,10 @@ export default function Navbar({ onOpenNewGroup }) {
               <Link
                 to="/friend"
                 aria-current={location.pathname === '/friend' ? 'page' : undefined}
-                className={`px-2.5 lg:px-3 py-1.5 text-xs font-medium transition-colors ${
+                className={`px-2.5 lg:px-3 py-1.5 text-xs font-semibold transition-colors ${
                   location.pathname === '/friend'
                     ? 'text-text'
-                    : 'text-text-muted hover:text-text'
+                    : 'text-muted hover:text-text'
                 }`}
               >
                 Friend Passbook
@@ -143,30 +143,30 @@ export default function Navbar({ onOpenNewGroup }) {
               {user.role === 'admin' && (
                 <Link
                   to="/admin"
-                  className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-xs font-bold text-warning bg-[var(--warning-muted)] hover:bg-[var(--warning-muted-hover)] transition-colors"
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1 border-2 border-warning text-warning font-mono text-[11px] font-bold uppercase hover:bg-surface-2 transition-colors"
                 >
                   <Shield className="w-3.5 h-3.5" />
                   Admin
                 </Link>
               )}
 
-              <div className="h-4 w-px bg-border mx-1" />
+              <div className="h-4 w-px bg-line-strong mx-1" />
 
               <div className="flex items-center gap-2">
                 <Link
                   to="/profile"
-                  className="flex items-center gap-2 p-1 -m-1 rounded-full transition-colors group"
+                  className="flex items-center gap-2 p-1 -m-1 transition-colors group"
                   title={`View Profile (@${user.username})`}
                 >
-                  <div className="neu-raised-sm w-8 h-8 rounded-full flex items-center justify-center text-text text-xs font-bold shrink-0 transition-transform">
+                  <div className="w-8 h-8 border-2 border-line-strong bg-surface-2 flex items-center justify-center text-text text-xs font-bold shrink-0 transition-transform">
                     {user.name.charAt(0).toUpperCase()}
                   </div>
                   <div className="flex flex-col min-w-0">
-                    <span className="text-xs font-medium text-text truncate max-w-[100px] leading-tight">
+                    <span className="text-xs font-semibold text-text truncate max-w-[100px] leading-tight">
                       {user.name}
                     </span>
                     {user.username && (
-                      <span className="text-[10px] text-text-muted font-mono leading-none truncate max-w-[100px]">
+                      <span className="text-[10px] text-muted font-mono leading-none truncate max-w-[100px]">
                         @{user.username}
                       </span>
                     )}
@@ -180,7 +180,7 @@ export default function Navbar({ onOpenNewGroup }) {
                   onClick={handleLogout}
                   title="Log out"
                   aria-label="Log out"
-                  className="neu-btn neu-btn-icon-sm text-text-muted hover:text-danger dark:hover:text-danger transition-colors ml-0.5 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  className="btn btn-ghost w-8 h-8 min-w-8 p-0 text-muted hover:text-danger transition-colors ml-0.5 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
                   <LogOut className="w-4 h-4" />
                 </m.button>
@@ -190,13 +190,13 @@ export default function Navbar({ onOpenNewGroup }) {
             <div className="flex items-center gap-2">
               <Link
                 to="/login"
-                className="px-3 py-1.5 text-xs font-medium text-text-muted hover:text-text transition-colors"
+                className="px-3 py-1.5 text-xs font-semibold text-muted hover:text-text transition-colors"
               >
                 Log in
               </Link>
               <Link
                 to="/register"
-                className="neu-btn neu-btn-primary px-4 py-2 text-xs font-semibold"
+                className="btn btn-primary px-4 py-2 text-xs"
               >
                 Get started
               </Link>
@@ -217,7 +217,7 @@ export default function Navbar({ onOpenNewGroup }) {
             onClick={() => setIsMobileMenuOpen((prev) => !prev)}
             aria-label={isMobileMenuOpen ? "Close navigation menu" : "Open navigation menu"}
             aria-expanded={isMobileMenuOpen}
-            className="neu-btn neu-btn-icon min-h-11 min-w-11 text-text-muted hover:text-text transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary cursor-pointer"
+            className="btn btn-ghost min-h-11 min-w-11 text-muted hover:text-text transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-ring cursor-pointer"
           >
             <AnimatePresence mode="wait" initial={false}>
               {isMobileMenuOpen ? (
@@ -257,24 +257,24 @@ export default function Navbar({ onOpenNewGroup }) {
             animate={{ opacity: 1, height: 'auto' }}
             exit={{ opacity: 0, height: 0 }}
             transition={{ type: 'spring', damping: 26, stiffness: 180 }}
-            className="md:hidden neu-raised overflow-hidden transition-colors"
+            className="md:hidden bg-bg border-t-2 border-line-strong overflow-hidden transition-colors"
           >
             <div className="px-4 py-4 space-y-3">
               {/* Profile Card if Logged In */}
               {user && (
-                <div className="flex items-center justify-between p-3 rounded-[20px] neu-raised-sm">
+                <div className="flex items-center justify-between p-3 border-2 border-line-strong bg-surface">
                   <div className="flex items-center gap-3 min-w-0">
-                    <div className="neu-raised-sm w-10 h-10 rounded-full text-text flex items-center justify-center font-bold text-sm shrink-0">
+                    <div className="w-10 h-10 border-2 border-line-strong bg-surface-2 text-text flex items-center justify-center font-bold text-sm shrink-0">
                       {user.name.charAt(0).toUpperCase()}
                     </div>
                     <div className="min-w-0">
                       <div className="font-semibold text-sm text-text truncate">{user.name}</div>
-                      <div className="text-xs text-text-muted truncate">{user.email}</div>
+                      <div className="text-xs text-muted truncate">{user.email}</div>
                     </div>
                   </div>
                   {user.role === 'admin' && (
-                    <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[var(--warning-muted)] text-warning">
-                      ADMIN
+                    <span className="px-2 py-0.5 border border-warning font-mono text-[10px] font-bold uppercase text-warning">
+                      Admin
                     </span>
                   )}
                 </div>
@@ -287,10 +287,10 @@ export default function Navbar({ onOpenNewGroup }) {
                 <button
                   type="button"
                   onClick={handleExitDemo}
-                  className="neu-btn w-full justify-center gap-2 py-2.5 px-3 min-h-[44px] text-xs font-bold text-warning cursor-pointer"
+                  className="btn w-full justify-center gap-2 py-2.5 px-3 min-h-[44px] text-xs font-bold text-warning cursor-pointer"
                   title="Currently viewing offline mock data. Click to reconnect to your real database account."
                 >
-                  <span className="w-1.5 h-1.5 rounded-full bg-warning animate-pulse" />
+                  <span className="w-1.5 h-1.5 bg-warning animate-pulse" />
                   Demo Mode • Exit
                 </button>
               )}
@@ -306,7 +306,7 @@ export default function Navbar({ onOpenNewGroup }) {
                           setIsMobileMenuOpen(false);
                           onOpenNewGroup();
                         }}
-                        className="neu-btn neu-btn-primary w-full gap-2 px-3 py-2.5 min-h-[44px] text-xs font-bold mb-2 cursor-pointer"
+                        className="btn btn-primary w-full gap-2 px-3 py-2.5 min-h-[44px] text-xs font-bold mb-2 cursor-pointer"
                       >
                         <PlusCircle className="w-4 h-4" />
                         <span>Create New Group</span>
@@ -316,7 +316,7 @@ export default function Navbar({ onOpenNewGroup }) {
                     <Link
                       to="/dashboard"
                       onClick={() => setIsMobileMenuOpen(false)}
-                      className="neu-pressable flex items-center gap-3 px-3 py-2.5 rounded-[16px] text-sm font-medium text-text transition"
+                      className="flex items-center gap-3 px-3 py-2.5 text-sm font-semibold text-text transition hover:bg-surface-2"
                     >
                       <LayoutDashboard className="w-4 h-4 text-success shrink-0" />
                       <span>Dashboard</span>
@@ -325,7 +325,7 @@ export default function Navbar({ onOpenNewGroup }) {
                     <Link
                       to="/friend"
                       onClick={() => setIsMobileMenuOpen(false)}
-                      className="neu-pressable flex items-center gap-3 px-3 py-2.5 rounded-[16px] text-sm font-medium text-text transition"
+                      className="flex items-center gap-3 px-3 py-2.5 text-sm font-semibold text-text transition hover:bg-surface-2"
                     >
                       <Users className="w-4 h-4 text-info shrink-0" />
                       <span>Friend Passbook</span>
@@ -335,7 +335,7 @@ export default function Navbar({ onOpenNewGroup }) {
                       <Link
                         to="/admin"
                         onClick={() => setIsMobileMenuOpen(false)}
-                        className="neu-pressable flex items-center gap-3 px-3 py-2.5 rounded-[16px] text-sm font-bold text-warning transition"
+                        className="flex items-center gap-3 px-3 py-2.5 text-sm font-bold text-warning transition hover:bg-surface-2"
                       >
                         <Shield className="w-4 h-4 shrink-0" />
                         <span>Admin Console</span>
@@ -345,21 +345,21 @@ export default function Navbar({ onOpenNewGroup }) {
                     <Link
                       to="/profile"
                       onClick={() => setIsMobileMenuOpen(false)}
-                      className="neu-pressable flex items-center gap-3 px-3 py-2.5 rounded-[16px] text-sm font-medium text-text transition"
+                      className="flex items-center gap-3 px-3 py-2.5 text-sm font-semibold text-text transition hover:bg-surface-2"
                     >
                       <User className="w-4 h-4 text-accent shrink-0" />
                       <span>My Profile</span>
                     </Link>
 
-                    <div className="pt-2 border-t border-border/60 flex items-center justify-between">
+                    <div className="pt-2 border-t border-line flex items-center justify-between">
                       <div className="flex items-center gap-2">
-                        <span className="text-xs text-text-muted font-medium">Theme:</span>
+                        <span className="text-xs text-muted font-medium">Theme:</span>
                         <ThemeToggle id="theme-drawer" />
                       </div>
                       <button
                         type="button"
                         onClick={handleLogout}
-                        className="neu-btn neu-btn-danger flex items-center gap-1.5 px-3 py-2 min-h-[44px] text-xs font-semibold cursor-pointer"
+                        className="btn btn-danger flex items-center gap-1.5 px-3 py-2 min-h-[44px] text-xs font-semibold cursor-pointer"
                       >
                         <LogOut className="w-3.5 h-3.5" />
                         <span>Sign Out</span>
@@ -373,29 +373,29 @@ export default function Navbar({ onOpenNewGroup }) {
                       <button
                         type="button"
                         onClick={handleExitDemo}
-                        className="neu-btn w-full justify-center gap-2 py-2.5 px-3 min-h-[44px] text-xs font-bold text-warning cursor-pointer"
+                        className="btn w-full justify-center gap-2 py-2.5 px-3 min-h-[44px] text-xs font-bold text-warning cursor-pointer"
                         title="Currently viewing offline mock data. Click to reconnect to your real database account."
                       >
-                        <span className="w-1.5 h-1.5 rounded-full bg-warning animate-pulse" />
+                        <span className="w-1.5 h-1.5 bg-warning animate-pulse" />
                         Demo Mode • Exit
                       </button>
                     )}
                     <Link
                       to="/login"
                       onClick={() => setIsMobileMenuOpen(false)}
-                      className="neu-btn w-full justify-center py-2.5 px-4 min-h-[44px] text-sm font-semibold text-text transition"
+                      className="btn w-full justify-center py-2.5 px-4 min-h-[44px] text-sm font-semibold text-text transition"
                     >
                       Log in
                     </Link>
                     <Link
                       to="/register"
                       onClick={() => setIsMobileMenuOpen(false)}
-                      className="neu-btn neu-btn-primary w-full justify-center py-2.5 px-4 min-h-[44px] text-sm font-bold transition"
+                      className="btn btn-primary w-full justify-center py-2.5 px-4 min-h-[44px] text-sm font-bold transition"
                     >
                       Get started
                     </Link>
-                    <div className="pt-2 border-t border-border/60 flex items-center justify-between">
-                      <span className="text-xs text-text-muted font-medium">Appearance:</span>
+                    <div className="pt-2 border-t border-line flex items-center justify-between">
+                      <span className="text-xs text-muted font-medium">Appearance:</span>
                       <ThemeToggle id="theme-drawer" />
                     </div>
                   </div>

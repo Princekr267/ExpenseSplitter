@@ -2,8 +2,12 @@ import React from 'react';
 import { Clock, Check, X, Shield, Lock, AlertCircle } from 'lucide-react';
 
 /**
- * Accessible Badge component with explicit semantic states and indicators.
- * Supported variants: 'pending' | 'accepted' | 'rejected' | 'settled' | 'active' | 'default' | 'brand' | 'danger' | 'warning' | 'info'
+ * Editorial-brutalist Badge: a hard-bordered square pill (2px ink
+ * border, flat surface) with a small mono uppercase label; the
+ * variant colours only the text (and icon), never the fill.
+ * Supported variants: 'pending' | 'accepted' | 'rejected' | 'settled'
+ * | 'active' | 'default' | 'neutral' | 'brand' | 'danger' | 'warning' | 'info'.
+ * 'neutral' has no style of its own and falls back to 'default'.
  */
 export default function Badge({
   children,
@@ -13,26 +17,16 @@ export default function Badge({
   className = '',
 }) {
   const styles = {
-    default:
-      'neu-inset-sm text-text-muted',
-    brand:
-      'neu-inset-sm text-primary',
-    active:
-      'neu-inset-sm text-success',
-    accepted:
-      'neu-inset-sm text-success',
-    settled:
-      'neu-inset-sm text-text-muted',
-    pending:
-      'neu-inset-sm text-warning',
-    warning:
-      'neu-inset-sm text-warning',
-    rejected:
-      'neu-inset-sm text-danger',
-    danger:
-      'neu-inset-sm text-danger',
-    info:
-      'neu-inset-sm text-info',
+    default: 'text-muted',
+    brand: 'text-accent',
+    active: 'text-success',
+    accepted: 'text-success',
+    settled: 'text-muted',
+    pending: 'text-warning',
+    warning: 'text-warning',
+    rejected: 'text-danger',
+    danger: 'text-danger',
+    info: 'text-info',
   };
 
   const sizes = {
@@ -50,9 +44,9 @@ export default function Badge({
       case 'rejected':
         return <X className="w-3 h-3 text-danger shrink-0" />;
       case 'settled':
-        return <Check className="w-3 h-3 text-text-muted shrink-0" />;
+        return <Check className="w-3 h-3 text-muted shrink-0" />;
       case 'active':
-        return <span className="w-1.5 h-1.5 rounded-full bg-success shrink-0 animate-pulse" />;
+        return <span className="w-1.5 h-1.5 rounded-sm bg-success shrink-0 animate-pulse" />;
       default:
         return null;
     }
@@ -60,7 +54,7 @@ export default function Badge({
 
   return (
     <span
-      className={`inline-flex items-center font-semibold rounded-full neu-inset-sm transition-colors ${
+      className={`inline-flex items-center font-mono uppercase tracking-wide rounded-sm border border-line-strong bg-surface transition-colors ${
         styles[variant] || styles.default
       } ${sizes[size] || sizes.sm} ${className}`}
     >

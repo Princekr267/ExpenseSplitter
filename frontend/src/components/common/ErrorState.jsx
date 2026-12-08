@@ -57,15 +57,15 @@ export default function ErrorState({
   const content = (
     <div
       role="alert"
-      className={`neu-raised p-6 rounded-[20px] space-y-4 text-center max-w-md w-full transition-colors ${className}`}
+      className={`border border-line bg-surface p-6 rounded-sm space-y-4 text-center max-w-md w-full transition-colors ${className}`}
     >
-      <div className="neu-icon-well !h-12 !w-12 !rounded-[20px] !text-danger mx-auto">
+      <div className="grid h-12 w-12 shrink-0 place-items-center rounded-sm border-2 border-line-strong bg-surface-2 text-danger mx-auto">
         <IconComponent className="w-6 h-6" />
       </div>
 
       <div className="space-y-1.5">
-        <h3 className="text-base font-semibold text-text tracking-tight">{title}</h3>
-        <p className="text-xs text-text-muted leading-relaxed">{displayMessage}</p>
+        <h3 className="text-base font-display text-text tracking-wide">{title}</h3>
+        <p className="text-xs text-muted leading-relaxed">{displayMessage}</p>
       </div>
 
       {onRetry && (
@@ -89,7 +89,7 @@ export default function ErrorState({
 
   if (fullScreen) {
     return (
-      <div className="min-h-screen bg-background text-text flex items-center justify-center p-4 transition-colors">
+      <div className="min-h-screen bg-bg text-text flex items-center justify-center p-4 transition-colors">
         {content}
       </div>
     );

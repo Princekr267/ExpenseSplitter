@@ -65,7 +65,7 @@ export default function EditExpenseDateModal({
         <div>
           <label
             htmlFor="expense-date"
-            className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-text-muted mb-1.5"
+            className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-muted mb-1.5"
           >
             <Calendar className="w-3.5 h-3.5 text-info" />
             Bill date
@@ -82,7 +82,7 @@ export default function EditExpenseDateModal({
           />
         </div>
 
-        <div className="flex items-center justify-end gap-3 pt-3 border-t border-border">
+        <div className="flex items-center justify-end gap-3 pt-3 border-t border-line">
           <Button type="button" variant="secondary" size="sm" onClick={onClose} disabled={loading}>
             Cancel
           </Button>

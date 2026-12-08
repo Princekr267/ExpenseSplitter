@@ -28,8 +28,8 @@ export function FriendStatementCharts({
   if (loading && !analytics) {
     return (
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4 animate-pulse select-none">
-        <div className="h-64 rounded-[20px] bg-surface" />
-        <div className="h-64 rounded-[20px] bg-surface" />
+        <div className="h-64 rounded-sm bg-surface" />
+        <div className="h-64 rounded-sm bg-surface" />
       </div>
     );
   }
@@ -45,7 +45,7 @@ export function FriendStatementCharts({
       key: 'paid',
       label: 'Paid & Approved',
       value: totals.paid,
-      color: 'var(--chart-owed)',
+      color: 'var(--success)',
     },
   ];
 
@@ -73,8 +73,8 @@ export function FriendStatementCharts({
           }}
           legend={
             pendingMarkers.length > 0 && (
-              <div className="flex items-center gap-1.5 text-[11px] text-text-muted">
-                <span className="w-2.5 h-2.5 rounded-full border-2 border-warning bg-surface inline-block shrink-0" />
+              <div className="flex items-center gap-1.5 text-[11px] text-muted">
+                <span className="w-2.5 h-2.5 rounded-sm border-2 border-warning bg-surface inline-block shrink-0" />
                 <span>Pending payment marker</span>
               </div>
             )
@@ -84,7 +84,7 @@ export function FriendStatementCharts({
             series={series}
             pendingMarkers={pendingMarkers}
             height={210}
-            color="var(--chart-primary)"
+            color="var(--accent)"
           />
         </ChartCard>
 
@@ -114,8 +114,8 @@ export function FriendStatementCharts({
           legend={
             <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[11px]">
               <div className="flex items-center gap-1.5">
-                <span className="w-2.5 h-2.5 rounded-full bg-success shrink-0" />
-                <span className="text-text-muted">Paid:</span>
+                <span className="w-2.5 h-2.5 rounded-sm bg-success shrink-0" />
+                <span className="text-muted">Paid:</span>
                 <span className="font-mono font-medium text-text">
                   {formatCompactINR(totals.paid, true)}
                 </span>
@@ -123,8 +123,8 @@ export function FriendStatementCharts({
 
               {totals.pending > 0 && (
                 <div className="flex items-center gap-1.5">
-                  <span className="w-2.5 h-2.5 rounded-full bg-warning shrink-0" />
-                  <span className="text-text-muted">Pending approval:</span>
+                  <span className="w-2.5 h-2.5 rounded-sm bg-warning shrink-0" />
+                  <span className="text-muted">Pending approval:</span>
                   <span className="font-mono font-medium text-text">
                     {formatCompactINR(totals.pending, true)}
                   </span>
@@ -132,8 +132,8 @@ export function FriendStatementCharts({
               )}
 
               <div className="flex items-center gap-1.5">
-                <span className="w-2.5 h-2.5 rounded-full bg-text-muted shrink-0" />
-                <span className="text-text-muted">Left to pay:</span>
+                <span className="w-2.5 h-2.5 rounded-sm bg-muted shrink-0" />
+                <span className="text-muted">Left to pay:</span>
                 <span className="font-mono font-medium text-text">
                   {formatCompactINR(totals.left, true)}
                 </span>
@@ -143,7 +143,7 @@ export function FriendStatementCharts({
         >
           {isSettled ? (
             <div className="flex flex-col items-center justify-center p-6 text-center space-y-2">
-              <div className="w-14 h-14 rounded-full neu-inset-sm text-success flex items-center justify-center">
+              <div className="w-14 h-14 rounded-sm border border-line bg-surface-2 text-success flex items-center justify-center">
                 <CheckCircle2 className="w-8 h-8" />
               </div>
               <span className="text-xl font-black text-text font-mono">100%</span>
@@ -161,8 +161,8 @@ export function FriendStatementCharts({
               />
               {totals.pending > 0 && (
                 <div className="mt-2 text-center">
-                  <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium neu-inset-sm text-warning">
-                    <span className="w-1.5 h-1.5 rounded-full bg-warning" />
+                  <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-sm text-[11px] font-medium border border-line bg-surface-2 text-warning">
+                    <span className="w-1.5 h-1.5 rounded-sm bg-warning" />
                     {formatFullINR(totals.pending, true)} pending host verification
                   </span>
                 </div>

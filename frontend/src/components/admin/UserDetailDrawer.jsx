@@ -46,29 +46,29 @@ export default function UserDetailDrawer({ userId, isOpen, onClose, onImpersonat
       size="lg"
     >
       {loading ? (
-        <div className="py-12 flex flex-col items-center justify-center gap-3 text-xs text-text-muted">
-          <div className="w-5 h-5 rounded-full border-2 border-primary border-t-transparent animate-spin" />
+        <div className="py-12 flex flex-col items-center justify-center gap-3 text-xs text-muted">
+          <div className="w-5 h-5 rounded-full border-2 border-accent border-t-transparent animate-spin" />
           <span>Loading account details...</span>
         </div>
       ) : error ? (
-        <div className="p-4 rounded-xl neu-raised-sm text-xs text-danger flex items-center gap-2">
+        <div className="p-4 rounded-sm border border-line bg-surface text-xs text-danger flex items-center gap-2">
           <AlertCircle className="w-4 h-4 shrink-0" />
           <span>{error}</span>
         </div>
       ) : data?.user ? (
         <div className="space-y-6 max-h-[75vh] overflow-y-auto pr-1 text-xs">
           {/* Identity & Status */}
-          <div className="p-4 rounded-[20px] neu-raised-sm flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+          <div className="p-4 rounded-sm border border-line bg-surface flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
             <div className="flex items-center gap-3">
-              <div className="w-12 h-12 rounded-2xl neu-raised-sm flex items-center justify-center text-primary font-black text-lg">
+              <div className="w-12 h-12 rounded-sm border border-line bg-surface flex items-center justify-center text-accent font-black text-lg">
                 {data.user.name?.charAt(0)?.toUpperCase() || 'U'}
               </div>
               <div>
                 <div className="flex items-center gap-1.5 flex-wrap">
                   <span className="text-base font-extrabold text-text">{data.user.name}</span>
-                  <span className="text-xs font-mono font-semibold text-primary">@{data.user.username}</span>
+                  <span className="text-xs font-mono font-semibold text-accent">@{data.user.username}</span>
                 </div>
-                <span className="text-[11px] text-text-muted">
+                <span className="text-[11px] text-muted">
                   Account ID: <code className="font-mono text-[10px]">{data.user.id}</code>
                 </span>
               </div>
@@ -85,7 +85,7 @@ export default function UserDetailDrawer({ userId, isOpen, onClose, onImpersonat
                 <button
                   type="button"
                   onClick={() => onImpersonate(data.user)}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 min-h-11 sm:min-h-[36px] rounded-full neu-btn neu-btn-primary font-semibold text-xs cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 min-h-11 sm:min-h-[36px] rounded-sm btn btn-primary font-semibold text-xs cursor-pointer"
                   title={`Log in as ${data.user.name}`}
                 >
                   <LogIn className="w-3.5 h-3.5" />
@@ -97,7 +97,7 @@ export default function UserDetailDrawer({ userId, isOpen, onClose, onImpersonat
 
           {/* Account Deactivated Banner with Reason */}
           {!data.user.isActive && (
-            <div className="p-3.5 rounded-xl neu-raised-sm text-danger text-xs space-y-1">
+            <div className="p-3.5 rounded-sm border border-line bg-surface text-danger text-xs space-y-1">
               <div className="flex items-center gap-1.5 font-bold text-danger">
                 <AlertCircle className="w-4 h-4 text-danger shrink-0" />
                 <span>Account Deactivated</span>
@@ -110,46 +110,46 @@ export default function UserDetailDrawer({ userId, isOpen, onClose, onImpersonat
 
           {/* Account Attributes Grid */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div className="p-3 rounded-[20px] neu-inset-sm space-y-1">
-              <span className="text-[10px] uppercase font-bold text-text-muted tracking-wider block">
+            <div className="p-3 rounded-sm border border-line bg-surface-2 space-y-1">
+              <span className="text-[10px] uppercase font-bold text-muted tracking-wider block">
                 Email Address
               </span>
               <span className="text-xs font-semibold text-text block">
-                {data.user.email || <em className="text-text-muted font-normal">Not provided</em>}
+                {data.user.email || <em className="text-muted font-normal">Not provided</em>}
               </span>
             </div>
 
-            <div className="p-3 rounded-[20px] neu-inset-sm space-y-1">
-              <span className="text-[10px] uppercase font-bold text-text-muted tracking-wider block">
+            <div className="p-3 rounded-sm border border-line bg-surface-2 space-y-1">
+              <span className="text-[10px] uppercase font-bold text-muted tracking-wider block">
                 Phone Number
               </span>
               <span className="text-xs font-semibold text-text block">
-                {data.user.phone || <em className="text-text-muted font-normal">Not provided</em>}
+                {data.user.phone || <em className="text-muted font-normal">Not provided</em>}
               </span>
             </div>
 
-            <div className="p-3 rounded-[20px] neu-inset-sm space-y-1">
-              <span className="text-[10px] uppercase font-bold text-text-muted tracking-wider block">
+            <div className="p-3 rounded-sm border border-line bg-surface-2 space-y-1">
+              <span className="text-[10px] uppercase font-bold text-muted tracking-wider block">
                 Last Login
               </span>
               <span className="text-xs font-semibold text-text block">
                 {data.user.lastLoginAt ? (
                   formatDate(data.user.lastLoginAt)
                 ) : (
-                  <em className="text-text-muted font-normal">Never logged in</em>
+                  <em className="text-muted font-normal">Never logged in</em>
                 )}
               </span>
             </div>
 
-            <div className="p-3 rounded-[20px] neu-inset-sm space-y-1">
-              <span className="text-[10px] uppercase font-bold text-text-muted tracking-wider block">
+            <div className="p-3 rounded-sm border border-line bg-surface-2 space-y-1">
+              <span className="text-[10px] uppercase font-bold text-muted tracking-wider block">
                 Password Last Changed
               </span>
               <span className="text-xs font-semibold text-text block">
                 {data.user.passwordChangedAt ? (
                   formatDate(data.user.passwordChangedAt)
                 ) : (
-                  <em className="text-text-muted font-normal">Never changed</em>
+                  <em className="text-muted font-normal">Never changed</em>
                 )}
               </span>
             </div>
@@ -159,13 +159,13 @@ export default function UserDetailDrawer({ userId, isOpen, onClose, onImpersonat
           <div className="space-y-2.5">
             <div className="flex items-center justify-between">
               <h4 className="text-xs font-bold text-text uppercase tracking-wider flex items-center gap-1.5">
-                <Layers className="w-3.5 h-3.5 text-primary" />
+                <Layers className="w-3.5 h-3.5 text-accent" />
                 <span>Groups Hosted ({data.groupsHosted?.length || 0})</span>
               </h4>
             </div>
 
             {data.groupsHosted?.length === 0 ? (
-              <p className="text-xs text-text-muted italic p-3 rounded-[20px] neu-inset-sm">
+              <p className="text-xs text-muted italic p-3 rounded-sm border border-line bg-surface-2">
                 This user has not hosted any groups yet.
               </p>
             ) : (
@@ -173,11 +173,11 @@ export default function UserDetailDrawer({ userId, isOpen, onClose, onImpersonat
                 {data.groupsHosted.map((g) => (
                   <div
                     key={g.id}
-                    className="p-3 rounded-[20px] neu-raised-sm flex items-center justify-between gap-3"
+                    className="p-3 rounded-sm border border-line bg-surface flex items-center justify-between gap-3"
                   >
                     <div>
                       <span className="font-bold text-text text-xs">{g.name}</span>
-                      <span className="text-[10px] text-text-muted block">
+                      <span className="text-[10px] text-muted block">
                         Created: {formatDate(g.createdAt)}
                       </span>
                     </div>
@@ -207,7 +207,7 @@ export default function UserDetailDrawer({ userId, isOpen, onClose, onImpersonat
             </div>
 
             {data.linkedProfiles?.length === 0 ? (
-              <p className="text-xs text-text-muted italic p-3 rounded-[20px] neu-inset-sm">
+              <p className="text-xs text-muted italic p-3 rounded-sm border border-line bg-surface-2">
                 This user is not linked to any member profiles in other groups.
               </p>
             ) : (
@@ -215,11 +215,11 @@ export default function UserDetailDrawer({ userId, isOpen, onClose, onImpersonat
                 {data.linkedProfiles.map((p) => (
                   <div
                     key={p.id}
-                    className="p-3 rounded-[20px] neu-raised-sm flex items-center justify-between gap-3"
+                    className="p-3 rounded-sm border border-line bg-surface flex items-center justify-between gap-3"
                   >
                     <div>
                       <span className="font-bold text-text text-xs">{p.name}</span>
-                      <span className="text-[10px] text-text-muted block">
+                      <span className="text-[10px] text-muted block">
                         Group: <strong>{p.groupName}</strong>
                       </span>
                     </div>

@@ -46,12 +46,12 @@ export default function ImpersonationBanner() {
         transition={springs.snappy}
         role="alert"
         aria-live="assertive"
-        className="neu-raised-sm w-full px-4 py-2.5 z-50 sticky top-0 text-text"
+        className="border border-line bg-surface w-full px-4 py-2.5 z-50 sticky top-0 text-text"
       >
         <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
           {/* Identity & Status */}
           <div className="flex items-center gap-2.5 min-w-0 flex-wrap justify-center sm:justify-start">
-            <span className="neu-inset-sm inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-info font-bold uppercase tracking-wider text-[10px] shrink-0">
+            <span className="border border-line bg-surface-2 inline-flex items-center gap-1.5 px-2 py-0.5 rounded-sm text-info font-bold uppercase tracking-wider text-[10px] shrink-0">
               <ShieldAlert className="w-3.5 h-3.5 text-info animate-pulse" />
               Impersonation Mode
             </span>
@@ -74,7 +74,7 @@ export default function ImpersonationBanner() {
             <button
               onClick={handleExit}
               disabled={exiting}
-              className="neu-btn inline-flex items-center gap-1.5 px-3 py-1.5 text-xs"
+              className="btn inline-flex items-center gap-1.5 px-3 py-1.5 text-xs"
               title="Return to your Administrator account"
             >
               {exiting ? (

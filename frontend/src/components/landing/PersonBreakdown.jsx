@@ -43,7 +43,7 @@ const inr = (n) => `₹${Number(n || 0).toLocaleString('en-IN')}`;
 
 export default function PersonBreakdown() {
   return (
-    <div className="neu-raised rounded-[20px] overflow-hidden">
+    <div className="card-hard overflow-hidden">
       <div className="divide-y divide-border">
         {PEOPLE.map((person) => {
           const percent = Math.min(100, Math.round((person.paid / person.share) * 100));
@@ -93,7 +93,7 @@ export default function PersonBreakdown() {
           );
         })}
       </div>
-      <p className="px-4 sm:px-5 py-3 border-t border-border/60 text-xs text-text-muted leading-relaxed">
+      <p className="px-4 sm:px-5 py-3 border-t border-border text-xs text-text-muted leading-relaxed">
         Flat 402, November — Rent ₹12,000, Electricity ₹1,800, Groceries ₹2,400, Wi-Fi ₹999.
         Total ₹17,199, split three ways: ₹5,733 each.
       </p>

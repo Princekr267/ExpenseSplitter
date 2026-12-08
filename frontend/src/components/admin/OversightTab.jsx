@@ -172,16 +172,16 @@ export default function OversightTab() {
   return (
     <div className="space-y-6">
       {/* Sub Tabs */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-border pb-4">
-        <div className="neu-segmented overflow-x-auto no-scrollbar max-w-full">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-line pb-4">
+        <div className="inline-flex items-center gap-1 rounded-sm border border-line bg-surface-2 p-1 overflow-x-auto no-scrollbar max-w-full">
           <button
             type="button"
             onClick={() => {
               setSubTab('payments');
               setPage(1);
             }}
-            className={`neu-segmented-item px-3 py-1.5 min-h-11 sm:min-h-[36px] text-xs flex items-center gap-1.5 cursor-pointer whitespace-nowrap ${
-              subTab === 'payments' ? 'is-active' : ''
+            className={`rounded-sm px-3 py-1.5 text-xs font-semibold text-muted transition-colors hover:text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring px-3 py-1.5 min-h-11 sm:min-h-[36px] text-xs flex items-center gap-1.5 cursor-pointer whitespace-nowrap ${
+              subTab === 'payments' ? '!bg-accent !text-accent-ink' : ''
             }`}
           >
             <CreditCard className="w-3.5 h-3.5" />
@@ -193,8 +193,8 @@ export default function OversightTab() {
               setSubTab('expenses');
               setPage(1);
             }}
-            className={`neu-segmented-item px-3 py-1.5 min-h-11 sm:min-h-[36px] text-xs flex items-center gap-1.5 cursor-pointer whitespace-nowrap ${
-              subTab === 'expenses' ? 'is-active' : ''
+            className={`rounded-sm px-3 py-1.5 text-xs font-semibold text-muted transition-colors hover:text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring px-3 py-1.5 min-h-11 sm:min-h-[36px] text-xs flex items-center gap-1.5 cursor-pointer whitespace-nowrap ${
+              subTab === 'expenses' ? '!bg-accent !text-accent-ink' : ''
             }`}
           >
             <Receipt className="w-3.5 h-3.5" />
@@ -206,8 +206,8 @@ export default function OversightTab() {
               setSubTab('pending');
               setPage(1);
             }}
-            className={`neu-segmented-item px-3 py-1.5 min-h-11 sm:min-h-[36px] text-xs flex items-center gap-1.5 cursor-pointer whitespace-nowrap ${
-              subTab === 'pending' ? 'is-active' : ''
+            className={`rounded-sm px-3 py-1.5 text-xs font-semibold text-muted transition-colors hover:text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring px-3 py-1.5 min-h-11 sm:min-h-[36px] text-xs flex items-center gap-1.5 cursor-pointer whitespace-nowrap ${
+              subTab === 'pending' ? '!bg-accent !text-accent-ink' : ''
             }`}
           >
             <Clock className="w-3.5 h-3.5 text-warning" />
@@ -256,7 +256,7 @@ export default function OversightTab() {
       </div>
 
       {subTab === 'pending' && (
-        <div className="p-3.5 rounded-xl neu-raised-sm text-xs text-warning flex items-center gap-2">
+        <div className="p-3.5 rounded-sm border border-line bg-surface text-xs text-warning flex items-center gap-2">
           <AlertTriangle className="w-4 h-4 flex-shrink-0 text-warning" />
           <span>
             Listing pending member payment submissions exceeding the system alert threshold age. Admin can intervene or prompt host.
@@ -265,11 +265,11 @@ export default function OversightTab() {
       )}
 
       {/* Table view */}
-      <div className="rounded-[20px] neu-raised overflow-hidden">
+      <div className="rounded-sm border-2 border-line-strong bg-surface overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
-              <tr className="border-b border-border bg-surface text-[10px] font-bold text-text-muted uppercase tracking-wider">
+              <tr className="border-b border-line bg-surface text-[10px] font-bold text-muted uppercase tracking-wider">
                 <th className="py-3 px-4">Group</th>
                 {subTab === 'expenses' ? (
                   <>
@@ -289,32 +289,32 @@ export default function OversightTab() {
                 <th className="py-3 px-4 text-right">Admin Overrides</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-border text-xs">
+            <tbody className="divide-y divide-line text-xs">
               {loading && items.length === 0 ? (
                 <tr>
-                  <td colSpan={6} className="py-8 text-center text-text-muted">
+                  <td colSpan={6} className="py-8 text-center text-muted">
                     Loading records...
                   </td>
                 </tr>
               ) : items.length === 0 ? (
                 <tr>
-                  <td colSpan={6} className="py-8 text-center text-text-muted">
+                  <td colSpan={6} className="py-8 text-center text-muted">
                     No records found matching filters.
                   </td>
                 </tr>
               ) : (
                 items.map((row) => (
-                  <tr key={row.id} className="hover:bg-[var(--overlay-hover)] transition-colors">
+                  <tr key={row.id} className="hover:bg-surface-2 transition-colors">
                     <td className="py-3 px-4">
                       <div className="font-semibold text-text">{row.groupName}</div>
-                      <div className="text-[10px] text-text-muted font-mono">{new Date(row.createdAt).toLocaleDateString()}</div>
+                      <div className="text-[10px] text-muted font-mono">{new Date(row.createdAt).toLocaleDateString()}</div>
                     </td>
 
                     {subTab === 'expenses' ? (
                       <>
                         <td className="py-3 px-4">
                           <div className="font-bold text-text">{row.title}</div>
-                          {row.description && <div className="text-[11px] text-text-muted truncate max-w-xs">{row.description}</div>}
+                          {row.description && <div className="text-[11px] text-muted truncate max-w-xs">{row.description}</div>}
                         </td>
                         <td className="py-3 px-4 text-text">{row.paidByName}</td>
                         <td className="py-3 px-4 font-mono font-bold text-text">
@@ -322,11 +322,11 @@ export default function OversightTab() {
                         </td>
                         <td className="py-3 px-4">
                           {row.isDeleted ? (
-                            <span className="px-2 py-0.5 rounded-full text-[10px] font-bold neu-raised-sm text-danger uppercase">
+                            <span className="px-2 py-0.5 rounded-sm text-[10px] font-bold border border-line bg-surface text-danger uppercase">
                               Voided
                             </span>
                           ) : (
-                            <span className="px-2 py-0.5 rounded-full text-[10px] font-bold neu-raised-sm text-success uppercase">
+                            <span className="px-2 py-0.5 rounded-sm text-[10px] font-bold border border-line bg-surface text-success uppercase">
                               Active
                             </span>
                           )}
@@ -336,35 +336,35 @@ export default function OversightTab() {
                       <>
                         <td className="py-3 px-4">
                           <div className="text-text font-medium">
-                            {row.fromPersonName} <span className="text-text-muted">→</span> {row.toPersonName}
+                            {row.fromPersonName} <span className="text-muted">→</span> {row.toPersonName}
                           </div>
-                          {row.reference && <div className="text-[10px] text-text-muted font-mono">Ref: {row.reference}</div>}
+                          {row.reference && <div className="text-[10px] text-muted font-mono">Ref: {row.reference}</div>}
                         </td>
                         <td className="py-3 px-4">
                           <div className="font-mono font-bold text-text">{formatINR(row.amount)}</div>
-                          <div className="text-[10px] text-text-muted uppercase">{row.mode}</div>
+                          <div className="text-[10px] text-muted uppercase">{row.mode}</div>
                         </td>
                         <td className="py-3 px-4">
                           <div className="flex items-center gap-1.5">
                             <span
-                              className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${
+                              className={`px-2 py-0.5 rounded-sm text-[10px] font-bold uppercase ${
                                 row.status === 'accepted'
-                                  ? 'neu-raised-sm text-success'
+                                  ? 'border border-line bg-surface text-success'
                                   : row.status === 'pending'
-                                  ? 'neu-raised-sm text-warning'
-                                  : 'neu-raised-sm text-danger'
+                                  ? 'border border-line bg-surface text-warning'
+                                  : 'border border-line bg-surface text-danger'
                               }`}
                             >
                               {row.isDeleted ? 'Voided' : row.status}
                             </span>
                             {row.ageDays !== undefined && (
-                              <span className="text-[10px] text-text-muted font-mono">
+                              <span className="text-[10px] text-muted font-mono">
                                 ({row.ageDays}d old)
                               </span>
                             )}
                           </div>
                         </td>
-                        <td className="py-3 px-4 text-text-muted text-xs">{row.hostName}</td>
+                        <td className="py-3 px-4 text-muted text-xs">{row.hostName}</td>
                       </>
                     )}
 
@@ -409,7 +409,7 @@ export default function OversightTab() {
         </div>
 
         {totalPages > 1 && (
-          <div className="flex items-center justify-between p-3 border-t border-border text-xs text-text-muted">
+          <div className="flex items-center justify-between p-3 border-t border-line text-xs text-muted">
             <span>Page {page} of {totalPages}</span>
             <div className="flex gap-2">
               <Button
@@ -453,7 +453,7 @@ export default function OversightTab() {
                     clearOverrideError('title');
                   }}
                   error={overrideErrors.title}
-                  className="neu-input-rect"
+                  className=""
                 />
               </div>
             ) : (
@@ -502,11 +502,11 @@ export default function OversightTab() {
                   clearOverrideError('amount');
                 }}
                 error={overrideErrors.amount}
-                className="neu-input-rect"
+                className=""
               />
             </div>
 
-            <div className="flex justify-end gap-2 pt-2 border-t border-border">
+            <div className="flex justify-end gap-2 pt-2 border-t border-line">
               <Button
                 variant="ghost"
                 type="button"

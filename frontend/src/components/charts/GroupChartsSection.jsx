@@ -47,7 +47,7 @@ export function GroupChartsSection({
       key: 'collected',
       label: 'Collected',
       value: collected.collected,
-      color: 'var(--chart-owed)',
+      color: 'var(--success)',
     },
     ...(collected.pending > 0
       ? [
@@ -55,7 +55,7 @@ export function GroupChartsSection({
             key: 'pending',
             label: 'Pending Approval',
             value: collected.pending,
-            color: 'var(--chart-pending)',
+            color: 'var(--warning)',
           },
         ]
       : []),
@@ -69,13 +69,13 @@ export function GroupChartsSection({
       key: 'online',
       label: 'Online (UPI)',
       value: modes.online?.amount || 0,
-      color: 'var(--chart-primary)',
+      color: 'var(--accent)',
     },
     {
       key: 'cash',
       label: 'Cash',
       value: modes.cash?.amount || 0,
-      color: 'var(--chart-secondary)',
+      color: 'var(--muted)',
     },
   ];
 
@@ -138,24 +138,24 @@ export function GroupChartsSection({
           legend={
             <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px]">
               <div className="flex items-center gap-1.5">
-                <span className="w-2.5 h-2.5 rounded-full bg-success flex-shrink-0" />
-                <span className="text-text-muted">Collected:</span>
+                <span className="w-2.5 h-2.5 rounded-sm bg-success flex-shrink-0" />
+                <span className="text-muted">Collected:</span>
                 <span className="font-mono font-medium text-text">
                   {formatCompactINR(collected.collected, true)}
                 </span>
               </div>
               {collected.pending > 0 && (
                 <div className="flex items-center gap-1.5">
-                  <span className="w-2.5 h-2.5 rounded-full bg-warning flex-shrink-0" />
-                  <span className="text-text-muted">Pending:</span>
+                  <span className="w-2.5 h-2.5 rounded-sm bg-warning flex-shrink-0" />
+                  <span className="text-muted">Pending:</span>
                   <span className="font-mono font-medium text-text">
                     {formatCompactINR(collected.pending, true)}
                   </span>
                 </div>
               )}
               <div className="flex items-center gap-1.5">
-                <span className="w-2.5 h-2.5 rounded-full bg-text-muted flex-shrink-0" />
-                <span className="text-text-muted">Remaining:</span>
+                <span className="w-2.5 h-2.5 rounded-sm bg-muted flex-shrink-0" />
+                <span className="text-muted">Remaining:</span>
                 <span className="font-mono font-medium text-text">
                   {formatCompactINR(collected.remaining, true)}
                 </span>
@@ -166,7 +166,7 @@ export function GroupChartsSection({
         >
           {isFullyRecovered ? (
             <div className="flex flex-col items-center justify-center p-6 text-center space-y-2">
-              <div className="w-16 h-16 rounded-full neu-inset-sm text-success flex items-center justify-center">
+              <div className="w-16 h-16 rounded-sm border border-line bg-surface-2 text-success flex items-center justify-center">
                 <CheckCircle2 className="w-9 h-9" />
               </div>
               <span className="text-xl font-black text-text font-mono">100%</span>
@@ -207,7 +207,7 @@ export function GroupChartsSection({
             series={pace}
             targetValue={collected.totalOwed}
             height={210}
-            color="var(--chart-primary)"
+            color="var(--accent)"
           />
         </ChartCard>
 
@@ -230,15 +230,15 @@ export function GroupChartsSection({
           legend={
             <div className="flex flex-col gap-1 text-[11px]">
               <div className="flex items-center gap-1.5">
-                <span className="w-2.5 h-2.5 rounded-full bg-success flex-shrink-0" />
-                <span className="text-text-muted">Online:</span>
+                <span className="w-2.5 h-2.5 rounded-sm bg-success flex-shrink-0" />
+                <span className="text-muted">Online:</span>
                 <span className="font-mono font-medium text-text">
                   {formatCompactINR(modes.online?.amount || 0, true)}
                 </span>
               </div>
               <div className="flex items-center gap-1.5">
-                <span className="w-2.5 h-2.5 rounded-full bg-info flex-shrink-0" />
-                <span className="text-text-muted">Cash:</span>
+                <span className="w-2.5 h-2.5 rounded-sm bg-muted flex-shrink-0" />
+                <span className="text-muted">Cash:</span>
                 <span className="font-mono font-medium text-text">
                   {formatCompactINR(modes.cash?.amount || 0, true)}
                 </span>
@@ -257,7 +257,7 @@ export function GroupChartsSection({
                 <span className="text-2xl font-extrabold text-text font-mono tabular-nums">
                   {totalModeCount}
                 </span>
-                <span className="text-[10px] font-semibold text-text-muted uppercase tracking-wider">
+                <span className="text-[10px] font-semibold text-muted uppercase tracking-wider">
                   Payments
                 </span>
               </div>
@@ -299,11 +299,11 @@ export function GroupChartsSkeleton() {
   return (
     <div className="space-y-5 animate-pulse">
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
-        <div className="lg:col-span-2 h-72 rounded-[20px] bg-surface/80" />
-        <div className="lg:col-span-1 h-72 rounded-[20px] bg-surface/80" />
-        <div className="md:col-span-2 lg:col-span-1 h-72 rounded-[20px] bg-surface/80" />
-        <div className="lg:col-span-1 h-72 rounded-[20px] bg-surface/80" />
-        <div className="lg:col-span-1 h-72 rounded-[20px] bg-surface/80" />
+        <div className="lg:col-span-2 h-72 rounded-sm bg-surface" />
+        <div className="lg:col-span-1 h-72 rounded-sm bg-surface" />
+        <div className="md:col-span-2 lg:col-span-1 h-72 rounded-sm bg-surface" />
+        <div className="lg:col-span-1 h-72 rounded-sm bg-surface" />
+        <div className="lg:col-span-1 h-72 rounded-sm bg-surface" />
       </div>
     </div>
   );

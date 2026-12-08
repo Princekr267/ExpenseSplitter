@@ -8,33 +8,32 @@ export default {
   theme: {
     extend: {
       fontFamily: {
-        sans: ['"Plus Jakarta Sans"', 'ui-sans-serif', 'system-ui', 'sans-serif'],
-        mono: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', 'monospace'],
+        /* Editorial brutalism: one condensed display face (Anton), one
+           grotesque text face (Archivo), one typewriter mono for
+           labels, numbers and amounts (Space Mono). No Inter anywhere
+           — it is the AI-slop tell this redesign is leaving behind. */
+        display: ['Anton', 'Archivo', 'sans-serif'],
+        body: ['Archivo', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+        sans: ['Archivo', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+        mono: ['"Space Mono"', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'monospace'],
       },
       colors: {
-        background: 'var(--background)',
+        /* Contract tokens (from the --* vars in index.css). */
+        text: 'var(--fg)',
+        bg: 'var(--bg)',
         surface: {
           DEFAULT: 'var(--surface)',
-          raised: 'var(--surface-raised)',
+          2: 'var(--surface-2)',
+          raised: 'var(--surface-2)',
         },
-        border: 'var(--border)',
-        text: {
-          DEFAULT: 'var(--text)',
-          muted: 'var(--text-muted)',
-        },
-        ink: {
-          DEFAULT: 'var(--ink)',
-          foreground: 'var(--ink-foreground)',
+        line: {
+          DEFAULT: 'var(--line)',
+          strong: 'var(--line-strong)',
         },
         accent: {
           DEFAULT: 'var(--accent)',
+          ink: 'var(--accent-ink)',
         },
-        muted: 'var(--text-muted)',
-        primary: {
-          DEFAULT: 'var(--primary)',
-          foreground: 'var(--primary-foreground)',
-        },
-        'primary-foreground': 'var(--primary-foreground)',
         success: {
           DEFAULT: 'var(--success)',
           foreground: 'var(--success-foreground)',
@@ -51,7 +50,29 @@ export default {
           DEFAULT: 'var(--info)',
           foreground: 'var(--info-foreground)',
         },
+        muted: 'var(--muted)',
+        faint: 'var(--faint)',
         ring: 'var(--ring)',
+        /* Status colours, for the .status pills in index.css and any
+           component that needs a status tone directly. */
+        'status-paid': 'var(--status-paid)',
+        'status-pending': 'var(--status-pending)',
+        'status-half': 'var(--status-half)',
+        'status-cleared': 'var(--status-cleared)',
+        /* Legacy aliases: app components still in the old naming
+           (sibling is restyling them) keep resolving to the new
+           tokens, so nothing goes unstyled mid-migration. */
+        background: 'var(--bg)',
+        border: 'var(--line)',
+        ink: {
+          DEFAULT: 'var(--fg)',
+          foreground: 'var(--bg)',
+        },
+        primary: {
+          DEFAULT: 'var(--accent)',
+          foreground: 'var(--accent-ink)',
+        },
+        'primary-foreground': 'var(--accent-ink)',
         chart: {
           owes: 'var(--chart-owes)',
           owed: 'var(--chart-owed)',
@@ -64,18 +85,24 @@ export default {
         },
       },
       boxShadow: {
+        /* The only shadow in the new language: a hard offset shadow.
+           No soft, diffuse or dual shadows anywhere. */
+        hard: 'var(--shadow-hard)',
+        'hard-sm': 'var(--shadow-hard-sm)',
+        'hard-lg': 'var(--shadow-hard-lg)',
         none: 'var(--shadow-none)',
-        xs: 'var(--shadow-low)',
-        low: 'var(--shadow-low)',
-        med: 'var(--shadow-med)',
-        high: 'var(--shadow-high)',
-        // Neumorphic dual shadows (see index.css for the stacks)
-        neu: 'var(--neu-raised)',
-        'neu-sm': 'var(--neu-raised-sm)',
-        'neu-lg': 'var(--neu-raised-lg)',
-        'neu-hover': 'var(--neu-raised-hover)',
-        'neu-inset': 'var(--neu-inset)',
-        'neu-inset-sm': 'var(--neu-inset-sm)',
+        /* Legacy elevation names map onto the hard shadow so existing
+           shadow-low/med/high call sites keep rendering. */
+        xs: 'var(--shadow-hard-sm)',
+        low: 'var(--shadow-hard-sm)',
+        med: 'var(--shadow-hard)',
+        high: 'var(--shadow-hard-lg)',
+      },
+      borderRadius: {
+        sm: 'var(--radius)',
+        DEFAULT: 'var(--radius)',
+        md: 'var(--radius)',
+        lg: 'var(--radius)',
       },
       keyframes: {
         fadeIn: {
@@ -106,6 +133,17 @@ export default {
           '0%, 100%': { opacity: '1' },
           '50%': { opacity: '0.6' },
         },
+        /* Ticker strip (landing): the track holds two copies of the
+           line and slides exactly one copy left, so the loop is
+           seamless. */
+        ticker: {
+          '0%': { transform: 'translateX(0)' },
+          '100%': { transform: 'translateX(-50%)' },
+        },
+        skeletonPulse: {
+          '0%, 100%': { opacity: '1' },
+          '50%': { opacity: '0.55' },
+        },
       },
       animation: {
         'fade-in': 'fadeIn 0.5s cubic-bezier(0.22, 1, 0.36, 1) forwards',
@@ -115,6 +153,8 @@ export default {
         'scale-in': 'scaleIn 0.5s cubic-bezier(0.22, 1, 0.36, 1) forwards',
         'pop-in': 'popIn 0.5s cubic-bezier(0.22, 1, 0.36, 1) forwards',
         'pulse-glow': 'pulseGlow 2.8s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+        ticker: 'ticker 28s linear infinite',
+        'skeleton-pulse': 'skeletonPulse 1.6s ease-in-out infinite',
       },
     },
   },

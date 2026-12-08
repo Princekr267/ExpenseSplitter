@@ -43,7 +43,7 @@ export default function CreateGroupModal({ isOpen, onClose, onGroupCreated }) {
     <Modal isOpen={isOpen} onClose={onClose} title="Create New Group">
       <form onSubmit={handleSubmit} noValidate className="space-y-4">
         <div>
-          <label className="block text-xs font-semibold uppercase tracking-wider text-text-muted mb-1.5">
+          <label className="block text-xs font-semibold uppercase tracking-wider text-muted mb-1.5">
             Group Name *
           </label>
           <Input
@@ -58,7 +58,7 @@ export default function CreateGroupModal({ isOpen, onClose, onGroupCreated }) {
         </div>
 
         <div>
-          <label className="block text-xs font-semibold uppercase tracking-wider text-text-muted mb-1.5">
+          <label className="block text-xs font-semibold uppercase tracking-wider text-muted mb-1.5">
             Description (Optional)
           </label>
           <textarea
@@ -66,22 +66,22 @@ export default function CreateGroupModal({ isOpen, onClose, onGroupCreated }) {
             placeholder="What's this group for?"
             value={description}
             onChange={(e) => setDescription(e.target.value)}
-            className="neu-input neu-input-rect w-full px-3.5 py-2.5 text-text placeholder-text-muted text-sm resize-none"
+            className="input-hard w-full px-3.5 py-2.5 text-text placeholder:text-faint text-sm resize-none"
           />
         </div>
 
-        <div className="flex items-center justify-end gap-3 pt-3 border-t border-border">
+        <div className="flex items-center justify-end gap-3 pt-3 border-t border-line">
           <button
             type="button"
             onClick={onClose}
-            className="neu-btn neu-btn-ghost px-4 py-2 text-xs"
+            className="btn btn-ghost px-4 py-2 text-xs"
           >
             Cancel
           </button>
           <button
             type="submit"
             disabled={loading}
-            className="neu-btn neu-btn-primary px-5 py-2 text-xs"
+            className="btn btn-primary px-5 py-2 text-xs"
           >
             {loading ? 'Creating...' : 'Create Group'}
           </button>

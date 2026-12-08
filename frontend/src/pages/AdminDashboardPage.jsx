@@ -631,7 +631,7 @@ export default function AdminDashboardPage() {
   };
 
   return (
-    <div className="min-h-screen bg-background text-text flex flex-col pb-16 transition-colors">
+    <div className="min-h-screen bg-bg text-text flex flex-col pb-16 transition-colors">
       <Navbar />
 
       <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-8 space-y-6">
@@ -646,7 +646,7 @@ export default function AdminDashboardPage() {
                 Platform Admin
               </Badge>
             </div>
-            <p className="text-xs text-text-muted mt-1">
+            <p className="text-xs text-muted mt-1">
               Platform governance, user credentials, group oversight, and system settings.
             </p>
           </div>
@@ -655,9 +655,9 @@ export default function AdminDashboardPage() {
             <button
               type="button"
               onClick={() => setExportModalOpen(true)}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold neu-btn text-text cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-sm text-xs font-semibold btn text-text cursor-pointer"
             >
-              <Download className="w-3.5 h-3.5 text-primary" />
+              <Download className="w-3.5 h-3.5 text-accent" />
               <span>Export CSV</span>
             </button>
             <button
@@ -669,7 +669,7 @@ export default function AdminDashboardPage() {
                 if (activeTab === 'settings') fetchSettings();
                 if (activeTab === 'audit') fetchAuditLogs();
               }}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold neu-btn text-text cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-sm text-xs font-semibold btn text-text cursor-pointer"
             >
               <RefreshCw className="w-3.5 h-3.5" />
               <span>Refresh All</span>
@@ -678,7 +678,7 @@ export default function AdminDashboardPage() {
         </div>
 
         {/* Tab Navigation */}
-        <div className="neu-segmented overflow-x-auto no-scrollbar max-w-full">
+        <div className="inline-flex items-center gap-1 rounded-sm border border-line bg-surface-2 p-1 overflow-x-auto no-scrollbar max-w-full">
           {[
             { id: 'overview', label: 'Overview & Volume', icon: Shield },
             { id: 'resets', label: 'Reset Requests', icon: KeyRound, badge: resetRequests.length },
@@ -698,8 +698,8 @@ export default function AdminDashboardPage() {
                 whileTap={{ scale: 0.96 }}
                 transition={springs.snappy}
                 onClick={() => setActiveTab(tab.id)}
-                className={`neu-segmented-item relative px-3 py-1.5 min-h-11 sm:min-h-[36px] text-xs sm:text-sm flex items-center gap-2 cursor-pointer whitespace-nowrap shrink-0 ${
-                  isActive ? 'is-active' : ''
+                className={`rounded-sm px-3 py-1.5 text-xs font-semibold text-muted transition-colors hover:text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring relative px-3 py-1.5 min-h-11 sm:min-h-[36px] text-xs sm:text-sm flex items-center gap-2 cursor-pointer whitespace-nowrap shrink-0 ${
+                  isActive ? '!bg-accent !text-accent-ink' : ''
                 }`}
               >
                 <m.div
@@ -707,11 +707,11 @@ export default function AdminDashboardPage() {
                   transition={springs.snappy}
                   className="flex items-center"
                 >
-                  <Icon className={`w-4 h-4 ${isActive ? 'text-primary' : 'text-text-muted'}`} />
+                  <Icon className={`w-4 h-4 ${isActive ? 'text-accent-ink' : 'text-muted'}`} />
                 </m.div>
                 <span>{tab.label}</span>
                 {tab.badge !== undefined && tab.badge > 0 && (
-                  <span className="px-1.5 py-0.2 rounded-full text-[10px] font-bold neu-inset-sm text-warning shrink-0">
+                  <span className="px-1.5 py-0.2 rounded-sm text-[10px] font-bold border border-line bg-surface-2 text-warning shrink-0">
                     {tab.badge}
                   </span>
                 )}
@@ -724,8 +724,8 @@ export default function AdminDashboardPage() {
         {activeTab === 'overview' && (
           <div className="space-y-6">
             {loadingStats ? (
-              <div className="py-16 flex flex-col items-center justify-center gap-3 text-xs text-text-muted">
-                <div className="w-6 h-6 rounded-full border-2 border-primary border-t-transparent animate-spin" />
+              <div className="py-16 flex flex-col items-center justify-center gap-3 text-xs text-muted">
+                <div className="w-6 h-6 rounded-full border-2 border-accent border-t-transparent animate-spin" />
                 <span>Aggregating platform health metrics...</span>
               </div>
             ) : stats ? (
@@ -734,15 +734,15 @@ export default function AdminDashboardPage() {
                 <Stagger className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4">
                   {/* Total Users */}
                   <m.div variants={listItem}>
-                    <div className="p-4 rounded-[20px] bg-surface shadow-low space-y-1">
-                      <div className="flex items-center justify-between text-text-muted">
+                    <div className="p-4 rounded-sm bg-surface border border-line space-y-1">
+                      <div className="flex items-center justify-between text-muted">
                         <span className="text-[10px] sm:text-xs font-bold uppercase tracking-wider">Total Users</span>
-                        <Users className="w-4 h-4 text-primary" />
+                        <Users className="w-4 h-4 text-accent" />
                       </div>
                       <div className="text-2xl font-black text-text tabular-nums">
                         <AnimatedNumber value={stats.overview?.totalUsers || stats.users.total} />
                       </div>
-                      <span className="text-[10px] text-text-muted block">
+                      <span className="text-[10px] text-muted block">
                         +{stats.overview?.newUsers7Days || 0} in 7d • +{stats.overview?.newUsers30Days || 0} in 30d
                       </span>
                     </div>
@@ -750,15 +750,15 @@ export default function AdminDashboardPage() {
 
                   {/* Active Groups */}
                   <m.div variants={listItem}>
-                    <div className="p-4 rounded-[20px] bg-surface shadow-low space-y-1">
-                      <div className="flex items-center justify-between text-text-muted">
+                    <div className="p-4 rounded-sm bg-surface border border-line space-y-1">
+                      <div className="flex items-center justify-between text-muted">
                         <span className="text-[10px] sm:text-xs font-bold uppercase tracking-wider">Active Groups</span>
                         <Layers className="w-4 h-4 text-success" />
                       </div>
                       <div className="text-2xl font-black text-text tabular-nums">
                         <AnimatedNumber value={stats.overview?.activeGroups || stats.groups.active} />
                       </div>
-                      <span className="text-[10px] text-text-muted block">
+                      <span className="text-[10px] text-muted block">
                         {stats.groups.settled || 0} settled • {stats.groups.frozen || 0} frozen
                       </span>
                     </div>
@@ -766,15 +766,15 @@ export default function AdminDashboardPage() {
 
                   {/* Total Tracked Volume */}
                   <m.div variants={listItem}>
-                    <div className="p-4 rounded-[20px] bg-surface shadow-low space-y-1">
-                      <div className="flex items-center justify-between text-text-muted">
+                    <div className="p-4 rounded-sm bg-surface border border-line space-y-1">
+                      <div className="flex items-center justify-between text-muted">
                         <span className="text-[10px] sm:text-xs font-bold uppercase tracking-wider">Total Tracked</span>
                         <CreditCard className="w-4 h-4 text-info" />
                       </div>
                       <div className="text-2xl font-black text-text tabular-nums truncate">
                         <AnimatedAmount amount={stats.overview?.totalTracked || stats.expenses.volume} />
                       </div>
-                      <span className="text-[10px] text-text-muted block">
+                      <span className="text-[10px] text-muted block">
                         {stats.expenses.count} total expenses
                       </span>
                     </div>
@@ -782,15 +782,15 @@ export default function AdminDashboardPage() {
 
                   {/* Total Pending Volume */}
                   <m.div variants={listItem}>
-                    <div className="p-4 rounded-[20px] bg-surface shadow-low space-y-1">
-                      <div className="flex items-center justify-between text-text-muted">
+                    <div className="p-4 rounded-sm bg-surface border border-line space-y-1">
+                      <div className="flex items-center justify-between text-muted">
                         <span className="text-[10px] sm:text-xs font-bold uppercase tracking-wider">Total Pending</span>
                         <Clock className="w-4 h-4 text-warning" />
                       </div>
                       <div className="text-2xl font-black text-warning tabular-nums truncate">
                         <AnimatedAmount amount={stats.overview?.totalPending || stats.payments.pendingVolume} />
                       </div>
-                      <span className="text-[10px] text-text-muted block">
+                      <span className="text-[10px] text-muted block">
                         {stats.payments.pendingCount} pending repayments
                       </span>
                     </div>
@@ -798,15 +798,15 @@ export default function AdminDashboardPage() {
 
                   {/* Pending Older Than Alert Threshold */}
                   <m.div variants={listItem}>
-                    <div className="p-4 rounded-[20px] bg-surface shadow-low space-y-1">
-                      <div className="flex items-center justify-between text-text-muted">
+                    <div className="p-4 rounded-sm bg-surface border border-line space-y-1">
+                      <div className="flex items-center justify-between text-muted">
                         <span className="text-[10px] sm:text-xs font-bold uppercase tracking-wider">Pending &gt; {stats.overview?.pendingAlertDays || 3}d</span>
                         <AlertTriangle className="w-4 h-4 text-warning" />
                       </div>
                       <div className="text-2xl font-black text-warning tabular-nums truncate">
                         <AnimatedAmount amount={stats.overview?.pendingOlderVolume || 0} />
                       </div>
-                      <span className="text-[10px] text-text-muted block">
+                      <span className="text-[10px] text-muted block">
                         {stats.overview?.pendingOlderCount || 0} overdue payments
                       </span>
                     </div>
@@ -814,15 +814,15 @@ export default function AdminDashboardPage() {
 
                   {/* Voided Records */}
                   <m.div variants={listItem}>
-                    <div className="p-4 rounded-[20px] bg-surface shadow-low space-y-1">
-                      <div className="flex items-center justify-between text-text-muted">
+                    <div className="p-4 rounded-sm bg-surface border border-line space-y-1">
+                      <div className="flex items-center justify-between text-muted">
                         <span className="text-[10px] sm:text-xs font-bold uppercase tracking-wider">Voided Records</span>
                         <XCircle className="w-4 h-4 text-danger" />
                       </div>
                       <div className="text-2xl font-black text-text tabular-nums">
                         <AnimatedNumber value={stats.overview?.voidedRecords || 0} />
                       </div>
-                      <span className="text-[10px] text-text-muted block">
+                      <span className="text-[10px] text-muted block">
                         Deleted/rejected entries
                       </span>
                     </div>
@@ -830,15 +830,15 @@ export default function AdminDashboardPage() {
 
                   {/* Open Reset Requests */}
                   <m.div variants={listItem}>
-                    <div className="p-4 rounded-[20px] bg-surface shadow-low space-y-1">
-                      <div className="flex items-center justify-between text-text-muted">
+                    <div className="p-4 rounded-sm bg-surface border border-line space-y-1">
+                      <div className="flex items-center justify-between text-muted">
                         <span className="text-[10px] sm:text-xs font-bold uppercase tracking-wider">Reset Requests</span>
                         <KeyRound className="w-4 h-4 text-info" />
                       </div>
                       <div className="text-2xl font-black text-text tabular-nums">
                         <AnimatedNumber value={stats.overview?.openResetRequests || resetRequests.length} />
                       </div>
-                      <span className="text-[10px] text-text-muted block">
+                      <span className="text-[10px] text-muted block">
                         Awaiting administrator action
                       </span>
                     </div>
@@ -846,15 +846,15 @@ export default function AdminDashboardPage() {
 
                   {/* Admin Actions Today */}
                   <m.div variants={listItem}>
-                    <div className="p-4 rounded-[20px] bg-surface shadow-low space-y-1">
-                      <div className="flex items-center justify-between text-text-muted">
+                    <div className="p-4 rounded-sm bg-surface border border-line space-y-1">
+                      <div className="flex items-center justify-between text-muted">
                         <span className="text-[10px] sm:text-xs font-bold uppercase tracking-wider">Admin Actions Today</span>
-                        <Shield className="w-4 h-4 text-primary" />
+                        <Shield className="w-4 h-4 text-accent" />
                       </div>
                       <div className="text-2xl font-black text-text tabular-nums">
                         <AnimatedNumber value={stats.overview?.adminActionsToday || 0} />
                       </div>
-                      <span className="text-[10px] text-text-muted block">
+                      <span className="text-[10px] text-muted block">
                         Logged in audit ledger
                       </span>
                     </div>
@@ -862,14 +862,14 @@ export default function AdminDashboardPage() {
                 </Stagger>
 
                 {/* Signups Per Day Chart */}
-                <div className="p-5 rounded-[20px] bg-surface space-y-3 shadow-low">
+                <div className="p-5 rounded-sm bg-surface space-y-3 border border-line">
                   <div className="flex items-center justify-between">
                     <div>
                       <h3 className="text-sm font-medium text-text flex items-center gap-2 tracking-tight">
-                        <TrendingUp className="w-4 h-4 text-primary" />
+                        <TrendingUp className="w-4 h-4 text-accent" />
                         <span>Daily User Registrations (Last 14 Days)</span>
                       </h3>
-                      <p className="text-xs text-text-muted mt-0.5">
+                      <p className="text-xs text-muted mt-0.5">
                         Lightweight SVG trend of new account signups.
                       </p>
                     </div>
@@ -878,12 +878,12 @@ export default function AdminDashboardPage() {
                 </div>
 
                 {/* Recent Activity */}
-                <div className="p-5 rounded-[20px] bg-surface space-y-4 shadow-low">
+                <div className="p-5 rounded-sm bg-surface space-y-4 border border-line">
                   <div className="flex items-center justify-between">
                     <h3 className="text-sm font-medium text-text tracking-tight">Recent Platform Actions</h3>
                     <button
                       onClick={() => setActiveTab('audit')}
-                      className="text-xs text-primary font-bold hover:underline cursor-pointer"
+                      className="text-xs text-accent font-bold hover:underline cursor-pointer"
                     >
                       View All Logs &rarr;
                     </button>
@@ -893,7 +893,7 @@ export default function AdminDashboardPage() {
                     {stats.recentActivity?.map((act) => (
                       <div
                         key={act.id}
-                        className="p-3 rounded-[20px] neu-raised-sm flex items-center justify-between gap-3 text-xs"
+                        className="p-3 rounded-sm border border-line bg-surface flex items-center justify-between gap-3 text-xs"
                       >
                         <div className="flex items-center gap-2.5 min-w-0 flex-1">
                           <Badge variant="neutral" size="xs" className="shrink-0">
@@ -903,12 +903,12 @@ export default function AdminDashboardPage() {
                             {act.actorName} ({act.actorRole})
                           </span>
                           {act.reason && (
-                            <span className="text-text-muted italic truncate min-w-0 max-w-[96px] sm:max-w-xs">
+                            <span className="text-muted italic truncate min-w-0 max-w-[96px] sm:max-w-xs">
                               &ldquo;{act.reason}&rdquo;
                             </span>
                           )}
                         </div>
-                        <span className="text-[10px] text-text-muted shrink-0">
+                        <span className="text-[10px] text-muted shrink-0">
                           {formatDate(act.createdAt)}
                         </span>
                       </div>
@@ -934,7 +934,7 @@ export default function AdminDashboardPage() {
             <div className="flex items-center justify-between">
               <div>
                 <h2 className="text-base font-medium text-text tracking-tight">Open Password Reset Requests</h2>
-                <p className="text-xs text-text-muted mt-0.5">
+                <p className="text-xs text-muted mt-0.5">
                   Users who cannot sign in and have submitted a request for administrator assistance.
                 </p>
               </div>
@@ -944,15 +944,15 @@ export default function AdminDashboardPage() {
             </div>
 
             {loadingResets ? (
-              <div className="py-12 flex flex-col items-center justify-center gap-2 text-xs text-text-muted">
-                <div className="w-5 h-5 rounded-full border-2 border-primary border-t-transparent animate-spin" />
+              <div className="py-12 flex flex-col items-center justify-center gap-2 text-xs text-muted">
+                <div className="w-5 h-5 rounded-full border-2 border-accent border-t-transparent animate-spin" />
                 <span>Checking reset requests queue...</span>
               </div>
             ) : resetRequests.length === 0 ? (
-              <div className="p-8 rounded-[20px] bg-surface text-center space-y-2 shadow-low">
+              <div className="p-8 rounded-sm bg-surface text-center space-y-2 border border-line">
                 <CheckCircle2 className="w-8 h-8 text-success mx-auto" />
                 <h3 className="text-sm font-medium text-text tracking-tight">No pending reset requests</h3>
-                <p className="text-xs text-text-muted max-w-md mx-auto">
+                <p className="text-xs text-muted max-w-md mx-auto">
                   All users are either logged in or have had their credentials addressed.
                 </p>
               </div>
@@ -961,19 +961,19 @@ export default function AdminDashboardPage() {
                 {resetRequests.map((req) => (
                   <div
                     key={req.id}
-                    className="p-4 rounded-[20px] bg-surface shadow-low space-y-3"
+                    className="p-4 rounded-sm bg-surface border border-line space-y-3"
                   >
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                       <div className="flex items-center gap-2.5">
-                        <div className="w-9 h-9 rounded-xl neu-raised-sm text-info flex items-center justify-center font-bold text-sm">
+                        <div className="w-9 h-9 rounded-sm border border-line bg-surface text-info flex items-center justify-center font-bold text-sm">
                           {req.name?.charAt(0) || 'U'}
                         </div>
                         <div>
                           <div className="flex items-center gap-1.5 flex-wrap">
                             <span className="font-bold text-text text-xs">{req.name}</span>
-                            <span className="text-[11px] font-mono text-primary font-semibold">@{req.username}</span>
+                            <span className="text-[11px] font-mono text-accent font-semibold">@{req.username}</span>
                           </div>
-                          <span className="text-[11px] text-text-muted">
+                          <span className="text-[11px] text-muted">
                             Submitted: {formatDate(req.createdAt)}
                           </span>
                         </div>
@@ -999,13 +999,13 @@ export default function AdminDashboardPage() {
                     </div>
 
                     {req.note && (
-                      <div className="p-2.5 rounded-[20px] neu-inset-sm text-xs text-text-muted flex items-start gap-2">
-                        <MessageSquare className="w-3.5 h-3.5 mt-0.5 text-text-muted shrink-0" />
+                      <div className="p-2.5 rounded-sm border border-line bg-surface-2 text-xs text-muted flex items-start gap-2">
+                        <MessageSquare className="w-3.5 h-3.5 mt-0.5 text-muted shrink-0" />
                         <span className="italic">&ldquo;{req.note}&rdquo;</span>
                       </div>
                     )}
 
-                    <div className="flex items-center gap-4 text-[11px] text-text-muted flex-wrap">
+                    <div className="flex items-center gap-4 text-[11px] text-muted flex-wrap">
                       <span>Email: <strong>{req.email || 'None'}</strong></span>
                       <span>Phone: <strong>{req.phone || 'None'}</strong></span>
                       <span>Groups Hosted: <strong>{req.groupsHosted || 0}</strong></span>
@@ -1023,10 +1023,10 @@ export default function AdminDashboardPage() {
         {activeTab === 'users' && (
           <div className="space-y-4">
             {/* Search and Filters Bar */}
-            <div className="p-4 rounded-[20px] bg-surface space-y-3 shadow-low">
+            <div className="p-4 rounded-sm bg-surface space-y-3 border border-line">
               <div className="flex flex-col sm:flex-row gap-3">
                 <div className="relative flex-1">
-                  <Search className="w-4 h-4 text-text-muted absolute left-3 top-1/2 -translate-y-1/2" />
+                  <Search className="w-4 h-4 text-muted absolute left-3 top-1/2 -translate-y-1/2" />
                   <input
                     type="text"
                     value={userSearch}
@@ -1035,7 +1035,7 @@ export default function AdminDashboardPage() {
                       setUserPage(1);
                     }}
                     placeholder="Search by full name or @username..."
-                    className="w-full pl-9 pr-3 py-2 neu-input neu-input-rect text-xs text-text placeholder-text-muted focus:outline-none transition"
+                    className="w-full pl-9 pr-3 py-2 input-hard text-xs text-text placeholder:text-faint focus:outline-none transition"
                   />
                 </div>
 
@@ -1070,7 +1070,7 @@ export default function AdminDashboardPage() {
                     buttonClassName="is-inline is-compact"
                   />
 
-                  <label className="flex items-center gap-1.5 text-xs text-text-muted px-2 cursor-pointer select-none">
+                  <label className="flex items-center gap-1.5 text-xs text-muted px-2 cursor-pointer select-none">
                     <input
                       type="checkbox"
                       checked={neverLoggedInFilter}
@@ -1082,9 +1082,9 @@ export default function AdminDashboardPage() {
                     />
                     <span
                       aria-hidden="true"
-                      className="w-5 h-5 rounded-full neu-inset-sm grid place-items-center shrink-0 peer-focus-visible:ring-2 peer-focus-visible:ring-ring"
+                      className="w-5 h-5 rounded-sm border border-line bg-surface-2 grid place-items-center shrink-0 peer-focus-visible:ring-2 peer-focus-visible:ring-ring"
                     >
-                      {neverLoggedInFilter && <span className="w-2.5 h-2.5 rounded-full bg-primary" />}
+                      {neverLoggedInFilter && <span className="w-2.5 h-2.5 rounded-full bg-accent" />}
                     </span>
                     <span>Never logged in</span>
                   </label>
@@ -1094,17 +1094,17 @@ export default function AdminDashboardPage() {
 
             {/* Users Table / List */}
             {loadingUsers ? (
-              <div className="py-12 flex flex-col items-center justify-center gap-2 text-xs text-text-muted">
-                <div className="w-5 h-5 rounded-full border-2 border-primary border-t-transparent animate-spin" />
+              <div className="py-12 flex flex-col items-center justify-center gap-2 text-xs text-muted">
+                <div className="w-5 h-5 rounded-full border-2 border-accent border-t-transparent animate-spin" />
                 <span>Loading users catalog...</span>
               </div>
             ) : usersList.length === 0 ? (
-              <div className="p-8 rounded-[20px] bg-surface text-center text-xs text-text-muted shadow-low">
+              <div className="p-8 rounded-sm bg-surface text-center text-xs text-muted border border-line">
                 No users found matching current filters.
               </div>
             ) : (
               <div className="space-y-2">
-                <div className="hidden lg:grid grid-cols-12 gap-3 px-4 py-2 text-[10px] font-bold uppercase tracking-wider text-text-muted">
+                <div className="hidden lg:grid grid-cols-12 gap-3 px-4 py-2 text-[10px] font-bold uppercase tracking-wider text-muted">
                   <div className="col-span-4">User Identity</div>
                   <div className="col-span-2">Role & Status</div>
                   <div className="col-span-2">Groups / Linked</div>
@@ -1115,10 +1115,10 @@ export default function AdminDashboardPage() {
                 {usersList.map((u) => (
                   <div
                     key={u.id}
-                    className="p-3.5 rounded-[20px] bg-surface shadow-low flex flex-col lg:grid lg:grid-cols-12 gap-3 items-start lg:items-center text-xs"
+                    className="p-3.5 rounded-sm bg-surface border border-line flex flex-col lg:grid lg:grid-cols-12 gap-3 items-start lg:items-center text-xs"
                   >
                     <div className="col-span-4 flex items-center gap-2.5 min-w-0">
-                      <div className="w-8 h-8 rounded-[14px] neu-raised-sm text-primary font-bold flex items-center justify-center text-xs shrink-0">
+                      <div className="w-8 h-8 rounded-sm border border-line bg-surface text-accent font-bold flex items-center justify-center text-xs shrink-0">
                         {u.name?.charAt(0) || 'U'}
                       </div>
                       <div className="min-w-0">
@@ -1128,15 +1128,15 @@ export default function AdminDashboardPage() {
                           title="Click to view full user details"
                         >
                           <div className="flex items-center gap-1.5 min-w-0">
-                            <span className="font-bold text-text group-hover:text-primary transition-colors truncate">
+                            <span className="font-bold text-text group-hover:text-accent transition-colors truncate">
                               {u.name}
                             </span>
-                            <span className="text-[11px] font-mono text-primary font-semibold shrink-0">
+                            <span className="text-[11px] font-mono text-accent font-semibold shrink-0">
                               @{u.username}
                             </span>
                           </div>
                         </button>
-                        <span className="text-[10px] text-text-muted block truncate mt-0.5">
+                        <span className="text-[10px] text-muted block truncate mt-0.5">
                           {u.email ? u.email : (u.phone ? `Phone: ${u.phone}` : 'No email attached')}
                         </span>
                       </div>
@@ -1158,11 +1158,11 @@ export default function AdminDashboardPage() {
                       )}
                     </div>
 
-                    <div className="col-span-2 text-text-muted text-[11px]">
+                    <div className="col-span-2 text-muted text-[11px]">
                       <span>{u.groupsHosted || 0} hosted • {u.groupsLinked || 0} linked</span>
                     </div>
 
-                    <div className="col-span-2 text-text-muted text-[11px]">
+                    <div className="col-span-2 text-muted text-[11px]">
                       {u.lastLoginAt ? formatDate(u.lastLoginAt) : <em className="opacity-70">Never</em>}
                     </div>
 
@@ -1243,7 +1243,7 @@ export default function AdminDashboardPage() {
                         onClick={() => triggerForceSignOut(u)}
                         title="Force sign-out all sessions"
                       >
-                        <LogOut className="w-3 h-3 text-text-muted" />
+                        <LogOut className="w-3 h-3 text-muted" />
                       </Button>
                     </div>
                   </div>
@@ -1253,7 +1253,7 @@ export default function AdminDashboardPage() {
 
             {/* Pagination Controls */}
             {userPagination.totalPages > 1 && (
-              <div className="flex items-center justify-between gap-4 pt-3 border-t border-border text-xs text-text-muted">
+              <div className="flex items-center justify-between gap-4 pt-3 border-t border-line text-xs text-muted">
                 <span>
                   Showing {usersList.length} of {userPagination.total} users
                 </span>
@@ -1289,10 +1289,10 @@ export default function AdminDashboardPage() {
         {activeTab === 'groups' && (
           <div className="space-y-4">
             {/* Search and Filters Bar */}
-            <div className="p-4 rounded-[20px] bg-surface space-y-3 shadow-low">
+            <div className="p-4 rounded-sm bg-surface space-y-3 border border-line">
               <div className="flex flex-col sm:flex-row gap-3">
                 <div className="relative flex-1">
-                  <Search className="w-4 h-4 text-text-muted absolute left-3 top-1/2 -translate-y-1/2" />
+                  <Search className="w-4 h-4 text-muted absolute left-3 top-1/2 -translate-y-1/2" />
                   <input
                     type="text"
                     value={groupSearch}
@@ -1301,7 +1301,7 @@ export default function AdminDashboardPage() {
                       setGroupPage(1);
                     }}
                     placeholder="Search by group title..."
-                    className="w-full pl-9 pr-3 py-2 neu-input neu-input-rect text-xs text-text placeholder-text-muted focus:outline-none transition"
+                    className="w-full pl-9 pr-3 py-2 input-hard text-xs text-text placeholder:text-faint focus:outline-none transition"
                   />
                 </div>
 
@@ -1356,17 +1356,17 @@ export default function AdminDashboardPage() {
 
             {/* Groups Table / List */}
             {loadingGroups ? (
-              <div className="py-12 flex flex-col items-center justify-center gap-2 text-xs text-text-muted">
-                <div className="w-5 h-5 rounded-full border-2 border-primary border-t-transparent animate-spin" />
+              <div className="py-12 flex flex-col items-center justify-center gap-2 text-xs text-muted">
+                <div className="w-5 h-5 rounded-full border-2 border-accent border-t-transparent animate-spin" />
                 <span>Loading groups directory...</span>
               </div>
             ) : groupsList.length === 0 ? (
-              <div className="p-8 rounded-[20px] bg-surface text-center text-xs text-text-muted shadow-low">
+              <div className="p-8 rounded-sm bg-surface text-center text-xs text-muted border border-line">
                 No groups found matching current filters.
               </div>
             ) : (
               <div className="space-y-2">
-                <div className="hidden lg:grid grid-cols-12 gap-3 px-4 py-2 text-[10px] font-bold uppercase tracking-wider text-text-muted">
+                <div className="hidden lg:grid grid-cols-12 gap-3 px-4 py-2 text-[10px] font-bold uppercase tracking-wider text-muted">
                   <div className="col-span-4">Group Name & Host</div>
                   <div className="col-span-2">Status & Lock</div>
                   <div className="col-span-3">Members & Total Spent</div>
@@ -1376,16 +1376,16 @@ export default function AdminDashboardPage() {
                 {groupsList.map((g) => (
                   <div
                     key={g.id}
-                    className="p-3.5 rounded-[20px] bg-surface shadow-low flex flex-col lg:grid lg:grid-cols-12 gap-3 items-start lg:items-center text-xs"
+                    className="p-3.5 rounded-sm bg-surface border border-line flex flex-col lg:grid lg:grid-cols-12 gap-3 items-start lg:items-center text-xs"
                   >
                     <div className="col-span-4 min-w-0">
                       <button
                         onClick={() => setInspectedGroupId(g.id)}
-                        className="font-bold text-text hover:text-primary text-left block truncate cursor-pointer transition"
+                        className="font-bold text-text hover:text-accent text-left block truncate cursor-pointer transition"
                       >
                         {g.name}
                       </button>
-                      <span className="text-[10px] text-text-muted block">
+                      <span className="text-[10px] text-muted block">
                         Host: {g.hostName} (@{g.hostUsername})
                       </span>
                     </div>
@@ -1413,7 +1413,7 @@ export default function AdminDashboardPage() {
                       )}
                     </div>
 
-                    <div className="col-span-3 text-text-muted text-[11px]">
+                    <div className="col-span-3 text-muted text-[11px]">
                       <span>{g.memberCount || 0} members • </span>
                       <strong className="text-text font-mono">
                         <AnimatedAmount amount={g.totalSpent || 0} />
@@ -1467,7 +1467,7 @@ export default function AdminDashboardPage() {
                         onClick={() => triggerTransferHost(g)}
                         title="Transfer host ownership"
                       >
-                        <ArrowLeftRight className="w-3 h-3 text-primary" />
+                        <ArrowLeftRight className="w-3 h-3 text-accent" />
                       </Button>
                     </div>
                   </div>
@@ -1477,7 +1477,7 @@ export default function AdminDashboardPage() {
 
             {/* Pagination Controls */}
             {groupPagination.totalPages > 1 && (
-              <div className="flex items-center justify-between gap-4 pt-3 border-t border-border text-xs text-text-muted">
+              <div className="flex items-center justify-between gap-4 pt-3 border-t border-line text-xs text-muted">
                 <span>
                   Showing {groupsList.length} of {groupPagination.total} groups
                 </span>
@@ -1532,23 +1532,23 @@ export default function AdminDashboardPage() {
           <div className="max-w-2xl space-y-6">
             <div>
               <h2 className="text-base font-medium text-text tracking-tight">System Configuration & Policies</h2>
-              <p className="text-xs text-text-muted mt-0.5">
+              <p className="text-xs text-muted mt-0.5">
                 Global platform behavior, registration gates, and announcement broadcasts.
               </p>
             </div>
 
             {loadingSettings ? (
-              <div className="py-12 flex flex-col items-center justify-center gap-2 text-xs text-text-muted">
-                <div className="w-5 h-5 rounded-full border-2 border-primary border-t-transparent animate-spin" />
+              <div className="py-12 flex flex-col items-center justify-center gap-2 text-xs text-muted">
+                <div className="w-5 h-5 rounded-full border-2 border-accent border-t-transparent animate-spin" />
                 <span>Loading system settings...</span>
               </div>
             ) : (
-              <div className="p-6 rounded-[20px] bg-surface shadow-low space-y-6">
+              <div className="p-6 rounded-sm bg-surface border border-line space-y-6">
                 {/* allowRegistration */}
-                <div className="flex items-start justify-between gap-4 pb-5 border-b border-border">
+                <div className="flex items-start justify-between gap-4 pb-5 border-b border-line">
                   <div className="space-y-1">
                     <span className="text-sm font-bold text-text block">Self-Registration Gate</span>
-                    <p className="text-xs text-text-muted leading-relaxed">
+                    <p className="text-xs text-muted leading-relaxed">
                       When turned off, general user signup is closed. Only users with valid, unexpired group invitation codes may register.
                     </p>
                   </div>
@@ -1560,18 +1560,18 @@ export default function AdminDashboardPage() {
                     onClick={() =>
                       setSettingsData({ ...settingsData, allowRegistration: !settingsData.allowRegistration })
                     }
-                    className="neu-toggle shrink-0 mt-1"
+                    className={`relative h-[30px] w-[52px] shrink-0 rounded-sm border-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring mt-1 ${settingsData.allowRegistration ? 'bg-accent border-accent' : 'border-line bg-surface-2'}`}
                   >
-                    <span className="neu-toggle-knob" />
+                    <span className={`absolute left-[3px] top-[3px] grid h-6 w-6 place-items-center rounded-sm border border-line bg-surface shadow-hard transition-transform duration-200 ${settingsData.allowRegistration ? 'translate-x-[22px]' : 'translate-x-0'}`} />
                   </button>
                 </div>
 
                 {/* pendingAlertDays */}
-                <div className="space-y-1.5 pb-5 border-b border-border">
+                <div className="space-y-1.5 pb-5 border-b border-line">
                   <label className="text-sm font-bold text-text block">
                     Pending Payment Alert Threshold (Days)
                   </label>
-                  <p className="text-xs text-text-muted leading-relaxed mb-2">
+                  <p className="text-xs text-muted leading-relaxed mb-2">
                     Pending repayments older than this threshold (1 to 30 days) will be flagged on the admin dashboard as overdue.
                   </p>
                   <input
@@ -1583,12 +1583,12 @@ export default function AdminDashboardPage() {
                         pendingAlertDays: Math.min(30, Math.max(1, parseInt(e.target.value, 10) || 1)),
                       })
                     }
-                    className="w-32 px-3 py-2 neu-input neu-input-rect text-xs text-text font-bold focus:outline-none transition"
+                    className="w-32 px-3 py-2 input-hard text-xs text-text font-bold focus:outline-none transition"
                   />
                 </div>
 
                 {/* announcement */}
-                <div className="space-y-3 pb-5 border-b border-border">
+                <div className="space-y-3 pb-5 border-b border-line">
                   <div className="flex items-center justify-between">
                     <label className="text-sm font-bold text-text block">
                       Platform Announcement Banner
@@ -1607,12 +1607,12 @@ export default function AdminDashboardPage() {
                           },
                         })
                       }
-                      className="neu-toggle shrink-0"
+                      className={`relative h-[30px] w-[52px] shrink-0 rounded-sm border-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${settingsData.announcement?.enabled ? 'bg-accent border-accent' : 'border-line bg-surface-2'}`}
                     >
-                      <span className="neu-toggle-knob" />
+                      <span className={`absolute left-[3px] top-[3px] grid h-6 w-6 place-items-center rounded-sm border border-line bg-surface shadow-hard transition-transform duration-200 ${settingsData.announcement?.enabled ? 'translate-x-[22px]' : 'translate-x-0'}`} />
                     </button>
                   </div>
-                  <p className="text-xs text-text-muted leading-relaxed">
+                  <p className="text-xs text-muted leading-relaxed">
                     Broadcasted across all logged-in user screens as a dismissible banner. Rendered strictly as plain text.
                   </p>
 
@@ -1631,9 +1631,9 @@ export default function AdminDashboardPage() {
                         })
                       }
                       placeholder="e.g. Scheduled maintenance tonight from 11 PM to midnight IST..."
-                      className="w-full px-3 py-2 neu-input neu-input-rect text-xs text-text placeholder-text-muted focus:outline-none transition"
+                      className="w-full px-3 py-2 input-hard text-xs text-text placeholder:text-faint focus:outline-none transition"
                     />
-                    <div className="flex items-center justify-between text-[10px] text-text-muted">
+                    <div className="flex items-center justify-between text-[10px] text-muted">
                       <span>Rendered securely as plain text only.</span>
                       <span>{(settingsData.announcement?.message || '').length}/200</span>
                     </div>
@@ -1655,10 +1655,10 @@ export default function AdminDashboardPage() {
                         />
                         <span
                           aria-hidden="true"
-                          className="w-5 h-5 rounded-full neu-inset-sm grid place-items-center shrink-0 peer-focus-visible:ring-2 peer-focus-visible:ring-ring"
+                          className="w-5 h-5 rounded-sm border border-line bg-surface-2 grid place-items-center shrink-0 peer-focus-visible:ring-2 peer-focus-visible:ring-ring"
                         >
                           {settingsData.announcement?.level === 'info' && (
-                            <span className="w-2.5 h-2.5 rounded-full bg-primary" />
+                            <span className="w-2.5 h-2.5 rounded-full bg-accent" />
                           )}
                         </span>
                         <span>Info (Blue)</span>
@@ -1680,10 +1680,10 @@ export default function AdminDashboardPage() {
                         />
                         <span
                           aria-hidden="true"
-                          className="w-5 h-5 rounded-full neu-inset-sm grid place-items-center shrink-0 peer-focus-visible:ring-2 peer-focus-visible:ring-ring"
+                          className="w-5 h-5 rounded-sm border border-line bg-surface-2 grid place-items-center shrink-0 peer-focus-visible:ring-2 peer-focus-visible:ring-ring"
                         >
                           {settingsData.announcement?.level === 'warning' && (
-                            <span className="w-2.5 h-2.5 rounded-full bg-warning" />
+                            <span className="w-2.5 h-2.5 rounded-sm bg-warning" />
                           )}
                         </span>
                         <span>Warning (Amber)</span>
@@ -1705,27 +1705,27 @@ export default function AdminDashboardPage() {
         {/* TAB 6: AUDIT TRAIL */}
         {activeTab === 'audit' && (
           <div className="space-y-4">
-            <div className="p-4 rounded-[20px] bg-surface flex flex-col sm:flex-row gap-3 flex-wrap shadow-low">
+            <div className="p-4 rounded-sm bg-surface flex flex-col sm:flex-row gap-3 flex-wrap border border-line">
               <input
                 type="text"
                 value={auditSearchFilter}
                 onChange={(e) => setAuditSearchFilter(e.target.value)}
                 placeholder="Search reason or actor..."
-                className="flex-1 min-w-[150px] px-3 py-2 neu-input neu-input-rect text-xs text-text placeholder-text-muted focus:outline-none transition"
+                className="flex-1 min-w-[150px] px-3 py-2 input-hard text-xs text-text placeholder:text-faint focus:outline-none transition"
               />
               <input
                 type="text"
                 value={auditActionFilter}
                 onChange={(e) => setAuditActionFilter(e.target.value)}
                 placeholder="Filter by action (e.g. admin.user)..."
-                className="flex-1 min-w-[150px] px-3 py-2 neu-input neu-input-rect text-xs text-text placeholder-text-muted focus:outline-none transition"
+                className="flex-1 min-w-[150px] px-3 py-2 input-hard text-xs text-text placeholder:text-faint focus:outline-none transition"
               />
               <input
                 type="text"
                 value={auditEntityFilter}
                 onChange={(e) => setAuditEntityFilter(e.target.value)}
                 placeholder="Filter entity (User, Group...)..."
-                className="flex-1 min-w-[130px] px-3 py-2 neu-input neu-input-rect text-xs text-text placeholder-text-muted focus:outline-none transition"
+                className="flex-1 min-w-[130px] px-3 py-2 input-hard text-xs text-text placeholder:text-faint focus:outline-none transition"
               />
               <Dropdown
                 value={auditRoleFilter}
@@ -1743,19 +1743,19 @@ export default function AdminDashboardPage() {
                 type="button"
                 onClick={() => setAuditAdminOnly((prev) => !prev)}
                 aria-pressed={auditAdminOnly}
-                className={`neu-chip px-3 py-2 min-h-11 sm:min-h-[36px] text-xs ${auditAdminOnly ? 'is-active' : ''}`}
+                className={`chip px-3 py-2 min-h-11 sm:min-h-[36px] text-xs ${auditAdminOnly ? 'is-active' : ''}`}
               >
                 {auditAdminOnly ? '✓ Admin Only' : 'Admin Only'}
               </button>
             </div>
 
             {loadingAudit ? (
-              <div className="py-12 flex flex-col items-center justify-center gap-2 text-xs text-text-muted">
-                <div className="w-5 h-5 rounded-full border-2 border-primary border-t-transparent animate-spin" />
+              <div className="py-12 flex flex-col items-center justify-center gap-2 text-xs text-muted">
+                <div className="w-5 h-5 rounded-full border-2 border-accent border-t-transparent animate-spin" />
                 <span>Loading immutable audit trail...</span>
               </div>
             ) : auditLogs.length === 0 ? (
-              <div className="p-8 rounded-[20px] bg-surface text-center text-xs text-text-muted shadow-low">
+              <div className="p-8 rounded-sm bg-surface text-center text-xs text-muted border border-line">
                 No audit entries found.
               </div>
             ) : (
@@ -1763,7 +1763,7 @@ export default function AdminDashboardPage() {
                 {auditLogs.map((log) => (
                   <div
                     key={log.id}
-                    className="p-3.5 rounded-[20px] bg-surface shadow-low flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs"
+                    className="p-3.5 rounded-sm bg-surface border border-line flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs"
                   >
                     <div className="space-y-1">
                       <div className="flex items-center gap-2 flex-wrap">
@@ -1773,19 +1773,19 @@ export default function AdminDashboardPage() {
                         <span className="font-bold text-text">
                           {log.actorName} ({log.actorRole})
                         </span>
-                        <span className="text-text-muted text-[11px]">
+                        <span className="text-muted text-[11px]">
                           &bull; {log.entityType} ID: <code className="font-mono">{log.entityId}</code>
                         </span>
                       </div>
                       {log.reason && (
-                        <p className="text-[11px] text-text-muted italic">
+                        <p className="text-[11px] text-muted italic">
                           Reason: &ldquo;{log.reason}&rdquo;
                         </p>
                       )}
                     </div>
 
                     <div className="flex items-center gap-2 shrink-0">
-                      <span className="text-[10px] text-text-muted">
+                      <span className="text-[10px] text-muted">
                         {formatDate(log.createdAt)}
                       </span>
                       {(log.before || log.after) && (
@@ -1855,8 +1855,8 @@ export default function AdminDashboardPage() {
                   }}
                   aria-invalid={transferTargetError ? true : undefined}
                   aria-describedby={transferTargetError ? 'transfer-target-error' : undefined}
-                  className={`w-full px-3 py-2 neu-input neu-input-rect text-xs text-text placeholder-text-muted focus:outline-none transition ${
-                    transferTargetError ? 'neu-input-error' : ''
+                  className={`w-full px-3 py-2 input-hard text-xs text-text placeholder:text-faint focus:outline-none transition ${
+                    transferTargetError ? 'input-hard-error' : ''
                   }`}
                 />
               </m.div>
@@ -1885,14 +1885,14 @@ export default function AdminDashboardPage() {
                 }}
                 error={nameErrors.name}
                 maxLength={255}
-                className="neu-input-rect"
+                className=""
               />
-              <span className="text-[10px] text-text-muted block">
+              <span className="text-[10px] text-muted block">
                 Usernames (@{editingNameUser.username}) are permanent and cannot be modified.
               </span>
             </div>
 
-            <div className="flex justify-end gap-2 pt-2 border-t border-border">
+            <div className="flex justify-end gap-2 pt-2 border-t border-line">
               <Button type="button" variant="ghost" size="sm" onClick={() => setEditingNameUser(null)}>
                 Cancel
               </Button>
@@ -1913,7 +1913,7 @@ export default function AdminDashboardPage() {
           size="md"
         >
           <div className="space-y-4 text-xs">
-            <div className="p-3.5 rounded-xl neu-raised-sm text-success">
+            <div className="p-3.5 rounded-sm border border-line bg-surface text-success">
               <strong className="block font-bold">Credential Active</strong>
               <span>
                 These credentials will expire on {formatDate(resetResult.expiresAt)} and can only be used once. Send them directly to the user.
@@ -1922,7 +1922,7 @@ export default function AdminDashboardPage() {
 
             <div className="space-y-1.5">
               <span className="font-semibold text-text block">Direct Reset Link</span>
-              <div className="flex items-center gap-2 p-2 rounded-[20px] neu-inset-sm">
+              <div className="flex items-center gap-2 p-2 rounded-sm border border-line bg-surface-2">
                 <input
                   type="text"
                   readOnly
@@ -1932,7 +1932,7 @@ export default function AdminDashboardPage() {
                 <button
                   type="button"
                   onClick={() => handleCopyField('link', resetResult.link)}
-                  className="neu-btn neu-btn-icon min-h-11 min-w-11 sm:min-h-10 sm:min-w-10 text-primary cursor-pointer shrink-0"
+                  className="btn h-10 w-10 min-w-10 p-0 min-h-11 min-w-11 sm:min-h-10 sm:min-w-10 text-accent cursor-pointer shrink-0"
                   title="Copy link"
                 >
                   {copiedField === 'link' ? <Check className="w-4 h-4 text-success" /> : <Copy className="w-4 h-4" />}
@@ -1942,14 +1942,14 @@ export default function AdminDashboardPage() {
 
             <div className="space-y-1.5">
               <span className="font-semibold text-text block">6-Digit Code</span>
-              <div className="flex items-center gap-2 p-2 rounded-[20px] neu-inset-sm">
-                <span className="font-mono text-base font-extrabold text-primary flex-1 tracking-widest pl-2">
+              <div className="flex items-center gap-2 p-2 rounded-sm border border-line bg-surface-2">
+                <span className="font-mono text-base font-extrabold text-accent flex-1 tracking-widest pl-2">
                   {resetResult.code}
                 </span>
                 <button
                   type="button"
                   onClick={() => handleCopyField('code', resetResult.code)}
-                  className="neu-btn neu-btn-icon min-h-11 min-w-11 sm:min-h-10 sm:min-w-10 text-primary cursor-pointer shrink-0"
+                  className="btn h-10 w-10 min-w-10 p-0 min-h-11 min-w-11 sm:min-h-10 sm:min-w-10 text-accent cursor-pointer shrink-0"
                   title="Copy code"
                 >
                   {copiedField === 'code' ? <Check className="w-4 h-4 text-success" /> : <Copy className="w-4 h-4" />}
@@ -1964,12 +1964,12 @@ export default function AdminDashboardPage() {
                   readOnly
                   rows={4}
                   value={resetResult.whatsappMessage}
-                  className="w-full p-2.5 neu-input neu-input-rect text-[11px] font-mono text-text resize-none focus:outline-none select-all"
+                  className="w-full p-2.5 input-hard text-[11px] font-mono text-text resize-none focus:outline-none select-all"
                 />
                 <button
                   type="button"
                   onClick={() => handleCopyField('message', resetResult.whatsappMessage)}
-                  className="absolute right-2 top-2 neu-btn neu-btn-icon min-h-11 min-w-11 sm:min-h-10 sm:min-w-10 text-primary cursor-pointer"
+                  className="absolute right-2 top-2 btn h-10 w-10 min-w-10 p-0 min-h-11 min-w-11 sm:min-h-10 sm:min-w-10 text-accent cursor-pointer"
                   title="Copy message"
                 >
                   {copiedField === 'message' ? <Check className="w-4 h-4 text-success" /> : <Copy className="w-4 h-4" />}
@@ -1977,7 +1977,7 @@ export default function AdminDashboardPage() {
               </div>
             </div>
 
-            <div className="flex justify-end pt-2 border-t border-border">
+            <div className="flex justify-end pt-2 border-t border-line">
               <Button variant="primary" size="sm" onClick={handleCloseResetModal}>
                 Done & Close
               </Button>
@@ -1995,8 +1995,8 @@ export default function AdminDashboardPage() {
           size="md"
         >
           <form onSubmit={handleGenerateReset} noValidate className="space-y-4 text-xs">
-            <div className="p-3.5 rounded-[20px] bg-surface space-y-1">
-              <span className="text-text-muted block">Generating reset for</span>
+            <div className="p-3.5 rounded-sm bg-surface space-y-1">
+              <span className="text-muted block">Generating reset for</span>
               <strong className="text-text font-bold text-sm block">
                 {resetModalUser.name} (@{resetModalUser.username})
               </strong>
@@ -2020,8 +2020,8 @@ export default function AdminDashboardPage() {
                   rows={2}
                   aria-invalid={resetErrors.reason ? true : undefined}
                   aria-describedby={resetErrors.reason ? 'reset-reason-error' : undefined}
-                  className={`w-full px-3 py-2 neu-input neu-input-rect text-xs text-text placeholder-text-muted focus:outline-none ${
-                    resetErrors.reason ? 'neu-input-error' : ''
+                  className={`w-full px-3 py-2 input-hard text-xs text-text placeholder:text-faint focus:outline-none ${
+                    resetErrors.reason ? 'input-hard-error' : ''
                   }`}
                 />
               </m.div>
@@ -2057,13 +2057,13 @@ export default function AdminDashboardPage() {
                   }}
                   error={resetErrors.password}
                   placeholder="Enter your current admin password"
-                  className="neu-input-rect !pl-8"
+                  className=" !pl-8"
                 />
-                <Lock className="w-3.5 h-3.5 text-text-muted absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <Lock className="w-3.5 h-3.5 text-muted absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
               </div>
             </div>
 
-            <div className="flex justify-end gap-2 pt-2 border-t border-border">
+            <div className="flex justify-end gap-2 pt-2 border-t border-line">
               <Button type="button" variant="ghost" size="sm" onClick={handleCloseResetModal}>
                 Cancel
               </Button>
@@ -2086,25 +2086,25 @@ export default function AdminDashboardPage() {
           <div className="space-y-4 text-xs">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div className="space-y-1.5">
-                <span className="font-bold text-text-muted uppercase text-[10px] tracking-wider block">
+                <span className="font-bold text-muted uppercase text-[10px] tracking-wider block">
                   State Before Action
                 </span>
-                <pre className="p-3 rounded-[20px] neu-inset-sm overflow-x-auto text-[11px] font-mono text-text max-h-64">
+                <pre className="p-3 rounded-sm border border-line bg-surface-2 overflow-x-auto text-[11px] font-mono text-text max-h-64">
                   {selectedAuditLog.before ? JSON.stringify(selectedAuditLog.before, null, 2) : 'null'}
                 </pre>
               </div>
 
               <div className="space-y-1.5">
-                <span className="font-bold text-text-muted uppercase text-[10px] tracking-wider block">
+                <span className="font-bold text-muted uppercase text-[10px] tracking-wider block">
                   State After Action
                 </span>
-                <pre className="p-3 rounded-[20px] neu-inset-sm overflow-x-auto text-[11px] font-mono text-text max-h-64">
+                <pre className="p-3 rounded-sm border border-line bg-surface-2 overflow-x-auto text-[11px] font-mono text-text max-h-64">
                   {selectedAuditLog.after ? JSON.stringify(selectedAuditLog.after, null, 2) : 'null'}
                 </pre>
               </div>
             </div>
 
-            <div className="flex justify-end pt-2 border-t border-border">
+            <div className="flex justify-end pt-2 border-t border-line">
               <Button variant="ghost" size="sm" onClick={() => setDiffModalOpen(false)}>
                 Close
               </Button>

@@ -5,7 +5,7 @@ export default function SignupsChart({ data = [] }) {
 
   if (!data || data.length === 0) {
     return (
-      <div className="h-48 flex items-center justify-center text-xs text-text-muted">
+      <div className="h-48 flex items-center justify-center text-xs text-muted">
         No signup data available for the selected period.
       </div>
     );
@@ -41,13 +41,6 @@ export default function SignupsChart({ data = [] }) {
         viewBox={`0 0 ${width} ${height}`}
         className="w-full h-auto overflow-visible select-none"
       >
-        <defs>
-          <linearGradient id="signupGradient" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="var(--primary)" stopOpacity="0.35" />
-            <stop offset="100%" stopColor="var(--primary)" stopOpacity="0.0" />
-          </linearGradient>
-        </defs>
-
         {/* Grid lines */}
         {gridLines.map((val, idx) => {
           const y = height - paddingY - (val / maxCount) * (height - 2 * paddingY);
@@ -66,7 +59,7 @@ export default function SignupsChart({ data = [] }) {
                 x={paddingX - 8}
                 y={y + 3}
                 textAnchor="end"
-                className="fill-text-muted text-[9px] font-mono"
+                className="fill-muted text-[9px] font-mono"
               >
                 {val}
               </text>
@@ -75,13 +68,13 @@ export default function SignupsChart({ data = [] }) {
         })}
 
         {/* Area */}
-        <path d={areaD} fill="url(#signupGradient)" />
+        <path d={areaD} fill="var(--accent)" fillOpacity={0.12} />
 
         {/* Line */}
         <path
           d={pathD}
           fill="none"
-          stroke="var(--primary)"
+          stroke="var(--accent)"
           strokeWidth="2.5"
           strokeLinecap="round"
           strokeLinejoin="round"
@@ -102,7 +95,7 @@ export default function SignupsChart({ data = [] }) {
                 cy={pt.y}
                 r={isHovered ? 5.5 : 3}
                 fill="var(--surface)"
-                stroke="var(--primary)"
+                stroke="var(--accent)"
                 strokeWidth={isHovered ? 2.5 : 2}
                 className="transition-all"
               />
@@ -119,7 +112,7 @@ export default function SignupsChart({ data = [] }) {
               x={points[0].x}
               y={height - 6}
               textAnchor="start"
-              className="fill-text-muted text-[9px] font-mono"
+              className="fill-muted text-[9px] font-mono"
             >
               {points[0].date.slice(5)}
             </text>
@@ -127,7 +120,7 @@ export default function SignupsChart({ data = [] }) {
               x={points[Math.floor(points.length / 2)].x}
               y={height - 6}
               textAnchor="middle"
-              className="fill-text-muted text-[9px] font-mono"
+              className="fill-muted text-[9px] font-mono"
             >
               {points[Math.floor(points.length / 2)].date.slice(5)}
             </text>
@@ -135,7 +128,7 @@ export default function SignupsChart({ data = [] }) {
               x={points[points.length - 1].x}
               y={height - 6}
               textAnchor="end"
-              className="fill-text-muted text-[9px] font-mono"
+              className="fill-muted text-[9px] font-mono"
             >
               {points[points.length - 1].date.slice(5)}
             </text>
@@ -146,7 +139,7 @@ export default function SignupsChart({ data = [] }) {
       {/* Hover tooltip */}
       {hoveredIndex !== null && points[hoveredIndex] && (
         <div
-          className="absolute -top-7 pointer-events-none transform -translate-x-1/2 px-2.5 py-1 rounded-[20px] neu-raised-sm text-text text-[11px] font-bold whitespace-nowrap z-10"
+          className="absolute -top-7 pointer-events-none transform -translate-x-1/2 px-2.5 py-1 rounded-sm border border-line bg-surface text-text text-[11px] font-bold whitespace-nowrap z-10"
           style={{
             left: `${(points[hoveredIndex].x / width) * 100}%`,
           }}

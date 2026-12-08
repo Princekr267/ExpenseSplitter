@@ -57,7 +57,7 @@ const AVATAR_COLORS = [
   { id: 'rose', name: 'Dusty Rose', bg: 'bg-danger', hex: '#9e5656', darkText: 'dark:text-[#0c141c]' },
   { id: 'amber', name: 'Ochre', bg: 'bg-warning', hex: '#8f6f27', darkText: 'dark:text-[#0c141c]' },
   { id: 'cyan', name: 'Steel Blue', bg: 'bg-[#7a8ba0]', hex: '#7a8ba0', darkText: 'dark:text-[#0c141c]' },
-  { id: 'blue', name: 'Slate Blue', bg: 'bg-primary', hex: '#5f7d99', darkText: 'dark:text-[#0c141c]' },
+  { id: 'blue', name: 'Slate Blue', bg: 'bg-accent', hex: '#5f7d99', darkText: 'dark:text-[#0c141c]' },
   { id: 'teal', name: 'Deep Water', bg: 'bg-[#34597a]', hex: '#34597a', darkText: '' },
 ];
 
@@ -113,7 +113,7 @@ export default function ProfilePage() {
   const [activeQuickSection, setActiveQuickSection] = useState('all'); // 'all' | 'personal' | 'upi' | 'security' | 'groups'
 
   const getPasswordStrengthInfo = (pwd) => {
-    if (!pwd) return { label: '', percent: 0, toneClass: 'bg-border' };
+    if (!pwd) return { label: '', percent: 0, toneClass: 'bg-line' };
     let score = 0;
     if (pwd.length >= 8) score++;
     if (/[A-Z]/.test(pwd) && /[a-z]/.test(pwd)) score++;
@@ -318,13 +318,13 @@ export default function ProfilePage() {
   const receiveRatio = totalVolume > 0 ? Math.round(((stats.totalOwedToMe || 0) / totalVolume) * 100) : 50;
 
   return (
-    <div className="min-h-screen bg-background text-text flex flex-col">
+    <div className="min-h-screen bg-bg text-text flex flex-col">
       <Navbar />
 
       <main className="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
         {loading && !profileData ? (
           <div className="space-y-6">
-            <div className="h-28 rounded-[20px] skeleton-shimmer" />
+            <div className="h-28 rounded-sm skeleton-shimmer" />
             <SkeletonStat count={4} />
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
               <SkeletonCard count={2} />
@@ -338,7 +338,7 @@ export default function ProfilePage() {
               <div className="flex items-center gap-4">
                 {/* Dynamic Initials Avatar */}
                 <div
-                  className={`w-16 h-16 rounded-2xl flex items-center justify-center font-semibold text-xl text-white ${selectedColorObj.darkText} shadow-low ${selectedColorObj.bg} shrink-0 select-none transition-colors duration-200`}
+                  className={`w-16 h-16 rounded-sm flex items-center justify-center font-semibold text-xl text-white ${selectedColorObj.darkText} border border-line ${selectedColorObj.bg} shrink-0 select-none transition-colors duration-200`}
                 >
                   {initials}
                 </div>
@@ -349,7 +349,7 @@ export default function ProfilePage() {
                       {name || user.name || 'User Profile'}
                     </h1>
                     {user.role === 'admin' && (
-                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold neu-raised-sm text-warning">
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-sm text-[11px] font-bold border border-line bg-surface text-warning">
                         <Shield className="w-3 h-3" /> Admin
                       </span>
                     )}
@@ -359,17 +359,17 @@ export default function ProfilePage() {
                     <button
                       type="button"
                       onClick={handleCopyUsername}
-                      className="neu-btn inline-flex items-center gap-1.5 px-2.5 py-1 min-h-11 sm:min-h-[30px] text-xs font-mono font-semibold text-text-muted hover:text-text cursor-pointer"
+                      className="btn inline-flex items-center gap-1.5 px-2.5 py-1 min-h-11 sm:min-h-[30px] text-xs font-mono font-semibold text-muted hover:text-text cursor-pointer"
                       title="Click to copy username"
                     >
                       <span>@{user.username}</span>
                       {copiedUsername ? (
                         <Check className="w-3 h-3 text-success" />
                       ) : (
-                        <Copy className="w-3 h-3 text-text-muted" />
+                        <Copy className="w-3 h-3 text-muted" />
                       )}
                     </button>
-                    <span className="text-xs text-text-muted">
+                    <span className="text-xs text-muted">
                       Joined {user.createdAt ? new Date(user.createdAt).toLocaleDateString() : 'recently'}
                     </span>
                   </div>
@@ -392,7 +392,7 @@ export default function ProfilePage() {
             </div>
 
             {/* Section Filter Pills */}
-            <div className="mt-5 pt-4 border-t border-border neu-segmented overflow-x-auto no-scrollbar max-w-full">
+            <div className="mt-5 pt-4 border-t border-line inline-flex items-center gap-1 rounded-sm border border-line bg-surface-2 p-1 overflow-x-auto no-scrollbar max-w-full">
               {[
                 { id: 'all', label: 'All Sections' },
                 { id: 'personal', label: 'Personal Info' },
@@ -406,8 +406,8 @@ export default function ProfilePage() {
                     key={sec.id}
                     type="button"
                     onClick={() => setActiveQuickSection(sec.id)}
-                    className={`neu-segmented-item px-3 py-1.5 min-h-11 sm:min-h-[36px] text-xs shrink-0 cursor-pointer ${
-                      isActive ? 'is-active' : ''
+                    className={`rounded-sm px-3 py-1.5 text-xs font-semibold text-muted transition-colors hover:text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring px-3 py-1.5 min-h-11 sm:min-h-[36px] text-xs shrink-0 cursor-pointer ${
+                      isActive ? '!bg-accent !text-accent-ink' : ''
                     }`}
                   >
                     {sec.label}
@@ -419,47 +419,47 @@ export default function ProfilePage() {
 
         {/* Payments Stats */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
-          <Card elevation="low" className="p-4 space-y-1">
+          <div className="stat-card space-y-1">
             <span className="text-[11px] font-bold uppercase tracking-wider text-success block">
               You Receive
             </span>
             <div className="text-xl sm:text-2xl font-semibold text-success block font-mono">
               <AnimatedAmount amount={stats.totalOwedToMe} />
             </div>
-            <span className="text-[11px] text-text-muted block">Across hosted groups</span>
-          </Card>
+            <span className="text-[11px] text-muted block">Across hosted groups</span>
+          </div>
 
-          <Card elevation="low" className="p-4 space-y-1">
+          <div className="stat-card space-y-1">
             <span className="text-[11px] font-bold uppercase tracking-wider text-danger block">
               You Pay
             </span>
             <div className="text-xl sm:text-2xl font-semibold text-danger block font-mono">
               <AnimatedAmount amount={stats.totalIOwe} />
             </div>
-            <span className="text-[11px] text-text-muted block">Across friend groups</span>
-          </Card>
+            <span className="text-[11px] text-muted block">Across friend groups</span>
+          </div>
 
-          <Card elevation="low" className="p-4 space-y-1">
+          <div className="stat-card space-y-1">
             <span className="text-[11px] font-bold uppercase tracking-wider text-info block">
               Pending Approvals
             </span>
             <div className="text-xl sm:text-2xl font-semibold text-info block font-mono">
               <AnimatedAmount amount={stats.pendingApprovals} />
             </div>
-            <span className="text-[11px] text-text-muted block">Waiting on host</span>
-          </Card>
+            <span className="text-[11px] text-muted block">Waiting on host</span>
+          </div>
 
-          <Card elevation="low" className="p-4 space-y-1">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-text-muted block">
+          <div className="stat-card space-y-1">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-muted block">
               Groups Active
             </span>
             <div className="text-xl sm:text-2xl font-semibold text-text block font-mono">
               <AnimatedNumber value={stats.groupsHosted + stats.linkedProfiles} />
             </div>
-            <span className="text-[11px] text-text-muted block">
+            <span className="text-[11px] text-muted block">
               {stats.groupsHosted} hosted • {stats.linkedProfiles} friend
             </span>
-          </Card>
+          </div>
         </div>
 
         {/* Net Ledger Standing */}
@@ -467,7 +467,7 @@ export default function ProfilePage() {
           <div className="flex items-center justify-between gap-2 flex-wrap">
             <span className="text-xs font-bold text-text">Net Ledger Standing</span>
             <div className="flex items-center gap-2 text-xs font-mono font-bold">
-              <span className={netFlow > 0 ? 'text-success' : netFlow < 0 ? 'text-danger' : 'text-text-muted'}>
+              <span className={netFlow > 0 ? 'text-success' : netFlow < 0 ? 'text-danger' : 'text-muted'}>
                 {netFlow > 0 ? 'Net + ' : netFlow < 0 ? 'Net - ' : 'Balanced '}
                 <AnimatedAmount amount={Math.abs(netFlow)} />
               </span>
@@ -478,7 +478,7 @@ export default function ProfilePage() {
             tone={netFlow < 0 ? 'amber' : 'primary'}
             className="!mt-0"
           />
-          <div className="flex items-center justify-between text-[11px] text-text-muted">
+          <div className="flex items-center justify-between text-[11px] text-muted">
             <span>Receivable share: {receiveRatio}%</span>
             <span>Payable share: {100 - receiveRatio}%</span>
           </div>
@@ -491,8 +491,8 @@ export default function ProfilePage() {
           {(activeQuickSection === 'all' || activeQuickSection === 'personal') && (
           <div className={activeQuickSection === 'personal' ? 'lg:col-span-2' : ''}>
           <Card elevation="low" className="p-5 sm:p-6 space-y-5 h-full">
-            <div className="flex items-center gap-2 pb-3 border-b border-border">
-              <User className="w-4 h-4 text-primary" />
+            <div className="flex items-center gap-2 pb-3 border-b border-line">
+              <User className="w-4 h-4 text-accent" />
               <h2 className="text-sm font-semibold text-text uppercase tracking-wider">
                 Personal Information
               </h2>
@@ -502,21 +502,21 @@ export default function ProfilePage() {
               {/* Username (Locked & Immutable) */}
               <div>
                 <label className="block text-xs font-semibold text-text mb-1">
-                  Username <span className="text-text-muted font-normal">(Permanent identity)</span>
+                  Username <span className="text-muted font-normal">(Permanent identity)</span>
                 </label>
                 <div className="relative">
-                  <span className="absolute left-3 top-2.5 text-xs text-text-muted font-mono font-medium">
+                  <span className="absolute left-3 top-2.5 text-xs text-muted font-mono font-medium">
                     @
                   </span>
                   <input
                     type="text"
                     value={user.username || ''}
                     disabled
-                    className="w-full neu-input pl-7 pr-9 py-2 text-base sm:text-xs font-mono text-text-muted cursor-not-allowed disabled:opacity-60"
+                    className="w-full input-hard pl-7 pr-9 py-2 text-base sm:text-xs font-mono text-muted cursor-not-allowed disabled:opacity-60"
                   />
-                  <Lock className="w-3.5 h-3.5 text-text-muted absolute right-3 top-3" />
+                  <Lock className="w-3.5 h-3.5 text-muted absolute right-3 top-3" />
                 </div>
-                <p className="text-[11px] text-text-muted mt-1">
+                <p className="text-[11px] text-muted mt-1">
                   Usernames cannot be changed once chosen.
                 </p>
               </div>
@@ -541,23 +541,23 @@ export default function ProfilePage() {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="block text-xs font-semibold text-text mb-1">
-                    Phone <span className="text-text-muted font-normal">(Optional)</span>
+                    Phone <span className="text-muted font-normal">(Optional)</span>
                   </label>
                   <div className="relative">
-                    <Smartphone className="w-3.5 h-3.5 text-text-muted absolute left-3 top-3" />
+                    <Smartphone className="w-3.5 h-3.5 text-muted absolute left-3 top-3" />
                     <input
                       type="tel"
                       value={phone}
                       onChange={(e) => setPhone(e.target.value)}
                       placeholder="e.g. 9876543210"
-                      className="w-full neu-input pl-9 pr-3 py-2 text-base sm:text-xs text-text font-mono"
+                      className="w-full input-hard pl-9 pr-3 py-2 text-base sm:text-xs text-text font-mono"
                     />
                   </div>
                 </div>
 
                 <div>
                   <label className="block text-xs font-semibold text-text mb-1">
-                    Email <span className="text-text-muted font-normal">(Optional)</span>
+                    Email <span className="text-muted font-normal">(Optional)</span>
                   </label>
                   <Input
                     type="email"
@@ -587,7 +587,7 @@ export default function ProfilePage() {
                       title={col.name}
                       className={`w-8 h-8 sm:w-7 sm:h-7 rounded-full ${col.bg} flex items-center justify-center cursor-pointer transition-transform ${
                         avatarColor === col.id
-                          ? 'ring-2 ring-offset-2 ring-ring ring-offset-surface scale-110 shadow-low'
+                          ? 'ring-2 ring-offset-2 ring-ring ring-offset-surface scale-110 border border-line'
                           : 'opacity-75 hover:opacity-100 hover:scale-105'
                       }`}
                     >
@@ -598,7 +598,7 @@ export default function ProfilePage() {
               </div>
 
               {/* Preferences */}
-              <div className="pt-3 border-t border-border grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div className="pt-3 border-t border-line grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="block text-xs font-semibold text-text mb-1">
                     Default Payment Mode
@@ -650,7 +650,7 @@ export default function ProfilePage() {
           {(activeQuickSection === 'all' || activeQuickSection === 'upi') && (
           <div className={activeQuickSection === 'upi' ? 'lg:col-span-2' : ''}>
           <Card elevation="low" className="p-5 sm:p-6 space-y-5 h-full">
-            <div className="flex items-center gap-2 pb-3 border-b border-border">
+            <div className="flex items-center gap-2 pb-3 border-b border-line">
               <CreditCard className="w-4 h-4 text-success" />
               <h2 className="text-sm font-semibold text-text uppercase tracking-wider">
                 UPI & Repayment Settings
@@ -660,30 +660,30 @@ export default function ProfilePage() {
             <div className="space-y-4">
               <div>
                 <label className="block text-xs font-semibold text-text mb-1">
-                  Host UPI ID <span className="text-text-muted font-normal">(VPA address)</span>
+                  Host UPI ID <span className="text-muted font-normal">(VPA address)</span>
                 </label>
                 <div className="relative">
-                  <QrCode className="w-3.5 h-3.5 text-text-muted absolute left-3 top-3" />
+                  <QrCode className="w-3.5 h-3.5 text-muted absolute left-3 top-3" />
                   <input
                     type="text"
                     value={upiId}
                     onChange={(e) => setUpiId(e.target.value)}
                     placeholder="e.g. rahul@okhdfcbank or 9876543210@paytm"
-                    className="w-full neu-input pl-9 pr-3 py-2 text-base sm:text-xs text-text font-mono"
+                    className="w-full input-hard pl-9 pr-3 py-2 text-base sm:text-xs text-text font-mono"
                   />
                 </div>
-                <p className="text-[11px] text-text-muted mt-1">
+                <p className="text-[11px] text-muted mt-1">
                   Enables friends to pay you directly via GPay, PhonePe, or Paytm with 1 click.
                 </p>
               </div>
 
               {/* Show UPI Spring Toggle */}
-              <div className="flex items-center justify-between p-3.5 rounded-[20px] neu-raised-sm">
+              <div className="flex items-center justify-between p-3.5 rounded-sm border border-line bg-surface">
                 <div className="space-y-0.5 pr-4">
                   <span className="text-xs font-bold text-text block">
                     Show UPI to Friends in Groups
                   </span>
-                  <span className="text-[11px] text-text-muted block leading-tight">
+                  <span className="text-[11px] text-muted block leading-tight">
                     When enabled, friends see your UPI button & WhatsApp copy reminders.
                   </span>
                 </div>
@@ -694,15 +694,15 @@ export default function ProfilePage() {
                   aria-checked={showUpi}
                   aria-label="Show UPI to Friends in Groups"
                   onClick={() => setShowUpi((prev) => !prev)}
-                  className="neu-toggle shrink-0"
+                  className={`relative h-[30px] w-[52px] shrink-0 rounded-sm border-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${showUpi ? 'bg-accent border-accent' : 'border-line bg-surface-2'}`}
                 >
-                  <span className="neu-toggle-knob" />
+                  <span className={`absolute left-[3px] top-[3px] grid h-6 w-6 place-items-center rounded-sm border border-line bg-surface shadow-hard transition-transform duration-200 ${showUpi ? 'translate-x-[22px]' : 'translate-x-0'}`} />
                 </button>
               </div>
 
               {/* Live Preview of UPI Card */}
-              <div className="p-4 rounded-[20px] neu-inset-sm space-y-2.5 overflow-hidden">
-                <span className="text-[11px] font-bold uppercase tracking-wider text-text-muted block">
+              <div className="p-4 rounded-sm border border-line bg-surface-2 space-y-2.5 overflow-hidden">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-muted block">
                   Friend View Live Preview
                 </span>
                 <AnimatePresence mode="wait">
@@ -715,7 +715,7 @@ export default function ProfilePage() {
                       transition={springs.snappy}
                       className="space-y-2"
                     >
-                      <div className="flex items-center justify-between p-2.5 rounded-[16px] neu-raised-sm text-xs">
+                      <div className="flex items-center justify-between p-2.5 rounded-sm border border-line bg-surface text-xs">
                         <div className="flex items-center gap-2 min-w-0">
                           <CreditCard className="w-4 h-4 text-success shrink-0" />
                           <div className="min-w-0">
@@ -725,7 +725,7 @@ export default function ProfilePage() {
                             </span>
                           </div>
                         </div>
-                        <span className="px-2 py-1 rounded neu-inset-sm text-success font-bold text-[10px] shrink-0">
+                        <span className="px-2 py-1 rounded border border-line bg-surface-2 text-success font-bold text-[10px] shrink-0">
                           Pay with UPI App
                         </span>
                       </div>
@@ -740,7 +740,7 @@ export default function ProfilePage() {
                       animate={{ opacity: 1, y: 0, scale: 1 }}
                       exit={{ opacity: 0, y: -6, scale: 0.98 }}
                       transition={springs.snappy}
-                      className="p-3 rounded-[16px] neu-raised-sm text-xs text-text-muted flex items-center gap-2"
+                      className="p-3 rounded-sm border border-line bg-surface text-xs text-muted flex items-center gap-2"
                     >
                       <AlertCircle className="w-4 h-4 text-warning shrink-0" />
                       <span>
@@ -770,7 +770,7 @@ export default function ProfilePage() {
         {/* 3. Security, Password & Session Management */}
         {(activeQuickSection === 'all' || activeQuickSection === 'security') && (
         <Card elevation="low" className="p-5 sm:p-6 space-y-5">
-          <div className="flex items-center justify-between pb-3 border-b border-border flex-wrap gap-2">
+          <div className="flex items-center justify-between pb-3 border-b border-line flex-wrap gap-2">
             <div className="flex items-center gap-2">
               <KeyRound className="w-4 h-4 text-warning" />
               <h2 className="text-sm font-semibold text-text uppercase tracking-wider">
@@ -779,8 +779,8 @@ export default function ProfilePage() {
             </div>
 
             {/* Recovery Code Remaining Count */}
-            <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold neu-raised-sm">
-              <Shield className="w-3.5 h-3.5 text-primary" />
+            <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-sm text-xs font-semibold border border-line bg-surface">
+              <Shield className="w-3.5 h-3.5 text-accent" />
               <span>
                 Recovery Codes:{' '}
                 <strong className="text-text font-bold font-mono">
@@ -798,7 +798,7 @@ export default function ProfilePage() {
                 <button
                   type="button"
                   onClick={() => setShowPasswords(!showPasswords)}
-                  className="text-xs text-text-muted hover:text-text inline-flex items-center gap-1 cursor-pointer"
+                  className="text-xs text-muted hover:text-text inline-flex items-center gap-1 cursor-pointer"
                 >
                   {showPasswords ? <EyeOff className="w-3 h-3" /> : <Eye className="w-3 h-3" />}
                   <span>{showPasswords ? 'Hide' : 'Show'}</span>
@@ -855,15 +855,15 @@ export default function ProfilePage() {
                     {newPassword && (
                       <div className="space-y-1">
                         <div className="flex items-center justify-between text-[11px]">
-                          <span className="text-text-muted">Password strength</span>
+                          <span className="text-muted">Password strength</span>
                           <span className="font-bold text-text">{pwdStrength.label}</span>
                         </div>
-                        <div className="h-1.5 rounded-full neu-inset-sm overflow-hidden">
+                        <div className="h-1.5 rounded-sm border border-line bg-surface-2 overflow-hidden">
                           <m.div
                             initial={{ width: 0 }}
                             animate={{ width: `${pwdStrength.percent}%` }}
                             transition={{ duration: 0.25 }}
-                            className={`h-full rounded-full ${pwdStrength.toneClass}`}
+                            className={`h-full rounded-sm ${pwdStrength.toneClass}`}
                           />
                         </div>
                       </div>
@@ -889,7 +889,7 @@ export default function ProfilePage() {
                 )}
               </AnimatePresence>
 
-              <p className="text-[11px] text-text-muted">
+              <p className="text-[11px] text-muted">
                 Changing your password automatically terminates sessions on any other devices.
               </p>
 
@@ -904,17 +904,17 @@ export default function ProfilePage() {
             </form>
 
             {/* Session Management & Danger Actions */}
-            <div className="space-y-4 lg:pl-6 lg:border-l lg:border-border">
+            <div className="space-y-4 lg:pl-6 lg:border-l lg:border-line">
               <div>
                 <span className="text-xs font-bold text-text block mb-1">
                   Active Sessions & Devices
                 </span>
-                <p className="text-xs text-text-muted leading-relaxed">
+                <p className="text-xs text-muted leading-relaxed">
                   If you suspect unauthorized access or logged in from a shared computer, you can invalidate all existing tokens.
                 </p>
               </div>
 
-              <div className="p-3.5 rounded-[20px] neu-inset-sm space-y-2.5">
+              <div className="p-3.5 rounded-sm border border-line bg-surface-2 space-y-2.5">
                 <div className="flex items-start gap-2 text-xs text-danger">
                   <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
                   <span>
@@ -943,7 +943,7 @@ export default function ProfilePage() {
           profileData?.groups &&
           profileData.groups.length > 0 && (
           <Card elevation="low" className="p-5 sm:p-6 space-y-4">
-            <div className="flex items-center gap-2 pb-3 border-b border-border">
+            <div className="flex items-center gap-2 pb-3 border-b border-line">
               <Users className="w-4 h-4 text-info" />
               <h2 className="text-sm font-semibold text-text uppercase tracking-wider">
                 My Linked Groups ({profileData.groups.length})
@@ -955,17 +955,17 @@ export default function ProfilePage() {
                   <Link
                     key={g.personId}
                     to={`/groups/${g.groupId}`}
-                    className="p-3.5 rounded-[20px] neu-raised-sm neu-pressable flex items-center justify-between gap-3 group"
+                    className="p-3.5 rounded-sm border border-line bg-surface transition-all duration-150 hover:shadow-hard active:translate-x-[2px] active:translate-y-[2px] active:shadow-none flex items-center justify-between gap-3 group"
                   >
                     <div className="min-w-0">
-                      <span className="font-semibold text-xs text-text block truncate group-hover:text-primary transition-colors">
+                      <span className="font-semibold text-xs text-text block truncate group-hover:text-accent transition-colors">
                         {g.groupName}
                       </span>
-                      <span className="text-[11px] text-text-muted block">
+                      <span className="text-[11px] text-muted block">
                         {g.isHost ? 'Host' : g.canViewAllBills ? 'Member (Full View)' : 'Member (Own Bills)'}
                       </span>
                     </div>
-                    <ChevronRight className="w-4 h-4 text-text-muted group-hover:text-primary group-hover:translate-x-0.5 transition-all shrink-0" />
+                    <ChevronRight className="w-4 h-4 text-muted group-hover:text-accent group-hover:translate-x-0.5 transition-all shrink-0" />
                   </Link>
               ))}
             </div>

@@ -300,7 +300,7 @@ export default function RegisterPage() {
   };
 
   return (
-    <div className="min-h-screen bg-background text-text flex flex-col justify-center py-12 px-4 sm:px-6 lg:px-8 relative transition-colors">
+    <div className="min-h-screen bg-bg text-text flex flex-col justify-center py-12 px-4 sm:px-6 lg:px-8 relative transition-colors">
       {/* Top right Theme Toggle */}
       <div className="absolute top-4 right-4 z-20 print:hidden">
         <ThemeToggle />
@@ -308,16 +308,16 @@ export default function RegisterPage() {
 
       <div className="sm:mx-auto sm:w-full sm:max-w-md text-center print:hidden">
         <Link to="/" className="inline-flex items-center gap-2 mb-4 group">
-          <div className="neu-icon-well !text-accent">
+          <div className="grid h-9 w-9 shrink-0 place-items-center rounded-sm border border-line bg-surface-2 text-muted !text-accent">
             <Split className="w-6 h-6 font-bold" />
           </div>
           <span className="font-semibold text-2xl tracking-tight text-text">Expense Splitter</span>
         </Link>
-        <h2 className="text-xl font-medium text-text">
+        <h2 className="text-xl font-display uppercase tracking-wide text-text">
           {registeredRecoveryCodes ? 'Save Your Recovery Codes' : 'Create your account'}
         </h2>
         {!registeredRecoveryCodes && (
-          <p className="mt-1 text-xs text-text-muted">
+          <p className="mt-1 text-xs text-muted">
             Already have an account?{' '}
             <Link
               to={
@@ -336,8 +336,8 @@ export default function RegisterPage() {
       <div className="mt-6 sm:mx-auto sm:w-full sm:max-w-md">
         {registeredRecoveryCodes ? (
           /* STEP 2: Post-Registration Recovery Codes Screen */
-          <Card className="space-y-6 animate-scale-in !shadow-neu-lg">
-            <div className="neu-inset-sm rounded-[20px] p-4 text-warning text-xs flex gap-3">
+          <Card elevation="med" className="space-y-6 animate-scale-in">
+            <div className="border border-line bg-surface-2 rounded-sm p-4 text-warning text-xs flex gap-3">
               <ShieldAlert className="w-5 h-5 text-warning shrink-0 mt-0.5" />
               <div>
                 <p className="font-semibold text-sm text-text mb-1">
@@ -351,11 +351,11 @@ export default function RegisterPage() {
             </div>
 
             {/* 2x4 Grid of Recovery Codes */}
-            <div className="grid grid-cols-2 gap-2.5 p-4 rounded-[20px] neu-inset-sm">
+            <div className="grid grid-cols-2 gap-2.5 p-4 rounded-sm border border-line bg-surface-2">
               {registeredRecoveryCodes.map((code, index) => (
                 <div
                   key={index}
-                  className="neu-raised-sm px-3 py-2 rounded-[16px] text-center font-mono text-xs sm:text-sm font-semibold tracking-wider text-text select-all"
+                  className="border border-line bg-surface px-3 py-2 rounded-sm text-center font-mono text-xs sm:text-sm font-semibold tracking-wider text-text select-all"
                 >
                   {code}
                 </div>
@@ -394,7 +394,7 @@ export default function RegisterPage() {
             </div>
 
             {/* Confirmation Checkbox */}
-            <div className="space-y-4 pt-2 border-t border-border print:hidden">
+            <div className="space-y-4 pt-2 border-t border-line print:hidden">
               <label className="flex items-start gap-2.5 cursor-pointer text-xs text-text select-none">
                 <span className="relative mt-0.5 grid h-5 w-5 shrink-0 place-items-center">
                   <input
@@ -406,7 +406,7 @@ export default function RegisterPage() {
                   />
                   <span
                     aria-hidden="true"
-                    className="neu-inset-sm absolute inset-0 rounded-full peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-ring peer-focus-visible:outline-offset-2"
+                    className="border border-line bg-surface-2 absolute inset-0 rounded-sm peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-ring peer-focus-visible:outline-offset-2"
                   />
                   <span
                     aria-hidden="true"
@@ -432,7 +432,7 @@ export default function RegisterPage() {
           </Card>
         ) : (
           /* STEP 1: Registration Form */
-          <Card className="space-y-4 animate-scale-in !shadow-neu-lg">
+          <Card elevation="med" className="space-y-4 animate-scale-in">
             <AnimatePresence>
               {errorMessage && (
                 <m.div
@@ -440,7 +440,7 @@ export default function RegisterPage() {
                   animate={{ opacity: 1, y: 0, scale: 1 }}
                   exit={{ opacity: 0, y: -4, scale: 0.98 }}
                   transition={springs.snappy}
-                  className="neu-inset-sm rounded-[20px] p-3 text-danger text-xs flex items-center gap-2"
+                  className="border border-line bg-surface-2 rounded-sm p-3 text-danger text-xs flex items-center gap-2"
                   role="alert"
                 >
                   <AlertCircle className="w-4 h-4 shrink-0" />
@@ -450,7 +450,7 @@ export default function RegisterPage() {
             </AnimatePresence>
 
             {!allowRegistration && (
-              <div className="neu-inset-sm rounded-[20px] p-3 text-xs text-warning flex items-start gap-2.5">
+              <div className="border border-line bg-surface-2 rounded-sm p-3 text-xs text-warning flex items-start gap-2.5">
                 <ShieldAlert className="w-4 h-4 shrink-0 text-warning mt-0.5" />
                 <span>
                   Self-registration is currently closed. A valid group invitation code is required to join.
@@ -460,7 +460,7 @@ export default function RegisterPage() {
 
             <form onSubmit={handleSubmit} noValidate className="space-y-4">
               {invitePreview && (
-                <div className="neu-inset-sm rounded-[20px] p-3 text-xs text-text flex items-center gap-2">
+                <div className="border border-line bg-surface-2 rounded-sm p-3 text-xs text-text flex items-center gap-2">
                   <CheckCircle2 className="w-4 h-4 text-success shrink-0" />
                   <span className="leading-snug">
                     Joining <strong>{invitePreview.groupName}</strong> as profile{' '}
@@ -516,7 +516,7 @@ export default function RegisterPage() {
                   error={errors.username}
                   rightIcon={
                     usernameStatus.state === 'checking' ? (
-                      <Loader2 className="w-4 h-4 animate-spin text-text-muted" />
+                      <Loader2 className="w-4 h-4 animate-spin text-muted" />
                     ) : usernameStatus.state === 'available' ? (
                       <CheckCircle2 className="w-4 h-4 text-success" />
                     ) : usernameStatus.state === 'taken' || usernameStatus.state === 'invalid' ? (
@@ -530,7 +530,7 @@ export default function RegisterPage() {
                       usernameStatus.state === 'available'
                         ? 'text-success'
                         : usernameStatus.state === 'checking'
-                        ? 'text-text-muted'
+                        ? 'text-muted'
                         : 'text-danger'
                     }`}
                   >
@@ -555,7 +555,7 @@ export default function RegisterPage() {
                     <button
                       type="button"
                       onClick={() => setShowPassword((prev) => !prev)}
-                      className="neu-btn neu-btn-icon-sm neu-btn-ghost"
+                      className="btn h-8 w-8 min-w-8 p-0 btn-ghost"
                       aria-label={showPassword ? 'Hide password' : 'Show password'}
                     >
                       {showPassword ? (
@@ -573,15 +573,15 @@ export default function RegisterPage() {
                       {[1, 2, 3, 4].map((step) => (
                         <div
                           key={step}
-                          className={`flex-1 rounded-full transition-colors ${
+                          className={`flex-1 rounded-sm transition-colors ${
                             passwordStrength.score >= step
                               ? passwordStrength.color
-                              : 'bg-border'
+                              : 'bg-line'
                           }`}
                         />
                       ))}
                     </div>
-                    <div className="flex justify-between text-[11px] text-text-muted">
+                    <div className="flex justify-between text-[11px] text-muted">
                       <span>Strength: {passwordStrength.label}</span>
                       <span>8-72 bytes</span>
                     </div>
@@ -589,8 +589,8 @@ export default function RegisterPage() {
                 )}
               </div>
 
-              <div className="pt-2 border-t border-border/60">
-                <p className="text-[11px] text-text-muted mb-2">
+              <div className="pt-2 border-t border-line">
+                <p className="text-[11px] text-muted mb-2">
                   Optional Contact Info (used for admin/host identity reference):
                 </p>
                 <div className="space-y-3">

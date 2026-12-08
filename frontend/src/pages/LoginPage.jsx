@@ -85,7 +85,7 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen bg-background text-text flex flex-col justify-center py-12 px-4 sm:px-6 lg:px-8 relative transition-colors">
+    <div className="min-h-screen bg-bg text-text flex flex-col justify-center py-12 px-4 sm:px-6 lg:px-8 relative transition-colors">
       {/* Top right Theme Toggle */}
       <div className="absolute top-4 right-4 z-20">
         <ThemeToggle />
@@ -93,13 +93,13 @@ export default function LoginPage() {
 
       <div className="sm:mx-auto sm:w-full sm:max-w-md text-center">
         <Link to="/" className="inline-flex items-center gap-2 mb-4 group">
-          <div className="neu-icon-well !text-accent">
+          <div className="grid h-9 w-9 shrink-0 place-items-center rounded-sm border border-line bg-surface-2 text-muted !text-accent">
             <Split className="w-6 h-6 font-bold" />
           </div>
           <span className="font-semibold text-2xl tracking-tight text-text">Expense Splitter</span>
         </Link>
-        <h2 className="text-xl font-medium text-text">Sign in to your account</h2>
-        <p className="mt-1 text-xs text-text-muted">
+        <h2 className="text-xl font-display uppercase tracking-wide text-text">Sign in to your account</h2>
+        <p className="mt-1 text-xs text-muted">
           Or{' '}
           <Link
             to={
@@ -115,7 +115,7 @@ export default function LoginPage() {
       </div>
 
       <div className="mt-6 sm:mx-auto sm:w-full sm:max-w-md">
-        <Card elevation="low" className="space-y-5 !shadow-neu-lg">
+        <Card elevation="med" className="space-y-5">
           <AnimatePresence>
             {disabledDetails ? (
               <m.div
@@ -123,7 +123,7 @@ export default function LoginPage() {
                 animate={{ opacity: 1, y: 0, scale: 1 }}
                 exit={{ opacity: 0, y: -4, scale: 0.98 }}
                 transition={springs.snappy}
-                className="neu-inset-sm rounded-[20px] p-4 text-danger text-xs space-y-2.5"
+                className="border border-line bg-surface-2 rounded-sm p-4 text-danger text-xs space-y-2.5"
                 role="alert"
               >
                 <div className="flex items-center gap-2 font-bold text-danger">
@@ -131,11 +131,11 @@ export default function LoginPage() {
                   <span>Account Deactivated</span>
                 </div>
                 <p>Your account has been deactivated by an administrator.</p>
-                <div className="neu-inset-sm rounded-[16px] p-2.5 text-[11px]">
+                <div className="border border-line bg-surface-2 rounded-sm p-2.5 text-[11px]">
                   <span className="font-semibold text-text block mb-0.5">Reason:</span>
                   <p className="italic text-danger">&ldquo;{disabledDetails.reason}&rdquo;</p>
                 </div>
-                <p className="text-[11px] text-text-muted">
+                <p className="text-[11px] text-muted">
                   If you believe this was done in error, please contact your workspace administrator.
                 </p>
               </m.div>
@@ -145,7 +145,7 @@ export default function LoginPage() {
                 animate={{ opacity: 1, y: 0, scale: 1 }}
                 exit={{ opacity: 0, y: -4, scale: 0.98 }}
                 transition={springs.snappy}
-                className="neu-inset-sm rounded-[20px] p-3 text-danger text-xs flex items-center gap-2"
+                className="border border-line bg-surface-2 rounded-sm p-3 text-danger text-xs flex items-center gap-2"
                 role="alert"
               >
                 <AlertCircle className="w-4 h-4 shrink-0" />
@@ -182,7 +182,7 @@ export default function LoginPage() {
                       ? `/forgot-password?next=${encodeURIComponent(validNext)}`
                       : '/forgot-password'
                   }
-                  className="text-xs text-primary hover:underline flex items-center gap-1 font-medium"
+                  className="text-xs text-accent hover:underline flex items-center gap-1 font-medium"
                 >
                   <KeyRound className="w-3 h-3" />
                   Forgot password?
@@ -202,7 +202,7 @@ export default function LoginPage() {
                   <button
                     type="button"
                     onClick={() => setShowPassword((prev) => !prev)}
-                    className="neu-btn neu-btn-icon-sm neu-btn-ghost"
+                    className="btn h-8 w-8 min-w-8 p-0 btn-ghost"
                     aria-label={showPassword ? 'Hide password' : 'Show password'}
                   >
                     {showPassword ? (

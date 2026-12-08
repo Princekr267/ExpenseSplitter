@@ -372,17 +372,17 @@ ${balanceStr}${upiStr}`;
           }}
           transition={springs.snappy}
           style={{ borderRadius: 20, position: 'fixed', top: menuPos.top, left: menuPos.left, zIndex: 50 }}
-          className="neu-raised-lg w-56 py-1.5 px-1.5 text-xs space-y-0.5 transition-colors overflow-hidden"
+          className="border-2 border-line-strong bg-surface shadow-hard w-56 py-1.5 px-1.5 text-xs space-y-0.5 transition-colors overflow-hidden"
         >
           <m.button
             whileTap={{ scale: 0.98 }}
             onClick={handleCopyShort}
-            className="w-full text-left px-3 py-3 sm:py-2 flex items-center gap-2.5 text-text rounded-[16px] hover:shadow-neu-sm active:shadow-neu-inset-sm transition-shadow cursor-pointer"
+            className="w-full text-left px-3 py-3 sm:py-2 flex items-center gap-2.5 text-text rounded-sm hover:shadow-hard active:shadow-none transition-shadow cursor-pointer"
           >
             <AlignLeft className="w-4 h-4 text-success shrink-0" />
             <div>
               <span className="font-semibold block">Copy Short</span>
-              <span className="text-[10px] text-text-muted block">Total, paid & remaining</span>
+              <span className="text-[10px] text-muted block">Total, paid & remaining</span>
             </div>
           </m.button>
 
@@ -390,14 +390,14 @@ ${balanceStr}${upiStr}`;
             whileTap={{ scale: 0.98 }}
             onClick={handleCopyDetailed}
             disabled={loadingStatement}
-            className="w-full text-left px-3 py-3 sm:py-2 flex items-center gap-2.5 text-text rounded-[16px] hover:shadow-neu-sm active:shadow-neu-inset-sm transition-shadow disabled:opacity-50 cursor-pointer"
+            className="w-full text-left px-3 py-3 sm:py-2 flex items-center gap-2.5 text-text rounded-sm hover:shadow-hard active:shadow-none transition-shadow disabled:opacity-50 cursor-pointer"
           >
             <FileText className="w-4 h-4 text-info shrink-0" />
             <div>
               <span className="font-semibold block">
                 {loadingStatement ? 'Loading...' : 'Copy Detailed (WhatsApp)'}
               </span>
-              <span className="text-[10px] text-text-muted block">Itemized expenses & dates</span>
+              <span className="text-[10px] text-muted block">Itemized expenses & dates</span>
             </div>
           </m.button>
 
@@ -407,7 +407,7 @@ ${balanceStr}${upiStr}`;
                 whileTap={{ scale: 0.98 }}
                 onClick={handleShareLink}
                 disabled={generatingLink}
-                className="w-full text-left px-3 py-3 sm:py-2 flex items-center gap-2.5 text-text rounded-[16px] hover:shadow-neu-sm active:shadow-neu-inset-sm transition-shadow disabled:opacity-50 cursor-pointer"
+                className="w-full text-left px-3 py-3 sm:py-2 flex items-center gap-2.5 text-text rounded-sm hover:shadow-hard active:shadow-none transition-shadow disabled:opacity-50 cursor-pointer"
               >
                 <Link2 className="w-4 h-4 text-info shrink-0" />
                 <div>
@@ -418,18 +418,18 @@ ${balanceStr}${upiStr}`;
                       ? 'Regenerate View Link'
                       : 'Generate View Link'}
                   </span>
-                  <span className="text-[10px] text-text-muted block">
+                  <span className="text-[10px] text-muted block">
                     {person.shareEnabled ? 'Replaces old link' : 'Private read-only link'}
                   </span>
                 </div>
               </m.button>
 
               {person.linkedUserId ? (
-                <div className="neu-inset-sm px-3 py-3 sm:py-2 flex items-center gap-2.5 text-success rounded-[16px] mx-1">
+                <div className="border border-line bg-surface-2 px-3 py-3 sm:py-2 flex items-center gap-2.5 text-success rounded-sm mx-1">
                   <UserCheck className="w-4 h-4 shrink-0" />
                   <div>
                     <span className="font-bold block">Account Linked</span>
-                    <span className="text-[10px] text-success/80 block">
+                    <span className="text-[10px] text-success opacity-80 block">
                       Claimed by Expense Splitter user
                     </span>
                   </div>
@@ -439,14 +439,14 @@ ${balanceStr}${upiStr}`;
                   whileTap={{ scale: 0.98 }}
                   onClick={handleInviteLink}
                   disabled={generatingInvite}
-                  className="w-full text-left px-3 py-3 sm:py-2 flex items-center gap-2.5 text-text rounded-[16px] hover:shadow-neu-sm active:shadow-neu-inset-sm transition-shadow disabled:opacity-50 cursor-pointer"
+                  className="w-full text-left px-3 py-3 sm:py-2 flex items-center gap-2.5 text-text rounded-sm hover:shadow-hard active:shadow-none transition-shadow disabled:opacity-50 cursor-pointer"
                 >
                   <UserPlus className="w-4 h-4 text-warning shrink-0" />
                   <div>
                     <span className="font-semibold block">
                       {generatingInvite ? 'Generating...' : 'Invite to Claim Account'}
                     </span>
-                    <span className="text-[10px] text-text-muted block">
+                    <span className="text-[10px] text-muted block">
                       Single-use invite link (7 days)
                     </span>
                   </div>
@@ -455,12 +455,12 @@ ${balanceStr}${upiStr}`;
             </>
           )}
 
-          <div className="h-px bg-border my-1" />
+          <div className="h-px bg-line my-1" />
 
           <m.button
             whileTap={{ scale: 0.98 }}
             onClick={handleShareWhatsApp}
-            className="w-full text-left px-3 py-3 sm:py-2 flex items-center gap-2.5 text-success rounded-[16px] hover:shadow-neu-sm active:shadow-neu-inset-sm transition-shadow font-semibold cursor-pointer"
+            className="w-full text-left px-3 py-3 sm:py-2 flex items-center gap-2.5 text-success rounded-sm hover:shadow-hard active:shadow-none transition-shadow font-semibold cursor-pointer"
           >
             <Share2 className="w-4 h-4 shrink-0" />
             <span>Share on WhatsApp</span>
@@ -468,12 +468,12 @@ ${balanceStr}${upiStr}`;
 
           {isHost && !person.isHost && (
             <>
-              <div className="h-px bg-border my-1" />
+              <div className="h-px bg-line my-1" />
               <m.button
                 whileTap={{ scale: 0.98 }}
                 onClick={handleDeletePerson}
                 disabled={deletingPerson}
-                className="w-full text-left px-3 py-3 sm:py-2 flex items-center gap-2.5 text-danger rounded-[16px] hover:shadow-neu-sm active:shadow-neu-inset-sm transition-shadow font-semibold cursor-pointer disabled:opacity-50"
+                className="w-full text-left px-3 py-3 sm:py-2 flex items-center gap-2.5 text-danger rounded-sm hover:shadow-hard active:shadow-none transition-shadow font-semibold cursor-pointer disabled:opacity-50"
               >
                 <Trash2 className="w-4 h-4 shrink-0" />
                 <span>{deletingPerson ? 'Removing...' : 'Remove Member'}</span>
@@ -494,7 +494,7 @@ ${balanceStr}${upiStr}`;
         whileTap={{ scale: 0.98 }}
         transition={springs.snappy}
         onClick={handleToggle}
-        className="neu-btn inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs"
+        className="btn inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs"
         title="Share & Copy Statement"
       >
         <AnimatePresence mode="wait" initial={false}>
@@ -518,7 +518,7 @@ ${balanceStr}${upiStr}`;
               transition={springs.snappy}
               className="flex items-center"
             >
-              <Copy className="w-3.5 h-3.5 text-text-muted" />
+              <Copy className="w-3.5 h-3.5 text-muted" />
             </m.span>
           )}
         </AnimatePresence>
@@ -528,7 +528,7 @@ ${balanceStr}${upiStr}`;
         <m.span
           animate={{ rotate: isOpen ? 180 : 0 }}
           transition={springs.snappy}
-          className="inline-flex items-center text-text-muted"
+          className="inline-flex items-center text-muted"
         >
           <ChevronDown className="w-3 h-3 ml-0.5" />
         </m.span>

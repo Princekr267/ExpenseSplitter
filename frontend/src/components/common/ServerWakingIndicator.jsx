@@ -25,7 +25,7 @@ export default function ServerWakingIndicator() {
             animate={{ opacity: 1, scale: 1 }}
             exit={{ opacity: 0, scale: 0.9 }}
             transition={{ duration: 0.2 }}
-            className="neu-raised-lg px-5 py-3 rounded-full flex items-center gap-3 text-sm font-semibold pointer-events-auto text-text"
+            className="border-2 border-line-strong bg-surface shadow-hard px-5 py-3 rounded-sm flex items-center gap-3 text-sm font-semibold pointer-events-auto text-text"
           >
             <Loader2 className="w-4 h-4 animate-spin text-success shrink-0" />
             <span>Waking up the server… (cold start)</span>

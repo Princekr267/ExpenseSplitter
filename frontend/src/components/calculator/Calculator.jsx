@@ -219,8 +219,8 @@ export default function Calculator() {
         title={isOpen ? "Close Calculator" : "Open Calculator"}
         aria-label="Open financial calculator"
         aria-expanded={isOpen}
-        className={`neu-btn fixed bottom-6 left-4 sm:left-6 z-[60] w-12 h-12 sm:w-14 sm:h-14 rounded-full transition-all duration-200 flex items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 ${
-          isOpen ? 'neu-btn-primary rotate-90' : ''
+        className={`btn btn-primary fixed bottom-6 left-4 sm:left-6 z-[60] w-12 h-12 sm:w-14 sm:h-14 rounded-sm transition-all duration-200 flex items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+          isOpen ? 'rotate-90' : ''
         }`}
       >
         <CalcIcon className="w-6 h-6 stroke-[2.2]" />
@@ -236,7 +236,7 @@ export default function Calculator() {
             hasTargetInput={hasTargetInput}
             onUseResult={fillTargetInput}
             onClose={() => setIsOpen(false)}
-            rootClassName="fixed inset-x-0 bottom-0 sm:inset-auto sm:bottom-24 sm:left-6 z-[70] w-full sm:w-[360px] neu-modal rounded-b-none sm:rounded-b-[24px] overflow-hidden flex flex-col max-h-[88vh] sm:max-h-[640px] text-text transition-colors"
+            rootClassName="fixed inset-x-0 bottom-0 sm:inset-auto sm:bottom-24 sm:left-6 z-[70] w-full sm:w-[360px] border-2 border-line bg-surface shadow-hard rounded-b-none sm:rounded-b-sm overflow-hidden flex flex-col max-h-[88vh] sm:max-h-[640px] text-text transition-colors"
           />
         )}
       </AnimatePresence>

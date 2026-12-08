@@ -22,8 +22,8 @@ import { ChartTooltip } from './ChartTooltip.jsx';
  * @param {number} [targetValue] Optional target baseline (e.g. totalOwed)
  * @param {Array<{ date: string, amount: number }>} [pendingMarkers] Hollow pending payment markers
  * @param {number} [height=220]
- * @param {string} [color='var(--chart-primary)']
- * @param {string} [targetColor='var(--chart-axis)']
+ * @param {string} [color='var(--accent)']
+ * @param {string} [targetColor='var(--muted)']
  * @param {string} [summary]
  */
 export function AreaLineChart({
@@ -31,8 +31,8 @@ export function AreaLineChart({
   targetValue = null,
   pendingMarkers = [],
   height = 220,
-  color = 'var(--chart-primary)',
-  targetColor = 'var(--chart-axis)',
+  color = 'var(--accent)',
+  targetColor = 'var(--muted)',
   summary = '',
 }) {
   const containerRef = useRef(null);
@@ -46,7 +46,7 @@ export function AreaLineChart({
 
   if (!series || series.length === 0) {
     return (
-      <div className="w-full h-44 flex items-center justify-center text-xs text-text-muted">
+      <div className="w-full h-44 flex items-center justify-center text-xs text-muted">
         No timeline data available.
       </div>
     );
@@ -150,7 +150,7 @@ export function AreaLineChart({
       onTouchMove={handlePointerScrub}
       onTouchEnd={() => setActiveIndex(null)}
       style={{ height: `${height}px`, touchAction: 'pan-y' }}
-      className="w-full relative select-none cursor-crosshair focus:outline-none focus:ring-1 focus:ring-primary rounded-xl"
+      className="w-full relative select-none cursor-crosshair focus:outline-none focus:ring-1 focus:ring-ring rounded-sm"
     >
       <svg
         width={width}
@@ -167,14 +167,14 @@ export function AreaLineChart({
                 y1={y}
                 x2={margin.left + innerWidth}
                 y2={y}
-                stroke="var(--chart-grid)"
+                stroke="var(--line)"
                 strokeWidth="1"
               />
               <text
                 x={margin.left - 8}
                 y={y + 3.5}
                 textAnchor="end"
-                className="fill-[var(--chart-axis)] text-[10px] font-mono tabular-nums"
+                className="fill-muted text-[10px] font-mono tabular-nums"
               >
                 {formatCompactINR(tick, true)}
               </text>
@@ -205,7 +205,7 @@ export function AreaLineChart({
               x={pt.x}
               y={height - 8}
               textAnchor="middle"
-              className="fill-[var(--chart-axis)] text-[10px] font-mono tabular-nums"
+              className="fill-muted text-[10px] font-mono tabular-nums"
             >
               {formattedDate}
             </text>
@@ -232,7 +232,7 @@ export function AreaLineChart({
               x={margin.left + innerWidth}
               y={targetY - 5}
               textAnchor="end"
-              className="fill-[var(--chart-axis)] text-[9px] font-mono font-medium"
+              className="fill-muted text-[9px] font-mono font-medium"
             >
               Target ({formatCompactINR(targetValue, true)})
             </text>
@@ -289,7 +289,7 @@ export function AreaLineChart({
               cy={y}
               r="4.5"
               fill="var(--surface)"
-              stroke="var(--chart-pending)"
+              stroke="var(--warning)"
               strokeWidth="2"
               className="cursor-pointer"
             />
@@ -333,7 +333,7 @@ export function AreaLineChart({
               y1={margin.top}
               x2={activePoint.x}
               y2={margin.top + innerHeight}
-              stroke="var(--chart-axis)"
+              stroke="var(--muted)"
               strokeWidth="1"
               strokeDasharray="2 2"
             />
@@ -366,7 +366,7 @@ export function AreaLineChart({
               {activePoint.raw.date}
             </div>
             {activePoint.raw.label && (
-              <div className="text-[10px] text-text-muted">
+              <div className="text-[10px] text-muted">
                 {activePoint.raw.label}
               </div>
             )}

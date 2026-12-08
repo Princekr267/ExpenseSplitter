@@ -4,18 +4,14 @@ import { m, AnimatePresence } from 'motion/react';
 import { springs, durations } from '../../motion/tokens.js';
 
 /**
- * Neumorphic Button:
- * - Every button is a FULL PILL (rounded-full), raised from the ground
- *   by dual shadows — no borders, no solid fills.
- * - Primary is a SLATE-TINTED raised fill (soft accent tint + dual
- *   shadow), so it stays identifiable without breaking the
- *   neumorphic illusion. The old solid-black ink pill is gone.
- * - Secondary is the same colour as the ground, raised.
- * - Danger is muted red text only, never a solid fill.
- * - Tactile feedback: hover lifts the shadow a touch; :active flips
- *   raised -> inset so the button visibly SINKS into the surface,
- *   with a 1px translate. 180ms ease-out. The :active state (not
- *   hover alone) drives the feedback so touch devices get it too.
+ * Editorial-brutalist Button (styles live in index.css as `.btn`):
+ * - Every button is a hard SQUARE (2px corners), 2px ink border, hard
+ *   offset shadow. No pills, no soft shadows.
+ * - Primary is a SOLID blaze-orange fill with dark ink text; secondary
+ *   is the surface colour; danger is red text on the surface, never a
+ *   solid fill.
+ * - Tactile feedback: hover lifts (-1px, bigger shadow); :active sinks
+ *   2px toward the shadow. Motion whileTap adds a 0.98 scale press.
  * - Layout-stable crossfade for the loading spinner.
  */
 export default function Button({
@@ -33,16 +29,16 @@ export default function Button({
   ...props
 }) {
   const baseStyles =
-    'neu-btn relative inline-flex items-center justify-center font-semibold tracking-tight overflow-hidden focus:outline-none select-none';
+    'btn relative items-center justify-center tracking-tight overflow-hidden focus:outline-none select-none';
 
   const variants = {
-    primary: 'neu-btn-primary',
+    primary: 'btn-primary',
     secondary: '',
-    outline: 'neu-btn-ghost',
-    ghost: 'neu-btn-ghost',
-    danger: 'neu-btn-danger',
-    'danger-outline': 'neu-btn-danger',
-    success: 'neu-btn-primary',
+    outline: 'btn-ghost',
+    ghost: 'btn-ghost',
+    danger: 'btn-danger',
+    'danger-outline': 'btn-danger',
+    success: 'btn-primary',
   };
 
   const sizes = {

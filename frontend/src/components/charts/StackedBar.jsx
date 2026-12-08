@@ -56,13 +56,13 @@ export function StackedBar({
     >
       {/* Horizontal Stack Bar */}
       <div
-        className="w-full rounded-[20px] overflow-hidden flex bg-surface p-0.5"
+        className="w-full rounded-sm overflow-hidden flex bg-surface p-0.5"
         style={{ height: `${height}px` }}
       >
         {validItems.map((item, idx) => {
           const fraction = totalAmount > 0 ? (Number(item.amount) || 0) / totalAmount : 1 / validItems.length;
           const widthPercent = Math.max(1, fraction * 100);
-          const color = item.color || (idx === 0 ? 'var(--chart-owed)' : idx === 1 ? 'var(--chart-pending)' : 'var(--chart-owes)');
+          const color = item.color || (idx === 0 ? 'var(--success)' : idx === 1 ? 'var(--warning)' : 'var(--danger)');
 
           return (
             <m.div
@@ -98,7 +98,7 @@ export function StackedBar({
                 backgroundColor: color,
                 minWidth: '4px',
               }}
-              className="h-full cursor-pointer focus:outline-none focus:ring-2 focus:ring-primary focus:z-10 relative transition-opacity hover:opacity-90"
+              className="h-full cursor-pointer focus:outline-none focus:ring-2 focus:ring-ring focus:z-10 relative transition-opacity hover:opacity-90"
             />
           );
         })}
@@ -107,20 +107,20 @@ export function StackedBar({
       {/* Legend with counts and amounts */}
       <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
         {items.map((item) => {
-          const color = item.color || 'var(--chart-primary)';
+          const color = item.color || 'var(--accent)';
           return (
             <div
               key={item.key || item.label}
               className="flex items-center gap-2 text-xs"
             >
               <span
-                className="w-2.5 h-2.5 rounded-full flex-shrink-0"
+                className="w-2.5 h-2.5 rounded-sm flex-shrink-0"
                 style={{ backgroundColor: color }}
               />
               <span className="font-medium text-text capitalize">
                 {item.label}:
               </span>
-              <span className="font-mono text-text-muted tabular-nums">
+              <span className="font-mono text-muted tabular-nums">
                 {item.count} ({formatFullINR(item.amount, true)})
               </span>
             </div>
@@ -144,7 +144,7 @@ export function StackedBar({
             <div className="font-semibold text-text capitalize">
               {activeItem.label}
             </div>
-            <div className="text-[11px] text-text-muted">
+            <div className="text-[11px] text-muted">
               {activeItem.count} {activeItem.count === 1 ? 'transaction' : 'transactions'}
             </div>
             <div className="font-mono font-bold text-sm text-text">

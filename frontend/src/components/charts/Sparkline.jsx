@@ -28,7 +28,7 @@ export function Sparkline({
         style={{ width: `${width}px`, height: `${height}px` }}
         className="flex items-center justify-center opacity-30 select-none"
       >
-        <span className="w-8 h-0.5 bg-text-muted rounded-full" />
+        <span className="w-8 h-0.5 bg-muted rounded-sm" />
       </div>
     );
   }
@@ -56,7 +56,7 @@ export function Sparkline({
   const lastVal = data[data.length - 1];
 
   // If lastVal > 0 (still owes money), red/danger; if 0 or negative, emerald/success
-  const strokeColor = color || (lastVal > 0 ? 'var(--chart-owes)' : 'var(--chart-owed)');
+  const strokeColor = color || (lastVal > 0 ? 'var(--danger)' : 'var(--success)');
 
   return (
     <svg

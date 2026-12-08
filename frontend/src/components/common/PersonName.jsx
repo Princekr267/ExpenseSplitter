@@ -37,7 +37,7 @@ export default function PersonName({
 
         {showUsername && person.username && (
           <span
-            className="text-xs text-text-muted/80 font-mono font-medium tracking-tight"
+            className="text-xs text-muted opacity-80 font-mono font-medium tracking-tight"
             title={`@${person.username}`}
           >
             @{person.username}
@@ -47,7 +47,7 @@ export default function PersonName({
 
       {hasSavedAsDiff && (
         <span
-          className="text-[11px] text-text-muted/70 italic truncate"
+          className="text-[11px] text-muted opacity-70 italic truncate"
           title={`Saved as "${person.name}"`}
         >
           saved as &ldquo;{person.name}&rdquo;
