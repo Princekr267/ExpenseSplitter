@@ -2,17 +2,20 @@
  * Motion Tokens: Springs, Durations, and Bezier Easings
  * Central source of truth for animations across Expense Splitter.
  *
- * Lentic conversion: slow and calm only. No snappy or bouncy springs —
- * every spring is soft, every duration is 400–700ms. Press feedback is
- * a gentle 0.98 scale, never a snap.
+ * Neumorphism: tactile and immediate. Press feedback is a quick
+ * 150-250ms sink (raised -> inset) with a slightly stiffer spring
+ * than the old slow/calm Lentic motion — the UI must feel responsive
+ * under the finger, on mouse AND touch. No snappy bounces, no
+ * gimmicks: the feedback IS the interaction.
  */
 
 export const springs = {
-  // Soft: button presses, toggles, chips, quick feedback (was "snappy")
+  // Tactile: button presses, toggles, chips, keys — quick sink (was
+  // the slow "snappy" spring; stiffness raised for a firmer press).
   snappy: {
     type: 'spring',
-    stiffness: 200,
-    damping: 28,
+    stiffness: 320,
+    damping: 30,
     mass: 1,
   },
   // Smooth: card expansions, dialogs, segmented controls, tabs
@@ -40,9 +43,9 @@ export const springs = {
 };
 
 export const durations = {
-  fast: 0.2, // Micro-interactions (hover, active, icon swaps)
-  base: 0.5, // Dropdowns, cards, reveals
-  slow: 0.7, // Full-page transitions, bottom sheets
+  fast: 0.18, // Micro-interactions (press, hover, icon swaps): 150-200ms
+  base: 0.35, // Dropdowns, cards, reveals
+  slow: 0.55, // Full-page transitions, bottom sheets
 };
 
 export const easings = {

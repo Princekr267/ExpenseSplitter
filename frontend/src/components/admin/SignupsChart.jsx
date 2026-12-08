@@ -146,7 +146,7 @@ export default function SignupsChart({ data = [] }) {
       {/* Hover tooltip */}
       {hoveredIndex !== null && points[hoveredIndex] && (
         <div
-          className="absolute -top-7 pointer-events-none transform -translate-x-1/2 px-2.5 py-1 rounded-[20px] bg-surface-raised text-text text-[11px] font-bold shadow-low whitespace-nowrap z-10"
+          className="absolute -top-7 pointer-events-none transform -translate-x-1/2 px-2.5 py-1 rounded-[20px] neu-raised-sm text-text text-[11px] font-bold whitespace-nowrap z-10"
           style={{
             left: `${(points[hoveredIndex].x / width) * 100}%`,
           }}

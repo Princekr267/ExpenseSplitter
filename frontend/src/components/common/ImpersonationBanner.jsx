@@ -46,19 +46,19 @@ export default function ImpersonationBanner() {
         transition={springs.snappy}
         role="alert"
         aria-live="assertive"
-        className="w-full bg-[#12202E] border-b border-info/30 text-[#DCE6EF] px-4 py-2.5 z-50 sticky top-0 backdrop-blur-md shadow-md shadow-[#0C141C]/20"
+        className="neu-raised-sm w-full px-4 py-2.5 z-50 sticky top-0 text-text"
       >
         <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
           {/* Identity & Status */}
           <div className="flex items-center gap-2.5 min-w-0 flex-wrap justify-center sm:justify-start">
-            <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-info/20 text-[#DCE6EF] border border-info/30 font-bold uppercase tracking-wider text-[10px] shrink-0">
+            <span className="neu-inset-sm inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-info font-bold uppercase tracking-wider text-[10px] shrink-0">
               <ShieldAlert className="w-3.5 h-3.5 text-info animate-pulse" />
               Impersonation Mode
             </span>
 
-            <span className="text-[#DCE6EF] text-xs">
+            <span className="text-text text-xs">
               Logged in as{' '}
-              <strong className="text-white font-semibold">
+              <strong className="text-text font-semibold">
                 {user.name}
               </strong>{' '}
               <span className="font-mono text-info">(@{user.username})</span>
@@ -74,17 +74,17 @@ export default function ImpersonationBanner() {
             <button
               onClick={handleExit}
               disabled={exiting}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/10 hover:bg-white/20 active:bg-white/25 text-white font-semibold text-xs transition cursor-pointer shadow-xs disabled:opacity-50 disabled:cursor-not-allowed focus:outline-none focus:ring-2 focus:ring-info"
+              className="neu-btn inline-flex items-center gap-1.5 px-3 py-1.5 text-xs"
               title="Return to your Administrator account"
             >
               {exiting ? (
                 <>
-                  <Loader2 className="w-3.5 h-3.5 animate-spin text-[#DCE6EF]" />
+                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
                   <span>Restoring Admin...</span>
                 </>
               ) : (
                 <>
-                  <ArrowRightLeft className="w-3.5 h-3.5 text-[#DCE6EF]" />
+                  <ArrowRightLeft className="w-3.5 h-3.5" />
                   <span>Exit Impersonation</span>
                 </>
               )}

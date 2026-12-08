@@ -113,7 +113,7 @@ export default function LandingPage() {
               initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.5, delay: 0.22, ease: easings.premium }}
-              className="mt-14 bg-surface shadow-low rounded-full px-2 py-2 flex items-center gap-1 overflow-x-auto no-scrollbar"
+              className="neu-raised-lg mt-14 rounded-full px-2 py-2 flex items-center gap-1 overflow-x-auto no-scrollbar"
             >
               {HERO_STRIP.map((item) => {
                 const Icon = item.icon;
@@ -190,7 +190,7 @@ export default function LandingPage() {
                   'Send it again any time a bill moves. The numbers are always current.',
                 ].map((point) => (
                   <li key={point} className="flex items-start gap-2.5 text-sm text-text">
-                    <span className="mt-2 w-1.5 h-1.5 rounded-full bg-ink shrink-0" aria-hidden="true" />
+                    <span className="mt-2 w-1.5 h-1.5 rounded-full bg-accent shrink-0" aria-hidden="true" />
                     {point}
                   </li>
                 ))}
@@ -254,7 +254,7 @@ export default function LandingPage() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 0.3 }}
             transition={{ duration: 0.5, ease: easings.premium }}
-            className="bg-surface shadow-med rounded-full px-6 sm:px-10 py-8 sm:py-10 flex flex-col sm:flex-row sm:items-center justify-between gap-6"
+            className="neu-raised-lg rounded-full px-6 sm:px-10 py-8 sm:py-10 flex flex-col sm:flex-row sm:items-center justify-between gap-6"
           >
             <p className="text-2xl sm:text-3xl font-light leading-[1.15] tracking-tight">
               <span className="block text-text">Still water.</span>
@@ -300,7 +300,7 @@ export default function LandingPage() {
           <button
             type="button"
             onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-            className="rounded-full border border-border px-4 py-2 text-xs font-medium text-text hover:bg-surface-raised transition-colors cursor-pointer"
+            className="neu-btn px-4 py-2 min-h-[44px] text-xs font-medium text-text cursor-pointer"
           >
             Back to top ↑
           </button>

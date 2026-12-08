@@ -65,10 +65,8 @@ export default function AnnouncementBanner() {
     <div
       ref={bannerRef}
       role="alert"
-      className={`w-full px-4 py-2 sm:py-2.5 text-xs font-medium border-b transition-colors relative ${
-        isWarning
-          ? 'bg-warning/[0.1] border-warning/25 text-warning'
-          : 'bg-primary/10 border-primary/25 text-primary'
+      className={`neu-raised-sm w-full px-4 py-2 sm:py-2.5 text-xs font-medium transition-colors relative ${
+        isWarning ? 'text-warning' : 'text-primary'
       }`}
     >
       <div className="max-w-5xl mx-auto relative flex items-center justify-center px-7 sm:px-10 min-h-[1.5rem]">
@@ -84,7 +82,7 @@ export default function AnnouncementBanner() {
         <button
           onClick={handleDismiss}
           aria-label="Dismiss announcement"
-          className="absolute right-0 top-1/2 -translate-y-1/2 p-1 rounded-full hover:bg-black/10 dark:hover:bg-white/10 text-current cursor-pointer transition shrink-0"
+          className="neu-btn neu-btn-icon-sm neu-btn-ghost absolute right-0 top-0 bottom-0 my-auto shrink-0"
         >
           <X className="w-3.5 h-3.5" />
         </button>

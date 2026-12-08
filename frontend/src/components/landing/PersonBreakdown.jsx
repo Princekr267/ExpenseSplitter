@@ -16,7 +16,7 @@ const PEOPLE = [
     share: 5733,
     paid: 12999,
     status: 'Cleared',
-    pill: 'bg-info/[0.07] text-info border-info/20',
+    pill: 'status settled',
     note: 'Aarav is owed ₹7,266',
   },
   {
@@ -25,7 +25,7 @@ const PEOPLE = [
     share: 5733,
     paid: 1800,
     status: 'Pending',
-    pill: 'bg-danger/[0.07] text-danger border-danger/20',
+    pill: 'status pending',
     note: 'Still to pay ₹3,933',
   },
   {
@@ -34,7 +34,7 @@ const PEOPLE = [
     share: 5733,
     paid: 2400,
     status: 'Pending',
-    pill: 'bg-danger/[0.07] text-danger border-danger/20',
+    pill: 'status pending',
     note: 'Still to pay ₹3,333',
   },
 ];
@@ -43,7 +43,7 @@ const inr = (n) => `₹${Number(n || 0).toLocaleString('en-IN')}`;
 
 export default function PersonBreakdown() {
   return (
-    <div className="rounded-[20px] bg-surface shadow-low overflow-hidden">
+    <div className="neu-raised rounded-[20px] overflow-hidden">
       <div className="divide-y divide-border">
         {PEOPLE.map((person) => {
           const percent = Math.min(100, Math.round((person.paid / person.share) * 100));
@@ -85,7 +85,7 @@ export default function PersonBreakdown() {
                 <span className="text-sm text-text-muted">
                   Left <strong className={`tabular-nums ${left > 0 ? 'text-warning' : 'text-success'}`}>{inr(left)}</strong>
                 </span>
-                <span className={`px-2.5 py-1 rounded-full text-xs font-semibold border shrink-0 ${person.pill}`}>
+                <span className={`shrink-0 ${person.pill}`}>
                   {person.status}
                 </span>
               </div>
@@ -93,7 +93,7 @@ export default function PersonBreakdown() {
           );
         })}
       </div>
-      <p className="px-4 sm:px-5 py-3 border-t border-border/60 bg-surface-raised/60 text-xs text-text-muted leading-relaxed">
+      <p className="px-4 sm:px-5 py-3 border-t border-border/60 text-xs text-text-muted leading-relaxed">
         Flat 402, November — Rent ₹12,000, Electricity ₹1,800, Groceries ₹2,400, Wi-Fi ₹999.
         Total ₹17,199, split three ways: ₹5,733 each.
       </p>

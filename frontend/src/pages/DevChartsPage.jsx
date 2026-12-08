@@ -82,10 +82,10 @@ export default function DevChartsPage() {
     <MotionConfig reducedMotion={reducedMotionMode}>
       <div className="min-h-screen bg-background text-text p-4 sm:p-8 max-w-7xl mx-auto space-y-8">
         {/* Header with Dev Controls */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 rounded-[20px] bg-surface shadow-low">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 rounded-[20px] neu-raised">
           <div>
             <div className="flex items-center gap-2">
-              <span className="px-2 py-0.5 rounded text-[11px] font-bold uppercase tracking-wider bg-primary/10 text-primary">
+              <span className="px-2 py-0.5 rounded text-[11px] font-bold uppercase tracking-wider neu-inset-sm text-primary">
                 Dev Environment
               </span>
               <h1 className="text-xl sm:text-2xl font-light tracking-tight leading-tight">
@@ -104,7 +104,7 @@ export default function DevChartsPage() {
               <select
                 value={reducedMotionMode}
                 onChange={(e) => setReducedMotionMode(e.target.value)}
-                className="px-2 py-1 text-xs rounded-lg border border-border bg-surface-raised text-text font-medium"
+                className="px-2 py-1 text-xs neu-input neu-input-rect text-text font-medium"
               >
                 <option value="user">User preference</option>
                 <option value="always">Force reduced</option>
@@ -220,21 +220,21 @@ export default function DevChartsPage() {
               subtitle="Decorative inline trajectories"
             >
               <div className="w-full space-y-3 py-4">
-                <div className="flex items-center justify-between p-3 rounded-xl bg-surface-raised/60">
+                <div className="flex items-center justify-between p-3 rounded-[20px] neu-inset-sm">
                   <span className="text-xs font-semibold">Karan (to pay ₹4,500)</span>
                   <div className="flex items-center gap-3">
                     <Sparkline data={[1200000, 1000000, 800000, 450000]} />
                     <span className="font-mono text-xs font-bold text-danger">₹4,500</span>
                   </div>
                 </div>
-                <div className="flex items-center justify-between p-3 rounded-xl bg-surface-raised/60">
+                <div className="flex items-center justify-between p-3 rounded-[20px] neu-inset-sm">
                   <span className="text-xs font-semibold">Neha (settled up)</span>
                   <div className="flex items-center gap-3">
                     <Sparkline data={[800000, 500000, 200000, 0]} />
                     <span className="font-mono text-xs font-bold text-success">₹0</span>
                   </div>
                 </div>
-                <div className="flex items-center justify-between p-3 rounded-xl bg-surface-raised/60">
+                <div className="flex items-center justify-between p-3 rounded-[20px] neu-inset-sm">
                   <span className="text-xs font-semibold">Rahul (single event)</span>
                   <div className="flex items-center gap-3">
                     <Sparkline data={[500000]} />

@@ -120,7 +120,7 @@ export default function ForgotPasswordPage() {
 
       <div className="sm:mx-auto sm:w-full sm:max-w-md text-center">
         <Link to="/" className="inline-flex items-center gap-2 mb-4 group">
-          <div className="w-10 h-10 rounded-2xl bg-primary flex items-center justify-center text-primary-foreground shadow-low transition-transform duration-200">
+          <div className="neu-icon-well !text-accent">
             <Split className="w-6 h-6 font-bold" />
           </div>
           <span className="font-semibold text-2xl tracking-tight text-text">Expense Splitter</span>
@@ -144,7 +144,7 @@ export default function ForgotPasswordPage() {
       <div className="mt-6 sm:mx-auto sm:w-full sm:max-w-lg">
         {activeTab === 'hub' && (
           <div className="space-y-4">
-            <Card className="space-y-4 animate-scale-in">
+            <Card className="space-y-4 animate-scale-in !shadow-neu-lg">
               <div className="border-b border-border pb-3">
                 <h3 className="text-sm font-semibold text-text">Choose a Recovery Option</h3>
                 <p className="text-xs text-text-muted mt-0.5">
@@ -155,15 +155,15 @@ export default function ForgotPasswordPage() {
               {/* Option A */}
               <div
                 onClick={() => setActiveTab('code')}
-                className="p-3.5 rounded-[20px] bg-surface hover:bg-surface-raised/60 shadow-low transition cursor-pointer flex items-start gap-3 group"
+                className="neu-raised neu-pressable p-3.5 rounded-[20px] cursor-pointer flex items-start gap-3 group"
               >
-                <div className="p-2 rounded-[16px] bg-primary/[0.07] text-primary shrink-0 transition-transform">
+                <div className="neu-icon-well !text-primary shrink-0">
                   <KeyRound className="w-5 h-5" />
                 </div>
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-bold text-text">Option A (Self-Serve)</span>
-                    <span className="text-[10px] uppercase font-semibold px-1.5 py-0.5 rounded bg-success/[0.07] text-success">
+                    <span className="neu-inset-sm text-[10px] uppercase font-semibold px-1.5 py-0.5 rounded-full text-success">
                       Instant
                     </span>
                   </div>
@@ -178,15 +178,15 @@ export default function ForgotPasswordPage() {
               {/* Option B: Admin Reset Request */}
               <div
                 onClick={() => setActiveTab('request')}
-                className="p-3.5 rounded-[20px] bg-surface hover:bg-surface-raised/60 shadow-low transition cursor-pointer flex items-start gap-3 group"
+                className="neu-raised neu-pressable p-3.5 rounded-[20px] cursor-pointer flex items-start gap-3 group"
               >
-                <div className="p-2 rounded-[16px] bg-warning/[0.07] text-warning shrink-0 transition-transform">
+                <div className="neu-icon-well !text-warning shrink-0">
                   <ShieldAlert className="w-5 h-5" />
                 </div>
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-bold text-text">Option B (Admin Assisted)</span>
-                    <span className="text-[10px] uppercase font-semibold px-1.5 py-0.5 rounded bg-warning/[0.07] text-warning">
+                    <span className="neu-inset-sm text-[10px] uppercase font-semibold px-1.5 py-0.5 rounded-full text-warning">
                       Verified
                     </span>
                   </div>
@@ -212,7 +212,7 @@ export default function ForgotPasswordPage() {
 
         {/* Option A Subview: Recovery Code */}
         {activeTab === 'code' && (
-          <Card className="space-y-4 animate-scale-in">
+          <Card className="space-y-4 animate-scale-in !shadow-neu-lg">
             <div className="flex items-center justify-between border-b border-border pb-3">
               <div>
                 <h3 className="text-sm font-semibold text-text">Reset with Recovery Code</h3>
@@ -233,7 +233,7 @@ export default function ForgotPasswordPage() {
                   initial={{ opacity: 0, y: -6 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0 }}
-                  className="p-3 rounded-xl bg-danger/[0.07] border border-danger/20 text-danger text-xs flex items-center gap-2"
+                  className="neu-inset-sm rounded-[20px] p-3 text-danger text-xs flex items-center gap-2"
                   role="alert"
                 >
                   <AlertCircle className="w-4 h-4 shrink-0" />
@@ -274,7 +274,7 @@ export default function ForgotPasswordPage() {
                     <button
                       type="button"
                       onClick={() => setShowPassword((prev) => !prev)}
-                      className="p-1 hover:text-text transition focus:outline-none"
+                      className="neu-btn neu-btn-icon-sm neu-btn-ghost"
                     >
                       {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                     </button>
@@ -306,7 +306,7 @@ export default function ForgotPasswordPage() {
 
         {/* Option C Subview: Admin Request */}
         {activeTab === 'request' && (
-          <Card className="space-y-4 animate-scale-in">
+          <Card className="space-y-4 animate-scale-in !shadow-neu-lg">
             <div className="flex items-center justify-between border-b border-border pb-3">
               <div>
                 <h3 className="text-sm font-semibold text-text">Request Admin Reset</h3>
@@ -322,7 +322,7 @@ export default function ForgotPasswordPage() {
             </div>
 
             {reqSuccess ? (
-              <div className="p-4 rounded-xl bg-success/[0.07] border border-success/20 text-success text-xs space-y-3">
+              <div className="neu-inset-sm rounded-[20px] p-4 text-success text-xs space-y-3">
                 <div className="flex items-center gap-2">
                   <CheckCircle2 className="w-5 h-5 text-success shrink-0" />
                   <p className="font-bold text-sm text-text">
@@ -353,7 +353,7 @@ export default function ForgotPasswordPage() {
                       initial={{ opacity: 0, y: -6 }}
                       animate={{ opacity: 1, y: 0 }}
                       exit={{ opacity: 0 }}
-                      className="p-3 rounded-xl bg-danger/[0.07] border border-danger/20 text-danger text-xs flex items-center gap-2"
+                      className="neu-inset-sm rounded-[20px] p-3 text-danger text-xs flex items-center gap-2"
                       role="alert"
                     >
                       <AlertCircle className="w-4 h-4 shrink-0" />
@@ -390,7 +390,7 @@ export default function ForgotPasswordPage() {
                     placeholder="e.g. Lost recovery codes, member of Manali Road Trip group"
                     value={reqNote}
                     onChange={(e) => setReqNote(e.target.value)}
-                    className="w-full px-3 py-2 text-xs rounded-[16px] bg-surface text-text focus:outline-none focus:ring-2 focus:ring-ring/40"
+                    className="neu-input neu-input-rect w-full px-3 py-2 text-xs text-text placeholder-text-muted"
                   />
                 </div>
 

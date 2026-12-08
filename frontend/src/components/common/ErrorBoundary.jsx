@@ -45,8 +45,8 @@ export default class ErrorBoundary extends React.Component {
 
       if (isChunkError) {
         return (
-          <div className="p-8 max-w-md mx-auto my-12 rounded-[20px] bg-surface text-center space-y-4 shadow-med">
-            <div className="w-12 h-12 rounded-2xl bg-primary/[0.07] text-primary flex items-center justify-center mx-auto">
+          <div className="neu-raised p-8 max-w-md mx-auto my-12 rounded-[20px] text-center space-y-4">
+            <div className="neu-icon-well !h-12 !w-12 !rounded-2xl !text-primary mx-auto">
               <Sparkles className="w-6 h-6 animate-pulse" />
             </div>
             <div className="space-y-1.5">
@@ -61,7 +61,7 @@ export default class ErrorBoundary extends React.Component {
               <button
                 type="button"
                 onClick={this.handleReload}
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-semibold bg-[#111111] text-white dark:bg-white dark:text-[#111111] transition shadow-low cursor-pointer"
+                className="neu-btn neu-btn-primary inline-flex items-center gap-1.5 px-4 py-2 text-xs cursor-pointer"
               >
                 <RefreshCw className="w-3.5 h-3.5" />
                 <span>Reload App</span>
@@ -72,8 +72,8 @@ export default class ErrorBoundary extends React.Component {
       }
 
       return (
-        <div className="p-6 max-w-lg mx-auto rounded-[20px] bg-surface text-center space-y-4 my-8 shadow-low">
-          <div className="w-12 h-12 rounded-[20px] bg-danger/[0.07] text-danger flex items-center justify-center mx-auto">
+        <div className="neu-raised p-6 max-w-lg mx-auto rounded-[20px] text-center space-y-4 my-8">
+          <div className="neu-icon-well !h-12 !w-12 !rounded-[20px] !text-danger mx-auto">
             <AlertCircle className="w-6 h-6" />
           </div>
           <div className="space-y-1.5">
@@ -90,7 +90,7 @@ export default class ErrorBoundary extends React.Component {
             <button
               type="button"
               onClick={this.handleRetry}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-semibold bg-surface border border-[#E3E6E8] dark:border-[#223243] text-text hover:bg-surface-raised transition cursor-pointer"
+              className="neu-btn inline-flex items-center gap-1.5 px-3.5 py-2 text-xs cursor-pointer"
             >
               <RefreshCw className="w-3.5 h-3.5" />
               <span>Try Again</span>
@@ -98,14 +98,14 @@ export default class ErrorBoundary extends React.Component {
             <button
               type="button"
               onClick={this.handleReload}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-semibold bg-surface border border-[#E3E6E8] dark:border-[#223243] text-text hover:bg-surface-raised transition cursor-pointer"
+              className="neu-btn inline-flex items-center gap-1.5 px-3.5 py-2 text-xs cursor-pointer"
             >
               <span>Reload Page</span>
             </button>
             <button
               type="button"
               onClick={this.handleGoHome}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-semibold bg-[#111111] text-white dark:bg-white dark:text-[#111111] transition shadow-low cursor-pointer"
+              className="neu-btn neu-btn-primary inline-flex items-center gap-1.5 px-3.5 py-2 text-xs cursor-pointer"
             >
               <Home className="w-3.5 h-3.5" />
               <span>Go Home</span>

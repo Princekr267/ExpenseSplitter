@@ -54,7 +54,7 @@ export default function SensitiveActionModal({
     <Modal isOpen={isOpen} onClose={handleClose} title={title} size="md">
       <form onSubmit={handleSubmit} className="space-y-4">
         {description && (
-          <div className="p-3.5 rounded-xl bg-warning/[0.07] border border-warning/20 text-xs text-warning flex items-start gap-2.5">
+          <div className="neu-inset-sm rounded-[20px] p-3.5 text-xs text-warning flex items-start gap-2.5">
             <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
             <div className="leading-relaxed">{description}</div>
           </div>
@@ -73,7 +73,7 @@ export default function SensitiveActionModal({
             maxLength={500}
             placeholder="Explain why this action is being taken (logged in immutable audit logs)..."
             required
-            className="w-full px-3 py-2 rounded-[16px] bg-surface-raised text-xs text-text placeholder-text-muted focus:outline-none focus:ring-2 focus:ring-ring/40 transition"
+            className="neu-input neu-input-rect w-full px-3 py-2 text-xs text-text placeholder-text-muted"
           />
           <div className="flex justify-between items-center text-[10px] text-text-muted mt-0.5">
             <span>Min 3, Max 500 characters</span>
@@ -92,14 +92,14 @@ export default function SensitiveActionModal({
               onChange={(e) => setCurrentPassword(e.target.value)}
               placeholder="Enter your admin password to sign this action"
               required
-              className="w-full pl-8 pr-3 py-2 rounded-full bg-surface-raised text-xs text-text placeholder-text-muted focus:outline-none focus:ring-2 focus:ring-ring/40 transition"
+              className="neu-input w-full pl-8 pr-3 py-2 text-xs text-text placeholder-text-muted"
             />
             <Lock className="w-3.5 h-3.5 text-text-muted absolute left-2.5 top-1/2 -translate-y-1/2" />
           </div>
         </div>
 
         {error && (
-          <div className="p-2.5 rounded-xl bg-danger/[0.07] border border-danger/20 text-xs text-danger">
+          <div className="neu-inset-sm rounded-[16px] p-2.5 text-xs text-danger">
             {error}
           </div>
         )}

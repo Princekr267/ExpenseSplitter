@@ -190,7 +190,7 @@ export default function AddExpenseModal({
               placeholder="e.g. Dinner, Fuel, Airbnb"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              className="w-full px-3.5 py-2.5 rounded-full bg-surface-raised text-text placeholder-text-muted text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-ring/40 transition"
+              className="neu-input w-full px-3.5 py-2.5 text-text placeholder-text-muted text-base sm:text-sm"
             />
           </div>
 
@@ -203,8 +203,8 @@ export default function AddExpenseModal({
                 type="button"
                 aria-expanded={showCalculator}
                 onClick={() => setShowCalculator((prev) => !prev)}
-                className={`inline-flex items-center gap-1 text-[11px] font-semibold text-success hover:underline cursor-pointer rounded-full px-1.5 ${
-                  showCalculator ? 'bg-success/[0.07]' : ''
+                className={`inline-flex items-center gap-1 text-[11px] font-semibold !text-success rounded-full px-1.5 py-0.5 cursor-pointer ${
+                  showCalculator ? 'neu-inset-sm' : 'neu-btn neu-btn-ghost'
                 }`}
                 title="Show calculator to compute amount"
               >
@@ -221,7 +221,7 @@ export default function AddExpenseModal({
               data-amount-input="true"
               value={amountRupees}
               onChange={(e) => setAmountRupees(e.target.value)}
-              className="w-full px-3.5 py-2.5 rounded-full bg-surface-raised text-text placeholder-text-muted text-base sm:text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-ring/40 transition font-mono tabular-nums"
+              className="neu-input w-full px-3.5 py-2.5 text-text placeholder-text-muted text-base sm:text-sm font-semibold font-mono tabular-nums"
             />
           </div>
         </div>
@@ -254,7 +254,7 @@ export default function AddExpenseModal({
             <select
               value={paidByPersonId}
               onChange={(e) => setPaidByPersonId(e.target.value)}
-              className="w-full px-3.5 py-2.5 rounded-[16px] bg-surface-raised text-text text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-ring/40 transition"
+              className="neu-input neu-input-rect w-full px-3.5 py-2.5 text-text text-base sm:text-sm"
             >
               {people.map((p) => (
                 <option key={p.id} value={p.id}>
@@ -272,7 +272,7 @@ export default function AddExpenseModal({
               type="date"
               value={date}
               onChange={(e) => setDate(e.target.value)}
-              className="w-full px-3.5 py-2.5 rounded-[16px] bg-surface-raised text-text text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-ring/40 transition"
+              className="neu-input neu-input-rect w-full px-3.5 py-2.5 text-text text-base sm:text-sm"
             />
           </div>
         </div>
@@ -282,7 +282,7 @@ export default function AddExpenseModal({
           <label className="block text-xs font-semibold uppercase tracking-wider text-text-muted mb-1.5">
             Category *
           </label>
-          <div className="grid grid-cols-5 gap-1.5 p-1 rounded-full bg-surface-raised">
+          <div className="grid grid-cols-5 gap-1.5 p-1 rounded-full neu-inset-sm">
             {[
               { id: 'cab', label: 'Cab', icon: '🚕' },
               { id: 'bus', label: 'Bus', icon: '🚌' },
@@ -294,10 +294,8 @@ export default function AddExpenseModal({
                 key={cat.id}
                 type="button"
                 onClick={() => setCategory(cat.id)}
-                className={`py-2 px-1 min-h-11 sm:min-h-0 text-xs font-medium rounded-full flex flex-col items-center gap-1 transition ${
-                  category === cat.id
-                    ? 'bg-[#111111] text-white dark:bg-white dark:text-[#111111] font-semibold shadow-low'
-                    : 'text-text-muted hover:text-text hover:bg-surface'
+                className={`neu-segmented-item py-2 px-1 min-h-11 sm:min-h-0 text-xs flex flex-col items-center gap-1 ${
+                  category === cat.id ? 'is-active' : ''
                 }`}
               >
                 <span className="text-base">{cat.icon}</span>
@@ -312,7 +310,7 @@ export default function AddExpenseModal({
           <label className="block text-xs font-semibold uppercase tracking-wider text-text-muted mb-1.5">
             Initial Payment Status
           </label>
-          <div className="grid grid-cols-3 gap-2 p-1 rounded-full bg-surface-raised">
+          <div className="grid grid-cols-3 gap-2 p-1 rounded-full neu-inset-sm">
             {[
               { id: 'Pending', label: 'Pending', color: 'rose' },
               { id: 'Half Paid', label: 'Half Paid', color: 'amber' },
@@ -322,10 +320,8 @@ export default function AddExpenseModal({
                 key={st.id}
                 type="button"
                 onClick={() => setPaymentStatus(st.id)}
-                className={`py-1.5 min-h-11 sm:min-h-0 text-xs font-semibold rounded-full transition ${
-                  paymentStatus === st.id
-                    ? 'bg-[#111111] text-white dark:bg-white dark:text-[#111111] shadow-low'
-                    : 'text-text-muted hover:text-text hover:bg-surface'
+                className={`neu-segmented-item py-1.5 min-h-11 sm:min-h-0 text-xs ${
+                  paymentStatus === st.id ? 'is-active' : ''
                 }`}
               >
                 {st.label}
@@ -339,16 +335,14 @@ export default function AddExpenseModal({
           <label className="block text-xs font-semibold uppercase tracking-wider text-text-muted mb-1.5">
             Split Method
           </label>
-          <div className="grid grid-cols-3 gap-2 p-1 rounded-full bg-surface-raised">
+          <div className="grid grid-cols-3 gap-2 p-1 rounded-full neu-inset-sm">
             {['equal', 'exact', 'percentage'].map((type) => (
               <button
                 key={type}
                 type="button"
                 onClick={() => setSplitType(type)}
-                className={`py-1.5 min-h-11 sm:min-h-0 text-xs font-semibold rounded-full capitalize transition ${
-                  splitType === type
-                    ? 'bg-[#111111] text-white dark:bg-white dark:text-[#111111] shadow-low'
-                    : 'text-text-muted hover:text-text'
+                className={`neu-segmented-item py-1.5 min-h-11 sm:min-h-0 text-xs capitalize ${
+                  splitType === type ? 'is-active' : ''
                 }`}
               >
                 {type}
@@ -358,7 +352,7 @@ export default function AddExpenseModal({
         </div>
 
         {/* Dynamic Split Breakdown */}
-        <div className="p-3.5 rounded-[20px] bg-surface-raised space-y-2.5">
+        <div className="neu-inset-sm p-3.5 rounded-[20px] space-y-2.5">
           <div className="flex items-center justify-between text-xs text-text-muted pb-1.5 border-b border-border">
             <span className="font-semibold uppercase tracking-wider">Split Breakdown</span>
             {splitType === 'equal' && (
@@ -396,15 +390,25 @@ export default function AddExpenseModal({
                 return (
                   <label
                     key={p.id}
-                    className="flex items-center justify-between p-2 rounded-[16px] bg-surface hover:bg-surface-raised cursor-pointer text-xs transition shadow-low"
+                    className="neu-raised-sm neu-pressable flex items-center justify-between p-2 rounded-[16px] cursor-pointer text-xs"
                   >
                     <div className="flex items-center gap-2">
-                      <input
-                        type="checkbox"
-                        checked={isSelected}
-                        onChange={() => togglePersonSelection(p.id)}
-                        className="rounded border-border text-primary focus:ring-ring w-4 h-4 bg-surface-raised"
-                      />
+                      <span className="relative grid h-5 w-5 shrink-0 place-items-center">
+                        <input
+                          type="checkbox"
+                          checked={isSelected}
+                          onChange={() => togglePersonSelection(p.id)}
+                          className="peer sr-only"
+                        />
+                        <span
+                          aria-hidden="true"
+                          className="neu-inset-sm absolute inset-0 rounded-full peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-ring peer-focus-visible:outline-offset-2"
+                        />
+                        <span
+                          aria-hidden="true"
+                          className="relative h-2 w-2 rounded-full bg-accent opacity-0 transition-opacity peer-checked:opacity-100"
+                        />
+                      </span>
                       <span className={isSelected ? 'text-text font-medium' : 'text-text-muted'}>
                         {p.name} {p.isHost ? '(Host)' : ''}
                       </span>
@@ -422,7 +426,7 @@ export default function AddExpenseModal({
                 return (
                   <div
                     key={p.id}
-                    className="flex items-center justify-between gap-3 p-2 rounded-[16px] bg-surface text-xs shadow-low"
+                    className="neu-raised-sm flex items-center justify-between gap-3 p-2 rounded-[16px] text-xs"
                   >
                     <span className="text-text truncate">
                       {p.name} {p.isHost ? '(Host)' : ''}
@@ -438,7 +442,7 @@ export default function AddExpenseModal({
                         onChange={(e) =>
                           setExactInputs((prev) => ({ ...prev, [p.id]: e.target.value }))
                         }
-                        className="w-24 px-2.5 py-1 rounded-full bg-surface-raised text-text text-right text-base sm:text-xs focus:outline-none focus:ring-2 focus:ring-ring/40 font-mono tabular-nums"
+                        className="neu-input w-24 px-2.5 py-1 text-text text-right text-base sm:text-xs font-mono tabular-nums"
                       />
                     </div>
                   </div>
@@ -452,7 +456,7 @@ export default function AddExpenseModal({
                 return (
                   <div
                     key={p.id}
-                    className="flex items-center justify-between gap-3 p-2 rounded-[16px] bg-surface text-xs shadow-low"
+                    className="neu-raised-sm flex items-center justify-between gap-3 p-2 rounded-[16px] text-xs"
                   >
                     <div className="min-w-0">
                       <span className="text-text block truncate">
@@ -471,7 +475,7 @@ export default function AddExpenseModal({
                         onChange={(e) =>
                           setPercentInputs((prev) => ({ ...prev, [p.id]: e.target.value }))
                         }
-                        className="w-20 px-2.5 py-1 rounded-full bg-surface-raised text-text text-right text-base sm:text-xs focus:outline-none focus:ring-2 focus:ring-ring/40 font-mono tabular-nums"
+                        className="neu-input w-20 px-2.5 py-1 text-text text-right text-base sm:text-xs font-mono tabular-nums"
                       />
                       <span className="text-text-muted text-xs">%</span>
                     </div>
@@ -494,7 +498,7 @@ export default function AddExpenseModal({
             placeholder="e.g. Paid via card, receipts on desk"
             value={description}
             onChange={(e) => setDescription(e.target.value)}
-            className="w-full px-3.5 py-2.5 rounded-full bg-surface-raised text-text placeholder-text-muted text-sm focus:outline-none focus:ring-2 focus:ring-ring/40 transition"
+            className="neu-input w-full px-3.5 py-2.5 text-text placeholder-text-muted text-sm"
           />
         </div>
 
@@ -503,14 +507,14 @@ export default function AddExpenseModal({
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-2 min-h-11 sm:min-h-0 rounded-full text-xs font-semibold text-text-muted hover:text-text transition"
+            className="neu-btn neu-btn-ghost px-4 py-2 min-h-11 sm:min-h-0 text-xs"
           >
             Cancel
           </button>
           <button
             type="submit"
             disabled={loading}
-            className="px-5 py-2 min-h-11 sm:min-h-0 rounded-full text-xs font-semibold bg-[#111111] text-white dark:bg-white dark:text-[#111111] transition shadow-low disabled:opacity-50"
+            className="neu-btn neu-btn-primary px-5 py-2 min-h-11 sm:min-h-0 text-xs"
           >
             {loading ? 'Saving...' : 'Record Expense'}
           </button>

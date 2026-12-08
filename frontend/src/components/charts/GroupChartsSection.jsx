@@ -166,7 +166,7 @@ export function GroupChartsSection({
         >
           {isFullyRecovered ? (
             <div className="flex flex-col items-center justify-center p-6 text-center space-y-2">
-              <div className="w-16 h-16 rounded-full bg-success/10 text-success flex items-center justify-center">
+              <div className="w-16 h-16 rounded-full neu-inset-sm text-success flex items-center justify-center">
                 <CheckCircle2 className="w-9 h-9" />
               </div>
               <span className="text-xl font-black text-text font-mono">100%</span>
@@ -299,11 +299,11 @@ export function GroupChartsSkeleton() {
   return (
     <div className="space-y-5 animate-pulse">
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
-        <div className="lg:col-span-2 h-72 rounded-[20px] bg-surface-raised/80" />
-        <div className="lg:col-span-1 h-72 rounded-[20px] bg-surface-raised/80" />
-        <div className="md:col-span-2 lg:col-span-1 h-72 rounded-[20px] bg-surface-raised/80" />
-        <div className="lg:col-span-1 h-72 rounded-[20px] bg-surface-raised/80" />
-        <div className="lg:col-span-1 h-72 rounded-[20px] bg-surface-raised/80" />
+        <div className="lg:col-span-2 h-72 rounded-[20px] bg-surface/80" />
+        <div className="lg:col-span-1 h-72 rounded-[20px] bg-surface/80" />
+        <div className="md:col-span-2 lg:col-span-1 h-72 rounded-[20px] bg-surface/80" />
+        <div className="lg:col-span-1 h-72 rounded-[20px] bg-surface/80" />
+        <div className="lg:col-span-1 h-72 rounded-[20px] bg-surface/80" />
       </div>
     </div>
   );

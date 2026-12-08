@@ -11,7 +11,7 @@ export default function BrandedAuthSkeleton({ message = 'Securing your session..
       <div className="flex flex-col items-center max-w-sm w-full text-center space-y-6">
         {/* Animated Brand Emblem */}
         <div className="relative flex items-center justify-center">
-          <div className="relative w-16 h-16 rounded-2xl bg-primary flex items-center justify-center text-primary-foreground shadow-low">
+          <div className="neu-icon-well !h-16 !w-16 !rounded-2xl !text-accent relative">
             <Split className="w-8 h-8 font-bold" />
           </div>
         </div>
@@ -27,8 +27,8 @@ export default function BrandedAuthSkeleton({ message = 'Securing your session..
         </div>
 
         {/* High-Visibility Premium Loading Shimmer Bar */}
-        <div className="w-48 h-1.5 rounded-full bg-surface-raised overflow-hidden relative">
-          <div className="absolute inset-y-0 left-0 w-24 rounded-full bg-primary animate-shimmer" />
+        <div className="w-48 h-1.5 rounded-full neu-inset-sm overflow-hidden relative">
+          <div className="absolute inset-y-0 left-0 w-24 rounded-full bg-accent/40 animate-shimmer" />
         </div>
 
         <span className="sr-only">Loading user session, please wait...</span>

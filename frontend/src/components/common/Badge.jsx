@@ -14,25 +14,25 @@ export default function Badge({
 }) {
   const styles = {
     default:
-      'bg-surface-raised text-text-muted border-border',
+      'neu-inset-sm text-text-muted',
     brand:
-      'bg-primary/[0.07] text-primary border-primary/20',
+      'neu-inset-sm text-primary',
     active:
-      'bg-success/[0.07] text-success border-success/25',
+      'neu-inset-sm text-success',
     accepted:
-      'bg-success/[0.07] text-success border-success/25',
+      'neu-inset-sm text-success',
     settled:
-      'bg-surface-raised text-text-muted border-border',
+      'neu-inset-sm text-text-muted',
     pending:
-      'bg-warning/[0.07] text-warning border-warning/25',
+      'neu-inset-sm text-warning',
     warning:
-      'bg-warning/[0.07] text-warning border-warning/25',
+      'neu-inset-sm text-warning',
     rejected:
-      'bg-danger/[0.07] text-danger border-danger/25',
+      'neu-inset-sm text-danger',
     danger:
-      'bg-danger/[0.07] text-danger border-danger/25',
+      'neu-inset-sm text-danger',
     info:
-      'bg-info/[0.07] text-info border-info/25',
+      'neu-inset-sm text-info',
   };
 
   const sizes = {
@@ -60,7 +60,7 @@ export default function Badge({
 
   return (
     <span
-      className={`inline-flex items-center font-semibold rounded-full border transition-colors ${
+      className={`inline-flex items-center font-semibold rounded-full neu-inset-sm transition-colors ${
         styles[variant] || styles.default
       } ${sizes[size] || sizes.sm} ${className}`}
     >

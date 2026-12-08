@@ -42,17 +42,18 @@ const SEED_BILLS = [
 // Rotating icons for bills the visitor adds.
 const ADDED_ICONS = [ShoppingBag, Coffee, Plane, Utensils, Car, Film];
 
-/* Muted status pills: lower-saturation fills and text, still readable. */
+/* Status pills use the shared .status inset wells (no borders, no
+   tinted fills): inset = state/display, raised = actionable. */
 const statusPillClass = (status) => {
   switch (status) {
     case 'Paid':
-      return 'bg-success/[0.07] text-success border-success/20';
+      return 'status paid';
     case 'Half Paid':
-      return 'bg-warning/[0.07] text-warning border-warning/20';
+      return 'status half-paid';
     case 'Cleared':
-      return 'bg-info/[0.07] text-info border-info/20';
+      return 'status settled';
     default:
-      return 'bg-danger/[0.07] text-danger border-danger/20';
+      return 'status pending';
   }
 };
 
@@ -130,7 +131,7 @@ export default function SplitSimulator() {
   };
 
   return (
-    <div className="bg-surface rounded-[20px] p-5 sm:p-6 shadow-med text-left">
+    <div className="neu-raised-lg rounded-[20px] p-5 sm:p-6 text-left">
       {/* Ledger header */}
       <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-border/60">
         <div>
@@ -152,7 +153,7 @@ export default function SplitSimulator() {
             <span className="text-[11px] font-semibold uppercase tracking-wider text-text-muted">
               Bill amount
             </span>
-            <div className="mt-1 flex items-center gap-1.5 rounded-full bg-surface-raised px-3 focus-within:ring-2 focus-within:ring-ring transition">
+            <div className="neu-input mt-1 flex items-center gap-1.5 px-3 focus-within:ring-2 focus-within:ring-ring transition">
               <span className="text-lg font-semibold text-text">₹</span>
               <input
                 type="text"
@@ -174,7 +175,7 @@ export default function SplitSimulator() {
               value={title}
               onChange={(e) => setTitle(e.target.value.slice(0, 40))}
               aria-label="Bill title"
-              className="mt-1 w-full rounded-full bg-surface-raised px-4 py-2.5 min-h-[44px] text-base font-medium text-text focus:ring-2 focus:ring-ring transition placeholder:text-text-muted/50"
+              className="neu-input mt-1 w-full px-4 py-2.5 min-h-[44px] text-base font-medium text-text placeholder:text-text-muted/50"
               placeholder="Airport Cab"
             />
           </label>
@@ -196,10 +197,8 @@ export default function SplitSimulator() {
                   transition={springs.calm}
                   onClick={() => togglePerson(person.id)}
                   aria-pressed={active}
-                  className={`min-h-[44px] px-3.5 rounded-full text-sm font-semibold cursor-pointer transition-colors flex items-center gap-2 ${
-                    active
-                      ? 'bg-ink text-ink-foreground shadow-low'
-                      : 'bg-surface-raised text-text-muted hover:text-text'
+                  className={`neu-chip min-h-[44px] px-3.5 text-sm flex items-center gap-2 ${
+                    active ? 'is-active' : ''
                   }`}
                 >
                   <span
@@ -218,7 +217,7 @@ export default function SplitSimulator() {
         </div>
 
         {/* Live per-person share */}
-        <div className="rounded-[16px] bg-surface-raised px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+        <div className="neu-inset rounded-[16px] px-4 py-3 flex flex-wrap items-center justify-between gap-2">
           <span className="text-sm text-text-muted font-medium">
             Each of the {selected.length} pays
           </span>
@@ -234,7 +233,7 @@ export default function SplitSimulator() {
           transition={springs.calm}
           onClick={addBill}
           disabled={amountNum <= 0}
-          className="w-full min-h-[48px] rounded-full bg-ink text-ink-foreground font-semibold text-sm flex items-center justify-center gap-2 shadow-low hover:shadow-med transition-shadow cursor-pointer disabled:opacity-50 disabled:pointer-events-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+          className="neu-btn neu-btn-primary w-full min-h-[48px] font-semibold text-sm gap-2 cursor-pointer focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
         >
           <Plus className="w-4 h-4" />
           Add &ldquo;{title.trim() || 'Shared Bill'}&rdquo; to the ledger
@@ -249,7 +248,7 @@ export default function SplitSimulator() {
             { label: 'Paid', value: totals.paid, tone: 'text-success' },
             { label: 'Left', value: left, tone: left > 0 ? 'text-warning' : 'text-success' },
           ].map((stat) => (
-            <div key={stat.label} className="p-3 rounded-[16px] bg-surface-raised">
+            <div key={stat.label} className="neu-raised-sm p-3 rounded-[16px]">
               <span className="text-[11px] font-medium uppercase tracking-wider text-text-muted block">
                 {stat.label}
               </span>
@@ -269,7 +268,7 @@ export default function SplitSimulator() {
         </div>
 
         {/* Bill list with layout animation */}
-        <div className="relative divide-y divide-border rounded-[16px] overflow-hidden bg-surface-raised/60">
+        <div className="relative divide-y divide-border rounded-[16px] overflow-hidden neu-inset">
           {rippleKey > 0 && (
             <RippleRings key={rippleKey} expanding size={280} />
           )}
@@ -284,10 +283,10 @@ export default function SplitSimulator() {
                   animate={{ opacity: 1, y: 0, scale: 1 }}
                   exit={{ opacity: 0, scale: 0.97 }}
                   transition={springs.calm}
-                  className="touch-pressable px-3.5 py-2.5 flex items-center justify-between gap-3 hover:bg-surface-raised/60 transition-colors"
+                  className="touch-pressable px-3.5 py-2.5 flex items-center justify-between gap-3 transition-colors"
                 >
                   <div className="flex items-center gap-3 min-w-0">
-                    <span className="w-8 h-8 rounded-full bg-surface flex items-center justify-center text-accent shrink-0">
+                    <span className="neu-icon-well neu-icon-well-round text-accent shrink-0">
                       <Icon className="w-4 h-4" />
                     </span>
                     <div className="text-left min-w-0">
@@ -312,7 +311,7 @@ export default function SplitSimulator() {
                       transition={springs.calm}
                       onClick={() => cycleBillStatus(bill.id)}
                       aria-label={`Change status of ${bill.title}, currently ${bill.status}`}
-                      className={`px-2.5 py-1 rounded-full text-xs font-bold border cursor-pointer transition-colors ${statusPillClass(
+                      className={`cursor-pointer transition-colors ${statusPillClass(
                         bill.status
                       )}`}
                     >

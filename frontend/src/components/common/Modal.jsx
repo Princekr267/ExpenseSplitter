@@ -53,7 +53,7 @@ export default function Modal({ isOpen, onClose, title, children, maxWidth = 'ma
               mass: 1,
             }}
             style={{}}
-            className={`w-full ${maxWidth} bg-surface rounded-[20px] shadow-high overflow-hidden flex flex-col max-h-[90vh] text-text transition-colors`}
+            className={`w-full ${maxWidth} neu-modal overflow-hidden flex flex-col max-h-[90vh] text-text transition-colors`}
             onClick={(e) => e.stopPropagation()}
           >
             {/* Mobile Sheet Pull Handle */}
@@ -69,7 +69,7 @@ export default function Modal({ isOpen, onClose, title, children, maxWidth = 'ma
                 transition={springs.snappy}
                 onClick={onClose}
                 aria-label="Close dialog"
-                className="p-3 sm:p-1 rounded-full text-text-muted hover:text-text hover:bg-surface-raised transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary cursor-pointer"
+                className="neu-btn neu-btn-ghost neu-btn-icon text-text-muted hover:text-text focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
               >
                 <X className="w-5 h-5" />
               </m.button>

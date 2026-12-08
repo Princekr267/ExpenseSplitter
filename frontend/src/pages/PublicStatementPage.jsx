@@ -136,7 +136,7 @@ export default function PublicStatementPage() {
       <header className="border-b border-border bg-surface sticky top-0 z-40 transition-colors">
         <div className="max-w-2xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between">
           <Link to="/" className="flex items-center gap-2">
-            <div className="w-7 h-7 rounded-[14px] bg-primary flex items-center justify-center text-primary-foreground font-black text-xs">
+            <div className="w-7 h-7 rounded-[14px] neu-raised-sm flex items-center justify-center text-primary font-black text-xs">
               <Split className="w-4 h-4" />
             </div>
             <span className="font-extrabold text-base tracking-tight text-text">Expense Splitter</span>
@@ -144,7 +144,7 @@ export default function PublicStatementPage() {
 
           <div className="flex items-center gap-2">
             <ThemeToggle compact />
-            <span className="text-[11px] font-medium text-text-muted flex items-center gap-1 bg-surface-raised px-2.5 py-1 rounded-full">
+            <span className="text-[11px] font-medium text-text-muted flex items-center gap-1 neu-raised-sm px-2.5 py-1 rounded-full">
               <ShieldCheck className="w-3.5 h-3.5 text-success" />
               Verified Passbook
             </span>
@@ -191,7 +191,7 @@ export default function PublicStatementPage() {
 
         {/* Sticky To Pay Card */}
         <div className="sticky top-14 z-20 pt-1 pb-1">
-          <div className="bg-surface/95 backdrop-blur-md p-4 sm:p-5 rounded-[20px] flex items-center justify-between shadow-low transition-shadow">
+          <div className="neu-raised p-4 sm:p-5 rounded-[20px] flex items-center justify-between">
             <div>
               <span className="text-[11px] font-bold text-text-muted uppercase tracking-wider block">
                 To Pay
@@ -234,7 +234,7 @@ export default function PublicStatementPage() {
           title="Charts Unavailable"
           message="Visual charts could not be loaded for this statement."
           fallback={(err, retry) => (
-            <div className="p-4 rounded-[20px] bg-surface text-center text-xs text-text-muted flex items-center justify-between shadow-low">
+            <div className="p-4 rounded-[20px] neu-raised-sm text-center text-xs text-text-muted flex items-center justify-between">
               <span>Visualizations temporarily unavailable.</span>
               <button
                 type="button"
@@ -258,7 +258,7 @@ export default function PublicStatementPage() {
 
         {/* Call To Action Banner: Sign up / Claim profile */}
         {data.person?.isLinkedToCurrentUser ? (
-          <div className="p-4 sm:p-5 rounded-[20px] bg-surface-raised border border-success/25 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-low">
+          <div className="p-4 sm:p-5 rounded-[20px] neu-raised-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="space-y-0.5">
               <span className="text-xs sm:text-sm font-bold text-text flex items-center gap-1.5">
                 <CheckCircle2 className="w-4 h-4 text-success shrink-0" />
@@ -279,7 +279,7 @@ export default function PublicStatementPage() {
           </div>
         ) : !data.person?.isClaimed ? (
           user ? (
-            <div className="p-4 sm:p-5 rounded-2xl bg-primary/[0.07] border border-primary/25 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-sm">
+            <div className="p-4 sm:p-5 rounded-2xl neu-raised-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-neu-sm">
               <div className="space-y-0.5">
                 <span className="text-xs sm:text-sm font-bold text-text block">
                   Link this statement to your account
@@ -300,7 +300,7 @@ export default function PublicStatementPage() {
               </Button>
             </div>
           ) : (
-            <div className="p-4 sm:p-5 rounded-[20px] bg-surface-raised border border-success/25 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-low">
+            <div className="p-4 sm:p-5 rounded-[20px] neu-raised-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div className="space-y-0.5">
                 <span className="text-xs sm:text-sm font-bold text-text block">
                   Want to record repayments and track across groups?
@@ -312,7 +312,7 @@ export default function PublicStatementPage() {
               <div className="flex items-center gap-2 shrink-0">
                 <Link
                   to={`/login?next=${encodeURIComponent(`/s/${token}`)}`}
-                  className="text-xs font-semibold px-3 py-1.5 rounded-full border border-[#E3E6E8] dark:border-[#223243] bg-surface hover:bg-surface-elevated text-text transition"
+                  className="neu-btn text-xs font-semibold px-3 py-1.5 min-h-11 sm:min-h-[36px] text-text"
                 >
                   Sign In
                 </Link>
@@ -327,7 +327,7 @@ export default function PublicStatementPage() {
             </div>
           )
         ) : (
-          <div className="p-3.5 rounded-[20px] bg-surface-raised text-xs text-text-muted flex items-center gap-2">
+          <div className="p-3.5 rounded-[20px] neu-inset-sm text-xs text-text-muted flex items-center gap-2">
             <ShieldCheck className="w-4 h-4 text-success shrink-0" />
             <span>This statement profile is claimed by a verified member account.</span>
           </div>
@@ -364,11 +364,11 @@ export default function PublicStatementPage() {
                     <div className="space-y-1 min-w-0">
                       <div className="flex items-center gap-2 flex-wrap">
                         {isExpense ? (
-                          <span className="w-5 h-5 rounded-[14px] bg-surface-raised flex items-center justify-center text-danger font-bold text-[10px]">
+                          <span className="w-5 h-5 rounded-[14px] neu-raised-sm flex items-center justify-center text-danger font-bold text-[10px]">
                             <TrendingDown className="w-3 h-3 text-danger" />
                           </span>
                         ) : (
-                          <span className="w-5 h-5 rounded-[14px] bg-success/15 border border-success/25 flex items-center justify-center text-success font-bold text-[10px]">
+                          <span className="w-5 h-5 rounded-[14px] neu-inset-sm flex items-center justify-center text-success font-bold text-[10px]">
                             <TrendingUp className="w-3 h-3 text-success" />
                           </span>
                         )}

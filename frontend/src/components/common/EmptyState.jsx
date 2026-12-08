@@ -24,7 +24,7 @@ export default function EmptyState({
       initial={{ opacity: 0, y: 6 }}
       animate={{ opacity: 1, y: 0 }}
       transition={springs.smooth}
-      className={`p-8 sm:p-12 rounded-[20px] bg-surface shadow-low text-center flex flex-col items-center justify-center space-y-3.5 ${className}`}
+      className={`neu-raised p-8 sm:p-12 rounded-[20px] text-center flex flex-col items-center justify-center space-y-3.5 ${className}`}
     >
       {icon && (
         <div className="relative grid place-items-center mb-1">
@@ -37,7 +37,7 @@ export default function EmptyState({
             initial={{ opacity: 0, scale: 0.96 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={springs.smooth}
-            className="relative w-12 h-12 rounded-full bg-surface-raised flex items-center justify-center text-text-muted shadow-low"
+            className="neu-icon-well neu-icon-well-round !h-12 !w-12 relative text-text-muted"
           >
             {icon}
           </m.div>

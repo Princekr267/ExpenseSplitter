@@ -219,12 +219,8 @@ export default function Calculator() {
         title={isOpen ? "Close Calculator" : "Open Calculator"}
         aria-label="Open financial calculator"
         aria-expanded={isOpen}
-        className={`fixed bottom-6 left-4 sm:left-6 z-[60] w-12 h-12 sm:w-14 sm:h-14 rounded-full shadow-2xl transition-all duration-200 flex items-center justify-center border focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 ${
-          'opacity-100'
-        } ${
-          isOpen
-            ? 'bg-[#1B2A38] text-white border-[#223243] rotate-90 shadow-[#0C141C]/40'
-            : 'bg-success hover:bg-success/90 text-primary-foreground border-success shadow-success/20'
+        className={`neu-btn fixed bottom-6 left-4 sm:left-6 z-[60] w-12 h-12 sm:w-14 sm:h-14 rounded-full transition-all duration-200 flex items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 ${
+          isOpen ? 'neu-btn-primary rotate-90' : ''
         }`}
       >
         <CalcIcon className="w-6 h-6 stroke-[2.2]" />
@@ -240,7 +236,7 @@ export default function Calculator() {
             hasTargetInput={hasTargetInput}
             onUseResult={fillTargetInput}
             onClose={() => setIsOpen(false)}
-            rootClassName="fixed inset-x-0 bottom-0 sm:inset-auto sm:bottom-24 sm:left-6 z-[70] w-full sm:w-[360px] bg-surface border-t rounded-t-3xl sm:rounded-[20px] shadow-med overflow-hidden backdrop-blur-xl flex flex-col max-h-[88vh] sm:max-h-[640px] text-text transition-colors"
+            rootClassName="fixed inset-x-0 bottom-0 sm:inset-auto sm:bottom-24 sm:left-6 z-[70] w-full sm:w-[360px] neu-modal rounded-b-none sm:rounded-b-[24px] overflow-hidden flex flex-col max-h-[88vh] sm:max-h-[640px] text-text transition-colors"
           />
         )}
       </AnimatePresence>

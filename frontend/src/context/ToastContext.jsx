@@ -64,7 +64,7 @@ export function ToastProvider({ children }) {
                   stiffness: 200,
                   mass: 1,
                 }}
-                className="pointer-events-auto relative overflow-hidden w-full max-w-sm flex items-center justify-between gap-3 p-3.5 rounded-[20px] shadow-med backdrop-blur-md transition-colors bg-surface/95 text-text"
+                className="pointer-events-auto relative overflow-hidden w-full max-w-sm flex items-center justify-between gap-3 p-3.5 neu-toast text-text"
               >
                 <div className="flex items-center gap-2.5 min-w-0">
                   {isSuccess && <CheckCircle2 className="w-5 h-5 text-success shrink-0" />}
@@ -82,7 +82,7 @@ export function ToastProvider({ children }) {
                         } catch {}
                         removeToast(toast.id);
                       }}
-                      className="px-2.5 py-1 rounded-full text-xs font-bold bg-surface-raised hover:bg-surface text-text transition cursor-pointer"
+                      className="neu-btn px-2.5 py-1 rounded-full text-xs font-bold text-text"
                     >
                       {toast.action.label || 'Action'}
                     </button>
@@ -91,7 +91,7 @@ export function ToastProvider({ children }) {
                     type="button"
                     whileTap={{ scale: 0.96 }}
                     onClick={() => removeToast(toast.id)}
-                    className="text-text-muted hover:text-text p-1 rounded-full shrink-0 transition cursor-pointer"
+                    className="neu-btn neu-btn-ghost neu-btn-icon-sm text-text-muted hover:text-text shrink-0"
                     aria-label="Dismiss notification"
                   >
                     <X className="w-4 h-4" />

@@ -6,57 +6,76 @@
 
 @layer base {
   :root {
-    /* Lentic reel palette (light): very pale cool grey ground, white
-       soft-shadow cards, near-black ink, mid-grey secondary text.
-       Primary action colour is INK (black pill, white text). The only
-       colour accent is a muted slate/steel blue, used very sparingly.
-       Status colours are muted so they sit quietly while staying
-       distinguishable. */
-    --background: #e9ebec;
-    --surface: #fbfcfd;
-    --surface-raised: #f1f3f4;
-    --border: #dde1e4;
+    /* NEUMORPHISM: one ground colour; surfaces are the SAME colour as
+       the ground and are shaped only by DUAL SHADOWS — a dark shadow
+       down-right, a light shadow up-left. No hard borders anywhere.
+       Raised = convex (outer shadows), pressed = concave (inset
+       shadows), flat = no shadow. Accent is a muted slate blue, used
+       sparingly. Text stays near-black / mid-grey for STRONG contrast
+       (the classic neumorphism failure is low-contrast text). */
+    --background: #e0e5ec;
+    --surface: #e0e5ec;
+    --surface-raised: #e0e5ec;
+    --border: #c9ced6;
     --hairline: rgba(17, 17, 17, 0.08);
     --text: #111111;
-    --text-muted: #6b7280;
+    --text-muted: #5f6b7a;
     --ink: #111111;
     --ink-foreground: #ffffff;
     --accent: #5f7d99;
-    --accent-muted: rgba(95, 125, 153, 0.1);
+    --accent-muted: rgba(95, 125, 153, 0.12);
     --primary: #5f7d99;
-    --primary-muted: rgba(95, 125, 153, 0.1);
+    --primary-muted: rgba(95, 125, 153, 0.12);
     --primary-foreground: #ffffff;
     --success: #4e7d63;
-    --success-muted: rgba(78, 125, 99, 0.1);
+    --success-muted: rgba(78, 125, 99, 0.12);
     --success-foreground: #ffffff;
     --warning: #8f6f27;
-    --warning-muted: rgba(143, 111, 39, 0.1);
+    --warning-muted: rgba(143, 111, 39, 0.12);
     --warning-foreground: #ffffff;
     --danger: #9e5656;
-    --danger-muted: rgba(158, 86, 86, 0.1);
+    --danger-muted: rgba(158, 86, 86, 0.12);
     --danger-foreground: #ffffff;
     --info: #5f7396;
-    --info-muted: rgba(95, 115, 150, 0.1);
+    --info-muted: rgba(95, 115, 150, 0.12);
     --info-foreground: #ffffff;
     --ring: #5f7d99;
     --overlay-hover: rgba(17, 17, 17, 0.04);
     --overlay-pressed: rgba(17, 17, 17, 0.08);
     /* Muted slate-blue for secondary text on the landing page only:
-       4.5:1+ contrast on background, surface, raised and water wash. */
-    --text-muted-soft: #5a6c7c;
+       4.5:1+ contrast on the ground. */
+    --text-muted-soft: #55636f;
 
-    /* Sculpted ripple rings (light): soft grey rings with a darker
-       lower edge and a white highlight — embossed, not flat. */
-    --ripple-ring: #b7bfc6;
-    --ripple-shadow: #9aa4ac;
+    /* Neumorphic shadow colours + stacks (light). */
+    --neu-dark: #b8bec9;
+    --neu-light: #ffffff;
+    --neu-raised-sm: 4px 4px 8px var(--neu-dark), -4px -4px 8px var(--neu-light);
+    --neu-raised: 8px 8px 16px var(--neu-dark), -8px -8px 16px var(--neu-light);
+    --neu-raised-lg: 12px 12px 24px var(--neu-dark), -12px -12px 24px var(--neu-light);
+    --neu-raised-hover: 10px 10px 20px var(--neu-dark), -10px -10px 20px var(--neu-light);
+    --neu-inset-sm: inset 3px 3px 6px var(--neu-dark), inset -3px -3px 6px var(--neu-light);
+    --neu-inset: inset 6px 6px 12px var(--neu-dark), inset -6px -6px 12px var(--neu-light);
+    --neu-inset-lg: inset 9px 9px 18px var(--neu-dark), inset -9px -9px 18px var(--neu-light);
+    /* Primary action: slate-tinted raised fill + deep slate text.
+       Tint keeps the button identifiable without a solid fill (which
+       would break the neumorphic illusion). */
+    --primary-neu-bg: color-mix(in srgb, var(--accent) 18%, var(--background));
+    --primary-neu-bg-hover: color-mix(in srgb, var(--accent) 26%, var(--background));
+    --primary-neu-text: #2c4a61;
+
+    /* Sculpted ripple rings (light): the rings now read their colours
+       from the neumorphic shadows — embossed grooves, not flat lines. */
+    --ripple-ring: #a9b2bd;
+    --ripple-shadow: #8f99a6;
     --ripple-highlight: #ffffff;
-    --ripple-drop: #8d979e;
+    --ripple-drop: #7e8894;
 
-    /* Semantic elevation scale — soft, diffuse GREY shadows, no tint. */
+    /* Elevation scale = neumorphic raised stacks, so existing
+       shadow-low/med/high call sites convert automatically. */
     --shadow-none: none;
-    --shadow-low: 0 1px 2px rgba(17, 17, 17, 0.04), 0 8px 24px rgba(17, 17, 17, 0.06);
-    --shadow-med: 0 2px 4px rgba(17, 17, 17, 0.04), 0 16px 40px rgba(17, 17, 17, 0.08);
-    --shadow-high: 0 4px 8px rgba(17, 17, 17, 0.05), 0 32px 72px rgba(17, 17, 17, 0.12);
+    --shadow-low: var(--neu-raised-sm);
+    --shadow-med: var(--neu-raised);
+    --shadow-high: var(--neu-raised-lg);
 
     /* Chart design tokens (light) */
     --chart-owes: #9e5656;
@@ -74,11 +93,15 @@
   }
 
   .dark {
-    /* Deep still-water dark: blue-grey, never pure black. Primary
-       actions are WHITE pills with black text. */
+    /* Deep still-water dark neumorphism: blue-grey ground, never pure
+       black. Surfaces are a touch lighter than the ground; the dual
+       shadows are a near-black dark shadow and a faint white light
+       shadow. Primary actions are a lighter raised surface with dark
+       text in the previous round — now they are a slate-tinted raised
+       fill, same as light mode. */
     --background: #0c141c;
     --surface: #121e29;
-    --surface-raised: #182634;
+    --surface-raised: #16222e;
     --border: #223243;
     --hairline: rgba(233, 239, 244, 0.09);
     --text: #e9eff4;
@@ -108,17 +131,31 @@
     /* Muted slate-blue for secondary text on the landing page only. */
     --text-muted-soft: #a5b6c4;
 
+    /* Neumorphic shadow colours + stacks (dark). */
+    --neu-dark: rgba(0, 0, 0, 0.55);
+    --neu-light: rgba(233, 239, 244, 0.08);
+    --neu-raised-sm: 4px 4px 8px var(--neu-dark), -4px -4px 8px var(--neu-light);
+    --neu-raised: 8px 8px 16px var(--neu-dark), -8px -8px 16px var(--neu-light);
+    --neu-raised-lg: 12px 12px 24px var(--neu-dark), -12px -12px 24px var(--neu-light);
+    --neu-raised-hover: 10px 10px 20px var(--neu-dark), -10px -10px 20px var(--neu-light);
+    --neu-inset-sm: inset 3px 3px 6px var(--neu-dark), inset -3px -3px 6px var(--neu-light);
+    --neu-inset: inset 6px 6px 12px var(--neu-dark), inset -6px -6px 12px var(--neu-light);
+    --neu-inset-lg: inset 9px 9px 18px var(--neu-dark), inset -9px -9px 18px var(--neu-light);
+    --primary-neu-bg: color-mix(in srgb, var(--accent) 24%, var(--background));
+    --primary-neu-bg-hover: color-mix(in srgb, var(--accent) 32%, var(--background));
+    --primary-neu-text: #cfe0ee;
+
     /* Sculpted ripple rings (dark): lighter grey on the dark ground. */
     --ripple-ring: #33465a;
     --ripple-shadow: #22303e;
     --ripple-highlight: rgba(233, 239, 244, 0.35);
     --ripple-drop: #5b7286;
 
-    /* Semantic elevation scale (dark mode) */
+    /* Elevation scale = neumorphic raised stacks. */
     --shadow-none: none;
-    --shadow-low: 0 2px 8px rgba(0, 0, 0, 0.25);
-    --shadow-med: 0 10px 24px rgba(0, 0, 0, 0.4);
-    --shadow-high: 0 24px 56px rgba(0, 0, 0, 0.65);
+    --shadow-low: var(--neu-raised-sm);
+    --shadow-med: var(--neu-raised);
+    --shadow-high: var(--neu-raised-lg);
 
     /* Chart design tokens (dark) */
     --chart-owes: #c98f8f;
@@ -157,6 +194,327 @@
   }
 }
 
+/* ==========================================================================
+   NEUMORPHIC SURFACE SYSTEM
+   The only way to build a surface in this app. Three states:
+   - RAISED (convex, outer dual shadows): cards, buttons, knobs, keys.
+   - PRESSED / INSET (concave, inset dual shadows): pressed buttons,
+     input wells, toggle tracks, segmented bars, display screens.
+   - FLAT (no shadow): plain ground areas.
+   Interactive feedback is tactile and immediate: hover lifts the
+   shadow a touch, :active flips raised -> inset (the element visibly
+   sinks) with a 1px translate. All transitions 150-200ms ease-out.
+   :active (not hover alone) drives the feedback so touch devices get
+   it too. No borders anywhere on these surfaces.
+   ========================================================================== */
+
+/* --- Surfaces --- */
+.neu-raised {
+  background: var(--surface);
+  box-shadow: var(--neu-raised);
+}
+.neu-raised-sm {
+  background: var(--surface);
+  box-shadow: var(--neu-raised-sm);
+}
+.neu-raised-lg {
+  background: var(--surface);
+  box-shadow: var(--neu-raised-lg);
+}
+.neu-inset {
+  background: var(--surface);
+  box-shadow: var(--neu-inset);
+}
+.neu-inset-sm {
+  background: var(--surface);
+  box-shadow: var(--neu-inset-sm);
+}
+.neu-flat {
+  background: var(--surface);
+  box-shadow: none;
+}
+
+/* --- Pressable surfaces: hover lifts, active sinks --- */
+.neu-pressable {
+  transition: box-shadow 180ms ease-out, transform 180ms ease-out;
+}
+.neu-pressable:hover {
+  box-shadow: var(--neu-raised-hover);
+}
+.neu-pressable:active {
+  box-shadow: var(--neu-inset);
+  transform: translateY(1px);
+}
+
+/* --- Buttons: fully pill, raised; primary is a slate-tinted raised
+   fill (never a solid fill — that would break the neumorphic
+   illusion). Danger is muted red text only, never a solid fill. --- */
+.neu-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  border-radius: 9999px;
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: var(--neu-raised-sm);
+  font-weight: 600;
+  cursor: pointer;
+  user-select: none;
+  transition: box-shadow 180ms ease-out, transform 180ms ease-out,
+    background-color 180ms ease-out, color 180ms ease-out;
+}
+.neu-btn:hover {
+  box-shadow: var(--neu-raised-hover);
+}
+.neu-btn:active {
+  box-shadow: var(--neu-inset-sm);
+  transform: translateY(1px);
+}
+.neu-btn:disabled {
+  opacity: 0.5;
+  pointer-events: none;
+}
+.neu-btn-primary {
+  background: var(--primary-neu-bg);
+  color: var(--primary-neu-text);
+}
+.neu-btn-primary:hover {
+  background: var(--primary-neu-bg-hover);
+}
+.neu-btn-danger {
+  color: var(--danger);
+}
+.neu-btn-ghost {
+  background: transparent;
+  box-shadow: none;
+}
+.neu-btn-ghost:hover {
+  box-shadow: var(--neu-raised-sm);
+}
+.neu-btn-ghost:active {
+  box-shadow: var(--neu-inset-sm);
+}
+
+/* Circular icon button (modal close, calculator icon buttons, toast
+   dismiss, theme cycle). */
+.neu-btn-icon {
+  width: 40px;
+  height: 40px;
+  min-width: 40px;
+  padding: 0;
+  border-radius: 9999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.neu-btn-icon-sm {
+  width: 32px;
+  height: 32px;
+  min-width: 32px;
+  padding: 0;
+  border-radius: 9999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* --- Inputs: concave wells; focus deepens the inset + slate ring --- */
+.neu-input {
+  background: var(--surface);
+  box-shadow: var(--neu-inset-sm);
+  border: none;
+  border-radius: 9999px;
+  transition: box-shadow 180ms ease-out;
+}
+.neu-input:focus {
+  box-shadow: var(--neu-inset), 0 0 0 2px var(--ring);
+}
+.neu-input-rect {
+  border-radius: 16px;
+}
+.neu-input-error {
+  box-shadow: var(--neu-inset-sm), 0 0 0 2px var(--danger);
+}
+.neu-input-error:focus {
+  box-shadow: var(--neu-inset), 0 0 0 2px var(--danger);
+}
+
+/* --- Toggle switch: inset track, raised knob that slides. On-state
+   knob carries the slate tint. Drive with aria-checked or .is-on. --- */
+.neu-toggle {
+  position: relative;
+  width: 52px;
+  height: 30px;
+  flex: none;
+  border: none;
+  border-radius: 9999px;
+  background: var(--surface);
+  box-shadow: var(--neu-inset-sm);
+  cursor: pointer;
+  padding: 0;
+  transition: box-shadow 180ms ease-out;
+}
+.neu-toggle-knob {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 24px;
+  height: 24px;
+  border-radius: 9999px;
+  background: var(--surface);
+  box-shadow: var(--neu-raised-sm);
+  display: grid;
+  place-items: center;
+  transition: transform 200ms ease-out, background-color 180ms ease-out;
+}
+.neu-toggle[aria-checked="true"] .neu-toggle-knob,
+.neu-toggle.is-on .neu-toggle-knob {
+  transform: translateX(22px);
+  background: var(--primary-neu-bg);
+}
+
+/* --- Segmented control / tabs: inset bar, selected option is a
+   raised pill. Drive with .is-active on the item. --- */
+.neu-segmented {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 9999px;
+  background: var(--surface);
+  box-shadow: var(--neu-inset-sm);
+}
+.neu-segmented-item {
+  border: none;
+  border-radius: 9999px;
+  background: transparent;
+  color: var(--text-muted);
+  font-weight: 600;
+  cursor: pointer;
+  user-select: none;
+  transition: box-shadow 180ms ease-out, color 180ms ease-out,
+    transform 180ms ease-out, background-color 180ms ease-out;
+}
+.neu-segmented-item:hover {
+  color: var(--text);
+}
+.neu-segmented-item:active {
+  transform: translateY(1px);
+}
+.neu-segmented-item.is-active {
+  background: var(--surface);
+  box-shadow: var(--neu-raised-sm);
+  color: var(--text);
+}
+
+/* --- Chips: raised pills; selected = slate-tinted raised --- */
+.neu-chip {
+  display: inline-flex;
+  align-items: center;
+  border: none;
+  border-radius: 9999px;
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: var(--neu-raised-sm);
+  font-weight: 600;
+  cursor: pointer;
+  user-select: none;
+  transition: box-shadow 180ms ease-out, transform 180ms ease-out,
+    background-color 180ms ease-out, color 180ms ease-out;
+}
+.neu-chip:hover {
+  box-shadow: var(--neu-raised-hover);
+}
+.neu-chip:active {
+  box-shadow: var(--neu-inset-sm);
+  transform: translateY(1px);
+}
+.neu-chip.is-active {
+  background: var(--primary-neu-bg);
+  color: var(--primary-neu-text);
+}
+
+/* --- Calculator keys: circular raised keys that sink on press --- */
+.neu-key {
+  min-width: 44px;
+  min-height: 44px;
+  border: none;
+  border-radius: 9999px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--surface);
+  box-shadow: var(--neu-raised-sm);
+  color: var(--text);
+  font-weight: 700;
+  cursor: pointer;
+  user-select: none;
+  transition: box-shadow 150ms ease-out, transform 150ms ease-out,
+    background-color 150ms ease-out, color 150ms ease-out;
+}
+.neu-key:hover {
+  box-shadow: var(--neu-raised-hover);
+}
+.neu-key:active {
+  box-shadow: var(--neu-inset-sm);
+  transform: translateY(1px);
+}
+.neu-key-accent {
+  background: var(--primary-neu-bg);
+  color: var(--primary-neu-text);
+}
+.neu-key-danger {
+  color: var(--danger);
+}
+
+/* --- Icon wells: small raised containers for icons (stat icons,
+   category icons, empty-state icon). --- */
+.neu-icon-well {
+  width: 36px;
+  height: 36px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  background: var(--surface);
+  box-shadow: var(--neu-raised-sm);
+  color: var(--text-muted);
+  flex: none;
+}
+.neu-icon-well-round {
+  border-radius: 9999px;
+}
+
+/* --- Modal panel + toast: raised, no border --- */
+.neu-modal {
+  background: var(--surface);
+  box-shadow: var(--neu-raised-lg);
+  border-radius: 24px;
+}
+.neu-toast {
+  background: var(--surface);
+  box-shadow: var(--neu-raised);
+  border-radius: 20px;
+}
+
+/* --- Hairline divider: the ONLY border-like line allowed. Use for
+   row separators (bills rows, stat rows, modal headers). --- */
+.neu-divider {
+  border-color: var(--hairline);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .neu-btn,
+  .neu-pressable,
+  .neu-key,
+  .neu-chip,
+  .neu-segmented-item,
+  .neu-toggle-knob,
+  .neu-input {
+    transition: none;
+  }
+}
+
 /* Subtle, smooth theme transition (150ms on background and color) */
 @media (prefers-reduced-motion: no-preference) {
   html.theme-transition,
@@ -183,28 +541,16 @@
   background: var(--text-muted);
 }
 
-/* Soft-surface helpers for both themes: no hard border, the shadow
-   does the work. */
+/* Soft-surface helpers: neumorphic raised surfaces, no hard border,
+   no backdrop blur — the dual shadow does the work. */
 .glass-panel {
   background: var(--surface);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  box-shadow: var(--shadow-low);
-}
-
-.dark .glass-panel {
-  background: rgba(18, 30, 41, 0.85);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
+  box-shadow: var(--neu-raised);
 }
 
 .glass-card {
   background: var(--surface);
-  box-shadow: var(--shadow-low);
-}
-
-.dark .glass-card {
-  background: rgba(18, 30, 41, 0.95);
+  box-shadow: var(--neu-raised);
 }
 
 /* Figma-inspired Bento & Billing Dashboard Styles */
@@ -213,15 +559,14 @@
   min-height: 154px;
   padding: 20px;
   overflow: hidden;
-  border-radius: 20px;
+  border-radius: 24px;
   background: var(--surface);
-  box-shadow: var(--shadow-low);
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  box-shadow: var(--neu-raised);
+  transition: box-shadow 180ms ease-out, transform 180ms ease-out;
 }
 
 .stat-card:hover {
-  transform: translateY(-1px);
-  box-shadow: var(--shadow-med);
+  box-shadow: var(--neu-raised-hover);
 }
 
 .stat-top {
@@ -241,7 +586,8 @@
   display: grid;
   place-items: center;
   color: var(--text-muted);
-  background: var(--surface-raised);
+  background: var(--surface);
+  box-shadow: var(--neu-raised-sm);
 }
 
 .stat-icon.green {
@@ -279,7 +625,8 @@
   height: 6px;
   margin-top: 16px;
   overflow: hidden;
-  background: var(--surface-raised);
+  background: var(--surface);
+  box-shadow: var(--neu-inset-sm);
   border-radius: 6px;
 }
 
@@ -319,9 +666,9 @@
 
 /* Panel & Tabs */
 .panel {
-  border-radius: 20px;
+  border-radius: 24px;
   background: var(--surface);
-  box-shadow: var(--shadow-low);
+  box-shadow: var(--neu-raised);
 }
 
 .spending-panel {
@@ -393,7 +740,7 @@
   place-items: center;
   border-radius: 50%;
   transform: rotate(-30deg);
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
+  box-shadow: var(--neu-raised);
 }
 
 .category-insight .donut > div {
@@ -405,7 +752,7 @@
   border-radius: 50%;
   background: var(--surface);
   transform: rotate(30deg);
-  box-shadow: inset 0 0 0 1px var(--border);
+  box-shadow: var(--neu-inset-sm);
 }
 
 .category-insight .donut strong {
@@ -565,9 +912,9 @@
    Figma Referenced Bill Design & Tabs
    ========================================================================== */
 .bills-panel {
-  border-radius: 20px;
+  border-radius: 24px;
   background: var(--surface);
-  box-shadow: var(--shadow-low);
+  box-shadow: var(--neu-raised);
   /* overflow: clip (not hidden) clips the rounded corners but does NOT
      create a scroll container, so the sticky person tabs below can stick
      to the viewport while the page scrolls. */
@@ -596,12 +943,11 @@
   display: flex !important;
   align-items: center !important;
   gap: 4px !important;
-  padding: 0 20px !important;
-  border-top: 1px solid var(--border) !important;
-  border-bottom: 1px solid var(--border) !important;
+  padding: 6px 20px !important;
   overflow-x: auto !important;
   scrollbar-width: none !important;
-  background: var(--surface-raised) !important;
+  background: var(--surface) !important;
+  box-shadow: var(--neu-inset-sm) !important;
   /* Sticky under the sticky navbar (h-16) so the person filter stays
      reachable while scrolling the bills table. The offset also includes
      the announcement banner height (AnnouncementBanner sets --banner-h
@@ -628,20 +974,20 @@
 }
 
 .people-tabs button {
-  height: 46px !important;
+  height: 34px !important;
   flex: none !important;
   display: flex !important;
   align-items: center !important;
   gap: 8px !important;
   padding: 0 13px !important;
   border: 0 !important;
-  border-bottom: 2px solid transparent !important;
+  border-radius: 9999px !important;
   background: transparent !important;
   color: var(--text-muted) !important;
   font-size: 12px !important;
   font-weight: 600 !important;
   cursor: pointer !important;
-  transition: all 0.15s ease !important;
+  transition: box-shadow 180ms ease-out, color 180ms ease-out !important;
 }
 
 .people-tabs button:hover {
@@ -649,25 +995,30 @@
 }
 
 .people-tabs button.active {
-  color: var(--primary) !important;
-  border-bottom-color: var(--primary) !important;
+  color: var(--text) !important;
+  background: var(--surface) !important;
+  box-shadow: var(--neu-raised-sm) !important;
 }
 
 .people-tabs button > span.badge-count {
   padding: 2px 7px !important;
   border-radius: 10px !important;
-  background: var(--border) !important;
+  background: var(--surface) !important;
+  box-shadow: var(--neu-inset-sm) !important;
   color: var(--text-muted) !important;
   font-size: 10px !important;
   font-weight: 700 !important;
 }
 
 .people-tabs button.active > span.badge-count {
-  background: var(--primary-muted) !important;
-  color: var(--primary) !important;
+  background: var(--primary-neu-bg) !important;
+  box-shadow: none !important;
+  color: var(--primary-neu-text) !important;
 }
 
-/* Status Badges (Unified semantic token definitions) */
+/* Status Badges: small inset wells (concave) with the muted status
+   colour as text — inset = state/display, raised = actionable. No
+   borders, no tinted fills. */
 .status {
   display: inline-flex;
   align-items: center;
@@ -678,7 +1029,8 @@
   font-weight: 700;
   letter-spacing: 0.02em;
   white-space: nowrap;
-  border: 1px solid transparent;
+  background: var(--surface);
+  box-shadow: var(--neu-inset-sm);
 }
 
 .status::before {
@@ -691,65 +1043,54 @@
 
 .status.paid {
   color: var(--success);
-  background: var(--success-muted);
-  border-color: var(--success-muted);
 }
 
 .status.half,
 .status.half-paid,
 .status.partially-paid {
   color: var(--warning);
-  background: var(--warning-muted);
-  border-color: var(--warning-muted);
 }
 
 .status.pending {
   color: var(--danger);
-  background: var(--danger-muted);
-  border-color: var(--danger-muted);
 }
 
 .status.settled {
   color: var(--info);
-  background: var(--info-muted);
-  border-color: var(--info-muted);
 }
 
-/* Category Icons */
+/* Category Icons: small raised wells; the icon colour carries the
+   category cue, the surface stays the ground colour. */
 .bill-icon {
   width: 36px;
   height: 36px;
   flex: none;
   display: grid;
   place-items: center;
-  border-radius: 10px;
+  border-radius: 12px;
   color: var(--primary);
-  background: var(--primary-muted);
+  background: var(--surface);
+  box-shadow: var(--neu-raised-sm);
 }
 
 .bill-icon.rent {
   color: #5f7396 !important;
-  background: rgba(95, 115, 150, 0.1) !important;
 }
 
 .bill-icon.utilities {
   color: #5f7d99 !important;
-  background: rgba(95, 125, 153, 0.1) !important;
 }
 
 .bill-icon.groceries {
   color: #8f6f27 !important;
-  background: rgba(143, 111, 39, 0.1) !important;
 }
 
 .bill-icon.internet {
   color: #6a6fa0 !important;
-  background: rgba(106, 111, 160, 0.1) !important;
 }
 
 .bill-icon.services {
   color: #8f5d70 !important;
-  background: rgba(143, 93, 112, 0.1) !important;
 }
 
 .table-wrap {
@@ -829,48 +1170,9 @@
   background: transparent;
 }
 
-/* Soft, diffuse GREY shadows — larger blur, lower opacity. */
-.landing-soft .shadow-low {
-  box-shadow:
-    0 1px 2px rgba(17, 17, 17, 0.03),
-    0 8px 24px rgba(17, 17, 17, 0.05);
-}
-.landing-soft .shadow-med {
-  box-shadow:
-    0 2px 4px rgba(17, 17, 17, 0.03),
-    0 16px 40px rgba(17, 17, 17, 0.07);
-}
-.landing-soft .shadow-high {
-  box-shadow:
-    0 4px 8px rgba(17, 17, 17, 0.04),
-    0 32px 72px rgba(17, 17, 17, 0.1);
-}
-.landing-soft .hover\:shadow-med:hover {
-  box-shadow:
-    0 2px 4px rgba(17, 17, 17, 0.03),
-    0 16px 40px rgba(17, 17, 17, 0.07);
-}
-
-.dark .landing-soft .shadow-low {
-  box-shadow:
-    0 1px 2px rgba(0, 0, 0, 0.2),
-    0 6px 20px rgba(0, 0, 0, 0.28);
-}
-.dark .landing-soft .shadow-med {
-  box-shadow:
-    0 2px 4px rgba(0, 0, 0, 0.22),
-    0 14px 36px rgba(0, 0, 0, 0.38);
-}
-.dark .landing-soft .shadow-high {
-  box-shadow:
-    0 4px 8px rgba(0, 0, 0, 0.28),
-    0 28px 64px rgba(0, 0, 0, 0.5);
-}
-.dark .landing-soft .hover\:shadow-med:hover {
-  box-shadow:
-    0 2px 4px rgba(0, 0, 0, 0.22),
-    0 14px 36px rgba(0, 0, 0, 0.38);
-}
+/* Landing shadows: the base --shadow-* tokens are now neumorphic
+   dual shadows, so the old soft-grey overrides are gone — the landing
+   uses the same shadow system as the rest of the app. */
 
 /* Hairline borders instead of hard ones, on the landing page only. */
 .landing-soft .border-border {

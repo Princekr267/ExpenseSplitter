@@ -28,8 +28,8 @@ export function FriendStatementCharts({
   if (loading && !analytics) {
     return (
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4 animate-pulse select-none">
-        <div className="h-64 rounded-[20px] bg-surface-raised" />
-        <div className="h-64 rounded-[20px] bg-surface-raised" />
+        <div className="h-64 rounded-[20px] bg-surface" />
+        <div className="h-64 rounded-[20px] bg-surface" />
       </div>
     );
   }
@@ -143,7 +143,7 @@ export function FriendStatementCharts({
         >
           {isSettled ? (
             <div className="flex flex-col items-center justify-center p-6 text-center space-y-2">
-              <div className="w-14 h-14 rounded-full bg-success/10 text-success flex items-center justify-center">
+              <div className="w-14 h-14 rounded-full neu-inset-sm text-success flex items-center justify-center">
                 <CheckCircle2 className="w-8 h-8" />
               </div>
               <span className="text-xl font-black text-text font-mono">100%</span>
@@ -161,7 +161,7 @@ export function FriendStatementCharts({
               />
               {totals.pending > 0 && (
                 <div className="mt-2 text-center">
-                  <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-warning/10 text-warning border border-warning/20">
+                  <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium neu-inset-sm text-warning">
                     <span className="w-1.5 h-1.5 rounded-full bg-warning" />
                     {formatFullINR(totals.pending, true)} pending host verification
                   </span>

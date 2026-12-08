@@ -56,13 +56,7 @@ export default function Navbar({ onOpenNewGroup }) {
   };
 
   return (
-    <header
-      className={`sticky top-0 z-40 w-full transition-all duration-200 ${
-        isScrolled
-          ? 'bg-surface/90 backdrop-blur-2xl shadow-low'
-          : 'bg-background'
-      }`}
-    >
+    <header className="sticky top-0 z-40 w-full transition-all duration-200 neu-raised">
       {user && <AnnouncementBanner />}
       <div
         className={`mx-auto flex items-center justify-between max-w-6xl px-4 sm:px-6 transition-all duration-200 ${
@@ -128,7 +122,7 @@ export default function Navbar({ onOpenNewGroup }) {
                   whileTap={{ scale: 0.98 }}
                   transition={springs.snappy}
                   onClick={onOpenNewGroup}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-ink text-ink-foreground hover:shadow-med transition-shadow shadow-low cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  className="neu-btn neu-btn-primary inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
                   <PlusCircle className="w-3.5 h-3.5" />
                   New Group
@@ -174,10 +168,10 @@ export default function Navbar({ onOpenNewGroup }) {
               <div className="flex items-center gap-2">
                 <Link
                   to="/profile"
-                  className="flex items-center gap-2 p-1 -m-1 rounded-full hover:bg-surface-raised transition-colors group"
+                  className="flex items-center gap-2 p-1 -m-1 rounded-full transition-colors group"
                   title={`View Profile (@${user.username})`}
                 >
-                  <div className="w-8 h-8 rounded-full bg-surface-raised flex items-center justify-center text-text text-xs font-bold shrink-0 transition-transform">
+                  <div className="neu-raised-sm w-8 h-8 rounded-full flex items-center justify-center text-text text-xs font-bold shrink-0 transition-transform">
                     {user.name.charAt(0).toUpperCase()}
                   </div>
                   <div className="flex flex-col min-w-0">
@@ -199,7 +193,7 @@ export default function Navbar({ onOpenNewGroup }) {
                   onClick={handleLogout}
                   title="Log out"
                   aria-label="Log out"
-                  className="p-1.5 rounded-full text-text-muted hover:text-danger dark:hover:text-danger hover:bg-surface-raised transition-colors ml-0.5 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  className="neu-btn neu-btn-icon-sm text-text-muted hover:text-danger dark:hover:text-danger transition-colors ml-0.5 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
                   <LogOut className="w-4 h-4" />
                 </m.button>
@@ -215,7 +209,7 @@ export default function Navbar({ onOpenNewGroup }) {
               </Link>
               <Link
                 to="/register"
-                className="px-4 py-2 rounded-full text-xs font-semibold bg-ink text-ink-foreground hover:shadow-med transition-shadow shadow-low"
+                className="neu-btn neu-btn-primary px-4 py-2 text-xs font-semibold"
               >
                 Get started
               </Link>
@@ -236,7 +230,7 @@ export default function Navbar({ onOpenNewGroup }) {
             onClick={() => setIsMobileMenuOpen((prev) => !prev)}
             aria-label={isMobileMenuOpen ? "Close navigation menu" : "Open navigation menu"}
             aria-expanded={isMobileMenuOpen}
-            className="p-2 min-h-11 min-w-11 sm:min-h-0 sm:min-w-0 rounded-full text-text-muted hover:text-text hover:bg-surface-raised transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary cursor-pointer"
+            className="neu-btn neu-btn-icon min-h-11 min-w-11 text-text-muted hover:text-text transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary cursor-pointer"
           >
             <AnimatePresence mode="wait" initial={false}>
               {isMobileMenuOpen ? (
@@ -276,14 +270,14 @@ export default function Navbar({ onOpenNewGroup }) {
             animate={{ opacity: 1, height: 'auto' }}
             exit={{ opacity: 0, height: 0 }}
             transition={{ type: 'spring', damping: 26, stiffness: 180 }}
-            className="md:hidden bg-surface/95 backdrop-blur-xl overflow-hidden shadow-med transition-colors"
+            className="md:hidden neu-raised overflow-hidden transition-colors"
           >
             <div className="px-4 py-4 space-y-3">
               {/* Profile Card if Logged In */}
               {user && (
-                <div className="flex items-center justify-between p-3 rounded-[20px] bg-surface-raised shadow-low">
+                <div className="flex items-center justify-between p-3 rounded-[20px] neu-raised-sm">
                   <div className="flex items-center gap-3 min-w-0">
-                    <div className="w-10 h-10 rounded-full bg-surface text-text flex items-center justify-center font-bold text-sm shrink-0">
+                    <div className="neu-raised-sm w-10 h-10 rounded-full text-text flex items-center justify-center font-bold text-sm shrink-0">
                       {user.name.charAt(0).toUpperCase()}
                     </div>
                     <div className="min-w-0">
@@ -310,7 +304,7 @@ export default function Navbar({ onOpenNewGroup }) {
                           setIsMobileMenuOpen(false);
                           onOpenNewGroup();
                         }}
-                        className="w-full flex items-center justify-center gap-2 px-3 py-2.5 rounded-full text-xs font-bold bg-ink text-ink-foreground active:scale-98 transition shadow-low mb-2 cursor-pointer"
+                        className="neu-btn neu-btn-primary w-full gap-2 px-3 py-2.5 min-h-[44px] text-xs font-bold mb-2 cursor-pointer"
                       >
                         <PlusCircle className="w-4 h-4" />
                         <span>Create New Group</span>
@@ -320,7 +314,7 @@ export default function Navbar({ onOpenNewGroup }) {
                     <Link
                       to="/dashboard"
                       onClick={() => setIsMobileMenuOpen(false)}
-                      className="flex items-center gap-3 px-3 py-2.5 rounded-[16px] text-sm font-medium text-text hover:bg-surface-raised active:bg-surface-raised transition"
+                      className="neu-pressable flex items-center gap-3 px-3 py-2.5 rounded-[16px] text-sm font-medium text-text transition"
                     >
                       <LayoutDashboard className="w-4 h-4 text-success shrink-0" />
                       <span>Dashboard</span>
@@ -329,7 +323,7 @@ export default function Navbar({ onOpenNewGroup }) {
                     <Link
                       to="/friend"
                       onClick={() => setIsMobileMenuOpen(false)}
-                      className="flex items-center gap-3 px-3 py-2.5 rounded-[16px] text-sm font-medium text-text hover:bg-surface-raised active:bg-surface-raised transition"
+                      className="neu-pressable flex items-center gap-3 px-3 py-2.5 rounded-[16px] text-sm font-medium text-text transition"
                     >
                       <Users className="w-4 h-4 text-info shrink-0" />
                       <span>Friend Passbook</span>
@@ -349,7 +343,7 @@ export default function Navbar({ onOpenNewGroup }) {
                     <Link
                       to="/profile"
                       onClick={() => setIsMobileMenuOpen(false)}
-                      className="flex items-center gap-3 px-3 py-2.5 rounded-[16px] text-sm font-medium text-text hover:bg-surface-raised active:bg-surface-raised transition"
+                      className="neu-pressable flex items-center gap-3 px-3 py-2.5 rounded-[16px] text-sm font-medium text-text transition"
                     >
                       <User className="w-4 h-4 text-accent shrink-0" />
                       <span>My Profile</span>
@@ -363,7 +357,7 @@ export default function Navbar({ onOpenNewGroup }) {
                       <button
                         type="button"
                         onClick={handleLogout}
-                        className="flex items-center gap-1.5 px-3 py-2 rounded-full text-xs font-semibold text-danger hover:bg-danger/[0.07] active:bg-danger/[0.12] transition cursor-pointer"
+                        className="neu-btn neu-btn-danger flex items-center gap-1.5 px-3 py-2 min-h-[44px] text-xs font-semibold cursor-pointer"
                       >
                         <LogOut className="w-3.5 h-3.5" />
                         <span>Sign Out</span>
@@ -375,14 +369,14 @@ export default function Navbar({ onOpenNewGroup }) {
                     <Link
                       to="/login"
                       onClick={() => setIsMobileMenuOpen(false)}
-                      className="w-full flex items-center justify-center py-2.5 px-4 rounded-full text-sm font-semibold text-text hover:bg-surface-raised transition"
+                      className="neu-btn w-full justify-center py-2.5 px-4 min-h-[44px] text-sm font-semibold text-text transition"
                     >
                       Log in
                     </Link>
                     <Link
                       to="/register"
                       onClick={() => setIsMobileMenuOpen(false)}
-                      className="w-full flex items-center justify-center py-2.5 px-4 rounded-full text-sm font-bold bg-ink text-ink-foreground transition shadow-low"
+                      className="neu-btn neu-btn-primary w-full justify-center py-2.5 px-4 min-h-[44px] text-sm font-bold transition"
                     >
                       Get started
                     </Link>

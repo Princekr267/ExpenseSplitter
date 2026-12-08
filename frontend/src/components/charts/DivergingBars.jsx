@@ -124,7 +124,7 @@ export function DivergingBars({ balances = [], summary = '' }) {
               </div>
 
               {/* Bar visualization (middle flex-1 with center axis at 50%) */}
-              <div className="flex-1 h-6 relative flex items-center bg-surface-raised/40 rounded">
+              <div className="flex-1 h-6 relative flex items-center  rounded">
                 {/* Center line */}
                 <div className="absolute left-1/2 top-0 bottom-0 w-px bg-border z-10" />
 
@@ -208,7 +208,7 @@ export function DivergingBars({ balances = [], summary = '' }) {
             type="button"
             onClick={() => setExpanded((prev) => !prev)}
             aria-expanded={expanded}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-primary hover:text-primary/80 transition-colors rounded-full hover:bg-surface-raised min-h-[44px]"
+            className="neu-btn inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-primary min-h-[44px]"
           >
             <span>{expanded ? 'Show top 6' : `Show all ${balances.length} members`}</span>
             {expanded ? (

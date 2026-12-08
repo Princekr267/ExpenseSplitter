@@ -92,15 +92,15 @@ const getCategoryDetails = (catKey) => {
   const norm = (catKey || '').toLowerCase();
   switch (norm) {
     case 'cab':
-      return { label: 'Cab', icon: '🚕', color: '#8f6f27', badgeClass: 'bg-warning/[0.07] text-warning border-warning/20' };
+      return { label: 'Cab', icon: '🚕', color: '#8f6f27', badgeClass: 'neu-inset-sm text-warning' };
     case 'bus':
-      return { label: 'Bus', icon: '🚌', color: '#5f7396', badgeClass: 'bg-info/[0.07] text-info border-info/20' };
+      return { label: 'Bus', icon: '🚌', color: '#5f7396', badgeClass: 'neu-inset-sm text-info' };
     case 'food':
-      return { label: 'Food', icon: '🍔', color: '#4e7d63', badgeClass: 'bg-success/[0.07] text-success border-success/20' };
+      return { label: 'Food', icon: '🍔', color: '#4e7d63', badgeClass: 'neu-inset-sm text-success' };
     case 'movie':
-      return { label: 'Movie', icon: '🎬', color: '#8f5d70', badgeClass: 'bg-info/[0.07] text-info border-info/20' };
+      return { label: 'Movie', icon: '🎬', color: '#8f5d70', badgeClass: 'neu-inset-sm text-info' };
     default:
-      return { label: 'Others', icon: '📦', color: '#7a8ba0', badgeClass: 'bg-surface-raised text-text-muted border-border' };
+      return { label: 'Others', icon: '📦', color: '#7a8ba0', badgeClass: 'neu-inset-sm text-text-muted' };
   }
 };
 
@@ -1013,7 +1013,7 @@ ${window.location.origin}/dashboard`);
       <div className="min-h-screen bg-background text-text flex flex-col transition-colors">
         <Navbar />
         <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-8 space-y-6">
-          <div className="w-48 h-8 bg-surface-raised rounded-[20px] skeleton-shimmer" />
+          <div className="w-48 h-8 bg-surface rounded-[20px] skeleton-shimmer" />
           <SkeletonStat count={4} />
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <SkeletonCard count={4} />
@@ -1066,7 +1066,7 @@ ${window.location.origin}/dashboard`);
                 <button
                   type="button"
                   onClick={() => setIsEditGroupModalOpen(true)}
-                  className="p-1.5 rounded-full text-text-muted hover:text-text hover:bg-surface-raised transition border border-transparent hover:border-border cursor-pointer"
+                  className="neu-btn neu-btn-icon min-h-11 min-w-11 sm:min-h-10 sm:min-w-10 text-text-muted hover:text-text cursor-pointer"
                   title="Edit space details"
                   aria-label="Edit space details"
                 >
@@ -1221,7 +1221,7 @@ ${window.location.origin}/dashboard`);
                       value={searchQuery}
                       onChange={(e) => setSearchQuery(e.target.value)}
                       placeholder="Search bills..."
-                      className="w-full h-11 sm:h-8 pl-8 pr-3 text-base sm:text-xs rounded-lg border border-border bg-surface text-text placeholder:text-text-muted focus:border-primary"
+                      className="w-full h-11 sm:h-8 pl-8 pr-3 text-base sm:text-xs neu-input neu-input-rect text-text placeholder:text-text-muted"
                     />
                   </div>
                   </div>
@@ -1233,7 +1233,7 @@ ${window.location.origin}/dashboard`);
                     <select
                       value={billCategoryFilter}
                       onChange={(e) => setBillCategoryFilter(e.target.value)}
-                      className="h-11 sm:h-8 px-2 sm:px-2.5 text-base sm:text-xs font-semibold rounded-lg border border-border bg-surface text-text cursor-pointer"
+                      className="h-11 sm:h-8 px-2 sm:px-2.5 text-base sm:text-xs font-semibold neu-input neu-input-rect text-text cursor-pointer"
                       aria-label="Filter bill category"
                     >
                       <option value="all">All Categories</option>
@@ -1250,10 +1250,10 @@ ${window.location.origin}/dashboard`);
                   <button
                     type="button"
                     onClick={handleToggleGroupVisibility}
-                    className={`px-3 py-2.5 sm:py-1.5 min-h-11 sm:min-h-0 rounded-full text-xs font-bold transition-all flex items-center gap-1.5 border shadow-2xs cursor-pointer ${
+                    className={`px-3 py-2.5 sm:py-1.5 min-h-11 sm:min-h-[36px] rounded-full text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer transition-all ${
                       groupBillsVisible
-                        ? 'bg-success/[0.07] text-success border-success/25'
-                        : 'bg-surface-raised text-text-muted border-border hover:text-text'
+                        ? 'neu-inset-sm text-success'
+                        : 'neu-raised-sm text-text-muted hover:text-text'
                     }`}
                     title="Toggle whether roommate cards and bills are visible to the group or kept private"
                   >
@@ -1276,12 +1276,12 @@ ${window.location.origin}/dashboard`);
                   )}
 
                   {/* View Mode Switcher (Table / Cards) */}
-                  <div className="flex items-center rounded-full bg-surface-raised p-0.5">
+                  <div className="neu-segmented">
                     <button
                       type="button"
                       onClick={() => setViewMode('table')}
-                      className={`px-2.5 py-2.5 sm:py-1 min-h-11 sm:min-h-0 rounded-full text-xs font-semibold transition-all flex items-center gap-1 cursor-pointer ${
-                        viewMode === 'table' ? 'bg-surface text-text shadow-2xs' : 'text-text-muted hover:text-text'
+                      className={`neu-segmented-item px-2.5 py-2.5 sm:py-1 min-h-11 sm:min-h-[36px] text-xs flex items-center gap-1 cursor-pointer ${
+                        viewMode === 'table' ? 'is-active' : ''
                       }`}
                       title="Referenced bill table design"
                     >
@@ -1291,8 +1291,8 @@ ${window.location.origin}/dashboard`);
                     <button
                       type="button"
                       onClick={() => setViewMode('cards')}
-                      className={`px-2.5 py-2.5 sm:py-1 min-h-11 sm:min-h-0 rounded-full text-xs font-semibold transition-all flex items-center gap-1 cursor-pointer ${
-                        viewMode === 'cards' ? 'bg-surface text-text shadow-2xs' : 'text-text-muted hover:text-text'
+                      className={`neu-segmented-item px-2.5 py-2.5 sm:py-1 min-h-11 sm:min-h-[36px] text-xs flex items-center gap-1 cursor-pointer ${
+                        viewMode === 'cards' ? 'is-active' : ''
                       }`}
                       title="Cards view"
                     >
@@ -1357,7 +1357,7 @@ ${window.location.origin}/dashboard`);
                 const selRemaining = Math.max(0, sel.remainingToPay || 0);
 
                 return (
-                  <div className="mx-4 sm:mx-6 my-4 p-4 rounded-[20px] bg-surface-raised flex flex-col md:flex-row md:items-center justify-between gap-4">
+                  <div className="mx-4 sm:mx-6 my-4 p-4 rounded-[20px] neu-raised-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
                     <div className="flex items-center gap-3">
                       <span className="avatar-badge bg-primary text-xs">
                         {sel.name.slice(0, 2).toUpperCase()}
@@ -1453,7 +1453,7 @@ ${window.location.origin}/dashboard`);
                       <div className="table-wrap hidden sm:block">
                         <table className="w-full border-collapse min-w-[620px]">
                       <thead>
-                        <tr className="border-b border-border bg-surface-raised/60">
+                        <tr className="border-b border-border ">
                           <th className="h-10 px-4 text-left text-[10px] font-bold text-text-muted uppercase tracking-wider pl-6">
                             Description
                           </th>
@@ -1485,10 +1485,10 @@ ${window.location.origin}/dashboard`);
                           const statusKey = getBillStatusKey(row.status);
 
                           return (
-                            <tr key={row.rowId} className="hover:bg-surface-raised/50 transition-colors">
+                            <tr key={row.rowId} className="hover:bg-[var(--overlay-hover)] transition-colors">
                               <td className="py-3 px-4 pl-6">
                                 <div className="flex items-center gap-3">
-                                  <span className="w-8 h-8 rounded-[14px] flex items-center justify-center text-base bg-surface-raised shrink-0 shadow-2xs">
+                                  <span className="w-8 h-8 rounded-[14px] neu-raised-sm flex items-center justify-center text-base shrink-0">
                                     {row.catInfo.icon}
                                   </span>
                                   <div>
@@ -1496,7 +1496,7 @@ ${window.location.origin}/dashboard`);
                                       {row.title}
                                     </strong>
                                     <span className="text-[11px] text-text-muted flex items-center gap-1.5 mt-0.5">
-                                      <span className={`px-1.5 py-0.2 rounded text-[10px] font-semibold border ${row.catInfo.badgeClass}`}>
+                                      <span className={`px-1.5 py-0.2 rounded text-[10px] font-semibold ${row.catInfo.badgeClass}`}>
                                         {row.catInfo.label}
                                       </span>
                                       <span>•</span>
@@ -1570,7 +1570,7 @@ ${window.location.origin}/dashboard`);
                                     value={row.status}
                                     disabled={group?.status !== 'active' || (row.isCleared && !isHost)}
                                     onChange={(e) => handleUpdateSplitStatus(row, e.target.value)}
-                                    className={`text-base sm:text-xs font-semibold py-2.5 sm:py-1 px-2.5 rounded-full border appearance-none pr-6 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring transition-all shadow-2xs min-h-11 sm:min-h-0 ${
+                                    className={`text-base sm:text-xs font-semibold py-2.5 sm:py-1 px-2.5 neu-input appearance-none pr-6 min-h-11 sm:min-h-[36px] ${
                                       group?.status !== 'active' || (row.isCleared && !isHost)
                                         ? 'cursor-not-allowed opacity-60'
                                         : 'cursor-pointer'
@@ -1607,7 +1607,7 @@ ${window.location.origin}/dashboard`);
                             return (
                               <div key={row.rowId} className="px-4 py-3.5 space-y-2.5">
                                 <div className="flex items-start gap-3">
-                                  <span className="w-8 h-8 rounded-[14px] flex items-center justify-center text-base bg-surface-raised shrink-0 shadow-2xs">
+                                  <span className="w-8 h-8 rounded-[14px] neu-raised-sm flex items-center justify-center text-base shrink-0">
                                     {row.catInfo.icon}
                                   </span>
                                   <div className="flex-1 min-w-0">
@@ -1618,7 +1618,7 @@ ${window.location.origin}/dashboard`);
                                       </span>
                                     )}
                                     <span className="text-[11px] text-text-muted flex items-center gap-1.5 mt-0.5 flex-wrap">
-                                      <span className={`px-1.5 py-0.2 rounded text-[10px] font-semibold border ${row.catInfo.badgeClass}`}>
+                                      <span className={`px-1.5 py-0.2 rounded text-[10px] font-semibold ${row.catInfo.badgeClass}`}>
                                         {row.catInfo.label}
                                       </span>
                                       <span>•</span>
@@ -1635,15 +1635,15 @@ ${window.location.origin}/dashboard`);
                                   </div>
                                 </div>
                                 <div className="grid grid-cols-3 gap-1.5 text-center">
-                                  <div className="px-2 py-1.5 rounded-[20px] bg-surface-raised">
+                                  <div className="px-2 py-1.5 rounded-[20px] neu-inset-sm">
                                     <span className="text-[10px] uppercase font-bold text-text-muted block">Total</span>
                                     <strong className="text-[11px] font-bold text-text font-mono block">{formatINR(row.totalShare)}</strong>
                                   </div>
-                                  <div className="px-2 py-1.5 rounded-[20px] bg-surface-raised">
+                                  <div className="px-2 py-1.5 rounded-[20px] neu-inset-sm">
                                     <span className="text-[10px] uppercase font-bold text-text-muted block">Paid</span>
                                     <strong className="text-[11px] font-bold text-success font-mono block">{formatINR(row.paidShare)}</strong>
                                   </div>
-                                  <div className="px-2 py-1.5 rounded-[20px] bg-surface-raised">
+                                  <div className="px-2 py-1.5 rounded-[20px] neu-inset-sm">
                                     <span className="text-[10px] uppercase font-bold text-text-muted block">Left</span>
                                     <strong className={`text-[11px] font-bold font-mono block ${row.leftShare > 0 ? 'text-warning' : 'text-success'}`}>{formatINR(row.leftShare)}</strong>
                                   </div>
@@ -1655,7 +1655,7 @@ ${window.location.origin}/dashboard`);
                                       value={row.status}
                                       disabled={group?.status !== 'active' || (row.isCleared && !isHost)}
                                       onChange={(e) => handleUpdateSplitStatus(row, e.target.value)}
-                                      className={`text-base font-semibold py-2 px-2.5 rounded-full border appearance-none pr-6 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring transition-all shadow-2xs min-h-11 ${
+                                      className={`text-base font-semibold py-2 px-2.5 neu-input appearance-none pr-6 min-h-11 ${
                                         group?.status !== 'active' || (row.isCleared && !isHost)
                                           ? 'cursor-not-allowed opacity-60'
                                           : 'cursor-pointer'
@@ -1710,7 +1710,7 @@ ${window.location.origin}/dashboard`);
 
                         return (
                           <m.div key={person.id} variants={listItem}>
-                            <Card className="p-5 flex flex-col justify-between space-y-4 hover:border-primary/40 transition-colors">
+                            <Card className="p-5 flex flex-col justify-between space-y-4 transition-colors">
                               {/* Header: Avatar, Name, Status Badge */}
                               <div className="flex items-start justify-between gap-3">
                                 <div className="flex items-center gap-3 min-w-0">
@@ -1745,7 +1745,7 @@ ${window.location.origin}/dashboard`);
                               </div>
 
                               {/* Financial Breakdown (Total, Paid, Left) */}
-                              <div className="grid grid-cols-3 gap-2 py-3 px-3.5 rounded-[20px] bg-surface-raised text-center">
+                              <div className="grid grid-cols-3 gap-2 py-3 px-3.5 rounded-[20px] neu-inset-sm text-center">
                                 <div>
                                   <span className="text-[10px] uppercase font-bold text-text-muted block tracking-wider">
                                     Total Bill
@@ -1870,7 +1870,7 @@ ${window.location.origin}/dashboard`);
             ) : (
               <div className="bg-surface rounded-[20px] divide-y divide-border overflow-hidden shadow-low">
                 {expenses.map((exp) => (
-                  <div key={exp.id} className="px-4 sm:px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-surface-raised/50 transition-colors">
+                  <div key={exp.id} className="px-4 sm:px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 /50 transition-colors">
                       <div className="space-y-1">
                         <div className="flex items-center gap-2">
                           <h4 className="font-bold text-sm text-text">{exp.title}</h4>
@@ -1945,7 +1945,7 @@ ${window.location.origin}/dashboard`);
                       )
                     : null;
                   return (
-                  <div key={pay.id} className="px-4 sm:px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-surface-raised/50 transition-colors">
+                  <div key={pay.id} className="px-4 sm:px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 /50 transition-colors">
                       <div className="space-y-1">
                         <div className="flex items-center gap-2">
                           <strong className="text-sm text-text">
@@ -2122,7 +2122,7 @@ ${window.location.origin}/dashboard`);
                 <select
                   value={chartPeriod}
                   onChange={(e) => setChartPeriod(e.target.value)}
-                  className="h-11 sm:h-8 px-2.5 rounded-lg border border-border bg-surface text-text text-base sm:text-xs font-semibold cursor-pointer"
+                  className="h-11 sm:h-8 px-2.5 neu-input neu-input-rect text-text text-base sm:text-xs font-semibold cursor-pointer"
                   aria-label="Filter chart period"
                 >
                   <option>This year</option>
@@ -2331,10 +2331,10 @@ ${window.location.origin}/dashboard`);
                         key={item.name}
                         onMouseEnter={() => setHoveredCatName(item.name)}
                         onMouseLeave={() => setHoveredCatName(null)}
-                        className={`p-2 rounded-[14px] border transition-colors ${
+                        className={`p-2 rounded-[14px] transition-colors ${
                           isCatHovered
-                            ? 'bg-surface-raised border-primary/35'
-                            : 'bg-transparent border-transparent border-b-border rounded-none'
+                            ? 'neu-raised-sm'
+                            : 'bg-transparent'
                         }`}
                       >
                         <div className="flex items-center justify-between text-xs mb-1">
@@ -2347,7 +2347,7 @@ ${window.location.origin}/dashboard`);
                             <strong className="font-mono text-text">{formatINR(item.amount)}</strong>
                           </div>
                         </div>
-                        <div className="h-1.5 w-full rounded-full bg-surface-raised overflow-hidden">
+                        <div className="h-1.5 w-full rounded-full neu-inset-sm overflow-hidden">
                           <m.div
                             initial={{ width: 0 }}
                             animate={{ width: `${Math.max(4, item.percent)}%` }}
@@ -2377,7 +2377,7 @@ ${window.location.origin}/dashboard`);
         >
           <form onSubmit={handleQuickPaySubmit} className="space-y-4">
             {/* Person's current billing stats */}
-            <div className="grid grid-cols-3 gap-1.5 sm:gap-2 py-3 px-2.5 sm:px-3.5 rounded-[20px] bg-surface-raised text-center text-xs">
+            <div className="grid grid-cols-3 gap-1.5 sm:gap-2 py-3 px-2.5 sm:px-3.5 rounded-[20px] neu-inset-sm text-center text-xs">
               <div>
                 <span className="text-[10px] uppercase font-bold text-text-muted block">Total Bill</span>
                 <strong className="font-mono text-[11px] sm:text-xs mt-0.5 block">{formatINR(quickPayPerson.shareSplitsTotal)}</strong>
@@ -2402,10 +2402,10 @@ ${window.location.origin}/dashboard`);
                   {quickPayUnpaidRows.map((r) => (
                     <label
                       key={r.rowId}
-                      className={`flex items-center gap-2.5 p-2.5 rounded-xl border text-xs cursor-pointer transition ${
+                      className={`flex items-center gap-2.5 p-2.5 rounded-[20px] text-xs cursor-pointer transition ${
                         quickPayExpenseId === r.expenseId
-                          ? 'bg-primary/10 border-primary/40'
-                          : 'bg-surface-raised border-border hover:border-primary/40'
+                          ? 'neu-inset-sm'
+                          : 'neu-raised-sm'
                       }`}
                     >
                       <input
@@ -2413,8 +2413,16 @@ ${window.location.origin}/dashboard`);
                         name="quickpay-bill"
                         checked={quickPayExpenseId === r.expenseId}
                         onChange={() => handleQuickPayBillSelect(r)}
-                        className="accent-primary shrink-0"
+                        className="sr-only peer"
                       />
+                      <span
+                        aria-hidden="true"
+                        className="w-5 h-5 rounded-full neu-inset-sm grid place-items-center shrink-0 peer-focus-visible:ring-2 peer-focus-visible:ring-ring"
+                      >
+                        {quickPayExpenseId === r.expenseId && (
+                          <span className="w-2.5 h-2.5 rounded-full bg-primary" />
+                        )}
+                      </span>
                       <span className="flex-1 min-w-0">
                         <span className="block truncate font-semibold text-text">{r.title}</span>
                         <span className="block text-[11px] text-text-muted">
@@ -2425,10 +2433,10 @@ ${window.location.origin}/dashboard`);
                     </label>
                   ))}
                   <label
-                    className={`flex items-center gap-2.5 p-2.5 rounded-xl border text-xs cursor-pointer transition ${
+                    className={`flex items-center gap-2.5 p-2.5 rounded-[20px] text-xs cursor-pointer transition ${
                       quickPayExpenseId === null
-                        ? 'bg-primary/10 border-primary/40'
-                        : 'bg-surface-raised border-border hover:border-primary/40'
+                        ? 'neu-inset-sm'
+                        : 'neu-raised-sm'
                     }`}
                   >
                     <input
@@ -2436,8 +2444,16 @@ ${window.location.origin}/dashboard`);
                       name="quickpay-bill"
                       checked={quickPayExpenseId === null}
                       onChange={() => handleQuickPayBillSelect(null)}
-                      className="accent-primary shrink-0"
+                      className="sr-only peer"
                     />
+                    <span
+                      aria-hidden="true"
+                      className="w-5 h-5 rounded-full neu-inset-sm grid place-items-center shrink-0 peer-focus-visible:ring-2 peer-focus-visible:ring-ring"
+                    >
+                      {quickPayExpenseId === null && (
+                        <span className="w-2.5 h-2.5 rounded-full bg-primary" />
+                      )}
+                    </span>
                     <span className="flex-1 min-w-0">
                       <span className="block truncate font-semibold text-text">Entire remaining balance</span>
                       <span className="block text-[11px] text-text-muted">No specific bill — oldest bills first</span>
@@ -2453,7 +2469,7 @@ ${window.location.origin}/dashboard`);
             {quickPayExpenseId && quickPayPerson && payments.some(
               (p) => p.status === 'pending' && p.expenseId === quickPayExpenseId && p.fromPersonId === quickPayPerson.id
             ) && (
-              <p className="text-[11px] leading-relaxed text-warning bg-warning/[0.07] border border-warning/20 rounded-lg px-3 py-2">
+              <p className="text-[11px] leading-relaxed text-warning neu-raised-sm rounded-lg px-3 py-2">
                 You already have a pending request for this bill — the host hasn&apos;t decided yet. You can still send another.
               </p>
             )}
@@ -2474,14 +2490,14 @@ ${window.location.origin}/dashboard`);
                   placeholder="0.00"
                   value={quickPayAmount}
                   onChange={(e) => setQuickPayAmount(e.target.value)}
-                  className="w-full h-11 pl-8 pr-3 text-base font-bold font-mono rounded-xl border border-border bg-surface text-text focus:border-primary"
+                  className="w-full h-11 pl-8 pr-3 text-base font-bold font-mono neu-input neu-input-rect text-text"
                 />
               </div>
             </div>
 
             {/* LIVE AUTOMATIC CALCULATION OF AMOUNT LEFT (Requirement 3) */}
             {parseFloat(quickPayAmount) > 0 && (
-              <div className="p-3.5 rounded-xl bg-primary/10 border border-primary/25 space-y-2 animate-fade-in text-xs">
+              <div className="p-3.5 rounded-xl neu-raised-sm space-y-2 animate-fade-in text-xs">
                 <span className="font-bold text-primary block uppercase tracking-wider text-[10px]">
                   Real-time Calculation Preview
                 </span>
@@ -2495,7 +2511,7 @@ ${window.location.origin}/dashboard`);
                     ₹{(Number(paiseToRupees(quickPayPerson.acceptedSentPaymentsTotal)) + parseFloat(quickPayAmount)).toLocaleString('en-IN')}
                   </strong>
                 </div>
-                <div className="flex justify-between items-center text-text pt-1 border-t border-primary/20">
+                <div className="flex justify-between items-center text-text pt-1 border-t neu-divider">
                   <span className="font-bold">Amount Left to Pay:</span>
                   <strong className="font-mono text-base font-black text-warning">
                     ₹{Math.max(0, paiseToRupees(quickPayPreviewBasePaise) - parseFloat(quickPayAmount)).toLocaleString('en-IN')}
@@ -2519,7 +2535,7 @@ ${window.location.origin}/dashboard`);
               <select
                 value={quickPayMode}
                 onChange={(e) => setQuickPayMode(e.target.value)}
-                className="w-full h-11 sm:h-10 px-3 text-base sm:text-xs rounded-xl border border-border bg-surface text-text focus:border-primary"
+                className="w-full h-11 sm:h-10 px-3 text-base sm:text-xs neu-input neu-input-rect text-text"
               >
                 <option value="online">UPI / GPay / PhonePe / Online</option>
                 <option value="cash">Cash Payment</option>
@@ -2534,7 +2550,7 @@ ${window.location.origin}/dashboard`);
                 type="date"
                 value={quickPayDate}
                 onChange={(e) => setQuickPayDate(e.target.value)}
-                className="w-full h-11 sm:h-10 px-3 text-base sm:text-xs rounded-xl border border-border bg-surface text-text focus:border-primary"
+                className="w-full h-11 sm:h-10 px-3 text-base sm:text-xs neu-input neu-input-rect text-text"
               />
             </div>
 
@@ -2574,7 +2590,7 @@ ${window.location.origin}/dashboard`);
             </p>
 
             {/* WhatsApp Group Share */}
-            <div className="p-4 rounded-[20px] bg-surface-raised space-y-2">
+            <div className="p-4 rounded-[20px] neu-raised-sm space-y-2">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-bold text-text flex items-center gap-1.5">
                   <MessageCircle className="w-4 h-4 text-success" />
@@ -2590,7 +2606,7 @@ ${window.location.origin}/dashboard`);
             </div>
 
             {/* Space Invite Link */}
-            <div className="p-4 rounded-[20px] bg-surface-raised space-y-2">
+            <div className="p-4 rounded-[20px] neu-raised-sm space-y-2">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-bold text-text flex items-center gap-1.5">
                   <Link2 className="w-4 h-4 text-primary" />
@@ -2631,7 +2647,7 @@ ${window.location.origin}/dashboard`);
         >
           <div className="space-y-4">
             {/* Totals */}
-            <div className="grid grid-cols-3 gap-1.5 sm:gap-2 py-3 px-2.5 sm:px-4 rounded-[20px] bg-surface-raised text-center text-xs">
+            <div className="grid grid-cols-3 gap-1.5 sm:gap-2 py-3 px-2.5 sm:px-4 rounded-[20px] neu-inset-sm text-center text-xs">
               <div>
                 <span className="text-[10px] uppercase font-bold text-text-muted block">Total Share</span>
                 <strong className="font-mono text-[11px] sm:text-sm mt-0.5 block">{formatINR(detailPerson.shareSplitsTotal)}</strong>
@@ -2659,7 +2675,7 @@ ${window.location.origin}/dashboard`);
                     const billRow = allIndividualRows.find((r) => r.expenseId === e.id && r.personId === detailPerson.id);
                     const rowLeft = billRow?.leftShare ?? split?.amount ?? 0;
                     return (
-                      <div key={e.id} className="p-3 rounded-[20px] bg-surface-raised flex items-center justify-between gap-2 text-xs">
+                      <div key={e.id} className="p-3 rounded-[20px] neu-raised-sm flex items-center justify-between gap-2 text-xs">
                         <div className="min-w-0">
                           <strong className="text-text block">{e.title}</strong>
                           <span className="text-[11px] text-text-muted">{formatDate(e.date)} • Paid by {e.paidByPerson?.name}</span>
@@ -2763,7 +2779,7 @@ ${window.location.origin}/dashboard`);
             value={rejectReason}
             onChange={(e) => setRejectReason(e.target.value)}
             placeholder="e.g. UPI transaction ID not found in bank statement"
-            className="w-full p-2.5 text-xs rounded-xl border border-border bg-surface text-text focus:border-primary"
+            className="w-full p-2.5 text-xs neu-input neu-input-rect text-text"
           />
           <div className="flex justify-end gap-2">
             <Button type="button" variant="secondary" size="sm" onClick={() => setRejectModalOpen(false)}>
@@ -2810,7 +2826,7 @@ ${window.location.origin}/dashboard`);
             value={clearReason}
             onChange={(e) => setClearReason(e.target.value)}
             placeholder="e.g. Adjusted against earlier payment"
-            className="w-full p-2.5 text-xs rounded-xl border border-border bg-surface text-text focus:border-primary"
+            className="w-full p-2.5 text-xs neu-input neu-input-rect text-text"
           />
           <div className="flex justify-end gap-2">
             <Button

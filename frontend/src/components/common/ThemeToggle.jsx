@@ -32,7 +32,7 @@ export default function ThemeToggle({ className = '', compact = false }) {
         onClick={cycleTheme}
         aria-label={`Current theme: ${currentOption.label}. Click to cycle.`}
         title={`Theme: ${currentOption.label}`}
-        className={`relative p-2 rounded-full text-text-muted hover:text-text bg-surface-raised hover:bg-surface transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-ring overflow-hidden cursor-pointer ${className}`}
+        className={`neu-btn neu-btn-ghost neu-btn-icon ${className}`}
       >
         <AnimatePresence mode="wait" initial={false}>
           <m.span
@@ -54,7 +54,7 @@ export default function ThemeToggle({ className = '', compact = false }) {
     <div
       role="radiogroup"
       aria-label="Theme selection"
-      className={`inline-flex items-center gap-0.5 p-1 rounded-full bg-surface-raised shadow-low ${className}`}
+      className={`neu-segmented ${className}`}
     >
       {options.map((opt) => {
         const Icon = opt.icon;
@@ -70,8 +70,8 @@ export default function ThemeToggle({ className = '', compact = false }) {
             title={opt.label}
             whileTap={{ scale: 0.98 }}
             onClick={() => setTheme(opt.id)}
-            className={`relative p-1.5 rounded-full flex items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-ring cursor-pointer ${
-              isSelected ? 'text-primary font-bold' : 'text-text-muted hover:text-text'
+            className={`neu-segmented-item relative p-1.5 flex items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+              isSelected ? 'is-active text-primary font-bold' : 'text-text-muted hover:text-text'
             }`}
           >
             {isSelected && (
@@ -79,7 +79,7 @@ export default function ThemeToggle({ className = '', compact = false }) {
                 layoutId="theme-pill-indicator"
                 transition={springs.smooth}
                 style={{ borderRadius: 9999 }}
-                className="absolute inset-0 bg-surface shadow-low rounded-full"
+                className="absolute inset-0 bg-surface shadow-neu-sm rounded-full"
               />
             )}
             <m.span

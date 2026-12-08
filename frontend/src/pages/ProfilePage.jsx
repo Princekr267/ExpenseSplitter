@@ -302,7 +302,7 @@ export default function ProfilePage() {
                       {name || user.name || 'User Profile'}
                     </h1>
                     {user.role === 'admin' && (
-                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-warning/[0.07] text-warning border border-warning/25">
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold neu-raised-sm text-warning">
                         <Shield className="w-3 h-3" /> Admin
                       </span>
                     )}
@@ -312,7 +312,7 @@ export default function ProfilePage() {
                     <button
                       type="button"
                       onClick={handleCopyUsername}
-                      className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-mono font-semibold bg-surface-raised hover:bg-surface text-text-muted hover:text-text transition-colors cursor-pointer"
+                      className="neu-btn inline-flex items-center gap-1.5 px-2.5 py-1 min-h-11 sm:min-h-[30px] text-xs font-mono font-semibold text-text-muted hover:text-text cursor-pointer"
                       title="Click to copy username"
                     >
                       <span>@{user.username}</span>
@@ -345,7 +345,7 @@ export default function ProfilePage() {
             </div>
 
             {/* Section Filter Pills */}
-            <div className="mt-5 pt-4 border-t border-border flex items-center gap-2 overflow-x-auto no-scrollbar">
+            <div className="mt-5 pt-4 border-t border-border neu-segmented overflow-x-auto no-scrollbar max-w-full">
               {[
                 { id: 'all', label: 'All Sections' },
                 { id: 'personal', label: 'Personal Info' },
@@ -359,10 +359,8 @@ export default function ProfilePage() {
                     key={sec.id}
                     type="button"
                     onClick={() => setActiveQuickSection(sec.id)}
-                    className={`px-3 py-1.5 rounded-full text-xs font-semibold shrink-0 transition-colors cursor-pointer ${
-                      isActive
-                        ? 'bg-[#111111] text-white dark:bg-white dark:text-[#111111]'
-                        : 'text-text-muted hover:text-text hover:bg-surface-raised/60'
+                    className={`neu-segmented-item px-3 py-1.5 min-h-11 sm:min-h-[36px] text-xs shrink-0 cursor-pointer ${
+                      isActive ? 'is-active' : ''
                     }`}
                   >
                     {sec.label}
@@ -467,7 +465,7 @@ export default function ProfilePage() {
                     type="text"
                     value={user.username || ''}
                     disabled
-                    className="w-full bg-surface-raised/70 rounded-full pl-7 pr-9 py-2 text-base sm:text-xs font-mono text-text-muted cursor-not-allowed"
+                    className="w-full neu-input pl-7 pr-9 py-2 text-base sm:text-xs font-mono text-text-muted cursor-not-allowed disabled:opacity-60"
                   />
                   <Lock className="w-3.5 h-3.5 text-text-muted absolute right-3 top-3" />
                 </div>
@@ -486,7 +484,7 @@ export default function ProfilePage() {
                   required
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  className="w-full bg-surface-raised rounded-full px-3 py-2 text-base sm:text-xs text-text transition outline-none focus:ring-2 focus:ring-ring/40"
+                  className="w-full neu-input px-3 py-2 text-base sm:text-xs text-text"
                   placeholder="Your full name"
                 />
               </div>
@@ -504,7 +502,7 @@ export default function ProfilePage() {
                       value={phone}
                       onChange={(e) => setPhone(e.target.value)}
                       placeholder="e.g. 9876543210"
-                      className="w-full bg-surface-raised rounded-full pl-9 pr-3 py-2 text-base sm:text-xs text-text transition outline-none focus:ring-2 focus:ring-ring/40 font-mono"
+                      className="w-full neu-input pl-9 pr-3 py-2 text-base sm:text-xs text-text font-mono"
                     />
                   </div>
                 </div>
@@ -520,7 +518,7 @@ export default function ProfilePage() {
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       placeholder="e.g. you@example.com"
-                      className="w-full bg-surface-raised rounded-full pl-9 pr-3 py-2 text-base sm:text-xs text-text transition outline-none focus:ring-2 focus:ring-ring/40"
+                      className="w-full neu-input pl-9 pr-3 py-2 text-base sm:text-xs text-text"
                     />
                   </div>
                 </div>
@@ -559,7 +557,7 @@ export default function ProfilePage() {
                   <select
                     value={defaultPaymentMode}
                     onChange={(e) => setDefaultPaymentMode(e.target.value)}
-                    className="w-full bg-surface-raised rounded-[16px] px-3 py-2 text-base sm:text-xs text-text outline-none cursor-pointer focus:ring-2 focus:ring-ring/40"
+                    className="w-full neu-input neu-input-rect px-3 py-2 text-base sm:text-xs text-text cursor-pointer"
                   >
                     <option value="online">Online (UPI / Bank)</option>
                     <option value="cash">Cash In-Person</option>
@@ -573,7 +571,7 @@ export default function ProfilePage() {
                   <select
                     value={defaultSplitType}
                     onChange={(e) => setDefaultSplitType(e.target.value)}
-                    className="w-full bg-surface-raised rounded-[16px] px-3 py-2 text-base sm:text-xs text-text outline-none cursor-pointer focus:ring-2 focus:ring-ring/40"
+                    className="w-full neu-input neu-input-rect px-3 py-2 text-base sm:text-xs text-text cursor-pointer"
                   >
                     <option value="equal">Equal Split</option>
                     <option value="exact">Exact Amount</option>
@@ -620,7 +618,7 @@ export default function ProfilePage() {
                     value={upiId}
                     onChange={(e) => setUpiId(e.target.value)}
                     placeholder="e.g. rahul@okhdfcbank or 9876543210@paytm"
-                    className="w-full bg-surface-raised rounded-full pl-9 pr-3 py-2 text-base sm:text-xs text-text transition outline-none focus:ring-2 focus:ring-ring/40 font-mono"
+                    className="w-full neu-input pl-9 pr-3 py-2 text-base sm:text-xs text-text font-mono"
                   />
                 </div>
                 <p className="text-[11px] text-text-muted mt-1">
@@ -629,7 +627,7 @@ export default function ProfilePage() {
               </div>
 
               {/* Show UPI Spring Toggle */}
-              <div className="flex items-center justify-between p-3.5 rounded-[20px] bg-surface-raised">
+              <div className="flex items-center justify-between p-3.5 rounded-[20px] neu-raised-sm">
                 <div className="space-y-0.5 pr-4">
                   <span className="text-xs font-bold text-text block">
                     Show UPI to Friends in Groups
@@ -645,20 +643,14 @@ export default function ProfilePage() {
                   aria-checked={showUpi}
                   aria-label="Show UPI to Friends in Groups"
                   onClick={() => setShowUpi((prev) => !prev)}
-                  className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full p-0.5 transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
-                    showUpi ? 'bg-success justify-end' : 'bg-border justify-start'
-                  }`}
+                  className="neu-toggle shrink-0"
                 >
-                  <m.span
-                    layout
-                    transition={springs.snappy}
-                    className="h-5 w-5 rounded-full bg-white shadow-low block"
-                  />
+                  <span className="neu-toggle-knob" />
                 </button>
               </div>
 
               {/* Live Preview of UPI Card */}
-              <div className="p-4 rounded-[20px] bg-surface-raised/40 space-y-2.5 overflow-hidden">
+              <div className="p-4 rounded-[20px] neu-inset-sm space-y-2.5 overflow-hidden">
                 <span className="text-[11px] font-bold uppercase tracking-wider text-text-muted block">
                   Friend View Live Preview
                 </span>
@@ -672,7 +664,7 @@ export default function ProfilePage() {
                       transition={springs.snappy}
                       className="space-y-2"
                     >
-                      <div className="flex items-center justify-between p-2.5 rounded-[16px] bg-surface text-xs shadow-low">
+                      <div className="flex items-center justify-between p-2.5 rounded-[16px] neu-raised-sm text-xs">
                         <div className="flex items-center gap-2 min-w-0">
                           <CreditCard className="w-4 h-4 text-success shrink-0" />
                           <div className="min-w-0">
@@ -682,7 +674,7 @@ export default function ProfilePage() {
                             </span>
                           </div>
                         </div>
-                        <span className="px-2 py-1 rounded bg-success/[0.07] text-success font-bold text-[10px] shrink-0">
+                        <span className="px-2 py-1 rounded neu-inset-sm text-success font-bold text-[10px] shrink-0">
                           Pay with UPI App
                         </span>
                       </div>
@@ -697,7 +689,7 @@ export default function ProfilePage() {
                       animate={{ opacity: 1, y: 0, scale: 1 }}
                       exit={{ opacity: 0, y: -6, scale: 0.98 }}
                       transition={springs.snappy}
-                      className="p-3 rounded-[16px] bg-surface text-xs text-text-muted flex items-center gap-2 shadow-low"
+                      className="p-3 rounded-[16px] neu-raised-sm text-xs text-text-muted flex items-center gap-2"
                     >
                       <AlertCircle className="w-4 h-4 text-warning shrink-0" />
                       <span>
@@ -736,7 +728,7 @@ export default function ProfilePage() {
             </div>
 
             {/* Recovery Code Remaining Count */}
-            <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-surface-raised">
+            <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold neu-raised-sm">
               <Shield className="w-3.5 h-3.5 text-primary" />
               <span>
                 Recovery Codes:{' '}
@@ -769,7 +761,7 @@ export default function ProfilePage() {
                   value={currentPassword}
                   onChange={(e) => setCurrentPassword(e.target.value)}
                   placeholder="Current Password"
-                  className="w-full bg-surface-raised rounded-full px-3 py-2 text-base sm:text-xs text-text transition outline-none focus:ring-2 focus:ring-ring/40"
+                  className="w-full neu-input px-3 py-2 text-base sm:text-xs text-text"
                 />
               </div>
 
@@ -780,7 +772,7 @@ export default function ProfilePage() {
                   value={newPassword}
                   onChange={(e) => setNewPassword(e.target.value)}
                   placeholder="New Password (min 8 chars)"
-                  className="w-full bg-surface-raised rounded-full px-3 py-2 text-base sm:text-xs text-text transition outline-none focus:ring-2 focus:ring-ring/40"
+                  className="w-full neu-input px-3 py-2 text-base sm:text-xs text-text"
                 />
 
                 <input
@@ -789,7 +781,7 @@ export default function ProfilePage() {
                   value={confirmPassword}
                   onChange={(e) => setConfirmPassword(e.target.value)}
                   placeholder="Confirm New Password"
-                  className="w-full bg-surface-raised rounded-full px-3 py-2 text-base sm:text-xs text-text transition outline-none focus:ring-2 focus:ring-ring/40"
+                  className="w-full neu-input px-3 py-2 text-base sm:text-xs text-text"
                 />
               </div>
 
@@ -808,7 +800,7 @@ export default function ProfilePage() {
                           <span className="text-text-muted">Password strength</span>
                           <span className="font-bold text-text">{pwdStrength.label}</span>
                         </div>
-                        <div className="h-1.5 rounded-full bg-surface-raised overflow-hidden">
+                        <div className="h-1.5 rounded-full neu-inset-sm overflow-hidden">
                           <m.div
                             initial={{ width: 0 }}
                             animate={{ width: `${pwdStrength.percent}%` }}
@@ -864,7 +856,7 @@ export default function ProfilePage() {
                 </p>
               </div>
 
-              <div className="p-3.5 rounded-[20px] bg-danger/5 space-y-2.5">
+              <div className="p-3.5 rounded-[20px] neu-inset-sm space-y-2.5">
                 <div className="flex items-start gap-2 text-xs text-danger">
                   <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
                   <span>
@@ -905,7 +897,7 @@ export default function ProfilePage() {
                   <Link
                     key={g.personId}
                     to={`/groups/${g.groupId}`}
-                    className="p-3.5 rounded-[20px] bg-surface-raised hover:bg-surface shadow-low flex items-center justify-between gap-3 transition-colors group"
+                    className="p-3.5 rounded-[20px] neu-raised-sm neu-pressable flex items-center justify-between gap-3 group"
                   >
                     <div className="min-w-0">
                       <span className="font-semibold text-xs text-text block truncate group-hover:text-primary transition-colors">

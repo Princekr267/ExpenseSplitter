@@ -92,7 +92,7 @@ export function ChartTooltip({
                 zIndex: 9999,
                 pointerEvents: 'none',
               }}
-              className="bg-surface/95 dark:bg-surface-raised/95 backdrop-blur-md shadow-med rounded-[20px] p-2.5 text-xs text-text min-w-[130px] max-w-[260px] select-none"
+              className="neu-raised-sm rounded-[20px] p-2.5 text-xs text-text min-w-[130px] max-w-[260px] select-none"
             >
               {children}
             </m.div>

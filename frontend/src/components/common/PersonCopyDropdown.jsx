@@ -311,12 +311,12 @@ ${balanceStr}${upiStr}`;
           }}
           transition={springs.snappy}
           style={{ borderRadius: 20, position: 'fixed', top: menuPos.top, left: menuPos.left, zIndex: 50 }}
-          className="w-56 bg-surface shadow-med py-1.5 backdrop-blur-xl text-xs space-y-0.5 transition-colors overflow-hidden"
+          className="neu-raised-lg w-56 py-1.5 px-1.5 text-xs space-y-0.5 transition-colors overflow-hidden"
         >
           <m.button
             whileTap={{ scale: 0.98 }}
             onClick={handleCopyShort}
-            className="w-full text-left px-3 py-3 sm:py-2 flex items-center gap-2.5 text-text hover:bg-surface-raised transition-colors cursor-pointer"
+            className="w-full text-left px-3 py-3 sm:py-2 flex items-center gap-2.5 text-text rounded-[16px] hover:shadow-neu-sm active:shadow-neu-inset-sm transition-shadow cursor-pointer"
           >
             <AlignLeft className="w-4 h-4 text-success shrink-0" />
             <div>
@@ -329,7 +329,7 @@ ${balanceStr}${upiStr}`;
             whileTap={{ scale: 0.98 }}
             onClick={handleCopyDetailed}
             disabled={loadingStatement}
-            className="w-full text-left px-3 py-3 sm:py-2 flex items-center gap-2.5 text-text hover:bg-surface-raised transition-colors disabled:opacity-50 cursor-pointer"
+            className="w-full text-left px-3 py-3 sm:py-2 flex items-center gap-2.5 text-text rounded-[16px] hover:shadow-neu-sm active:shadow-neu-inset-sm transition-shadow disabled:opacity-50 cursor-pointer"
           >
             <FileText className="w-4 h-4 text-info shrink-0" />
             <div>
@@ -346,7 +346,7 @@ ${balanceStr}${upiStr}`;
                 whileTap={{ scale: 0.98 }}
                 onClick={handleShareLink}
                 disabled={generatingLink}
-                className="w-full text-left px-3 py-3 sm:py-2 flex items-center gap-2.5 text-text hover:bg-surface-raised transition-colors disabled:opacity-50 cursor-pointer"
+                className="w-full text-left px-3 py-3 sm:py-2 flex items-center gap-2.5 text-text rounded-[16px] hover:shadow-neu-sm active:shadow-neu-inset-sm transition-shadow disabled:opacity-50 cursor-pointer"
               >
                 <Link2 className="w-4 h-4 text-info shrink-0" />
                 <div>
@@ -364,7 +364,7 @@ ${balanceStr}${upiStr}`;
               </m.button>
 
               {person.linkedUserId ? (
-                <div className="px-3 py-3 sm:py-2 flex items-center gap-2.5 text-success bg-success/[0.07] rounded-[16px] mx-1">
+                <div className="neu-inset-sm px-3 py-3 sm:py-2 flex items-center gap-2.5 text-success rounded-[16px] mx-1">
                   <UserCheck className="w-4 h-4 shrink-0" />
                   <div>
                     <span className="font-bold block">Account Linked</span>
@@ -378,7 +378,7 @@ ${balanceStr}${upiStr}`;
                   whileTap={{ scale: 0.98 }}
                   onClick={handleInviteLink}
                   disabled={generatingInvite}
-                  className="w-full text-left px-3 py-3 sm:py-2 flex items-center gap-2.5 text-text hover:bg-surface-raised transition-colors disabled:opacity-50 cursor-pointer"
+                  className="w-full text-left px-3 py-3 sm:py-2 flex items-center gap-2.5 text-text rounded-[16px] hover:shadow-neu-sm active:shadow-neu-inset-sm transition-shadow disabled:opacity-50 cursor-pointer"
                 >
                   <UserPlus className="w-4 h-4 text-warning shrink-0" />
                   <div>
@@ -399,7 +399,7 @@ ${balanceStr}${upiStr}`;
           <m.button
             whileTap={{ scale: 0.98 }}
             onClick={handleShareWhatsApp}
-            className="w-full text-left px-3 py-3 sm:py-2 flex items-center gap-2.5 text-success hover:bg-success/[0.07] transition-colors font-semibold cursor-pointer"
+            className="w-full text-left px-3 py-3 sm:py-2 flex items-center gap-2.5 text-success rounded-[16px] hover:shadow-neu-sm active:shadow-neu-inset-sm transition-shadow font-semibold cursor-pointer"
           >
             <Share2 className="w-4 h-4 shrink-0" />
             <span>Share on WhatsApp</span>
@@ -412,7 +412,7 @@ ${balanceStr}${upiStr}`;
                 whileTap={{ scale: 0.98 }}
                 onClick={handleDeletePerson}
                 disabled={deletingPerson}
-                className="w-full text-left px-3 py-3 sm:py-2 flex items-center gap-2.5 text-danger hover:bg-danger/[0.07] transition-colors font-semibold cursor-pointer disabled:opacity-50"
+                className="w-full text-left px-3 py-3 sm:py-2 flex items-center gap-2.5 text-danger rounded-[16px] hover:shadow-neu-sm active:shadow-neu-inset-sm transition-shadow font-semibold cursor-pointer disabled:opacity-50"
               >
                 <Trash2 className="w-4 h-4 shrink-0" />
                 <span>{deletingPerson ? 'Removing...' : 'Remove Member'}</span>
@@ -433,7 +433,7 @@ ${balanceStr}${upiStr}`;
         whileTap={{ scale: 0.98 }}
         transition={springs.snappy}
         onClick={handleToggle}
-        className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-xs font-semibold bg-surface border border-[#E3E6E8] dark:border-[#223243] text-text hover:bg-surface-raised text-text-muted hover:text-text transition-colors shadow-low cursor-pointer"
+        className="neu-btn inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs"
         title="Share & Copy Statement"
       >
         <AnimatePresence mode="wait" initial={false}>

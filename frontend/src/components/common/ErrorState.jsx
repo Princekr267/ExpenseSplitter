@@ -57,9 +57,9 @@ export default function ErrorState({
   const content = (
     <div
       role="alert"
-      className={`p-6 rounded-[20px] bg-surface shadow-med space-y-4 text-center max-w-md w-full transition-colors ${className}`}
+      className={`neu-raised p-6 rounded-[20px] space-y-4 text-center max-w-md w-full transition-colors ${className}`}
     >
-      <div className="w-12 h-12 rounded-[20px] bg-danger/[0.07] text-danger flex items-center justify-center mx-auto shadow-low">
+      <div className="neu-icon-well !h-12 !w-12 !rounded-[20px] !text-danger mx-auto">
         <IconComponent className="w-6 h-6" />
       </div>
 

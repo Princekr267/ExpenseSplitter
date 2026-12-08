@@ -81,6 +81,13 @@ export default {
         low: 'var(--shadow-low)',
         med: 'var(--shadow-med)',
         high: 'var(--shadow-high)',
+        // Neumorphic dual shadows (see index.css for the stacks)
+        neu: 'var(--neu-raised)',
+        'neu-sm': 'var(--neu-raised-sm)',
+        'neu-lg': 'var(--neu-raised-lg)',
+        'neu-hover': 'var(--neu-raised-hover)',
+        'neu-inset': 'var(--neu-inset)',
+        'neu-inset-sm': 'var(--neu-inset-sm)',
       },
       keyframes: {
         fadeIn: {

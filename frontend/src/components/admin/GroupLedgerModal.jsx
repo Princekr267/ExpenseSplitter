@@ -53,14 +53,14 @@ export default function GroupLedgerModal({ groupId, isOpen, onClose }) {
           <span>Loading ledger records & balances...</span>
         </div>
       ) : error ? (
-        <div className="p-4 rounded-xl bg-danger/[0.07] border border-danger/20 text-xs text-danger flex items-center gap-2">
+        <div className="p-4 rounded-xl neu-raised-sm text-xs text-danger flex items-center gap-2">
           <AlertCircle className="w-4 h-4 shrink-0" />
           <span>{error}</span>
         </div>
       ) : data?.group ? (
         <div className="space-y-6 max-h-[75vh] overflow-y-auto pr-1 text-xs">
           {/* Header Summary */}
-          <div className="p-4 rounded-[20px] bg-surface-raised flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+          <div className="p-4 rounded-[20px] neu-raised-sm flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
             <div>
               <div className="flex items-center gap-2.5 flex-wrap">
                 <h3 className="text-sm font-medium text-text tracking-tight">{data.group.name}</h3>
@@ -97,7 +97,7 @@ export default function GroupLedgerModal({ groupId, isOpen, onClose }) {
                 return (
                   <div
                     key={p.id}
-                    className="p-3 rounded-[20px] bg-surface flex items-center justify-between gap-2 shadow-low"
+                    className="p-3 rounded-[20px] neu-raised-sm flex items-center justify-between gap-2"
                   >
                     <div>
                       <span className="font-bold text-text block truncate max-w-[120px]">
@@ -136,7 +136,7 @@ export default function GroupLedgerModal({ groupId, isOpen, onClose }) {
               <span>Expenses ({data.expenses?.length || 0})</span>
             </h4>
             {data.expenses?.length === 0 ? (
-              <p className="text-xs text-text-muted italic p-3 rounded-[20px] bg-surface shadow-low">
+              <p className="text-xs text-text-muted italic p-3 rounded-[20px] neu-inset-sm">
                 No expenses recorded.
               </p>
             ) : (
@@ -144,7 +144,7 @@ export default function GroupLedgerModal({ groupId, isOpen, onClose }) {
                 {data.expenses.map((exp) => (
                   <div
                     key={exp.id}
-                    className="p-3 rounded-[20px] bg-surface flex items-center justify-between gap-3 shadow-low"
+                    className="p-3 rounded-[20px] neu-raised-sm flex items-center justify-between gap-3"
                   >
                     <div>
                       <span className="font-bold text-text block">{exp.title}</span>
@@ -168,7 +168,7 @@ export default function GroupLedgerModal({ groupId, isOpen, onClose }) {
               <span>Payments & Repayments ({data.payments?.length || 0})</span>
             </h4>
             {data.payments?.length === 0 ? (
-              <p className="text-xs text-text-muted italic p-3 rounded-[20px] bg-surface shadow-low">
+              <p className="text-xs text-text-muted italic p-3 rounded-[20px] neu-inset-sm">
                 No repayments recorded.
               </p>
             ) : (
@@ -176,7 +176,7 @@ export default function GroupLedgerModal({ groupId, isOpen, onClose }) {
                 {data.payments.map((pay) => (
                   <div
                     key={pay.id}
-                    className="p-3 rounded-[20px] bg-surface flex items-center justify-between gap-3 shadow-low"
+                    className="p-3 rounded-[20px] neu-raised-sm flex items-center justify-between gap-3"
                   >
                     <div>
                       <span className="font-bold text-text block">

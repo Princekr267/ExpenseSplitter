@@ -2,14 +2,16 @@ import React from 'react';
 
 /**
  * <RippleRings>
- * The signature motif of the Lentic-style redesign: a drop lands in
- * still water and the rings spread. Sculpted, not flat: 6–7 concentric
- * HORIZONTALLY STRETCHED (elliptical) rings, thin, spacing widening
- * slightly outward, each ring drawn with a soft white highlight on its
- * upper edge and a darker grey shadow on its lower edge so the rings
- * read as embossed 3-D water. The centre is a small raised drop. The
- * outermost ring is cropped by the page edge where the graphic sits
- * against one. The rings are STATIC — no expansion animation.
+ * The signature motif: a drop lands in still water and the rings
+ * spread. Sculpted, not flat: 6–7 concentric HORIZONTALLY STRETCHED
+ * (elliptical) rings, thin, spacing widening slightly outward, each
+ * ring drawn with a soft white highlight on its upper edge and a
+ * darker grey shadow on its lower edge so the rings read as embossed
+ * 3-D water — the same dual-shadow language as the rest of the
+ * neumorphic system (the --ripple-* tokens in index.css now derive
+ * from the neu shadow colours). The centre is a small raised drop.
+ * The outermost ring is cropped by the page edge where the graphic
+ * sits against one. The rings are STATIC — no expansion animation.
  *
  * Used in the hero, the simulator's add-bill moment, the Proof section
  * and empty states — and nowhere else.

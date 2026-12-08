@@ -20,10 +20,10 @@ import RippleRings from '../common/RippleRings.jsx';
  */
 
 const STATUSES = [
-  { name: 'Paid', dot: '#4e7d63', soft: 'rgba(78, 125, 99, 0.12)' },
-  { name: 'Half Paid', dot: '#8f6f27', soft: 'rgba(143, 111, 39, 0.12)' },
-  { name: 'Pending', dot: '#9e5656', soft: 'rgba(158, 86, 86, 0.12)' },
-  { name: 'Cleared', dot: '#5f7396', soft: 'rgba(95, 115, 150, 0.12)' },
+  { name: 'Paid', dot: '#4e7d63' },
+  { name: 'Half Paid', dot: '#8f6f27' },
+  { name: 'Pending', dot: '#9e5656' },
+  { name: 'Cleared', dot: '#5f7396' },
 ];
 
 /* Flat 402, November — the same four bills as the breakdown. */
@@ -38,7 +38,7 @@ const MAX_SPENDING = Math.max(...SPENDING_BARS.map((b) => b.amount));
 function FeatureCard({ label, caption, children, className = '' }) {
   return (
     <div
-      className={`bg-surface rounded-[20px] shadow-low p-5 sm:p-6 flex flex-col min-h-[220px] ${className}`}
+      className={`neu-raised neu-pressable rounded-[20px] p-5 sm:p-6 flex flex-col min-h-[220px] ${className}`}
     >
       <p className="text-[11px] font-medium uppercase tracking-wider text-text-muted">{label}</p>
       <div className="flex-1 grid place-items-center py-6 min-h-0">{children}</div>
@@ -82,8 +82,7 @@ export default function FeaturesSection() {
             {STATUSES.map((status) => (
               <span
                 key={status.name}
-                className="flex items-center gap-2 rounded-[14px] px-3 py-2.5 text-xs font-medium text-text"
-                style={{ backgroundColor: status.soft }}
+                className="neu-raised-sm flex items-center gap-2 rounded-[14px] px-3 py-2.5 text-xs font-medium text-text"
               >
                 <span
                   className="w-2 h-2 rounded-full shrink-0"
@@ -100,22 +99,18 @@ export default function FeaturesSection() {
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-5 mt-4 sm:mt-5">
         <FeatureCard label="Wrong split?" caption="Flag it, or cancel the request. Nothing is final until it is settled.">
           <div className="flex items-center gap-5">
-            <span className="w-14 h-14 rounded-full bg-ink text-ink-foreground grid place-items-center text-2xl font-light shadow-low" aria-hidden="true">
+            <span className="neu-raised w-14 h-14 rounded-full grid place-items-center text-2xl font-light text-text" aria-hidden="true">
               !
             </span>
-            <span className="w-14 h-14 rounded-full border border-border grid place-items-center text-2xl font-light text-text-muted" aria-hidden="true">
+            <span className="neu-inset w-14 h-14 rounded-full grid place-items-center text-2xl font-light text-text-muted" aria-hidden="true">
               ×
             </span>
           </div>
         </FeatureCard>
 
         <FeatureCard label="Reminders" caption="Nudges stay on, so nobody has to chase anyone.">
-          <span
-            className="relative block w-[72px] h-9 rounded-full bg-[#e3e6e8] dark:bg-[#223243]"
-            role="img"
-            aria-label="Reminders switched on"
-          >
-            <span className="absolute right-1 top-1 w-7 h-7 rounded-full bg-white shadow-low" />
+          <span className="neu-toggle is-on" aria-hidden="true">
+            <span className="neu-toggle-knob" />
           </span>
         </FeatureCard>
 
@@ -124,7 +119,7 @@ export default function FeaturesSection() {
             {SPENDING_BARS.map((bar) => (
               <span key={bar.label} className="flex flex-col items-center gap-1.5 h-full justify-end">
                 <span
-                  className="w-7 rounded-t-[8px] bg-surface shadow-low"
+                  className="neu-raised-sm w-7 rounded-t-[8px]"
                   style={{ height: `${Math.max(8, Math.round((bar.amount / MAX_SPENDING) * 100))}%` }}
                 />
                 <span className="text-[10px] text-text-muted">{bar.label}</span>

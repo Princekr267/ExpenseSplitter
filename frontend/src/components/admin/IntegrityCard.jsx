@@ -53,10 +53,10 @@ export default function IntegrityCard({ onSelectGroup }) {
   const isClean = report && report.status === 'clean';
 
   return (
-    <div className="rounded-[20px] bg-surface p-5 sm:p-6 space-y-6 shadow-low">
+    <div className="rounded-[20px] neu-raised p-5 sm:p-6 space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="flex items-center gap-3">
-          <div className={`p-3 rounded-2xl ${isClean ? 'bg-success/[0.07] text-success border border-success/20' : 'bg-danger/[0.07] text-danger border border-danger/20'}`}>
+          <div className={`p-3 rounded-2xl ${isClean ? 'neu-raised-sm text-success' : 'neu-raised-sm text-danger'}`}>
             {isClean ? <ShieldCheck className="w-6 h-6" /> : <AlertTriangle className="w-6 h-6" />}
           </div>
           <div>
@@ -65,8 +65,8 @@ export default function IntegrityCard({ onSelectGroup }) {
               {report && (
                 <span className={`px-2 py-0.5 text-[10px] font-bold rounded-full uppercase tracking-wider ${
                   isClean
-                    ? 'bg-success/[0.07] text-success border border-success/20'
-                    : 'bg-danger/[0.07] text-danger border border-danger/20'
+                    ? 'neu-raised-sm text-success'
+                    : 'neu-raised-sm text-danger'
                 }`}>
                   {report.status}
                 </span>
@@ -92,7 +92,7 @@ export default function IntegrityCard({ onSelectGroup }) {
       {report ? (
         <div className="space-y-4">
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <div className="p-3.5 rounded-[20px] bg-surface-raised">
+            <div className="p-3.5 rounded-[20px] neu-inset-sm">
               <span className="text-[10px] font-bold text-text-muted uppercase tracking-wider block mb-1">
                 Last Verified
               </span>
@@ -103,7 +103,7 @@ export default function IntegrityCard({ onSelectGroup }) {
                 })}
               </span>
             </div>
-            <div className="p-3.5 rounded-[20px] bg-surface-raised">
+            <div className="p-3.5 rounded-[20px] neu-inset-sm">
               <span className="text-[10px] font-bold text-text-muted uppercase tracking-wider block mb-1">
                 Execution Duration
               </span>
@@ -111,7 +111,7 @@ export default function IntegrityCard({ onSelectGroup }) {
                 {report.durationMs} ms
               </span>
             </div>
-            <div className="p-3.5 rounded-[20px] bg-surface-raised">
+            <div className="p-3.5 rounded-[20px] neu-inset-sm">
               <span className="text-[10px] font-bold text-text-muted uppercase tracking-wider block mb-1">
                 Issues Detected
               </span>
@@ -122,7 +122,7 @@ export default function IntegrityCard({ onSelectGroup }) {
           </div>
 
           {report.issues?.length === 0 ? (
-            <div className="p-4 rounded-xl bg-success/[0.07] border border-success/20 flex items-center gap-3">
+            <div className="p-4 rounded-xl neu-raised-sm flex items-center gap-3">
               <CheckCircle2 className="w-5 h-5 text-success flex-shrink-0" />
               <div className="text-xs text-success font-medium">
                 All 7 core database invariants hold: zero-sum balance pools, consistent split sums, zero-sum settled groups, and valid group relations.
@@ -137,11 +137,11 @@ export default function IntegrityCard({ onSelectGroup }) {
                 {report.issues.map((issue, idx) => (
                   <div
                     key={idx}
-                    className="p-3 rounded-xl bg-danger/[0.07] border border-danger/20 text-xs flex items-start justify-between gap-3"
+                    className="p-3 rounded-xl neu-raised-sm text-xs flex items-start justify-between gap-3"
                   >
                     <div>
                       <div className="flex items-center gap-2 mb-1">
-                        <span className="px-1.5 py-0.5 rounded bg-danger/[0.12] text-[10px] font-mono font-bold text-danger uppercase">
+                        <span className="px-1.5 py-0.5 rounded neu-inset-sm text-[10px] font-mono font-bold text-danger uppercase">
                           {issue.check}
                         </span>
                         {issue.groupName && (

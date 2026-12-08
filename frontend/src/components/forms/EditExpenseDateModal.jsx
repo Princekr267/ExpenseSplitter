@@ -64,7 +64,7 @@ export default function EditExpenseDateModal({
             required
             value={date}
             onChange={(event) => setDate(event.target.value)}
-            className="w-full px-3.5 py-2.5 rounded-full bg-surface-raised text-text text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-ring/40 transition"
+            className="neu-input w-full px-3.5 py-2.5 text-text text-base sm:text-sm"
           />
         </div>
 

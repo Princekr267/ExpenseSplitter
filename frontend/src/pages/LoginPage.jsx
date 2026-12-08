@@ -75,7 +75,7 @@ export default function LoginPage() {
 
       <div className="sm:mx-auto sm:w-full sm:max-w-md text-center">
         <Link to="/" className="inline-flex items-center gap-2 mb-4 group">
-          <div className="w-10 h-10 rounded-2xl bg-primary flex items-center justify-center text-primary-foreground shadow-low transition-transform duration-200">
+          <div className="neu-icon-well !text-accent">
             <Split className="w-6 h-6 font-bold" />
           </div>
           <span className="font-semibold text-2xl tracking-tight text-text">Expense Splitter</span>
@@ -97,7 +97,7 @@ export default function LoginPage() {
       </div>
 
       <div className="mt-6 sm:mx-auto sm:w-full sm:max-w-md">
-        <Card elevation="low" className="space-y-5">
+        <Card elevation="low" className="space-y-5 !shadow-neu-lg">
           <AnimatePresence>
             {disabledDetails ? (
               <m.div
@@ -105,7 +105,7 @@ export default function LoginPage() {
                 animate={{ opacity: 1, y: 0, scale: 1 }}
                 exit={{ opacity: 0, y: -4, scale: 0.98 }}
                 transition={springs.snappy}
-                className="p-4 rounded-xl bg-danger/[0.07] border border-danger/20 text-danger text-xs space-y-2.5"
+                className="neu-inset-sm rounded-[20px] p-4 text-danger text-xs space-y-2.5"
                 role="alert"
               >
                 <div className="flex items-center gap-2 font-bold text-danger">
@@ -113,7 +113,7 @@ export default function LoginPage() {
                   <span>Account Deactivated</span>
                 </div>
                 <p>Your account has been deactivated by an administrator.</p>
-                <div className="p-2.5 rounded-[16px] bg-surface/80 border border-danger/25 text-[11px]">
+                <div className="neu-inset-sm rounded-[16px] p-2.5 text-[11px]">
                   <span className="font-semibold text-text block mb-0.5">Reason:</span>
                   <p className="italic text-danger">&ldquo;{disabledDetails.reason}&rdquo;</p>
                 </div>
@@ -127,7 +127,7 @@ export default function LoginPage() {
                 animate={{ opacity: 1, y: 0, scale: 1 }}
                 exit={{ opacity: 0, y: -4, scale: 0.98 }}
                 transition={springs.snappy}
-                className="p-3 rounded-xl bg-danger/[0.07] border border-danger/20 text-danger text-xs flex items-center gap-2"
+                className="neu-inset-sm rounded-[20px] p-3 text-danger text-xs flex items-center gap-2"
                 role="alert"
               >
                 <AlertCircle className="w-4 h-4 shrink-0" />
@@ -176,7 +176,7 @@ export default function LoginPage() {
                   <button
                     type="button"
                     onClick={() => setShowPassword((prev) => !prev)}
-                    className="p-1 hover:text-text transition focus:outline-none"
+                    className="neu-btn neu-btn-icon-sm neu-btn-ghost"
                     aria-label={showPassword ? 'Hide password' : 'Show password'}
                   >
                     {showPassword ? (

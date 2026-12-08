@@ -157,13 +157,13 @@ export default function InviteAcceptPage() {
       expired: {
         icon: Clock,
         title: 'Invite Link Expired',
-        color: 'text-warning bg-warning/[0.07] border-warning/20',
+        color: 'text-warning neu-inset-sm',
         description:
           'This single-use invite code was valid for 7 days and has expired. Please ask your group host to generate a new invite link.',
         action: (
           <Link
             to="/"
-            className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full text-xs font-semibold bg-surface-raised hover:bg-surface-elevated text-text border border-[#E3E6E8] dark:border-[#223243] transition"
+            className="neu-btn inline-flex items-center justify-center gap-2 px-5 py-2.5 min-h-11 text-xs font-semibold text-text"
           >
             Go to Expense Splitter
           </Link>
@@ -172,20 +172,20 @@ export default function InviteAcceptPage() {
       used: {
         icon: AlertTriangle,
         title: 'Invite Already Claimed',
-        color: 'text-danger bg-danger/[0.07] border-danger/20',
+        color: 'text-danger neu-inset-sm',
         description:
           'This invite link has already been claimed by an account. Member invite links are single-use only.',
         action: (
           <div className="flex flex-col sm:flex-row items-center gap-3">
             <Link
               to="/login"
-              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full text-xs font-bold bg-[#111111] dark:bg-white hover:bg-[#111111]/90 dark:hover:bg-white/90 text-white dark:text-[#111111] transition shadow-med"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 min-h-11 rounded-full text-xs font-bold neu-btn neu-btn-primary"
             >
               Sign In to Your Account
             </Link>
             <Link
               to="/"
-              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-full text-xs font-semibold bg-surface-raised hover:bg-surface-elevated text-text border border-[#E3E6E8] dark:border-[#223243] transition"
+              className="neu-btn w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2.5 min-h-11 text-xs font-semibold text-text"
             >
               Go to Home
             </Link>
@@ -195,13 +195,13 @@ export default function InviteAcceptPage() {
       revoked: {
         icon: ShieldAlert,
         title: 'Invite Revoked',
-        color: 'text-danger bg-danger/[0.07] border-danger/20',
+        color: 'text-danger neu-inset-sm',
         description:
           'This invite link was revoked by the group host or administrator, or the associated group has been removed.',
         action: (
           <Link
             to="/"
-            className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full text-xs font-semibold bg-surface-raised hover:bg-surface-elevated text-text border border-[#E3E6E8] dark:border-[#223243] transition"
+            className="neu-btn inline-flex items-center justify-center gap-2 px-5 py-2.5 min-h-11 text-xs font-semibold text-text"
           >
             Return to Expense Splitter
           </Link>
@@ -210,13 +210,13 @@ export default function InviteAcceptPage() {
       invalid: {
         icon: AlertTriangle,
         title: 'Invalid Invite Link',
-        color: 'text-danger bg-danger/[0.07] border-danger/20',
+        color: 'text-danger neu-inset-sm',
         description:
           'We could not find an active invite matching this link. Please check the URL or request a new invite link from your host.',
         action: (
           <Link
             to="/"
-            className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full text-xs font-semibold bg-surface-raised hover:bg-surface-elevated text-text border border-[#E3E6E8] dark:border-[#223243] transition"
+            className="neu-btn inline-flex items-center justify-center gap-2 px-5 py-2.5 min-h-11 text-xs font-semibold text-text"
           >
             Go to Home
           </Link>
@@ -235,7 +235,7 @@ export default function InviteAcceptPage() {
 
         <div className="sm:mx-auto sm:w-full sm:max-w-md text-center">
           <div
-            className={`w-14 h-14 rounded-2xl border flex items-center justify-center mx-auto mb-4 shadow-xl ${currentError.color}`}
+            className={`w-14 h-14 rounded-2xl neu-raised-sm flex items-center justify-center mx-auto mb-4 ${currentError.color}`}
           >
             <IconComponent className="w-7 h-7" />
           </div>
@@ -263,12 +263,12 @@ export default function InviteAcceptPage() {
         </div>
 
         <div className="sm:mx-auto sm:w-full sm:max-w-md text-center space-y-6">
-          <div className="w-16 h-16 rounded-2xl bg-success/[0.07] border border-success/25 flex items-center justify-center text-success mx-auto shadow-xl shadow-success/10 ">
+          <div className="w-16 h-16 rounded-2xl neu-raised-sm flex items-center justify-center text-success mx-auto">
             <CheckCircle2 className="w-9 h-9" />
           </div>
 
           <div className="space-y-2">
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold bg-success/[0.07] text-success border border-success/20">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold neu-raised-sm text-success">
               <Sparkles className="w-3 h-3" />
               Profile Connected
             </span>
@@ -279,7 +279,7 @@ export default function InviteAcceptPage() {
             </p>
           </div>
 
-          <div className="p-4 rounded-[20px] bg-surface space-y-3 text-left shadow-low">
+          <div className="p-4 rounded-[20px] neu-raised-sm space-y-3 text-left">
             <div className="flex items-center justify-between text-xs">
               <span className="text-text-muted">Connected Account</span>
               <span className="font-semibold text-text">@{user?.username}</span>
@@ -303,14 +303,14 @@ export default function InviteAcceptPage() {
                   ? `/friend?groupId=${targetGroupId}&personId=${targetPersonId || ''}`
                   : '/friend'
               }
-              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-full text-xs font-bold bg-[#111111] dark:bg-white hover:bg-[#111111]/90 dark:hover:bg-white/90 text-white dark:text-[#111111] transition shadow-med"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-2.5 min-h-11 rounded-full text-xs font-bold neu-btn neu-btn-primary"
             >
               <span>View My Itemized Statement</span>
               <ArrowRight className="w-3.5 h-3.5" />
             </Link>
             <Link
               to="/dashboard"
-              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full text-xs font-semibold bg-surface-raised hover:bg-surface-elevated text-text border border-[#E3E6E8] dark:border-[#223243] transition"
+              className="neu-btn w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 min-h-11 text-xs font-semibold text-text"
             >
               Go to Home Dashboard
             </Link>
@@ -329,13 +329,13 @@ export default function InviteAcceptPage() {
 
       <div className="sm:mx-auto sm:w-full sm:max-w-md text-center">
         <Link to="/" className="inline-flex items-center gap-2 mb-4 group">
-          <div className="w-10 h-10 rounded-xl bg-primary flex items-center justify-center text-primary-foreground shadow-lg shadow-primary/15  transition-transform duration-200">
+          <div className="w-10 h-10 rounded-xl neu-raised-sm flex items-center justify-center text-primary">
             <Split className="w-6 h-6 font-bold" />
           </div>
           <span className="font-extrabold text-2xl tracking-tight text-text">Expense Splitter</span>
         </Link>
         <div>
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold bg-success/[0.07] text-success border border-success/25">
+          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold neu-raised-sm text-success">
             <UserCheck className="w-3 h-3" />
             Member Invite
           </span>
@@ -343,7 +343,7 @@ export default function InviteAcceptPage() {
       </div>
 
       <div className="mt-6 sm:mx-auto sm:w-full sm:max-w-md">
-        <div className="bg-surface p-6 sm:p-8 rounded-[20px] shadow-med space-y-6 transition-colors">
+        <div className="neu-raised-lg p-6 sm:p-8 rounded-[20px] space-y-6">
           <div className="text-center space-y-1">
             <span className="text-[11px] font-semibold uppercase tracking-wider text-text-muted">
               You are invited to join
@@ -359,7 +359,7 @@ export default function InviteAcceptPage() {
           </div>
 
           {/* Profile To Claim Box */}
-          <div className="p-4 rounded-[20px] bg-surface-raised/60 space-y-2 text-center">
+          <div className="p-4 rounded-[20px] neu-inset-sm space-y-2 text-center">
             <span className="text-[10px] uppercase font-semibold text-text-muted tracking-wider">
               Profile to Claim
             </span>
@@ -379,7 +379,7 @@ export default function InviteAcceptPage() {
           )}
 
           {claimError && (
-            <div className="p-3 rounded-xl bg-danger/[0.07] border border-danger/20 text-danger text-xs font-medium text-center">
+            <div className="p-3 rounded-xl neu-raised-sm text-danger text-xs font-medium text-center">
               {claimError}
             </div>
           )}
@@ -387,9 +387,9 @@ export default function InviteAcceptPage() {
           {/* Actions based on auth status */}
           {user ? (
             <div className="space-y-3">
-              <div className="p-3 rounded-[20px] bg-surface-raised/40 text-xs text-text flex items-center justify-between">
+              <div className="p-3 rounded-[20px] neu-inset-sm text-xs text-text flex items-center justify-between">
                 <div className="flex items-center gap-2 truncate">
-                  <div className="w-6 h-6 rounded-full bg-primary/15 text-primary flex items-center justify-center text-[10px] font-bold shrink-0">
+                  <div className="w-6 h-6 rounded-full neu-inset-sm text-primary flex items-center justify-center text-[10px] font-bold shrink-0">
                     <User className="w-3.5 h-3.5" />
                   </div>
                   <div className="truncate">
@@ -411,7 +411,7 @@ export default function InviteAcceptPage() {
                 type="button"
                 onClick={() => handleClaim(false)}
                 disabled={claiming}
-                className="w-full py-3 px-4 rounded-full text-xs font-bold bg-[#111111] dark:bg-white hover:bg-[#111111]/90 dark:hover:bg-white/90 text-white dark:text-[#111111] transition shadow-med flex items-center justify-center gap-2 disabled:opacity-50"
+                className="w-full py-3 px-4 rounded-full text-xs font-bold neu-btn neu-btn-primary flex items-center justify-center gap-2 disabled:opacity-50"
               >
                 {claiming ? (
                   <div className="w-4 h-4 rounded-full border-2 border-primary-foreground border-t-transparent animate-spin" />
@@ -431,13 +431,13 @@ export default function InviteAcceptPage() {
               <div className="grid grid-cols-2 gap-3">
                 <Link
                   to={`/register?invite=${encodeURIComponent(code)}`}
-                  className="py-2.5 px-3 rounded-full text-xs font-bold text-center bg-[#111111] dark:bg-white text-white dark:text-[#111111] hover:bg-[#111111]/90 dark:hover:bg-white/90 transition shadow-low"
+                  className="py-2.5 px-3 min-h-11 rounded-full text-xs font-bold text-center neu-btn neu-btn-primary"
                 >
                   Create Account & Join
                 </Link>
                 <Link
                   to={`/login?next=${encodeURIComponent(`/invite/${code}`)}`}
-                  className="py-2.5 px-3 rounded-full text-xs font-semibold text-center bg-surface-raised border border-[#E3E6E8] dark:border-[#223243] text-text hover:bg-surface-elevated transition"
+                  className="neu-btn py-2.5 px-3 min-h-11 text-xs font-semibold text-center text-text"
                 >
                   I Have an Account
                 </Link>

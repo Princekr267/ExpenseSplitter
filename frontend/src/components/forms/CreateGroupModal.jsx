@@ -46,7 +46,7 @@ export default function CreateGroupModal({ isOpen, onClose, onGroupCreated }) {
             placeholder="e.g. Goa Trip, Flat 402 Expenses, Weekend Party"
             value={name}
             onChange={(e) => setName(e.target.value)}
-            className="w-full px-3.5 py-2.5 rounded-full bg-surface-raised text-text placeholder-text-muted text-sm focus:outline-none focus:ring-2 focus:ring-ring/40 transition"
+            className="neu-input w-full px-3.5 py-2.5 text-text placeholder-text-muted text-sm"
           />
         </div>
 
@@ -59,7 +59,7 @@ export default function CreateGroupModal({ isOpen, onClose, onGroupCreated }) {
             placeholder="What's this group for?"
             value={description}
             onChange={(e) => setDescription(e.target.value)}
-            className="w-full px-3.5 py-2.5 rounded-[16px] bg-surface-raised text-text placeholder-text-muted text-sm focus:outline-none focus:ring-2 focus:ring-ring/40 transition resize-none"
+            className="neu-input neu-input-rect w-full px-3.5 py-2.5 text-text placeholder-text-muted text-sm resize-none"
           />
         </div>
 
@@ -67,14 +67,14 @@ export default function CreateGroupModal({ isOpen, onClose, onGroupCreated }) {
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-2 rounded-full text-xs font-semibold text-text-muted hover:text-text transition"
+            className="neu-btn neu-btn-ghost px-4 py-2 text-xs"
           >
             Cancel
           </button>
           <button
             type="submit"
             disabled={loading}
-            className="px-5 py-2 rounded-full text-xs font-semibold bg-[#111111] text-white dark:bg-white dark:text-[#111111] transition shadow-low disabled:opacity-50"
+            className="neu-btn neu-btn-primary px-5 py-2 text-xs"
           >
             {loading ? 'Creating...' : 'Create Group'}
           </button>

@@ -51,16 +51,16 @@ export default function UserDetailDrawer({ userId, isOpen, onClose, onImpersonat
           <span>Loading account details...</span>
         </div>
       ) : error ? (
-        <div className="p-4 rounded-xl bg-danger/[0.07] border border-danger/20 text-xs text-danger flex items-center gap-2">
+        <div className="p-4 rounded-xl neu-raised-sm text-xs text-danger flex items-center gap-2">
           <AlertCircle className="w-4 h-4 shrink-0" />
           <span>{error}</span>
         </div>
       ) : data?.user ? (
         <div className="space-y-6 max-h-[75vh] overflow-y-auto pr-1 text-xs">
           {/* Identity & Status */}
-          <div className="p-4 rounded-[20px] bg-surface-raised flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+          <div className="p-4 rounded-[20px] neu-raised-sm flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
             <div className="flex items-center gap-3">
-              <div className="w-12 h-12 rounded-2xl bg-primary/[0.07] border border-primary/25 flex items-center justify-center text-primary font-black text-lg">
+              <div className="w-12 h-12 rounded-2xl neu-raised-sm flex items-center justify-center text-primary font-black text-lg">
                 {data.user.name?.charAt(0)?.toUpperCase() || 'U'}
               </div>
               <div>
@@ -85,7 +85,7 @@ export default function UserDetailDrawer({ userId, isOpen, onClose, onImpersonat
                 <button
                   type="button"
                   onClick={() => onImpersonate(data.user)}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-info hover:bg-info/90 text-white font-semibold text-xs shadow-xs transition cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 min-h-11 sm:min-h-[36px] rounded-full neu-btn neu-btn-primary font-semibold text-xs cursor-pointer"
                   title={`Log in as ${data.user.name}`}
                 >
                   <LogIn className="w-3.5 h-3.5" />
@@ -97,7 +97,7 @@ export default function UserDetailDrawer({ userId, isOpen, onClose, onImpersonat
 
           {/* Account Deactivated Banner with Reason */}
           {!data.user.isActive && (
-            <div className="p-3.5 rounded-xl bg-danger/[0.07] border border-danger/20 text-danger text-xs space-y-1">
+            <div className="p-3.5 rounded-xl neu-raised-sm text-danger text-xs space-y-1">
               <div className="flex items-center gap-1.5 font-bold text-danger">
                 <AlertCircle className="w-4 h-4 text-danger shrink-0" />
                 <span>Account Deactivated</span>
@@ -110,7 +110,7 @@ export default function UserDetailDrawer({ userId, isOpen, onClose, onImpersonat
 
           {/* Account Attributes Grid */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div className="p-3 rounded-[20px] bg-surface space-y-1 shadow-low">
+            <div className="p-3 rounded-[20px] neu-inset-sm space-y-1">
               <span className="text-[10px] uppercase font-bold text-text-muted tracking-wider block">
                 Email Address
               </span>
@@ -119,7 +119,7 @@ export default function UserDetailDrawer({ userId, isOpen, onClose, onImpersonat
               </span>
             </div>
 
-            <div className="p-3 rounded-[20px] bg-surface space-y-1 shadow-low">
+            <div className="p-3 rounded-[20px] neu-inset-sm space-y-1">
               <span className="text-[10px] uppercase font-bold text-text-muted tracking-wider block">
                 Phone Number
               </span>
@@ -128,7 +128,7 @@ export default function UserDetailDrawer({ userId, isOpen, onClose, onImpersonat
               </span>
             </div>
 
-            <div className="p-3 rounded-[20px] bg-surface space-y-1 shadow-low">
+            <div className="p-3 rounded-[20px] neu-inset-sm space-y-1">
               <span className="text-[10px] uppercase font-bold text-text-muted tracking-wider block">
                 Last Login
               </span>
@@ -141,7 +141,7 @@ export default function UserDetailDrawer({ userId, isOpen, onClose, onImpersonat
               </span>
             </div>
 
-            <div className="p-3 rounded-[20px] bg-surface space-y-1 shadow-low">
+            <div className="p-3 rounded-[20px] neu-inset-sm space-y-1">
               <span className="text-[10px] uppercase font-bold text-text-muted tracking-wider block">
                 Password Last Changed
               </span>
@@ -165,7 +165,7 @@ export default function UserDetailDrawer({ userId, isOpen, onClose, onImpersonat
             </div>
 
             {data.groupsHosted?.length === 0 ? (
-              <p className="text-xs text-text-muted italic p-3 rounded-[20px] bg-surface shadow-low">
+              <p className="text-xs text-text-muted italic p-3 rounded-[20px] neu-inset-sm">
                 This user has not hosted any groups yet.
               </p>
             ) : (
@@ -173,7 +173,7 @@ export default function UserDetailDrawer({ userId, isOpen, onClose, onImpersonat
                 {data.groupsHosted.map((g) => (
                   <div
                     key={g.id}
-                    className="p-3 rounded-[20px] bg-surface flex items-center justify-between gap-3 shadow-low"
+                    className="p-3 rounded-[20px] neu-raised-sm flex items-center justify-between gap-3"
                   >
                     <div>
                       <span className="font-bold text-text text-xs">{g.name}</span>
@@ -207,7 +207,7 @@ export default function UserDetailDrawer({ userId, isOpen, onClose, onImpersonat
             </div>
 
             {data.linkedProfiles?.length === 0 ? (
-              <p className="text-xs text-text-muted italic p-3 rounded-[20px] bg-surface shadow-low">
+              <p className="text-xs text-text-muted italic p-3 rounded-[20px] neu-inset-sm">
                 This user is not linked to any member profiles in other groups.
               </p>
             ) : (
@@ -215,7 +215,7 @@ export default function UserDetailDrawer({ userId, isOpen, onClose, onImpersonat
                 {data.linkedProfiles.map((p) => (
                   <div
                     key={p.id}
-                    className="p-3 rounded-[20px] bg-surface flex items-center justify-between gap-3 shadow-low"
+                    className="p-3 rounded-[20px] neu-raised-sm flex items-center justify-between gap-3"
                   >
                     <div>
                       <span className="font-bold text-text text-xs">{p.name}</span>

@@ -146,17 +146,15 @@ export default function OversightTab() {
     <div className="space-y-6">
       {/* Sub Tabs */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-border pb-4">
-        <div className="flex items-center gap-2 overflow-x-auto no-scrollbar">
+        <div className="neu-segmented overflow-x-auto no-scrollbar max-w-full">
           <button
             type="button"
             onClick={() => {
               setSubTab('payments');
               setPage(1);
             }}
-            className={`px-3 py-1.5 rounded-full text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer whitespace-nowrap ${
-              subTab === 'payments'
-                ? 'bg-primary/10 text-primary border border-primary/25'
-                : 'text-text-muted hover:text-text bg-surface-raised/50 border border-transparent'
+            className={`neu-segmented-item px-3 py-1.5 min-h-11 sm:min-h-[36px] text-xs flex items-center gap-1.5 cursor-pointer whitespace-nowrap ${
+              subTab === 'payments' ? 'is-active' : ''
             }`}
           >
             <CreditCard className="w-3.5 h-3.5" />
@@ -168,10 +166,8 @@ export default function OversightTab() {
               setSubTab('expenses');
               setPage(1);
             }}
-            className={`px-3 py-1.5 rounded-full text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer whitespace-nowrap ${
-              subTab === 'expenses'
-                ? 'bg-primary/10 text-primary border border-primary/25'
-                : 'text-text-muted hover:text-text bg-surface-raised/50 border border-transparent'
+            className={`neu-segmented-item px-3 py-1.5 min-h-11 sm:min-h-[36px] text-xs flex items-center gap-1.5 cursor-pointer whitespace-nowrap ${
+              subTab === 'expenses' ? 'is-active' : ''
             }`}
           >
             <Receipt className="w-3.5 h-3.5" />
@@ -183,10 +179,8 @@ export default function OversightTab() {
               setSubTab('pending');
               setPage(1);
             }}
-            className={`px-3 py-1.5 rounded-full text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer whitespace-nowrap ${
-              subTab === 'pending'
-                ? 'bg-warning/[0.1] text-warning border border-warning/25'
-                : 'text-text-muted hover:text-warning bg-surface-raised/50 border border-transparent'
+            className={`neu-segmented-item px-3 py-1.5 min-h-11 sm:min-h-[36px] text-xs flex items-center gap-1.5 cursor-pointer whitespace-nowrap ${
+              subTab === 'pending' ? 'is-active' : ''
             }`}
           >
             <Clock className="w-3.5 h-3.5 text-warning" />
@@ -202,7 +196,7 @@ export default function OversightTab() {
                 setStatusFilter(e.target.value);
                 setPage(1);
               }}
-              className="px-2.5 py-1.5 text-xs rounded-xl bg-surface-raised border border-border text-text focus:outline-none cursor-pointer"
+              className="px-2.5 py-1.5 text-xs neu-input neu-input-rect text-text focus:outline-none cursor-pointer"
             >
               <option value="all">All Statuses</option>
               <option value="pending">Pending</option>
@@ -217,7 +211,7 @@ export default function OversightTab() {
               setIsDeletedFilter(e.target.value);
               setPage(1);
             }}
-            className="px-2.5 py-1.5 text-xs rounded-xl bg-surface-raised border border-border text-text focus:outline-none cursor-pointer"
+            className="px-2.5 py-1.5 text-xs neu-input neu-input-rect text-text focus:outline-none cursor-pointer"
           >
             <option value="all">Active & Voided</option>
             <option value="false">Active Only</option>
@@ -231,7 +225,7 @@ export default function OversightTab() {
       </div>
 
       {subTab === 'pending' && (
-        <div className="p-3.5 rounded-xl bg-warning/[0.07] border border-warning/20 text-xs text-warning flex items-center gap-2">
+        <div className="p-3.5 rounded-xl neu-raised-sm text-xs text-warning flex items-center gap-2">
           <AlertTriangle className="w-4 h-4 flex-shrink-0 text-warning" />
           <span>
             Listing pending member payment submissions exceeding the system alert threshold age. Admin can intervene or prompt host.
@@ -240,11 +234,11 @@ export default function OversightTab() {
       )}
 
       {/* Table view */}
-      <div className="rounded-[20px] bg-surface overflow-hidden shadow-low">
+      <div className="rounded-[20px] neu-raised overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
-              <tr className="border-b border-border bg-surface-raised text-[10px] font-bold text-text-muted uppercase tracking-wider">
+              <tr className="border-b border-border bg-surface text-[10px] font-bold text-text-muted uppercase tracking-wider">
                 <th className="py-3 px-4">Group</th>
                 {subTab === 'expenses' ? (
                   <>
@@ -279,7 +273,7 @@ export default function OversightTab() {
                 </tr>
               ) : (
                 items.map((row) => (
-                  <tr key={row.id} className="hover:bg-surface-raised/50 transition-colors">
+                  <tr key={row.id} className="hover:bg-[var(--overlay-hover)] transition-colors">
                     <td className="py-3 px-4">
                       <div className="font-semibold text-text">{row.groupName}</div>
                       <div className="text-[10px] text-text-muted font-mono">{new Date(row.createdAt).toLocaleDateString()}</div>
@@ -297,11 +291,11 @@ export default function OversightTab() {
                         </td>
                         <td className="py-3 px-4">
                           {row.isDeleted ? (
-                            <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-danger/[0.07] text-danger border border-danger/20 uppercase">
+                            <span className="px-2 py-0.5 rounded-full text-[10px] font-bold neu-raised-sm text-danger uppercase">
                               Voided
                             </span>
                           ) : (
-                            <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-success/[0.07] text-success border border-success/20 uppercase">
+                            <span className="px-2 py-0.5 rounded-full text-[10px] font-bold neu-raised-sm text-success uppercase">
                               Active
                             </span>
                           )}
@@ -324,10 +318,10 @@ export default function OversightTab() {
                             <span
                               className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${
                                 row.status === 'accepted'
-                                  ? 'bg-success/[0.07] text-success border border-success/20'
+                                  ? 'neu-raised-sm text-success'
                                   : row.status === 'pending'
-                                  ? 'bg-warning/[0.07] text-warning border border-warning/20'
-                                  : 'bg-danger/[0.07] text-danger border border-danger/20'
+                                  ? 'neu-raised-sm text-warning'
+                                  : 'neu-raised-sm text-danger'
                               }`}
                             >
                               {row.isDeleted ? 'Voided' : row.status}
@@ -358,7 +352,7 @@ export default function OversightTab() {
                             variant="ghost"
                             size="xs"
                             onClick={() => handleAction(row, subTab === 'expenses' ? 'expense' : 'payment', 'restore')}
-                            className="text-success hover:bg-success/[0.07]"
+                            className="text-success"
                           >
                             <RotateCcw className="w-3 h-3 mr-1" />
                             Restore
@@ -368,7 +362,7 @@ export default function OversightTab() {
                             variant="ghost"
                             size="xs"
                             onClick={() => handleAction(row, subTab === 'expenses' ? 'expense' : 'payment', 'void')}
-                            className="text-danger hover:bg-danger/[0.07]"
+                            className="text-danger"
                           >
                             <Trash2 className="w-3 h-3 mr-1" />
                             Void
@@ -426,7 +420,7 @@ export default function OversightTab() {
                   required
                   value={overrideModal.title}
                   onChange={(e) => setOverrideModal((prev) => ({ ...prev, title: e.target.value }))}
-                  className="w-full px-3 py-2 rounded-xl bg-surface-raised border border-border text-text text-sm focus:outline-none focus:border-primary"
+                  className="w-full px-3 py-2 neu-input neu-input-rect text-text text-sm focus:outline-none"
                 />
               </div>
             ) : (
@@ -438,7 +432,7 @@ export default function OversightTab() {
                   <select
                     value={overrideModal.status}
                     onChange={(e) => setOverrideModal((prev) => ({ ...prev, status: e.target.value }))}
-                    className="w-full px-3 py-2 rounded-xl bg-surface-raised border border-border text-text text-sm focus:outline-none focus:border-primary cursor-pointer"
+                    className="w-full px-3 py-2 neu-input neu-input-rect text-text text-sm focus:outline-none cursor-pointer"
                   >
                     <option value="pending">Pending</option>
                     <option value="accepted">Accepted</option>
@@ -452,7 +446,7 @@ export default function OversightTab() {
                   <select
                     value={overrideModal.mode}
                     onChange={(e) => setOverrideModal((prev) => ({ ...prev, mode: e.target.value }))}
-                    className="w-full px-3 py-2 rounded-xl bg-surface-raised border border-border text-text text-sm focus:outline-none focus:border-primary cursor-pointer"
+                    className="w-full px-3 py-2 neu-input neu-input-rect text-text text-sm focus:outline-none cursor-pointer"
                   >
                     <option value="online">Online / UPI</option>
                     <option value="cash">Cash</option>
@@ -472,7 +466,7 @@ export default function OversightTab() {
                 required
                 value={overrideModal.amount}
                 onChange={(e) => setOverrideModal((prev) => ({ ...prev, amount: e.target.value }))}
-                className="w-full px-3 py-2 rounded-xl bg-surface-raised border border-border text-text text-sm focus:outline-none focus:border-primary"
+                className="w-full px-3 py-2 neu-input neu-input-rect text-text text-sm focus:outline-none"
               />
             </div>
 

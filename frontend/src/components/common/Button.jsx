@@ -4,15 +4,18 @@ import { m, AnimatePresence } from 'motion/react';
 import { springs, durations } from '../../motion/tokens.js';
 
 /**
- * Calm, accessible Button (Lentic redesign):
- * - Every button is a FULL PILL (rounded-full).
- * - Primary is solid INK: near-black in light mode, white in dark mode.
- *   The only colour accent is the slate blue, used sparingly elsewhere.
- * - Secondary is a white pill with a thin light-grey border.
- * - Danger is muted red text + thin border only, never a solid fill.
- * - No magnetic hover, no rising fill layer — hover is a soft colour
- *   change and a slightly deeper shadow only.
- * - Gentle press feedback (scale 0.98) with a slow spring.
+ * Neumorphic Button:
+ * - Every button is a FULL PILL (rounded-full), raised from the ground
+ *   by dual shadows — no borders, no solid fills.
+ * - Primary is a SLATE-TINTED raised fill (soft accent tint + dual
+ *   shadow), so it stays identifiable without breaking the
+ *   neumorphic illusion. The old solid-black ink pill is gone.
+ * - Secondary is the same colour as the ground, raised.
+ * - Danger is muted red text only, never a solid fill.
+ * - Tactile feedback: hover lifts the shadow a touch; :active flips
+ *   raised -> inset so the button visibly SINKS into the surface,
+ *   with a 1px translate. 180ms ease-out. The :active state (not
+ *   hover alone) drives the feedback so touch devices get it too.
  * - Layout-stable crossfade for the loading spinner.
  */
 export default function Button({
@@ -30,23 +33,16 @@ export default function Button({
   ...props
 }) {
   const baseStyles =
-    'relative inline-flex items-center justify-center font-semibold tracking-tight rounded-full overflow-hidden transition-colors duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:opacity-50 disabled:pointer-events-none select-none cursor-pointer';
+    'neu-btn relative inline-flex items-center justify-center font-semibold tracking-tight overflow-hidden focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 select-none';
 
   const variants = {
-    primary:
-      'bg-ink text-ink-foreground shadow-low hover:shadow-med',
-    secondary:
-      'bg-surface hover:bg-surface-raised border border-border text-text shadow-none',
-    outline:
-      'bg-transparent hover:bg-surface-raised border border-border text-text hover:text-text',
-    ghost:
-      'bg-transparent hover:bg-surface-raised text-text-muted hover:text-text',
-    danger:
-      'bg-transparent hover:bg-danger/[0.07] border border-danger/30 text-danger',
-    'danger-outline':
-      'bg-transparent hover:bg-danger/[0.07] border border-border hover:border-danger/30 text-danger',
-    success:
-      'bg-ink text-ink-foreground shadow-low hover:shadow-med',
+    primary: 'neu-btn-primary',
+    secondary: '',
+    outline: 'neu-btn-ghost',
+    ghost: 'neu-btn-ghost',
+    danger: 'neu-btn-danger',
+    'danger-outline': 'neu-btn-danger',
+    success: 'neu-btn-primary',
   };
 
   const sizes = {
@@ -64,7 +60,7 @@ export default function Button({
       disabled={disabled || loading}
       aria-busy={loading}
       onClick={onClick}
-      whileTap={{ scale: 0.98, transition: springs.calm }}
+      whileTap={{ scale: 0.98, transition: springs.snappy }}
       className={`
         ${baseStyles}
         ${variants[variant] || variants.primary}

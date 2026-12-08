@@ -249,9 +249,9 @@ export default function CalculatorPanel({
       className={rootClassName}
     >
       {/* Top Header & Tabs */}
-      <div className="flex items-center justify-between px-4 py-3 border-b border-border bg-surface-raised/80  shrink-0">
+      <div className="flex items-center justify-between px-4 py-3 border-b border-border shrink-0">
         {/* Mode switch */}
-        <div className="flex items-center gap-1 p-0.5 rounded-full bg-surface-raised text-xs">
+        <div className="neu-segmented text-xs">
           <button
             type="button"
             onMouseDown={(e) => e.preventDefault()}
@@ -259,10 +259,8 @@ export default function CalculatorPanel({
               setActiveTab('calc');
               setShowHistory(false);
             }}
-            className={`min-h-[36px] px-3 py-1.5 rounded-full font-semibold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
-              activeTab === 'calc'
-                ? 'bg-primary text-primary-foreground shadow-sm'
-                : 'text-text-muted hover:text-primary-foreground '
+            className={`neu-segmented-item min-h-[36px] px-3 py-1.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
+              activeTab === 'calc' ? 'is-active' : ''
             }`}
           >
             Standard
@@ -274,10 +272,8 @@ export default function CalculatorPanel({
               setActiveTab('split');
               setShowHistory(false);
             }}
-            className={`min-h-[36px] px-3 py-1.5 rounded-full font-semibold transition flex items-center gap-1.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
-              activeTab === 'split'
-                ? 'bg-primary text-primary-foreground shadow-sm'
-                : 'text-text-muted hover:text-primary-foreground '
+            className={`neu-segmented-item min-h-[36px] px-3 py-1.5 flex items-center gap-1.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
+              activeTab === 'split' ? 'is-active' : ''
             }`}
           >
             <Users className="w-3.5 h-3.5" />
@@ -293,10 +289,8 @@ export default function CalculatorPanel({
               onClick={() => setShowHistory((prev) => !prev)}
               title="Session History"
               aria-label="View calculation history"
-              className={`min-h-[36px] min-w-[36px] p-2 rounded-full transition flex items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
-                showHistory
-                  ? 'text-success dark:text-primary bg-surface-raised'
-                  : 'text-text-muted hover:text-text dark:text-text-muted  hover:bg-surface-raised hover:bg-surface-raised'
+              className={`neu-btn neu-btn-icon-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
+                showHistory ? 'neu-btn-primary' : 'neu-btn-ghost text-text-muted hover:text-text'
               }`}
             >
               <History className="w-4 h-4" />
@@ -308,7 +302,7 @@ export default function CalculatorPanel({
             onClick={() => onCloseRef.current?.()}
             title="Close Calculator (Esc)"
             aria-label="Close calculator"
-            className="min-h-[36px] min-w-[36px] p-2 rounded-full text-text-muted hover:text-text dark:text-text-muted hover:bg-surface-raised hover:bg-surface-raised transition flex items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            className="neu-btn neu-btn-ghost neu-btn-icon-sm text-text-muted hover:text-text focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
           >
             <X className="w-4 h-4" />
           </button>
@@ -350,7 +344,7 @@ export default function CalculatorPanel({
                       setExpression(String(h.result));
                       setShowHistory(false);
                     }}
-                    className="w-full text-left p-3 rounded-full bg-surface-raised/70 border border-[#E3E6E8] dark:border-[#223243] hover:border-primary/30 transition group focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                    className="w-full text-left p-3 rounded-[16px] neu-raised-sm neu-pressable group focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                   >
                     <span className="text-xs text-text-muted dark:text-text-muted block truncate font-mono tabular-nums">
                       {h.expression}
@@ -365,7 +359,7 @@ export default function CalculatorPanel({
           ) : (
             <>
               {/* Digital Display: 2 lines (Expression + Result Preview) */}
-              <div className="p-3.5 rounded-[20px] bg-surface-raised text-right space-y-1">
+              <div className="p-3.5 rounded-[20px] neu-inset text-right space-y-1">
                 <div className="text-xs font-mono tabular-nums text-text-muted dark:text-text-muted h-5 overflow-x-auto whitespace-nowrap">
                   {expression || '0'}
                 </div>
@@ -391,10 +385,8 @@ export default function CalculatorPanel({
                     ? `Fill ₹${result !== null ? result : ''} into focused field`
                     : 'Focus an amount field on the page to insert'
                 }
-                className={`w-full min-h-[44px] py-2 px-3 rounded-full border text-xs font-bold flex items-center justify-center gap-2 transition focus:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
-                  result !== null && hasTargetInput
-                    ? 'bg-success/[0.07] border-success/25 text-success hover:bg-success/[0.12] shadow-sm cursor-pointer'
-                    : 'bg-surface-raised /40 border-[#E3E6E8] dark:border-[#223243] text-text-muted dark:text-text-muted cursor-not-allowed'
+                className={`neu-btn w-full min-h-[44px] py-2 px-3 text-xs font-bold flex items-center justify-center gap-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
+                  result !== null && hasTargetInput ? 'neu-btn-primary' : 'text-text-muted'
                 }`}
               >
                 <Check className="w-4 h-4 shrink-0" />
@@ -414,7 +406,7 @@ export default function CalculatorPanel({
                   type="button"
                   onMouseDown={(e) => e.preventDefault()}
                   onClick={handleClear}
-                  className="min-h-[44px] min-w-[44px] rounded-full font-bold text-xs bg-danger/[0.07] text-danger border border-danger/20 hover:bg-danger/[0.12] active:scale-[0.98] transition flex items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-danger cursor-pointer"
+                  className="neu-key neu-key-danger"
                 >
                   C
                 </button>
@@ -422,7 +414,7 @@ export default function CalculatorPanel({
                   type="button"
                   onMouseDown={(e) => e.preventDefault()}
                   onClick={() => handleAppend('(')}
-                  className="min-h-[44px] min-w-[44px] rounded-full font-semibold text-sm bg-surface-raised text-text border border-[#E3E6E8] dark:border-[#223243] hover:bg-surface-raised hover:text-text active:scale-[0.98] transition flex items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-primary cursor-pointer"
+                  className="neu-key"
                 >
                   (
                 </button>
@@ -430,7 +422,7 @@ export default function CalculatorPanel({
                   type="button"
                   onMouseDown={(e) => e.preventDefault()}
                   onClick={() => handleAppend(')')}
-                  className="min-h-[44px] min-w-[44px] rounded-full font-semibold text-sm bg-surface-raised text-text border border-[#E3E6E8] dark:border-[#223243] hover:bg-surface-raised hover:text-text active:scale-[0.98] transition flex items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-primary cursor-pointer"
+                  className="neu-key"
                 >
                   )
                 </button>
@@ -438,7 +430,7 @@ export default function CalculatorPanel({
                   type="button"
                   onMouseDown={(e) => e.preventDefault()}
                   onClick={() => handleAppend('÷')}
-                  className="min-h-[44px] min-w-[44px] rounded-full font-bold text-base bg-surface-raised text-success dark:text-primary border border-[#E3E6E8] dark:border-[#223243] hover:bg-surface-raised active:scale-[0.98] transition flex items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-primary cursor-pointer"
+                  className="neu-key neu-key-accent"
                 >
                   ÷
                 </button>
@@ -448,7 +440,7 @@ export default function CalculatorPanel({
                   type="button"
                   onMouseDown={(e) => e.preventDefault()}
                   onClick={() => handleAppend('7')}
-                  className="min-h-[44px] min-w-[44px] rounded-full font-bold text-sm bg-surface hover:bg-surface-raised dark:hover:bg-surface-raised active:scale-[0.98] text-text transition border border-[#E3E6E8] dark:border-[#223243] flex items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-primary font-mono tabular-nums cursor-pointer"
+                  className="neu-key font-mono tabular-nums"
                 >
                   7
                 </button>
@@ -456,7 +448,7 @@ export default function CalculatorPanel({
                   type="button"
                   onMouseDown={(e) => e.preventDefault()}
                   onClick={() => handleAppend('8')}
-                  className="min-h-[44px] min-w-[44px] rounded-full font-bold text-sm bg-surface hover:bg-surface-raised dark:hover:bg-surface-raised active:scale-[0.98] text-text transition border border-[#E3E6E8] dark:border-[#223243] flex items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-primary font-mono tabular-nums cursor-pointer"
+                  className="neu-key font-mono tabular-nums"
                 >
                   8
                 </button>
@@ -464,7 +456,7 @@ export default function CalculatorPanel({
                   type="button"
                   onMouseDown={(e) => e.preventDefault()}
                   onClick={() => handleAppend('9')}
-                  className="min-h-[44px] min-w-[44px] rounded-full font-bold text-sm bg-surface hover:bg-surface-raised dark:hover:bg-surface-raised active:scale-[0.98] text-text transition border border-[#E3E6E8] dark:border-[#223243] flex items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-primary font-mono tabular-nums cursor-pointer"
+                  className="neu-key font-mono tabular-nums"
                 >
                   9
                 </button>
@@ -472,7 +464,7 @@ export default function CalculatorPanel({
                   type="button"
                   onMouseDown={(e) => e.preventDefault()}
                   onClick={() => handleAppend('×')}
-                  className="min-h-[44px] min-w-[44px] rounded-full font-bold text-base bg-surface-raised text-success dark:text-primary border border-[#E3E6E8] dark:border-[#223243] hover:bg-surface-raised active:scale-[0.98] transition flex items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-primary cursor-pointer"
+                  className="neu-key neu-key-accent"
                 >
                   ×
                 </button>
@@ -482,7 +474,7 @@ export default function CalculatorPanel({
                   type="button"
                   onMouseDown={(e) => e.preventDefault()}
                   onClick={() => handleAppend('4')}
-                  className="min-h-[44px] min-w-[44px] rounded-full font-bold text-sm bg-surface hover:bg-surface-raised dark:hover:bg-surface-raised active:scale-[0.98] text-text transition border border-[#E3E6E8] dark:border-[#223243] flex items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-primary font-mono tabular-nums cursor-pointer"
+                  className="neu-key font-mono tabular-nums"
                 >
                   4
                 </button>
@@ -490,7 +482,7 @@ export default function CalculatorPanel({
                   type="button"
                   onMouseDown={(e) => e.preventDefault()}
                   onClick={() => handleAppend('5')}
-                  className="min-h-[44px] min-w-[44px] rounded-full font-bold text-sm bg-surface hover:bg-surface-raised dark:hover:bg-surface-raised active:scale-[0.98] text-text transition border border-[#E3E6E8] dark:border-[#223243] flex items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-primary font-mono tabular-nums cursor-pointer"
+                  className="neu-key font-mono tabular-nums"
                 >
                   5
                 </button>
@@ -498,7 +490,7 @@ export default function CalculatorPanel({
                   type="button"
                   onMouseDown={(e) => e.preventDefault()}
                   onClick={() => handleAppend('6')}
-                  className="min-h-[44px] min-w-[44px] rounded-full font-bold text-sm bg-surface hover:bg-surface-raised dark:hover:bg-surface-raised active:scale-[0.98] text-text transition border border-[#E3E6E8] dark:border-[#223243] flex items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-primary font-mono tabular-nums cursor-pointer"
+                  className="neu-key font-mono tabular-nums"
                 >
                   6
                 </button>
@@ -506,7 +498,7 @@ export default function CalculatorPanel({
                   type="button"
                   onMouseDown={(e) => e.preventDefault()}
                   onClick={() => handleAppend('−')}
-                  className="min-h-[44px] min-w-[44px] rounded-full font-bold text-base bg-surface-raised text-success dark:text-primary border border-[#E3E6E8] dark:border-[#223243] hover:bg-surface-raised active:scale-[0.98] transition flex items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-primary cursor-pointer"
+                  className="neu-key neu-key-accent"
                 >
                   −
                 </button>
@@ -516,7 +508,7 @@ export default function CalculatorPanel({
                   type="button"
                   onMouseDown={(e) => e.preventDefault()}
                   onClick={() => handleAppend('1')}
-                  className="min-h-[44px] min-w-[44px] rounded-full font-bold text-sm bg-surface hover:bg-surface-raised dark:hover:bg-surface-raised active:scale-[0.98] text-text transition border border-[#E3E6E8] dark:border-[#223243] flex items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-primary font-mono tabular-nums cursor-pointer"
+                  className="neu-key font-mono tabular-nums"
                 >
                   1
                 </button>
@@ -524,7 +516,7 @@ export default function CalculatorPanel({
                   type="button"
                   onMouseDown={(e) => e.preventDefault()}
                   onClick={() => handleAppend('2')}
-                  className="min-h-[44px] min-w-[44px] rounded-full font-bold text-sm bg-surface hover:bg-surface-raised dark:hover:bg-surface-raised active:scale-[0.98] text-text transition border border-[#E3E6E8] dark:border-[#223243] flex items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-primary font-mono tabular-nums cursor-pointer"
+                  className="neu-key font-mono tabular-nums"
                 >
                   2
                 </button>
@@ -532,7 +524,7 @@ export default function CalculatorPanel({
                   type="button"
                   onMouseDown={(e) => e.preventDefault()}
                   onClick={() => handleAppend('3')}
-                  className="min-h-[44px] min-w-[44px] rounded-full font-bold text-sm bg-surface hover:bg-surface-raised dark:hover:bg-surface-raised active:scale-[0.98] text-text transition border border-[#E3E6E8] dark:border-[#223243] flex items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-primary font-mono tabular-nums cursor-pointer"
+                  className="neu-key font-mono tabular-nums"
                 >
                   3
                 </button>
@@ -540,7 +532,7 @@ export default function CalculatorPanel({
                   type="button"
                   onMouseDown={(e) => e.preventDefault()}
                   onClick={() => handleAppend('+')}
-                  className="min-h-[44px] min-w-[44px] rounded-full font-bold text-base bg-surface-raised text-success dark:text-primary border border-[#E3E6E8] dark:border-[#223243] hover:bg-surface-raised active:scale-[0.98] transition flex items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-primary cursor-pointer"
+                  className="neu-key neu-key-accent"
                 >
                   +
                 </button>
@@ -550,7 +542,7 @@ export default function CalculatorPanel({
                   type="button"
                   onMouseDown={(e) => e.preventDefault()}
                   onClick={() => handleAppend('0')}
-                  className="min-h-[44px] min-w-[44px] rounded-full font-bold text-sm bg-surface hover:bg-surface-raised dark:hover:bg-surface-raised active:scale-[0.98] text-text transition border border-[#E3E6E8] dark:border-[#223243] flex items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-primary font-mono tabular-nums cursor-pointer"
+                  className="neu-key font-mono tabular-nums"
                 >
                   0
                 </button>
@@ -558,7 +550,7 @@ export default function CalculatorPanel({
                   type="button"
                   onMouseDown={(e) => e.preventDefault()}
                   onClick={() => handleAppend('.')}
-                  className="min-h-[44px] min-w-[44px] rounded-full font-bold text-base bg-surface hover:bg-surface-raised dark:hover:bg-surface-raised active:scale-[0.98] text-text transition border border-[#E3E6E8] dark:border-[#223243] flex items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-primary font-mono tabular-nums cursor-pointer"
+                  className="neu-key font-mono tabular-nums"
                 >
                   .
                 </button>
@@ -567,7 +559,7 @@ export default function CalculatorPanel({
                   onMouseDown={(e) => e.preventDefault()}
                   onClick={() => handleAppend('%')}
                   aria-label="Percentage"
-                  className="min-h-[44px] min-w-[44px] rounded-full font-bold text-base bg-surface-raised text-success dark:text-primary border border-[#E3E6E8] dark:border-[#223243] hover:bg-surface-raised active:scale-[0.98] transition flex items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-primary cursor-pointer"
+                  className="neu-key neu-key-accent"
                 >
                   %
                 </button>
@@ -576,7 +568,7 @@ export default function CalculatorPanel({
                   onMouseDown={(e) => e.preventDefault()}
                   onClick={handleBackspace}
                   aria-label="Backspace"
-                  className="min-h-[44px] min-w-[44px] rounded-full font-bold text-xs bg-surface-raised text-text border border-[#E3E6E8] dark:border-[#223243] hover:bg-surface-raised hover:text-danger dark:hover:text-danger active:scale-[0.98] transition flex items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-primary cursor-pointer"
+                  className="neu-key"
                 >
                   <Delete className="w-4 h-4" />
                 </button>
@@ -587,7 +579,7 @@ export default function CalculatorPanel({
                 type="button"
                 onMouseDown={(e) => e.preventDefault()}
                 onClick={handleEquals}
-                className="w-full min-h-[44px] rounded-full font-black text-lg bg-[#111111] dark:bg-white hover:bg-[#111111]/90 dark:hover:bg-white/90 text-white dark:text-[#111111] transition shadow-med flex items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                className="neu-btn neu-btn-primary w-full min-h-[44px] text-lg font-black flex items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
               >
                 =
               </button>
@@ -617,7 +609,7 @@ export default function CalculatorPanel({
                   if (e.key === 'Enter') e.preventDefault();
                 }}
                 data-amount-input="true"
-                className="w-full px-3.5 py-2.5 rounded-xl bg-surface-raised border border-border text-text font-semibold text-sm focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary font-mono tabular-nums"
+                className="neu-input neu-input-rect w-full px-3.5 py-2.5 text-text font-semibold text-sm font-mono tabular-nums"
               />
             </div>
 
@@ -636,14 +628,14 @@ export default function CalculatorPanel({
                   // modal — it is a calculator field, not the modal's own.
                   if (e.key === 'Enter') e.preventDefault();
                 }}
-                className="w-full px-3.5 py-2.5 rounded-xl bg-surface-raised border border-border text-text font-semibold text-sm focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary font-mono tabular-nums"
+                className="neu-input neu-input-rect w-full px-3.5 py-2.5 text-text font-semibold text-sm font-mono tabular-nums"
               />
             </div>
           </div>
 
           {/* Split Breakdown */}
           {splitBreakdown && (
-            <div className="p-3.5 rounded-[20px] bg-surface-raised/70 space-y-2.5">
+            <div className="p-3.5 rounded-[20px] neu-inset space-y-2.5">
               <div className="flex items-center justify-between text-xs pb-1.5 border-b border-border">
                 <span className="font-semibold text-text-muted dark:text-text-muted">Divided Parts:</span>
                 <span className="font-mono tabular-nums text-success font-bold">
@@ -655,7 +647,7 @@ export default function CalculatorPanel({
                 {splitBreakdown.perPersonRupees.map((amt, idx) => (
                   <div
                     key={idx}
-                    className="flex items-center justify-between p-2 rounded-lg bg-surface-raised text-text font-mono tabular-nums"
+                    className="flex items-center justify-between p-2 rounded-[12px] neu-raised-sm text-text font-mono tabular-nums"
                   >
                     <span className="font-sans text-xs">Person {idx + 1}</span>
                     <span className="font-bold text-text">₹{amt}</span>
@@ -679,10 +671,8 @@ export default function CalculatorPanel({
                 disabled={!hasTargetInput}
                 onMouseDown={(e) => e.preventDefault()}
                 onClick={() => handleUseResult(splitBreakdown.perPersonRupees[0])}
-                className={`w-full min-h-[44px] py-2 px-3 rounded-full font-bold text-xs transition flex items-center justify-center gap-1.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
-                  hasTargetInput
-                    ? 'bg-[#111111] dark:bg-white text-white dark:text-[#111111] hover:bg-[#111111]/90 dark:hover:bg-white/90 shadow-low cursor-pointer'
-                    : 'bg-surface-raised /40 border border-[#E3E6E8] dark:border-[#223243] text-text-muted dark:text-text-muted cursor-not-allowed'
+                className={`neu-btn w-full min-h-[44px] py-2 px-3 text-xs font-bold flex items-center justify-center gap-1.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
+                  hasTargetInput ? 'neu-btn-primary' : 'text-text-muted'
                 }`}
               >
                 <Check className="w-3.5 h-3.5" />

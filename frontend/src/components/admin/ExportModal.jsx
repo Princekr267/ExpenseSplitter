@@ -71,7 +71,7 @@ export default function ExportModal({ isOpen, onClose, defaultEntity = 'users' }
   return (
     <Modal isOpen={isOpen} onClose={onClose} title="Export System Data to CSV">
       <form onSubmit={handleExport} className="space-y-4">
-        <div className="flex items-center gap-3 p-3 rounded-xl bg-warning/[0.07] border border-warning/20 text-warning text-xs">
+        <div className="flex items-center gap-3 p-3 rounded-xl neu-raised-sm text-warning text-xs">
           <Shield className="w-5 h-5 flex-shrink-0 text-warning" />
           <span>
             Sensitive admin action. Exporting raw data is audited and requires confirmation with your admin password.
@@ -79,7 +79,7 @@ export default function ExportModal({ isOpen, onClose, defaultEntity = 'users' }
         </div>
 
         {error && (
-          <div className="flex items-center gap-2 p-3 rounded-xl bg-danger/[0.07] border border-danger/20 text-danger text-xs">
+          <div className="flex items-center gap-2 p-3 rounded-xl neu-raised-sm text-danger text-xs">
             <AlertCircle className="w-4 h-4 flex-shrink-0 text-danger" />
             <span>{error}</span>
           </div>
@@ -101,10 +101,10 @@ export default function ExportModal({ isOpen, onClose, defaultEntity = 'users' }
                 key={item.id}
                 type="button"
                 onClick={() => setEntity(item.id)}
-                className={`flex items-center gap-2 p-2.5 rounded-full border text-xs font-semibold transition-all cursor-pointer ${
+                className={`neu-chip flex items-center gap-2 p-2.5 min-h-11 sm:min-h-[36px] text-xs font-semibold ${
                   entity === item.id
-                    ? 'bg-primary/10 border-primary/30 text-primary ring-1 ring-primary/30'
-                    : 'bg-surface-raised border-border text-text-muted hover:text-text hover:bg-surface'
+                    ? 'is-active'
+                    : 'text-text-muted hover:text-text'
                 }`}
               >
                 <FileSpreadsheet className="w-4 h-4 text-primary" />
@@ -124,7 +124,7 @@ export default function ExportModal({ isOpen, onClose, defaultEntity = 'users' }
             value={reason}
             onChange={(e) => setReason(e.target.value)}
             placeholder="e.g. Monthly financial review, backup"
-            className="w-full px-3 py-2 rounded-xl bg-surface-raised border border-border text-text text-sm focus:outline-none focus:border-primary"
+            className="w-full px-3 py-2 neu-input neu-input-rect text-text text-sm focus:outline-none"
           />
         </div>
 
@@ -138,7 +138,7 @@ export default function ExportModal({ isOpen, onClose, defaultEntity = 'users' }
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             placeholder="Enter password to authenticate"
-            className="w-full px-3 py-2 rounded-xl bg-surface-raised border border-border text-text text-sm focus:outline-none focus:border-primary"
+            className="w-full px-3 py-2 neu-input neu-input-rect text-text text-sm focus:outline-none"
           />
         </div>
 

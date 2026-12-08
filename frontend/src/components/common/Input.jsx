@@ -3,8 +3,9 @@ import { m, AnimatePresence } from 'motion/react';
 import { durations, easings } from '../../motion/tokens.js';
 
 /**
- * Modern, accessible Form Input component with label, helper hint, error state, and icon slots.
- * Features physics-based error shake and smooth error message height transitions.
+ * Neumorphic Form Input: a CONCAVE well sunk into the ground (inset
+ * dual shadows). Focus deepens the inset and adds a slate ring.
+ * Error state adds a muted red ring. Pill by default.
  */
 const Input = forwardRef(function Input(
   {
@@ -57,13 +58,12 @@ const Input = forwardRef(function Input(
           disabled={disabled}
           required={required}
           className={`
-            w-full rounded-full bg-surface-raised text-text placeholder-text-muted text-base sm:text-sm transition-all duration-150
-            focus:outline-none focus:ring-1 focus:ring-ring
+            neu-input w-full text-text placeholder-text-muted text-base sm:text-sm
             disabled:opacity-50 disabled:cursor-not-allowed
             ${leftIcon ? 'pl-10' : 'px-4'}
             ${rightIcon ? 'pr-10' : 'px-4'}
             py-2.5 min-h-[42px]
-            ${error ? 'ring-1 ring-danger focus:ring-danger' : ''}
+            ${error ? 'neu-input-error' : ''}
             ${className}
           `}
           {...props}

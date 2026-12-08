@@ -1,11 +1,10 @@
 import React from 'react';
 
 /**
- * Calm Card (Lentic redesign): a quiet white surface with a soft
- * diffused shadow and NO hard border — the shadow does the work.
- * Softly rounded (20px). Interactive cards get a slightly deeper
- * shadow on hover — no lift, no rising tint layer, no tap scale.
- * The card is a still surface; the content does the talking.
+ * Neumorphic Card: a surface the SAME colour as the ground, shaped
+ * only by dual shadows — no border, no tinted fill. Softly rounded
+ * (24px). Interactive cards lift their shadow on hover and SINK
+ * (inset) on press, so a tap has visible feedback.
  */
 export function Card({
   children,
@@ -29,8 +28,8 @@ export function Card({
 
   return (
     <div
-      className={`bg-surface rounded-[20px] p-5 sm:p-6 ${elevationStyles[elevation] || elevationStyles.low} relative text-text transition-colors duration-200 ${
-        isInteractive ? 'hover:shadow-med cursor-pointer' : ''
+      className={`bg-surface rounded-[24px] p-5 sm:p-6 ${elevationStyles[elevation] || elevationStyles.low} relative text-text ${
+        isInteractive ? 'neu-pressable cursor-pointer' : ''
       } ${className}`}
       style={style}
       {...props}

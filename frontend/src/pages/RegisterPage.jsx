@@ -293,7 +293,7 @@ export default function RegisterPage() {
 
       <div className="sm:mx-auto sm:w-full sm:max-w-md text-center print:hidden">
         <Link to="/" className="inline-flex items-center gap-2 mb-4 group">
-          <div className="w-10 h-10 rounded-2xl bg-primary flex items-center justify-center text-primary-foreground shadow-low transition-transform duration-200">
+          <div className="neu-icon-well !text-accent">
             <Split className="w-6 h-6 font-bold" />
           </div>
           <span className="font-semibold text-2xl tracking-tight text-text">Expense Splitter</span>
@@ -321,8 +321,8 @@ export default function RegisterPage() {
       <div className="mt-6 sm:mx-auto sm:w-full sm:max-w-md">
         {registeredRecoveryCodes ? (
           /* STEP 2: Post-Registration Recovery Codes Screen */
-          <Card className="space-y-6 animate-scale-in">
-            <div className="p-4 rounded-xl bg-warning/[0.07] border border-warning/20 text-warning text-xs flex gap-3">
+          <Card className="space-y-6 animate-scale-in !shadow-neu-lg">
+            <div className="neu-inset-sm rounded-[20px] p-4 text-warning text-xs flex gap-3">
               <ShieldAlert className="w-5 h-5 text-warning shrink-0 mt-0.5" />
               <div>
                 <p className="font-semibold text-sm text-text mb-1">
@@ -336,11 +336,11 @@ export default function RegisterPage() {
             </div>
 
             {/* 2x4 Grid of Recovery Codes */}
-            <div className="grid grid-cols-2 gap-2.5 p-4 rounded-[20px] bg-surface-raised/50 shadow-low">
+            <div className="grid grid-cols-2 gap-2.5 p-4 rounded-[20px] neu-inset-sm">
               {registeredRecoveryCodes.map((code, index) => (
                 <div
                   key={index}
-                  className="px-3 py-2 bg-surface rounded-[16px] text-center font-mono text-xs sm:text-sm font-semibold tracking-wider text-text select-all shadow-low"
+                  className="neu-raised-sm px-3 py-2 rounded-[16px] text-center font-mono text-xs sm:text-sm font-semibold tracking-wider text-text select-all"
                 >
                   {code}
                 </div>
@@ -381,13 +381,23 @@ export default function RegisterPage() {
             {/* Confirmation Checkbox */}
             <div className="space-y-4 pt-2 border-t border-border print:hidden">
               <label className="flex items-start gap-2.5 cursor-pointer text-xs text-text select-none">
-                <input
-                  type="checkbox"
-                  id="confirm-saved-checkbox"
-                  checked={confirmedSaved}
-                  onChange={(e) => setConfirmedSaved(e.target.checked)}
-                  className="mt-0.5 rounded border-border text-primary focus:ring-ring w-4 h-4"
-                />
+                <span className="relative mt-0.5 grid h-5 w-5 shrink-0 place-items-center">
+                  <input
+                    type="checkbox"
+                    id="confirm-saved-checkbox"
+                    checked={confirmedSaved}
+                    onChange={(e) => setConfirmedSaved(e.target.checked)}
+                    className="peer sr-only"
+                  />
+                  <span
+                    aria-hidden="true"
+                    className="neu-inset-sm absolute inset-0 rounded-full peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-ring peer-focus-visible:outline-offset-2"
+                  />
+                  <span
+                    aria-hidden="true"
+                    className="relative h-2 w-2 rounded-full bg-accent opacity-0 transition-opacity peer-checked:opacity-100"
+                  />
+                </span>
                 <span className="font-medium">
                   I have saved my recovery codes in a safe place.
                 </span>
@@ -407,7 +417,7 @@ export default function RegisterPage() {
           </Card>
         ) : (
           /* STEP 1: Registration Form */
-          <Card className="space-y-4 animate-scale-in">
+          <Card className="space-y-4 animate-scale-in !shadow-neu-lg">
             <AnimatePresence>
               {errorMessage && (
                 <m.div
@@ -415,7 +425,7 @@ export default function RegisterPage() {
                   animate={{ opacity: 1, y: 0, scale: 1 }}
                   exit={{ opacity: 0, y: -4, scale: 0.98 }}
                   transition={springs.snappy}
-                  className="p-3 rounded-xl bg-danger/[0.07] border border-danger/20 text-danger text-xs flex items-center gap-2"
+                  className="neu-inset-sm rounded-[20px] p-3 text-danger text-xs flex items-center gap-2"
                   role="alert"
                 >
                   <AlertCircle className="w-4 h-4 shrink-0" />
@@ -425,7 +435,7 @@ export default function RegisterPage() {
             </AnimatePresence>
 
             {!allowRegistration && (
-              <div className="p-3 rounded-xl bg-warning/[0.07] border border-warning/20 text-xs text-warning flex items-start gap-2.5">
+              <div className="neu-inset-sm rounded-[20px] p-3 text-xs text-warning flex items-start gap-2.5">
                 <ShieldAlert className="w-4 h-4 shrink-0 text-warning mt-0.5" />
                 <span>
                   Self-registration is currently closed. A valid group invitation code is required to join.
@@ -435,7 +445,7 @@ export default function RegisterPage() {
 
             <form onSubmit={handleSubmit} className="space-y-4">
               {invitePreview && (
-                <div className="p-3 rounded-xl bg-success/[0.07] border border-success/20 text-xs text-text flex items-center gap-2">
+                <div className="neu-inset-sm rounded-[20px] p-3 text-xs text-text flex items-center gap-2">
                   <CheckCircle2 className="w-4 h-4 text-success shrink-0" />
                   <span className="leading-snug">
                     Joining <strong>{invitePreview.groupName}</strong> as profile{' '}
@@ -514,7 +524,7 @@ export default function RegisterPage() {
                     <button
                       type="button"
                       onClick={() => setShowPassword((prev) => !prev)}
-                      className="p-1 hover:text-text transition focus:outline-none"
+                      className="neu-btn neu-btn-icon-sm neu-btn-ghost"
                       aria-label={showPassword ? 'Hide password' : 'Show password'}
                     >
                       {showPassword ? (

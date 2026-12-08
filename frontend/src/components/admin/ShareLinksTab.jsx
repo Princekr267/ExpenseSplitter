@@ -102,7 +102,7 @@ export default function ShareLinksTab() {
                 setPage(1);
               }}
               placeholder="Search member or group..."
-              className="pl-9 pr-3 py-1.5 text-xs rounded-xl bg-surface-raised border border-border text-text placeholder-text-muted focus:outline-none focus:border-primary w-52"
+              className="pl-9 pr-3 py-1.5 text-xs neu-input neu-input-rect text-text placeholder-text-muted focus:outline-none w-52"
             />
           </div>
           <Button variant="ghost" size="sm" onClick={fetchLinks} disabled={loading}>
@@ -111,11 +111,11 @@ export default function ShareLinksTab() {
         </div>
       </div>
 
-      <div className="rounded-[20px] bg-surface overflow-hidden shadow-low">
+      <div className="rounded-[20px] neu-raised overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
-              <tr className="border-b border-border bg-surface-raised text-[10px] font-bold text-text-muted uppercase tracking-wider">
+              <tr className="border-b border-border bg-surface text-[10px] font-bold text-text-muted uppercase tracking-wider">
                 <th className="py-3 px-4">Member / Group</th>
                 <th className="py-3 px-4">Status</th>
                 <th className="py-3 px-4">Tokens Active</th>
@@ -139,7 +139,7 @@ export default function ShareLinksTab() {
                 </tr>
               ) : (
                 links.map((item) => (
-                  <tr key={item.id} className="hover:bg-surface-raised/50 transition-colors">
+                  <tr key={item.id} className="hover:bg-[var(--overlay-hover)] transition-colors">
                     <td className="py-3 px-4">
                       <div className="font-bold text-text">{item.personName}</div>
                       <div className="text-[11px] text-text-muted">{item.groupName}</div>
@@ -153,12 +153,12 @@ export default function ShareLinksTab() {
                       <span
                         className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider ${
                           item.status === 'active'
-                            ? 'bg-success/[0.07] text-success border border-success/20'
+                            ? 'neu-raised-sm text-success'
                             : item.status === 'claimed'
-                            ? 'bg-primary/[0.07] text-primary border border-primary/20'
+                            ? 'neu-raised-sm text-primary'
                             : item.status === 'expired'
-                            ? 'bg-warning/[0.07] text-warning border border-warning/20'
-                            : 'bg-surface-raised text-text-muted border border-[#E3E6E8] dark:border-[#223243]'
+                            ? 'neu-raised-sm text-warning'
+                            : 'neu-raised-sm text-text-muted'
                         }`}
                       >
                         {item.status}
@@ -212,7 +212,7 @@ export default function ShareLinksTab() {
                           variant="ghost"
                           size="xs"
                           onClick={() => handleRevokeSingle(item)}
-                          className="text-danger hover:bg-danger/[0.07]"
+                          className="text-danger"
                         >
                           Revoke
                         </Button>
@@ -220,7 +220,7 @@ export default function ShareLinksTab() {
                           variant="ghost"
                           size="xs"
                           onClick={() => handleRevokeGroup(item)}
-                          className="text-text-muted hover:text-danger dark:hover:text-danger hover:bg-danger/[0.07]"
+                          className="text-text-muted hover:text-danger dark:hover:text-danger"
                         >
                           Revoke Group
                         </Button>
