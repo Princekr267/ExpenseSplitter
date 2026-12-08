@@ -1,9 +1,11 @@
 import React, { useEffect, useState } from 'react';
 import Modal from '../common/Modal.jsx';
 import Button from '../common/Button.jsx';
+import Input from '../common/Input.jsx';
 import api from '../../api/client.js';
 import { useToast } from '../../context/ToastContext.jsx';
 import { Calendar } from 'lucide-react';
+import { isValidDateString } from '../../utils/validation.js';
 
 export default function EditExpenseDateModal({
   isOpen,
@@ -14,6 +16,7 @@ export default function EditExpenseDateModal({
 }) {
   const [date, setDate] = useState('');
   const [loading, setLoading] = useState(false);
+  const [dateError, setDateError] = useState('');
   const { addToast } = useToast();
 
   useEffect(() => {
@@ -25,7 +28,16 @@ export default function EditExpenseDateModal({
 
   const handleSubmit = async (event) => {
     event.preventDefault();
-    if (!expense || !date) return;
+    if (!expense) return;
+    if (!date) {
+      setDateError('Choose a date for this expense.');
+      return;
+    }
+    if (!isValidDateString(date)) {
+      setDateError('That date is not valid.');
+      return;
+    }
+    setDateError('');
 
     try {
       setLoading(true);
@@ -49,7 +61,7 @@ export default function EditExpenseDateModal({
 
   return (
     <Modal isOpen={isOpen} onClose={onClose} title="Edit Expense Date">
-      <form onSubmit={handleSubmit} className="space-y-4">
+      <form onSubmit={handleSubmit} noValidate className="space-y-4">
         <div>
           <label
             htmlFor="expense-date"
@@ -58,13 +70,15 @@ export default function EditExpenseDateModal({
             <Calendar className="w-3.5 h-3.5 text-info" />
             Bill date
           </label>
-          <input
+          <Input
             id="expense-date"
             type="date"
-            required
             value={date}
-            onChange={(event) => setDate(event.target.value)}
-            className="neu-input w-full px-3.5 py-2.5 text-text text-base sm:text-sm"
+            onChange={(event) => {
+              setDate(event.target.value);
+              if (dateError) setDateError('');
+            }}
+            error={dateError}
           />
         </div>
 

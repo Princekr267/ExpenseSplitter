@@ -1,10 +1,14 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import Modal from '../common/Modal.jsx';
+import Input from '../common/Input.jsx';
+import Dropdown from '../common/Dropdown.jsx';
+import FieldError from '../common/FieldError.jsx';
 import CalculatorPanel from '../calculator/CalculatorPanel.jsx';
-import { AnimatePresence } from 'motion/react';
+import { m, AnimatePresence } from 'motion/react';
 import api from '../../api/client.js';
 import { useToast } from '../../context/ToastContext.jsx';
 import { rupeesToPaise, formatINR } from '../../utils/currency.js';
+import { isValidDateString, parsePositiveAmount } from '../../utils/validation.js';
 import { Calculator as CalcIcon } from 'lucide-react';
 
 export default function AddExpenseModal({
@@ -41,10 +45,23 @@ export default function AddExpenseModal({
   // field directly — the floating calculator never opens on top of a modal.
   const [showCalculator, setShowCalculator] = useState(false);
 
+  // Custom inline errors (the form is `noValidate`: the browser never
+  // shows its own bubbles). A field's error clears as soon as the user
+  // edits it, so a failed submit shakes the field again on retry.
+  const [errors, setErrors] = useState({});
+  const clearError = (field) =>
+    setErrors((prev) => {
+      if (!prev[field]) return prev;
+      const next = { ...prev };
+      delete next[field];
+      return next;
+    });
+
   // Reset or initialize on modal open
   useEffect(() => {
     if (isOpen && people.length > 0) {
       setShowCalculator(false);
+      setErrors({});
       if (!paidByPersonId || !people.some((p) => p.id === paidByPersonId)) {
         setPaidByPersonId(defaultPayerId || people[0].id);
       }
@@ -92,31 +109,56 @@ export default function AddExpenseModal({
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!title.trim() || totalPaise <= 0) {
-      addToast('Please enter a valid title and positive amount', 'error');
-      return;
-    }
 
+    // Custom validation — every failure is shown inline under its field.
+    const nextErrors = {};
+    const cleanTitle = title.trim();
+    if (!cleanTitle) {
+      nextErrors.title = 'Give this expense a title.';
+    } else if (cleanTitle.length > 100) {
+      nextErrors.title = 'Keep the title to 100 characters or less.';
+    }
+    if (parsePositiveAmount(amountRupees) === null) {
+      nextErrors.amount = 'Enter an amount greater than ₹0.';
+    }
     if (!paidByPersonId) {
-      addToast('Please select who paid for this expense', 'error');
-      return;
+      nextErrors.paidBy = 'Choose who paid for this expense.';
     }
-
-    let payloadSplits = [];
+    if (!date) {
+      nextErrors.date = 'Choose a date for this expense.';
+    } else if (!isValidDateString(date)) {
+      nextErrors.date = 'That date is not valid.';
+    }
 
     if (splitType === 'equal') {
       if (selectedPersonIds.length === 0) {
-        addToast('Please select at least one person to split with', 'error');
-        return;
+        nextErrors.split = 'Select at least one person to split with.';
       }
     } else if (splitType === 'exact') {
-      if (exactSumPaise !== totalPaise) {
-        addToast(
-          `Sum of exact splits (${formatINR(exactSumPaise)}) must equal total (${formatINR(totalPaise)})`,
-          'error'
-        );
-        return;
+      const shares = Object.values(exactInputs).map((val) => rupeesToPaise(val));
+      if (shares.some((paise) => paise < 0)) {
+        nextErrors.split = 'Split amounts cannot be negative.';
+      } else if (exactSumPaise !== totalPaise) {
+        nextErrors.split = `Exact splits (${formatINR(exactSumPaise)}) must add up to the total (${formatINR(totalPaise)}).`;
       }
+    } else if (splitType === 'percentage') {
+      const percents = Object.values(percentInputs).map((val) => parseFloat(val) || 0);
+      if (percents.some((pct) => pct < 0)) {
+        nextErrors.split = 'Percentages cannot be negative.';
+      } else if (Math.abs(percentSum - 100) > 0.05) {
+        nextErrors.split = `Percentages must total 100%. Current total: ${percentSum}%.`;
+      }
+    }
+
+    if (Object.keys(nextErrors).length > 0) {
+      setErrors(nextErrors);
+      return;
+    }
+    setErrors({});
+
+    let payloadSplits = [];
+
+    if (splitType === 'exact') {
       payloadSplits = Object.entries(exactInputs)
         .filter(([_, val]) => rupeesToPaise(val) > 0)
         .map(([personId, val]) => ({
@@ -124,10 +166,6 @@ export default function AddExpenseModal({
           amount: rupeesToPaise(val),
         }));
     } else if (splitType === 'percentage') {
-      if (Math.abs(percentSum - 100) > 0.05) {
-        addToast(`Percentage splits must total exactly 100%. Current: ${percentSum}%`, 'error');
-        return;
-      }
       payloadSplits = Object.entries(percentInputs)
         .filter(([_, val]) => parseFloat(val) > 0)
         .map(([personId, val]) => ({
@@ -170,6 +208,7 @@ export default function AddExpenseModal({
   };
 
   const togglePersonSelection = (id) => {
+    clearError('split');
     setSelectedPersonIds((prev) =>
       prev.includes(id) ? prev.filter((pId) => pId !== id) : [...prev, id]
     );
@@ -177,20 +216,21 @@ export default function AddExpenseModal({
 
   return (
     <Modal isOpen={isOpen} onClose={onClose} title="Add Bill" maxWidth="max-w-lg">
-      <form onSubmit={handleSubmit} className="space-y-4">
+      <form onSubmit={handleSubmit} noValidate className="space-y-4">
         {/* Title & Amount */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div className="sm:col-span-2">
             <label className="block text-xs font-semibold uppercase tracking-wider text-text-muted mb-1.5">
               Expense Title *
             </label>
-            <input
-              type="text"
-              required
+            <Input
               placeholder="e.g. Dinner, Fuel, Airbnb"
               value={title}
-              onChange={(e) => setTitle(e.target.value)}
-              className="neu-input w-full px-3.5 py-2.5 text-text placeholder-text-muted text-base sm:text-sm"
+              onChange={(e) => {
+                setTitle(e.target.value);
+                clearError('title');
+              }}
+              error={errors.title}
             />
           </div>
 
@@ -212,16 +252,18 @@ export default function AddExpenseModal({
                 Calc
               </button>
             </div>
-            <input
+            <Input
               type="number"
-              step="0.01"
-              min="0.01"
-              required
               placeholder="0.00"
               data-amount-input="true"
               value={amountRupees}
-              onChange={(e) => setAmountRupees(e.target.value)}
-              className="neu-input w-full px-3.5 py-2.5 text-text placeholder-text-muted text-base sm:text-sm font-semibold font-mono tabular-nums"
+              onChange={(e) => {
+                setAmountRupees(e.target.value);
+                clearError('amount');
+                clearError('split');
+              }}
+              error={errors.amount}
+              className="font-semibold font-mono tabular-nums"
             />
           </div>
         </div>
@@ -251,28 +293,35 @@ export default function AddExpenseModal({
             <label className="block text-xs font-semibold uppercase tracking-wider text-text-muted mb-1.5">
               Paid By *
             </label>
-            <select
+            <Dropdown
               value={paidByPersonId}
-              onChange={(e) => setPaidByPersonId(e.target.value)}
-              className="neu-input neu-input-rect w-full px-3.5 py-2.5 text-text text-base sm:text-sm"
-            >
-              {people.map((p) => (
-                <option key={p.id} value={p.id}>
-                  {p.name} {p.isHost ? '(Host)' : ''}
-                </option>
-              ))}
-            </select>
+              onChange={(v) => {
+                setPaidByPersonId(v);
+                clearError('paidBy');
+              }}
+              options={people.map((p) => ({
+                value: p.id,
+                label: `${p.name}${p.isHost ? ' (Host)' : ''}`,
+              }))}
+              ariaLabel="Paid by"
+              invalid={Boolean(errors.paidBy)}
+            />
+            <FieldError id="paid-by-error">{errors.paidBy}</FieldError>
           </div>
 
           <div>
             <label className="block text-xs font-semibold uppercase tracking-wider text-text-muted mb-1.5">
               Date
             </label>
-            <input
+            <Input
               type="date"
               value={date}
-              onChange={(e) => setDate(e.target.value)}
-              className="neu-input neu-input-rect w-full px-3.5 py-2.5 text-text text-base sm:text-sm"
+              onChange={(e) => {
+                setDate(e.target.value);
+                clearError('date');
+              }}
+              error={errors.date}
+              className="neu-input-rect"
             />
           </div>
         </div>
@@ -340,7 +389,10 @@ export default function AddExpenseModal({
               <button
                 key={type}
                 type="button"
-                onClick={() => setSplitType(type)}
+                onClick={() => {
+                  setSplitType(type);
+                  clearError('split');
+                }}
                 className={`neu-segmented-item py-1.5 min-h-11 sm:min-h-0 text-xs capitalize ${
                   splitType === type ? 'is-active' : ''
                 }`}
@@ -352,7 +404,15 @@ export default function AddExpenseModal({
         </div>
 
         {/* Dynamic Split Breakdown */}
-        <div className="neu-inset-sm p-3.5 rounded-[20px] space-y-2.5">
+        <m.div
+          animate={errors.split ? { x: [0, -6, 6, -4, 4, -2, 2, 0] } : { x: 0 }}
+          transition={{ duration: 0.35, ease: 'easeInOut' }}
+          className={`neu-inset-sm p-3.5 rounded-[20px] space-y-2.5 ${
+            errors.split ? 'neu-input-error' : ''
+          }`}
+          role="group"
+          aria-describedby={errors.split ? 'split-error' : undefined}
+        >
           <div className="flex items-center justify-between text-xs text-text-muted pb-1.5 border-b border-border">
             <span className="font-semibold uppercase tracking-wider">Split Breakdown</span>
             {splitType === 'equal' && (
@@ -439,9 +499,10 @@ export default function AddExpenseModal({
                         placeholder="0.00"
                         data-amount-input="true"
                         value={exactInputs[p.id] || ''}
-                        onChange={(e) =>
-                          setExactInputs((prev) => ({ ...prev, [p.id]: e.target.value }))
-                        }
+                        onChange={(e) => {
+                          setExactInputs((prev) => ({ ...prev, [p.id]: e.target.value }));
+                          clearError('split');
+                        }}
                         className="neu-input w-24 px-2.5 py-1 text-text text-right text-base sm:text-xs font-mono tabular-nums"
                       />
                     </div>
@@ -472,9 +533,10 @@ export default function AddExpenseModal({
                         step="0.01"
                         placeholder="0"
                         value={percentInputs[p.id] || ''}
-                        onChange={(e) =>
-                          setPercentInputs((prev) => ({ ...prev, [p.id]: e.target.value }))
-                        }
+                        onChange={(e) => {
+                          setPercentInputs((prev) => ({ ...prev, [p.id]: e.target.value }));
+                          clearError('split');
+                        }}
                         className="neu-input w-20 px-2.5 py-1 text-text text-right text-base sm:text-xs font-mono tabular-nums"
                       />
                       <span className="text-text-muted text-xs">%</span>
@@ -486,7 +548,8 @@ export default function AddExpenseModal({
               return null;
             })}
           </div>
-        </div>
+        </m.div>
+        <FieldError id="split-error">{errors.split}</FieldError>
 
         {/* Optional Description */}
         <div>

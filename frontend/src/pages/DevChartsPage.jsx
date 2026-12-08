@@ -10,6 +10,7 @@ import {
   Sparkline,
 } from '../components/charts/index.js';
 import ThemeToggle from '../components/common/ThemeToggle.jsx';
+import Dropdown from '../components/common/Dropdown.jsx';
 import { formatFullINR } from '../utils/chartMath.js';
 
 export default function DevChartsPage() {
@@ -101,15 +102,17 @@ export default function DevChartsPage() {
             {/* Motion toggle */}
             <div className="flex items-center gap-1.5 text-xs">
               <span className="text-text-muted font-medium">Motion:</span>
-              <select
+              <Dropdown
                 value={reducedMotionMode}
-                onChange={(e) => setReducedMotionMode(e.target.value)}
-                className="px-2 py-1 text-xs neu-input neu-input-rect text-text font-medium"
-              >
-                <option value="user">User preference</option>
-                <option value="always">Force reduced</option>
-                <option value="never">Force animated</option>
-              </select>
+                onChange={setReducedMotionMode}
+                options={[
+                  { value: 'user', label: 'User preference' },
+                  { value: 'always', label: 'Force reduced' },
+                  { value: 'never', label: 'Force animated' },
+                ]}
+                ariaLabel="Motion setting"
+                buttonClassName="is-inline is-compact"
+              />
             </div>
 
             {/* Theme Toggle */}

@@ -599,7 +599,6 @@ export default function CalculatorPanel({
               <input
                 type="number"
                 step="0.01"
-                min="0"
                 placeholder="e.g. 100.00"
                 value={splitTotal}
                 onChange={(e) => setSplitTotal(e.target.value)}
@@ -619,7 +618,6 @@ export default function CalculatorPanel({
               </label>
               <input
                 type="number"
-                min="1"
                 placeholder="e.g. 3"
                 value={splitCount}
                 onChange={(e) => setSplitCount(e.target.value)}

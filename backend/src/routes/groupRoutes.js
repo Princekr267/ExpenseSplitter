@@ -27,7 +27,9 @@ router.use(authenticate);
 
 router.post('/', validate(createGroupSchema), createGroup);
 router.get('/', getGroups);
-router.get('/:groupId/analytics', validate(analyticsQuerySchema), getGroupAnalytics);
+// groupId was previously unvalidated here (analyticsQuerySchema only
+// covers ?tz=), so a garbage id died as a 500 on the uuid lookup.
+router.get('/:groupId/analytics', validate({ ...groupIdParamSchema, ...analyticsQuerySchema }), getGroupAnalytics);
 router.get('/:groupId', validate(groupIdParamSchema), getGroupById);
 router.patch('/:groupId', requireGroupHost, validate(updateGroupSchema), updateGroup);
 router.delete('/:groupId', requireGroupHost, validate(groupIdParamSchema), deleteGroup);

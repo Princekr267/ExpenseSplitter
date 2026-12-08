@@ -2,10 +2,13 @@ import React, { useState, useEffect, useCallback } from 'react';
 import Button from '../common/Button.jsx';
 import Badge from '../common/Badge.jsx';
 import Modal from '../common/Modal.jsx';
+import Input from '../common/Input.jsx';
+import Dropdown from '../common/Dropdown.jsx';
 import SensitiveActionModal from '../common/SensitiveActionModal.jsx';
 import AnimatedAmount from '../common/AnimatedAmount.jsx';
 import { CreditCard, Receipt, AlertCircle, Search, RefreshCw, Clock, Edit2, Trash2, RotateCcw, AlertTriangle } from 'lucide-react';
 import { formatINR } from '../../utils/currency.js';
+import { parsePositiveAmount } from '../../utils/validation.js';
 import { useToast } from '../../context/ToastContext.jsx';
 import api from '../../api/client.js';
 
@@ -40,6 +43,17 @@ export default function OversightTab() {
     variant: 'danger',
     onConfirm: null,
   });
+
+  // Custom inline errors for the override form (it is `noValidate`:
+  // the browser never shows its own bubbles).
+  const [overrideErrors, setOverrideErrors] = useState({});
+  const clearOverrideError = (field) =>
+    setOverrideErrors((prev) => {
+      if (!prev[field]) return prev;
+      const next = { ...prev };
+      delete next[field];
+      return next;
+    });
 
   const fetchData = useCallback(async () => {
     setLoading(true);
@@ -113,6 +127,19 @@ export default function OversightTab() {
   const submitEdit = (e) => {
     e.preventDefault();
     const { item, entityType, title, amount, status, mode } = overrideModal;
+    // Custom validation — failures are shown inline under their field.
+    const nextErrors = {};
+    if (entityType === 'expense' && !title.trim()) {
+      nextErrors.title = 'Enter a title for this expense.';
+    }
+    if (parsePositiveAmount(amount) === null) {
+      nextErrors.amount = 'Enter an amount greater than ₹0.';
+    }
+    if (Object.keys(nextErrors).length > 0) {
+      setOverrideErrors(nextErrors);
+      return;
+    }
+    setOverrideErrors({});
     setSensitiveModal({
       isOpen: true,
       title: `Confirm Admin Override on ${entityType === 'payment' ? 'Payment' : 'Expense'}`,
@@ -190,33 +217,37 @@ export default function OversightTab() {
 
         <div className="flex items-center gap-2 flex-wrap">
           {subTab === 'payments' && (
-            <select
+            <Dropdown
               value={statusFilter}
-              onChange={(e) => {
-                setStatusFilter(e.target.value);
+              onChange={(v) => {
+                setStatusFilter(v);
                 setPage(1);
               }}
-              className="px-2.5 py-1.5 text-xs neu-input neu-input-rect text-text focus:outline-none cursor-pointer"
-            >
-              <option value="all">All Statuses</option>
-              <option value="pending">Pending</option>
-              <option value="accepted">Accepted</option>
-              <option value="rejected">Rejected</option>
-            </select>
+              options={[
+                { value: 'all', label: 'All Statuses' },
+                { value: 'pending', label: 'Pending' },
+                { value: 'accepted', label: 'Accepted' },
+                { value: 'rejected', label: 'Rejected' },
+              ]}
+              ariaLabel="Filter payments by status"
+              buttonClassName="is-inline is-compact"
+            />
           )}
 
-          <select
+          <Dropdown
             value={isDeletedFilter}
-            onChange={(e) => {
-              setIsDeletedFilter(e.target.value);
+            onChange={(v) => {
+              setIsDeletedFilter(v);
               setPage(1);
             }}
-            className="px-2.5 py-1.5 text-xs neu-input neu-input-rect text-text focus:outline-none cursor-pointer"
-          >
-            <option value="all">Active & Voided</option>
-            <option value="false">Active Only</option>
-            <option value="true">Voided Only</option>
-          </select>
+            options={[
+              { value: 'all', label: 'Active & Voided' },
+              { value: 'false', label: 'Active Only' },
+              { value: 'true', label: 'Voided Only' },
+            ]}
+            ariaLabel="Filter by voided state"
+            buttonClassName="is-inline is-compact"
+          />
 
           <Button variant="ghost" size="sm" onClick={fetchData} disabled={loading}>
             <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
@@ -409,18 +440,20 @@ export default function OversightTab() {
           onClose={() => setOverrideModal((prev) => ({ ...prev, isOpen: false }))}
           title={`Edit ${overrideModal.entityType === 'payment' ? 'Payment' : 'Expense'} (Admin Override)`}
         >
-          <form onSubmit={submitEdit} className="space-y-4">
+          <form onSubmit={submitEdit} noValidate className="space-y-4">
             {overrideModal.entityType === 'expense' ? (
               <div>
                 <label className="block text-xs font-bold text-text mb-1.5">
                   Title
                 </label>
-                <input
-                  type="text"
-                  required
+                <Input
                   value={overrideModal.title}
-                  onChange={(e) => setOverrideModal((prev) => ({ ...prev, title: e.target.value }))}
-                  className="w-full px-3 py-2 neu-input neu-input-rect text-text text-sm focus:outline-none"
+                  onChange={(e) => {
+                    setOverrideModal((prev) => ({ ...prev, title: e.target.value }));
+                    clearOverrideError('title');
+                  }}
+                  error={overrideErrors.title}
+                  className="neu-input-rect"
                 />
               </div>
             ) : (
@@ -429,28 +462,30 @@ export default function OversightTab() {
                   <label className="block text-xs font-bold text-text mb-1.5">
                     Status
                   </label>
-                  <select
+                  <Dropdown
                     value={overrideModal.status}
-                    onChange={(e) => setOverrideModal((prev) => ({ ...prev, status: e.target.value }))}
-                    className="w-full px-3 py-2 neu-input neu-input-rect text-text text-sm focus:outline-none cursor-pointer"
-                  >
-                    <option value="pending">Pending</option>
-                    <option value="accepted">Accepted</option>
-                    <option value="rejected">Rejected</option>
-                  </select>
+                    onChange={(v) => setOverrideModal((prev) => ({ ...prev, status: v }))}
+                    options={[
+                      { value: 'pending', label: 'Pending' },
+                      { value: 'accepted', label: 'Accepted' },
+                      { value: 'rejected', label: 'Rejected' },
+                    ]}
+                    ariaLabel="Payment status"
+                  />
                 </div>
                 <div>
                   <label className="block text-xs font-bold text-text mb-1.5">
                     Payment Mode
                   </label>
-                  <select
+                  <Dropdown
                     value={overrideModal.mode}
-                    onChange={(e) => setOverrideModal((prev) => ({ ...prev, mode: e.target.value }))}
-                    className="w-full px-3 py-2 neu-input neu-input-rect text-text text-sm focus:outline-none cursor-pointer"
-                  >
-                    <option value="online">Online / UPI</option>
-                    <option value="cash">Cash</option>
-                  </select>
+                    onChange={(v) => setOverrideModal((prev) => ({ ...prev, mode: v }))}
+                    options={[
+                      { value: 'online', label: 'Online / UPI' },
+                      { value: 'cash', label: 'Cash' },
+                    ]}
+                    ariaLabel="Payment mode"
+                  />
                 </div>
               </>
             )}
@@ -459,14 +494,15 @@ export default function OversightTab() {
               <label className="block text-xs font-bold text-text mb-1.5">
                 Amount (₹ Rupees)
               </label>
-              <input
+              <Input
                 type="number"
-                step="0.01"
-                min="0.01"
-                required
                 value={overrideModal.amount}
-                onChange={(e) => setOverrideModal((prev) => ({ ...prev, amount: e.target.value }))}
-                className="w-full px-3 py-2 neu-input neu-input-rect text-text text-sm focus:outline-none"
+                onChange={(e) => {
+                  setOverrideModal((prev) => ({ ...prev, amount: e.target.value }));
+                  clearOverrideError('amount');
+                }}
+                error={overrideErrors.amount}
+                className="neu-input-rect"
               />
             </div>
 

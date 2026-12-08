@@ -1,9 +1,13 @@
 import React, { useState, useEffect } from 'react';
 import Modal from '../common/Modal.jsx';
+import Input from '../common/Input.jsx';
+import Dropdown from '../common/Dropdown.jsx';
+import FieldError from '../common/FieldError.jsx';
 import api from '../../api/client.js';
 import { useToast } from '../../context/ToastContext.jsx';
-import { rupeesToPaise, paiseToRupees, formatINR } from '../../utils/currency.js';
+import { paiseToRupees, formatINR } from '../../utils/currency.js';
 import { formatDate } from '../../utils/date.js';
+import { isValidDateString, parsePositiveAmount } from '../../utils/validation.js';
 import CalculatorPanel from '../calculator/CalculatorPanel.jsx';
 import {
   Calculator as CalcIcon,
@@ -52,11 +56,23 @@ export default function AddPaymentModal({
   // field directly — the floating calculator never opens on top of a modal.
   const [showCalculator, setShowCalculator] = useState(false);
 
+  // Custom inline errors (the form is `noValidate`: the browser never
+  // shows its own bubbles).
+  const [errors, setErrors] = useState({});
+  const clearError = (field) =>
+    setErrors((prev) => {
+      if (!prev[field]) return prev;
+      const next = { ...prev };
+      delete next[field];
+      return next;
+    });
+
   const totalExpensesPaise = expenses.reduce((sum, e) => sum + (e.totalAmount || 0), 0);
 
   useEffect(() => {
     if (isOpen && people.length > 0) {
       setShowCalculator(false);
+      setErrors({});
       if (!isHost && currentPerson) {
         // Friend is locked as sender
         setFromPersonId(currentPerson.id);
@@ -85,24 +101,32 @@ export default function AddPaymentModal({
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    const paise = rupeesToPaise(amountRupees);
 
-    if (paise <= 0) {
-      addToast('Please enter a valid payment amount', 'error');
-      return;
+    // Custom validation — every failure is shown inline under its field.
+    const nextErrors = {};
+    const paise = parsePositiveAmount(amountRupees);
+    if (paise === null) {
+      nextErrors.amount = 'Enter an amount greater than ₹0.';
     }
 
     const effectiveFromId = !isHost && currentPerson ? currentPerson.id : fromPersonId;
-
     if (!effectiveFromId || !toPersonId) {
-      addToast('Please select both sender and receiver', 'error');
-      return;
+      nextErrors.parties = 'Choose both a sender and a receiver.';
+    } else if (effectiveFromId === toPersonId) {
+      nextErrors.parties = 'Sender and receiver must be different members.';
     }
 
-    if (effectiveFromId === toPersonId) {
-      addToast('Sender and receiver must be different members', 'error');
+    if (!date) {
+      nextErrors.date = 'Choose a date for this payment.';
+    } else if (!isValidDateString(date)) {
+      nextErrors.date = 'That date is not valid.';
+    }
+
+    if (Object.keys(nextErrors).length > 0) {
+      setErrors(nextErrors);
       return;
     }
+    setErrors({});
 
     try {
       setLoading(true);
@@ -153,7 +177,7 @@ export default function AddPaymentModal({
       title={isHost ? 'Record Payment / Repayment' : 'Submit Payment for Approval'}
       maxWidth="max-w-2xl"
     >
-      <form onSubmit={handleSubmit} className="space-y-4">
+      <form onSubmit={handleSubmit} noValidate className="space-y-4">
         {/* Expandable Bills & Member Payments Card */}
         <m.div
           layout="position"
@@ -422,23 +446,24 @@ export default function AddPaymentModal({
                 </span>
               </div>
             ) : (
-              <select
+              <Dropdown
                 value={fromPersonId}
-                onChange={(e) => {
-                  setFromPersonId(e.target.value);
-                  const payer = people.find((p) => p.id === e.target.value);
+                onChange={(v) => {
+                  setFromPersonId(v);
+                  clearError('parties');
+                  const payer = people.find((p) => p.id === v);
                   if (payer && payer.remainingToPay > 0) {
                     setAmountRupees(paiseToRupees(payer.remainingToPay));
                   }
                 }}
-                className="neu-input neu-input-rect w-full px-3.5 py-2.5 text-text text-sm"
-              >
-                {people.map((p) => (
-                  <option key={p.id} value={p.id}>
-                    {p.name} {p.isHost ? '(Host)' : ''} — {getPayShortLabel(p)}
-                  </option>
-                ))}
-              </select>
+                options={people.map((p) => ({
+                  value: p.id,
+                  label: `${p.name}${p.isHost ? ' (Host)' : ''}`,
+                  hint: getPayShortLabel(p),
+                }))}
+                ariaLabel="Who paid (sender)"
+                invalid={Boolean(errors.parties)}
+              />
             )}
 
             {/* Sender Summary line */}
@@ -479,17 +504,21 @@ export default function AddPaymentModal({
             <label className="block text-xs font-semibold uppercase tracking-wider text-text-muted mb-1.5">
               Received By (Recipient) *
             </label>
-            <select
+            <Dropdown
               value={toPersonId}
-              onChange={(e) => setToPersonId(e.target.value)}
-              className="neu-input neu-input-rect w-full px-3.5 py-2.5 text-text text-sm"
-            >
-              {recipientOptions.map((p) => (
-                <option key={p.id} value={p.id}>
-                  {p.name} {p.isHost ? '(Host)' : ''} — {getPayShortLabel(p)}
-                </option>
-              ))}
-            </select>
+              onChange={(v) => {
+                setToPersonId(v);
+                clearError('parties');
+              }}
+              options={recipientOptions.map((p) => ({
+                value: p.id,
+                label: `${p.name}${p.isHost ? ' (Host)' : ''}`,
+                hint: getPayShortLabel(p),
+              }))}
+              ariaLabel="Received by (recipient)"
+              invalid={Boolean(errors.parties)}
+            />
+            <FieldError id="parties-error">{errors.parties}</FieldError>
 
             {/* Recipient Summary line */}
             {selectedRecipient && (
@@ -537,16 +566,17 @@ export default function AddPaymentModal({
                 Calc
               </button>
             </div>
-            <input
+            <Input
               type="number"
-              step="0.01"
-              min="0.01"
-              required
               placeholder="0.00"
               data-amount-input="true"
               value={amountRupees}
-              onChange={(e) => setAmountRupees(e.target.value)}
-              className="neu-input w-full px-3.5 py-2.5 text-text placeholder-text-muted text-sm font-semibold font-mono tabular-nums"
+              onChange={(e) => {
+                setAmountRupees(e.target.value);
+                clearError('amount');
+              }}
+              error={errors.amount}
+              className="font-semibold font-mono tabular-nums"
             />
           </div>
 
@@ -615,11 +645,14 @@ export default function AddPaymentModal({
             <label className="block text-xs font-semibold uppercase tracking-wider text-text-muted mb-1.5">
               Date
             </label>
-            <input
+            <Input
               type="date"
               value={date}
-              onChange={(e) => setDate(e.target.value)}
-              className="neu-input w-full px-3.5 py-2.5 text-text text-sm"
+              onChange={(e) => {
+                setDate(e.target.value);
+                clearError('date');
+              }}
+              error={errors.date}
             />
           </div>
         </div>

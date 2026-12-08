@@ -4,6 +4,9 @@ import Navbar from '../components/common/Navbar.jsx';
 import Badge from '../components/common/Badge.jsx';
 import Modal from '../components/common/Modal.jsx';
 import Button from '../components/common/Button.jsx';
+import Input from '../components/common/Input.jsx';
+import Dropdown from '../components/common/Dropdown.jsx';
+import FieldError from '../components/common/FieldError.jsx';
 import SensitiveActionModal from '../components/common/SensitiveActionModal.jsx';
 import UserDetailDrawer from '../components/admin/UserDetailDrawer.jsx';
 import GroupLedgerModal from '../components/admin/GroupLedgerModal.jsx';
@@ -87,6 +90,25 @@ export default function AdminDashboardPage() {
   const [resetReason, setResetReason] = useState('');
   const [resetExpiresIn, setResetExpiresIn] = useState('1');
   const [resetAdminPassword, setResetAdminPassword] = useState('');
+
+  // Custom inline errors for the two admin forms (both are `noValidate`:
+  // the browser never shows its own bubbles).
+  const [nameErrors, setNameErrors] = useState({});
+  const [resetErrors, setResetErrors] = useState({});
+  const clearNameError = (field) =>
+    setNameErrors((prev) => {
+      if (!prev[field]) return prev;
+      const next = { ...prev };
+      delete next[field];
+      return next;
+    });
+  const clearResetError = (field) =>
+    setResetErrors((prev) => {
+      if (!prev[field]) return prev;
+      const next = { ...prev };
+      delete next[field];
+      return next;
+    });
   const [generatingReset, setGeneratingReset] = useState(false);
   const [resetResult, setResetResult] = useState(null);
   const [copiedField, setCopiedField] = useState(null);
@@ -323,14 +345,18 @@ export default function AdminDashboardPage() {
   // Generate Reset Credential
   const handleGenerateReset = async (e) => {
     e.preventDefault();
+    const nextErrors = {};
     if (!resetReason || resetReason.trim().length < 3) {
-      addToast('Reason must be at least 3 characters', 'error');
-      return;
+      nextErrors.reason = 'Reason must be at least 3 characters.';
     }
     if (!resetAdminPassword) {
-      addToast('Administrator password confirmation is required', 'error');
+      nextErrors.password = 'Administrator password confirmation is required.';
+    }
+    if (Object.keys(nextErrors).length > 0) {
+      setResetErrors(nextErrors);
       return;
     }
+    setResetErrors({});
 
     try {
       setGeneratingReset(true);
@@ -454,7 +480,12 @@ export default function AdminDashboardPage() {
 
   const handleUpdateDisplayName = async (e) => {
     e.preventDefault();
-    if (!editingNameUser || !newDisplayName.trim()) return;
+    if (!editingNameUser) return;
+    if (!newDisplayName.trim()) {
+      setNameErrors({ name: 'Enter a display name.' });
+      return;
+    }
+    setNameErrors({});
 
     try {
       setUpdatingName(true);
@@ -533,8 +564,10 @@ export default function AdminDashboardPage() {
   };
 
   const [transferTargetUserId, setTransferTargetUserId] = useState('');
+  const [transferTargetError, setTransferTargetError] = useState('');
   const triggerTransferHost = (g) => {
     setTransferTargetUserId('');
+    setTransferTargetError('');
     setSensitiveAction({
       type: 'transfer_host',
       title: `Transfer Host Ownership of "${g.name}"`,
@@ -542,25 +575,12 @@ export default function AdminDashboardPage() {
         'Atomically transfers group ownership and the host person row to another registered user. The target user cannot already be linked to a member in this group.',
       confirmLabel: 'Transfer Ownership',
       confirmVariant: 'warning',
-      extraContent: (
-        <div className="space-y-1">
-          <label className="block text-xs font-semibold text-text">
-            Target User ID (UUID) <span className="text-danger">*</span>
-          </label>
-          <input
-            type="text"
-            placeholder="e.g. 550e8400-e29b-41d4-a716-446655440000"
-            value={transferTargetUserId}
-            onChange={(e) => setTransferTargetUserId(e.target.value)}
-            required
-            className="w-full px-3 py-2 neu-input neu-input-rect text-xs text-text placeholder-text-muted focus:outline-none transition"
-          />
-        </div>
-      ),
       onExecute: async ({ reason, currentPassword }) => {
         if (!transferTargetUserId.trim()) {
+          setTransferTargetError('Please enter the target user ID.');
           throw new Error('Please enter the target user ID.');
         }
+        setTransferTargetError('');
         const res = await api.post(`/admin/groups/${g.id}/transfer-host`, {
           newHostUserId: transferTargetUserId.trim(),
           reason,
@@ -1020,31 +1040,35 @@ export default function AdminDashboardPage() {
                 </div>
 
                 <div className="flex items-center gap-2 flex-wrap">
-                  <select
+                  <Dropdown
                     value={userRoleFilter}
-                    onChange={(e) => {
-                      setUserRoleFilter(e.target.value);
+                    onChange={(v) => {
+                      setUserRoleFilter(v);
                       setUserPage(1);
                     }}
-                    className="px-3 py-2 neu-input neu-input-rect text-xs text-text focus:outline-none cursor-pointer"
-                  >
-                    <option value="">All Roles</option>
-                    <option value="admin">Admin</option>
-                    <option value="user">User</option>
-                  </select>
+                    options={[
+                      { value: '', label: 'All Roles' },
+                      { value: 'admin', label: 'Admin' },
+                      { value: 'user', label: 'User' },
+                    ]}
+                    ariaLabel="Filter users by role"
+                    buttonClassName="is-inline is-compact"
+                  />
 
-                  <select
+                  <Dropdown
                     value={userStatusFilter}
-                    onChange={(e) => {
-                      setUserStatusFilter(e.target.value);
+                    onChange={(v) => {
+                      setUserStatusFilter(v);
                       setUserPage(1);
                     }}
-                    className="px-3 py-2 neu-input neu-input-rect text-xs text-text focus:outline-none cursor-pointer"
-                  >
-                    <option value="">All Statuses</option>
-                    <option value="active">Active</option>
-                    <option value="disabled">Disabled</option>
-                  </select>
+                    options={[
+                      { value: '', label: 'All Statuses' },
+                      { value: 'active', label: 'Active' },
+                      { value: 'disabled', label: 'Disabled' },
+                    ]}
+                    ariaLabel="Filter users by status"
+                    buttonClassName="is-inline is-compact"
+                  />
 
                   <label className="flex items-center gap-1.5 text-xs text-text-muted px-2 cursor-pointer select-none">
                     <input
@@ -1282,44 +1306,50 @@ export default function AdminDashboardPage() {
                 </div>
 
                 <div className="flex items-center gap-2 flex-wrap">
-                  <select
+                  <Dropdown
                     value={groupStatusFilter}
-                    onChange={(e) => {
-                      setGroupStatusFilter(e.target.value);
+                    onChange={(v) => {
+                      setGroupStatusFilter(v);
                       setGroupPage(1);
                     }}
-                    className="px-3 py-2 neu-input neu-input-rect text-xs text-text focus:outline-none cursor-pointer"
-                  >
-                    <option value="">All Statuses</option>
-                    <option value="active">Active</option>
-                    <option value="settled">Settled</option>
-                  </select>
+                    options={[
+                      { value: '', label: 'All Statuses' },
+                      { value: 'active', label: 'Active' },
+                      { value: 'settled', label: 'Settled' },
+                    ]}
+                    ariaLabel="Filter groups by status"
+                    buttonClassName="is-inline is-compact"
+                  />
 
-                  <select
+                  <Dropdown
                     value={groupFrozenFilter}
-                    onChange={(e) => {
-                      setGroupFrozenFilter(e.target.value);
+                    onChange={(v) => {
+                      setGroupFrozenFilter(v);
                       setGroupPage(1);
                     }}
-                    className="px-3 py-2 neu-input neu-input-rect text-xs text-text focus:outline-none cursor-pointer"
-                  >
-                    <option value="">All Locks</option>
-                    <option value="true">Frozen (Locked)</option>
-                    <option value="false">Unfrozen</option>
-                  </select>
+                    options={[
+                      { value: '', label: 'All Locks' },
+                      { value: 'true', label: 'Frozen (Locked)' },
+                      { value: 'false', label: 'Unfrozen' },
+                    ]}
+                    ariaLabel="Filter groups by lock"
+                    buttonClassName="is-inline is-compact"
+                  />
 
-                  <select
+                  <Dropdown
                     value={groupDeletedFilter}
-                    onChange={(e) => {
-                      setGroupDeletedFilter(e.target.value);
+                    onChange={(v) => {
+                      setGroupDeletedFilter(v);
                       setGroupPage(1);
                     }}
-                    className="px-3 py-2 neu-input neu-input-rect text-xs text-text focus:outline-none cursor-pointer"
-                  >
-                    <option value="">All Lifecycles</option>
-                    <option value="false">Active Only</option>
-                    <option value="true">Deleted Only</option>
-                  </select>
+                    options={[
+                      { value: '', label: 'All Lifecycles' },
+                      { value: 'false', label: 'Active Only' },
+                      { value: 'true', label: 'Deleted Only' },
+                    ]}
+                    ariaLabel="Filter groups by lifecycle"
+                    buttonClassName="is-inline is-compact"
+                  />
                 </div>
               </div>
             </div>
@@ -1546,8 +1576,6 @@ export default function AdminDashboardPage() {
                   </p>
                   <input
                     type="number"
-                    min="1"
-                    max="30"
                     value={settingsData.pendingAlertDays}
                     onChange={(e) =>
                       setSettingsData({
@@ -1699,16 +1727,18 @@ export default function AdminDashboardPage() {
                 placeholder="Filter entity (User, Group...)..."
                 className="flex-1 min-w-[130px] px-3 py-2 neu-input neu-input-rect text-xs text-text placeholder-text-muted focus:outline-none transition"
               />
-              <select
+              <Dropdown
                 value={auditRoleFilter}
-                onChange={(e) => setAuditRoleFilter(e.target.value)}
-                className="px-3 py-2 neu-input neu-input-rect text-xs text-text focus:outline-none cursor-pointer"
-              >
-                <option value="all">All Roles</option>
-                <option value="admin">Admin Actions</option>
-                <option value="host">Host Actions</option>
-                <option value="friend">Friend Actions</option>
-              </select>
+                onChange={setAuditRoleFilter}
+                options={[
+                  { value: 'all', label: 'All Roles' },
+                  { value: 'admin', label: 'Admin Actions' },
+                  { value: 'host', label: 'Host Actions' },
+                  { value: 'friend', label: 'Friend Actions' },
+                ]}
+                ariaLabel="Filter audit log by role"
+                buttonClassName="is-inline is-compact"
+              />
               <button
                 type="button"
                 onClick={() => setAuditAdminOnly((prev) => !prev)}
@@ -1806,7 +1836,33 @@ export default function AdminDashboardPage() {
           confirmVariant={sensitiveAction.confirmVariant}
           onConfirm={sensitiveAction.onExecute}
         >
-          {sensitiveAction.extraContent}
+          {sensitiveAction.type === 'transfer_host' && (
+            <div className="space-y-1">
+              <label className="block text-xs font-semibold text-text">
+                Target User ID (UUID) <span className="text-danger">*</span>
+              </label>
+              <m.div
+                animate={transferTargetError ? { x: [0, -6, 6, -4, 4, -2, 2, 0] } : { x: 0 }}
+                transition={{ duration: 0.35, ease: 'easeInOut' }}
+              >
+                <input
+                  type="text"
+                  placeholder="e.g. 550e8400-e29b-41d4-a716-446655440000"
+                  value={transferTargetUserId}
+                  onChange={(e) => {
+                    setTransferTargetUserId(e.target.value);
+                    if (transferTargetError) setTransferTargetError('');
+                  }}
+                  aria-invalid={transferTargetError ? true : undefined}
+                  aria-describedby={transferTargetError ? 'transfer-target-error' : undefined}
+                  className={`w-full px-3 py-2 neu-input neu-input-rect text-xs text-text placeholder-text-muted focus:outline-none transition ${
+                    transferTargetError ? 'neu-input-error' : ''
+                  }`}
+                />
+              </m.div>
+              <FieldError id="transfer-target-error">{transferTargetError}</FieldError>
+            </div>
+          )}
         </SensitiveActionModal>
       )}
 
@@ -1818,16 +1874,18 @@ export default function AdminDashboardPage() {
           title={`Edit Display Name • @${editingNameUser.username}`}
           size="sm"
         >
-          <form onSubmit={handleUpdateDisplayName} className="space-y-4 text-xs">
+          <form onSubmit={handleUpdateDisplayName} noValidate className="space-y-4 text-xs">
             <div className="space-y-1">
               <label className="font-semibold text-text block">Full Display Name</label>
-              <input
-                type="text"
+              <Input
                 value={newDisplayName}
-                onChange={(e) => setNewDisplayName(e.target.value)}
-                required
+                onChange={(e) => {
+                  setNewDisplayName(e.target.value);
+                  clearNameError('name');
+                }}
+                error={nameErrors.name}
                 maxLength={255}
-                className="w-full px-3 py-2 neu-input neu-input-rect text-xs text-text focus:outline-none"
+                className="neu-input-rect"
               />
               <span className="text-[10px] text-text-muted block">
                 Usernames (@{editingNameUser.username}) are permanent and cannot be modified.
@@ -1936,7 +1994,7 @@ export default function AdminDashboardPage() {
           title={`Generate Reset Credential • @${resetModalUser.username}`}
           size="md"
         >
-          <form onSubmit={handleGenerateReset} className="space-y-4 text-xs">
+          <form onSubmit={handleGenerateReset} noValidate className="space-y-4 text-xs">
             <div className="p-3.5 rounded-[20px] bg-surface space-y-1">
               <span className="text-text-muted block">Generating reset for</span>
               <strong className="text-text font-bold text-sm block">
@@ -1948,28 +2006,41 @@ export default function AdminDashboardPage() {
               <label className="block font-semibold text-text mb-1">
                 Reason for Password Reset <span className="text-danger">*</span>
               </label>
-              <textarea
-                value={resetReason}
-                onChange={(e) => setResetReason(e.target.value)}
-                placeholder="e.g. Identity confirmed by phone call, ticket #491"
-                rows={2}
-                required
-                className="w-full px-3 py-2 neu-input neu-input-rect text-xs text-text placeholder-text-muted focus:outline-none"
-              />
+              <m.div
+                animate={resetErrors.reason ? { x: [0, -6, 6, -4, 4, -2, 2, 0] } : { x: 0 }}
+                transition={{ duration: 0.35, ease: 'easeInOut' }}
+              >
+                <textarea
+                  value={resetReason}
+                  onChange={(e) => {
+                    setResetReason(e.target.value);
+                    clearResetError('reason');
+                  }}
+                  placeholder="e.g. Identity confirmed by phone call, ticket #491"
+                  rows={2}
+                  aria-invalid={resetErrors.reason ? true : undefined}
+                  aria-describedby={resetErrors.reason ? 'reset-reason-error' : undefined}
+                  className={`w-full px-3 py-2 neu-input neu-input-rect text-xs text-text placeholder-text-muted focus:outline-none ${
+                    resetErrors.reason ? 'neu-input-error' : ''
+                  }`}
+                />
+              </m.div>
+              <FieldError id="reset-reason-error">{resetErrors.reason}</FieldError>
             </div>
 
             <div>
               <label className="block font-semibold text-text mb-1">Expiration Window</label>
-              <select
+              <Dropdown
                 value={resetExpiresIn}
-                onChange={(e) => setResetExpiresIn(e.target.value)}
-                className="w-full px-3 py-2 neu-input neu-input-rect text-xs text-text focus:outline-none cursor-pointer"
-              >
-                <option value="1">1 hour (Recommended)</option>
-                <option value="4">4 hours</option>
-                <option value="12">12 hours</option>
-                <option value="24">24 hours (Maximum)</option>
-              </select>
+                onChange={setResetExpiresIn}
+                options={[
+                  { value: '1', label: '1 hour (Recommended)' },
+                  { value: '4', label: '4 hours' },
+                  { value: '12', label: '12 hours' },
+                  { value: '24', label: '24 hours (Maximum)' },
+                ]}
+                ariaLabel="Expiration window"
+              />
             </div>
 
             <div>
@@ -1977,15 +2048,18 @@ export default function AdminDashboardPage() {
                 Admin Password Confirmation <span className="text-danger">*</span>
               </label>
               <div className="relative">
-                <input
+                <Input
                   type="password"
                   value={resetAdminPassword}
-                  onChange={(e) => setResetAdminPassword(e.target.value)}
+                  onChange={(e) => {
+                    setResetAdminPassword(e.target.value);
+                    clearResetError('password');
+                  }}
+                  error={resetErrors.password}
                   placeholder="Enter your current admin password"
-                  required
-                  className="w-full pl-8 pr-3 py-2 neu-input neu-input-rect text-xs text-text placeholder-text-muted focus:outline-none"
+                  className="neu-input-rect !pl-8"
                 />
-                <Lock className="w-3.5 h-3.5 text-text-muted absolute left-2.5 top-1/2 -translate-y-1/2" />
+                <Lock className="w-3.5 h-3.5 text-text-muted absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
               </div>
             </div>
 

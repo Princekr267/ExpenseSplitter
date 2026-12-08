@@ -38,6 +38,17 @@ export default function ResetPasswordPage() {
   const [loading, setLoading] = useState(false);
   const [formError, setFormError] = useState('');
 
+  // Custom inline errors (the form is `noValidate`: the browser never
+  // shows its own bubbles).
+  const [errors, setErrors] = useState({});
+  const clearError = (field) =>
+    setErrors((prev) => {
+      if (!prev[field]) return prev;
+      const next = { ...prev };
+      delete next[field];
+      return next;
+    });
+
   const { addToast } = useToast();
   const navigate = useNavigate();
 
@@ -83,24 +94,32 @@ export default function ResetPasswordPage() {
     e.preventDefault();
     setFormError('');
 
-    if (newPassword.length < 8) {
-      setFormError('New password must be at least 8 characters.');
-      return;
-    }
-    const encoder = new TextEncoder();
-    if (encoder.encode(newPassword).length > 72) {
-      setFormError('New password cannot exceed 72 bytes.');
-      return;
-    }
+    // Custom validation — every failure is shown inline under its field.
+    const nextErrors = {};
     const targetUsername = mode === 'link' ? tokenValidation.data?.username : username.trim().toLowerCase();
-    if (targetUsername && newPassword.toLowerCase() === targetUsername.toLowerCase()) {
-      setFormError('Password cannot be your username.');
+    if (mode === 'code') {
+      if (!targetUsername) nextErrors.username = 'Enter your username.';
+      if (!resetCode.trim()) nextErrors.resetCode = 'Enter the admin reset code.';
+    }
+    if (!newPassword) {
+      nextErrors.password = 'Choose a new password.';
+    } else if (newPassword.length < 8) {
+      nextErrors.password = 'New password must be at least 8 characters.';
+    } else if (new TextEncoder().encode(newPassword).length > 72) {
+      nextErrors.password = 'New password cannot exceed 72 bytes.';
+    } else if (targetUsername && newPassword.toLowerCase() === targetUsername.toLowerCase()) {
+      nextErrors.password = 'Password cannot be your username.';
+    }
+    if (!confirmPassword) {
+      nextErrors.confirm = 'Repeat your new password.';
+    } else if (newPassword && newPassword !== confirmPassword) {
+      nextErrors.confirm = 'Passwords do not match.';
+    }
+    if (Object.keys(nextErrors).length > 0) {
+      setErrors(nextErrors);
       return;
     }
-    if (newPassword !== confirmPassword) {
-      setFormError('Passwords do not match.');
-      return;
-    }
+    setErrors({});
 
     try {
       setLoading(true);
@@ -233,7 +252,7 @@ export default function ResetPasswordPage() {
 
           {/* Form render conditions */}
           {(mode === 'code' || (mode === 'link' && tokenValidation.status === 'valid')) && (
-            <form onSubmit={handleSubmit} className="space-y-4">
+            <form onSubmit={handleSubmit} noValidate className="space-y-4">
               {mode === 'code' && (
                 <>
                   <Input
@@ -242,7 +261,11 @@ export default function ResetPasswordPage() {
                     required
                     placeholder="e.g. karan"
                     value={username}
-                    onChange={(e) => setUsername(e.target.value.toLowerCase())}
+                    onChange={(e) => {
+                      setUsername(e.target.value.toLowerCase());
+                      clearError('username');
+                    }}
+                    error={errors.username}
                   />
 
                   <Input
@@ -258,7 +281,9 @@ export default function ResetPasswordPage() {
                     onChange={(e) => {
                       const val = e.target.value.toUpperCase().replace(/[^A-Z0-9-]/g, '');
                       setResetCode(val);
+                      clearError('resetCode');
                     }}
+                    error={errors.resetCode}
                     hint="Single-use code issued by platform administrator (e.g. K9MN-24PX)"
                   />
                 </>
@@ -271,7 +296,12 @@ export default function ResetPasswordPage() {
                   required
                   placeholder="At least 8 characters (max 72 bytes)"
                   value={newPassword}
-                  onChange={(e) => setNewPassword(e.target.value)}
+                  onChange={(e) => {
+                    setNewPassword(e.target.value);
+                    clearError('password');
+                    clearError('confirm');
+                  }}
+                  error={errors.password}
                   rightIcon={
                     <button
                       type="button"
@@ -290,7 +320,11 @@ export default function ResetPasswordPage() {
                 required
                 placeholder="Repeat new password"
                 value={confirmPassword}
-                onChange={(e) => setConfirmPassword(e.target.value)}
+                onChange={(e) => {
+                  setConfirmPassword(e.target.value);
+                  clearError('confirm');
+                }}
+                error={errors.confirm}
               />
 
               <Button

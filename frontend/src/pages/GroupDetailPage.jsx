@@ -9,6 +9,9 @@ import EmptyState from '../components/common/EmptyState.jsx';
 import { SkeletonCard, SkeletonStat } from '../components/common/Skeleton.jsx';
 import ConfirmDialog from '../components/common/ConfirmDialog.jsx';
 import Modal from '../components/common/Modal.jsx';
+import Input from '../components/common/Input.jsx';
+import Dropdown from '../components/common/Dropdown.jsx';
+import FieldError from '../components/common/FieldError.jsx';
 import ErrorState from '../components/common/ErrorState.jsx';
 import AddPersonModal from '../components/forms/AddPersonModal.jsx';
 import AddExpenseModal from '../components/forms/AddExpenseModal.jsx';
@@ -22,6 +25,7 @@ import { useAuth } from '../context/AuthContext.jsx';
 import { useToast } from '../context/ToastContext.jsx';
 import { formatINR, rupeesToPaise, paiseToRupees } from '../utils/currency.js';
 import { formatDate } from '../utils/date.js';
+import { isValidDateString, parsePositiveAmount } from '../utils/validation.js';
 import { getBillStatusKey, getBillStatusPillClass } from '../utils/billStatus.js';
 import {
   Users,
@@ -52,7 +56,6 @@ import {
   Zap,
   List,
   LayoutGrid,
-  ChevronDown,
   Trash2,
 } from 'lucide-react';
 import {
@@ -181,11 +184,23 @@ export default function GroupDetailPage() {
   const [quickPayExpenseId, setQuickPayExpenseId] = useState(null);
   const [quickPayDate, setQuickPayDate] = useState(() => new Date().toISOString().split('T')[0]);
 
+  // Custom inline errors for the quick-pay form (it is `noValidate`:
+  // the browser never shows its own bubbles).
+  const [quickPayErrors, setQuickPayErrors] = useState({});
+  const clearQuickPayError = (field) =>
+    setQuickPayErrors((prev) => {
+      if (!prev[field]) return prev;
+      const next = { ...prev };
+      delete next[field];
+      return next;
+    });
+
   // Payment accept/reject states
   const [rejectModalOpen, setRejectModalOpen] = useState(false);
   const [rejectTargetPayment, setRejectTargetPayment] = useState(null);
   const [rejectReason, setRejectReason] = useState('');
   const [rejecting, setRejecting] = useState(false);
+  const [rejectError, setRejectError] = useState('');
   const [acceptingId, setAcceptingId] = useState(null);
 
   // Undo payment states (host-only: remove an accepted payment record so
@@ -341,10 +356,12 @@ export default function GroupDetailPage() {
 
   const handleRejectPayment = async (e) => {
     e.preventDefault();
-    if (!rejectTargetPayment || !rejectReason.trim()) {
-      addToast('Please provide a rejection reason', 'error');
+    if (!rejectTargetPayment) return;
+    if (!rejectReason.trim()) {
+      setRejectError('Provide a clear reason why this payment cannot be accepted.');
       return;
     }
+    setRejectError('');
     try {
       setRejecting(true);
       const res = await api.post(`/groups/${groupId}/payments/${rejectTargetPayment.id}/reject`, {
@@ -397,11 +414,23 @@ export default function GroupDetailPage() {
   const handleQuickPaySubmit = async (e) => {
     e.preventDefault();
     if (!quickPayPerson) return;
+
+    // Custom validation — failures are shown inline under their field.
+    const nextErrors = {};
     const amountNum = parseFloat(quickPayAmount);
-    if (!amountNum || amountNum <= 0) {
-      addToast('Please enter a valid amount paid', 'error');
+    if (parsePositiveAmount(quickPayAmount) === null) {
+      nextErrors.amount = 'Enter an amount greater than ₹0.';
+    }
+    if (!quickPayDate) {
+      nextErrors.date = 'Choose a payment date.';
+    } else if (!isValidDateString(quickPayDate)) {
+      nextErrors.date = 'That date is not valid.';
+    }
+    if (Object.keys(nextErrors).length > 0) {
+      setQuickPayErrors(nextErrors);
       return;
     }
+    setQuickPayErrors({});
 
     try {
       setQuickPayLoading(true);
@@ -1236,19 +1265,20 @@ ${window.location.origin}/dashboard`);
                   <div className="flex items-center gap-2 sm:gap-2.5 flex-wrap justify-end">
                   {/* Category Filter */}
                   <div className="relative">
-                    <select
+                    <Dropdown
                       value={billCategoryFilter}
-                      onChange={(e) => setBillCategoryFilter(e.target.value)}
-                      className="h-11 sm:h-8 px-2 sm:px-2.5 text-base sm:text-xs font-semibold neu-input neu-input-rect text-text cursor-pointer"
-                      aria-label="Filter bill category"
-                    >
-                      <option value="all">All Categories</option>
-                      <option value="cab">🚕 Cab</option>
-                      <option value="bus">🚌 Bus</option>
-                      <option value="food">🍔 Food</option>
-                      <option value="movie">🎬 Movie</option>
-                      <option value="others">📦 Others</option>
-                    </select>
+                      onChange={setBillCategoryFilter}
+                      options={[
+                        { value: 'all', label: 'All Categories' },
+                        { value: 'cab', label: 'Cab', icon: '🚕' },
+                        { value: 'bus', label: 'Bus', icon: '🚌' },
+                        { value: 'food', label: 'Food', icon: '🍔' },
+                        { value: 'movie', label: 'Movie', icon: '🎬' },
+                        { value: 'others', label: 'Others', icon: '📦' },
+                      ]}
+                      ariaLabel="Filter bill category"
+                      buttonClassName="is-inline"
+                    />
                   </div>
 
                   {/* Card & Bill Visible to Group Toggle Button (host only) */}
@@ -1581,30 +1611,23 @@ ${window.location.origin}/dashboard`);
                                       : ''
                                   }`}
                                 >
-                                  <select
+                                  <Dropdown
                                     value={row.status}
                                     disabled={group?.status !== 'active' || (row.isCleared && !isHost)}
-                                    onChange={(e) => handleUpdateSplitStatus(row, e.target.value)}
-                                    className={`status-select appearance-none min-h-11 sm:min-h-[36px] ${
-                                      group?.status !== 'active' || (row.isCleared && !isHost)
-                                        ? 'cursor-not-allowed opacity-60'
-                                        : 'cursor-pointer'
-                                    } ${getBillStatusPillClass(statusKey)}`}
-                                    title={
-                                      isHost
-                                        ? 'Change payment status (Pending, Half Paid, Paid, Cleared)'
-                                        : 'Change payment status (Pending, Half Paid, Paid)'
-                                    }
-                                  >
-                                    <option value="Pending" className="bg-surface text-text">Pending</option>
-                                    <option value="Half Paid" className="bg-surface text-text">Half Paid</option>
-                                    <option value="Paid" className="bg-surface text-text">Paid</option>
-                                    {/* Always rendered so a cleared row displays
-                                        its status; disabled for non-hosts,
-                                        who cannot clear or reopen a bill. */}
-                                    <option value="Cleared" disabled={!isHost} className="bg-surface text-text">Cleared</option>
-                                  </select>
-                                  <ChevronDown className="w-3 h-3 absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none opacity-60" />
+                                    onChange={(v) => handleUpdateSplitStatus(row, v)}
+                                    options={[
+                                      { value: 'Pending', label: 'Pending' },
+                                      { value: 'Half Paid', label: 'Half Paid' },
+                                      { value: 'Paid', label: 'Paid' },
+                                      // Always offered so a cleared row
+                                      // displays its status; disabled for
+                                      // non-hosts, who cannot clear or
+                                      // reopen a bill.
+                                      { value: 'Cleared', label: 'Cleared', disabled: !isHost },
+                                    ]}
+                                    ariaLabel="Change payment status"
+                                    buttonClassName={getBillStatusPillClass(statusKey)}
+                                  />
                                 </div>
                               </td>
                             </tr>
@@ -1675,30 +1698,23 @@ ${window.location.origin}/dashboard`);
                                         : ''
                                     }`}
                                   >
-                                    <select
+                                    <Dropdown
                                       value={row.status}
                                       disabled={group?.status !== 'active' || (row.isCleared && !isHost)}
-                                      onChange={(e) => handleUpdateSplitStatus(row, e.target.value)}
-                                      className={`status-select appearance-none min-h-11 ${
-                                        group?.status !== 'active' || (row.isCleared && !isHost)
-                                          ? 'cursor-not-allowed opacity-60'
-                                          : 'cursor-pointer'
-                                      } ${getBillStatusPillClass(mStatusKey)}`}
-                                      title={
-                                        isHost
-                                          ? 'Change payment status (Pending, Half Paid, Paid, Cleared)'
-                                          : 'Change payment status (Pending, Half Paid, Paid)'
-                                      }
-                                    >
-                                      <option value="Pending" className="bg-surface text-text">Pending</option>
-                                      <option value="Half Paid" className="bg-surface text-text">Half Paid</option>
-                                      <option value="Paid" className="bg-surface text-text">Paid</option>
-                                      {/* Always rendered so a cleared row displays
-                                          its status; disabled for non-hosts,
-                                          who cannot clear or reopen a bill. */}
-                                      <option value="Cleared" disabled={!isHost} className="bg-surface text-text">Cleared</option>
-                                    </select>
-                                    <ChevronDown className="w-3 h-3 absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none opacity-60" />
+                                      onChange={(v) => handleUpdateSplitStatus(row, v)}
+                                      options={[
+                                        { value: 'Pending', label: 'Pending' },
+                                        { value: 'Half Paid', label: 'Half Paid' },
+                                        { value: 'Paid', label: 'Paid' },
+                                        // Always offered so a cleared row
+                                        // displays its status; disabled for
+                                        // non-hosts, who cannot clear or
+                                        // reopen a bill.
+                                        { value: 'Cleared', label: 'Cleared', disabled: !isHost },
+                                      ]}
+                                      ariaLabel="Change payment status"
+                                      buttonClassName={getBillStatusPillClass(mStatusKey)}
+                                    />
                                   </div>
                                 </div>
                               </div>
@@ -2143,16 +2159,13 @@ ${window.location.origin}/dashboard`);
             </div>
             <div className="flex items-center gap-2">
               {chartMode === 'spending' && (
-                <select
+                <Dropdown
                   value={chartPeriod}
-                  onChange={(e) => setChartPeriod(e.target.value)}
-                  className="h-11 sm:h-8 px-2.5 neu-input neu-input-rect text-text text-base sm:text-xs font-semibold cursor-pointer"
-                  aria-label="Filter chart period"
-                >
-                  <option>This year</option>
-                  <option>Last 6 months</option>
-                  <option>This month</option>
-                </select>
+                  onChange={setChartPeriod}
+                  options={['This year', 'Last 6 months', 'This month']}
+                  ariaLabel="Filter chart period"
+                  buttonClassName="is-inline"
+                />
               )}
               <Button
                 size="xs"
@@ -2399,7 +2412,7 @@ ${window.location.origin}/dashboard`);
           title={`Record Payment for ${quickPayPerson.name}`}
           size="md"
         >
-          <form onSubmit={handleQuickPaySubmit} className="space-y-4">
+          <form onSubmit={handleQuickPaySubmit} noValidate className="space-y-4">
             {/* Person's current billing stats */}
             <div className="grid grid-cols-3 gap-1.5 sm:gap-2 py-3 px-2.5 sm:px-3.5 rounded-[20px] neu-inset-sm text-center text-xs">
               <div>
@@ -2503,20 +2516,29 @@ ${window.location.origin}/dashboard`);
               <label className="text-xs font-bold text-text block">
                 Enter Amount Paid Now (₹)
               </label>
-              <div className="relative">
+              <m.div
+                animate={quickPayErrors.amount ? { x: [0, -6, 6, -4, 4, -2, 2, 0] } : { x: 0 }}
+                transition={{ duration: 0.35, ease: 'easeInOut' }}
+                className="relative"
+              >
                 <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-text-muted font-bold text-sm">₹</span>
                 <input
                   type="number"
-                  step="0.01"
-                  min="0.01"
-                  required
                   autoFocus
                   placeholder="0.00"
                   value={quickPayAmount}
-                  onChange={(e) => setQuickPayAmount(e.target.value)}
-                  className="w-full h-11 pl-8 pr-3 text-base font-bold font-mono neu-input neu-input-rect text-text"
+                  onChange={(e) => {
+                    setQuickPayAmount(e.target.value);
+                    clearQuickPayError('amount');
+                  }}
+                  aria-invalid={quickPayErrors.amount ? true : undefined}
+                  aria-describedby={quickPayErrors.amount ? 'quick-pay-amount-error' : undefined}
+                  className={`w-full h-11 pl-8 pr-3 text-base font-bold font-mono neu-input neu-input-rect text-text ${
+                    quickPayErrors.amount ? 'neu-input-error' : ''
+                  }`}
                 />
-              </div>
+              </m.div>
+              <FieldError id="quick-pay-amount-error">{quickPayErrors.amount}</FieldError>
             </div>
 
             {/* LIVE AUTOMATIC CALCULATION OF AMOUNT LEFT (Requirement 3) */}
@@ -2556,25 +2578,30 @@ ${window.location.origin}/dashboard`);
               <label className="text-xs font-bold text-text block">
                 Payment Method
               </label>
-              <select
+              <Dropdown
                 value={quickPayMode}
-                onChange={(e) => setQuickPayMode(e.target.value)}
-                className="w-full h-11 sm:h-10 px-3 text-base sm:text-xs neu-input neu-input-rect text-text"
-              >
-                <option value="online">UPI / GPay / PhonePe / Online</option>
-                <option value="cash">Cash Payment</option>
-              </select>
+                onChange={setQuickPayMode}
+                options={[
+                  { value: 'online', label: 'UPI / GPay / PhonePe / Online' },
+                  { value: 'cash', label: 'Cash Payment' },
+                ]}
+                ariaLabel="Payment method"
+              />
             </div>
 
             <div className="space-y-1.5">
               <label className="text-xs font-bold text-text block">
                 Payment Date
               </label>
-              <input
+              <Input
                 type="date"
                 value={quickPayDate}
-                onChange={(e) => setQuickPayDate(e.target.value)}
-                className="w-full h-11 sm:h-10 px-3 text-base sm:text-xs neu-input neu-input-rect text-text"
+                onChange={(e) => {
+                  setQuickPayDate(e.target.value);
+                  clearQuickPayError('date');
+                }}
+                error={quickPayErrors.date}
+                className="neu-input-rect"
               />
             </div>
 
@@ -2793,18 +2820,32 @@ ${window.location.origin}/dashboard`);
         title="Reject Payment Submission"
         size="sm"
       >
-        <form onSubmit={handleRejectPayment} className="space-y-4">
+        <form onSubmit={handleRejectPayment} noValidate className="space-y-4">
           <p className="text-xs text-text-muted">
             Provide a clear reason why this payment cannot be accepted.
           </p>
-          <textarea
-            required
-            rows={3}
-            value={rejectReason}
-            onChange={(e) => setRejectReason(e.target.value)}
-            placeholder="e.g. UPI transaction ID not found in bank statement"
-            className="w-full p-2.5 text-xs neu-input neu-input-rect text-text"
-          />
+          <div>
+            <m.div
+              animate={rejectError ? { x: [0, -6, 6, -4, 4, -2, 2, 0] } : { x: 0 }}
+              transition={{ duration: 0.35, ease: 'easeInOut' }}
+            >
+              <textarea
+                rows={3}
+                value={rejectReason}
+                onChange={(e) => {
+                  setRejectReason(e.target.value);
+                  if (rejectError) setRejectError('');
+                }}
+                placeholder="e.g. UPI transaction ID not found in bank statement"
+                aria-invalid={rejectError ? true : undefined}
+                aria-describedby={rejectError ? 'reject-reason-error' : undefined}
+                className={`w-full p-2.5 text-xs neu-input neu-input-rect text-text ${
+                  rejectError ? 'neu-input-error' : ''
+                }`}
+              />
+            </m.div>
+            <FieldError id="reject-reason-error">{rejectError}</FieldError>
+          </div>
           <div className="flex justify-end gap-2">
             <Button type="button" variant="secondary" size="sm" onClick={() => setRejectModalOpen(false)}>
               Cancel
@@ -2825,7 +2866,7 @@ ${window.location.origin}/dashboard`);
         }}
         title={`Mark "${clearTarget?.title}" cleared?`}
       >
-        <form onSubmit={handleConfirmClear} className="space-y-4">
+        <form onSubmit={handleConfirmClear} noValidate className="space-y-4">
           <p className="text-xs text-text-muted">
             The bill is settled without a payment. Its amount left becomes ₹0
             and it stops counting as pending, but Total Paid does not change.
@@ -2845,7 +2886,6 @@ ${window.location.origin}/dashboard`);
             ))}
           </div>
           <textarea
-            required
             rows={2}
             value={clearReason}
             onChange={(e) => setClearReason(e.target.value)}

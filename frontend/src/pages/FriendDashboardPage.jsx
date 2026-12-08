@@ -3,12 +3,15 @@ import { Link, useSearchParams } from 'react-router-dom';
 import Navbar from '../components/common/Navbar.jsx';
 import Badge from '../components/common/Badge.jsx';
 import Modal from '../components/common/Modal.jsx';
+import Input from '../components/common/Input.jsx';
+import Dropdown from '../components/common/Dropdown.jsx';
 import ErrorState from '../components/common/ErrorState.jsx';
 import api from '../api/client.js';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useToast } from '../context/ToastContext.jsx';
 import { formatINR } from '../utils/currency.js';
 import { formatDate } from '../utils/date.js';
+import { isValidDateString, parsePositiveAmount } from '../utils/validation.js';
 import {
   Users,
   CreditCard,
@@ -80,6 +83,25 @@ export default function FriendDashboardPage() {
   const [resubmitProfile, setResubmitProfile] = useState(null);
   const [resubmitAmount, setResubmitAmount] = useState('');
   const [resubmitMode, setResubmitMode] = useState('online');
+
+  // Custom inline errors for the two payment forms (both are
+  // `noValidate`: the browser never shows its own bubbles).
+  const [submitErrors, setSubmitErrors] = useState({});
+  const [resubmitErrors, setResubmitErrors] = useState({});
+  const clearSubmitError = (field) =>
+    setSubmitErrors((prev) => {
+      if (!prev[field]) return prev;
+      const next = { ...prev };
+      delete next[field];
+      return next;
+    });
+  const clearResubmitError = (field) =>
+    setResubmitErrors((prev) => {
+      if (!prev[field]) return prev;
+      const next = { ...prev };
+      delete next[field];
+      return next;
+    });
   const [resubmitRef, setResubmitRef] = useState('');
   const [resubmitDesc, setResubmitDesc] = useState('');
   const [resubmitting, setResubmitting] = useState(false);
@@ -227,13 +249,23 @@ export default function FriendDashboardPage() {
     e.preventDefault();
     if (!activeProfileForPayment) return;
 
-    const parsedRupees = parseFloat(paymentAmount);
-    if (isNaN(parsedRupees) || parsedRupees <= 0) {
-      addToast('Please enter a valid amount', 'error');
+    // Custom validation — failures are shown inline under their field.
+    const nextErrors = {};
+    if (parsePositiveAmount(paymentAmount) === null) {
+      nextErrors.amount = 'Enter an amount greater than ₹0.';
+    }
+    if (!paymentDate) {
+      nextErrors.date = 'Choose a payment date.';
+    } else if (!isValidDateString(paymentDate)) {
+      nextErrors.date = 'That date is not valid.';
+    }
+    if (Object.keys(nextErrors).length > 0) {
+      setSubmitErrors(nextErrors);
       return;
     }
+    setSubmitErrors({});
 
-    const amountInPaise = Math.round(parsedRupees * 100);
+    const amountInPaise = Math.round(parseFloat(paymentAmount) * 100);
 
     try {
       setSubmittingPayment(true);
@@ -282,13 +314,13 @@ export default function FriendDashboardPage() {
     e.preventDefault();
     if (!resubmitPayment || !resubmitProfile) return;
 
-    const parsedRupees = parseFloat(resubmitAmount);
-    if (isNaN(parsedRupees) || parsedRupees <= 0) {
-      addToast('Please enter a valid amount', 'error');
+    if (parsePositiveAmount(resubmitAmount) === null) {
+      setResubmitErrors({ amount: 'Enter an amount greater than ₹0.' });
       return;
     }
+    setResubmitErrors({});
 
-    const amountInPaise = Math.round(parsedRupees * 100);
+    const amountInPaise = Math.round(parseFloat(resubmitAmount) * 100);
 
     try {
       setResubmitting(true);
@@ -840,7 +872,7 @@ export default function FriendDashboardPage() {
         title="Submit Repayment to Host"
       >
         {activeProfileForPayment && (
-          <form onSubmit={handleSubmitPayment} className="space-y-4">
+          <form onSubmit={handleSubmitPayment} noValidate className="space-y-4">
             <div className="p-3 rounded-[20px] neu-inset-sm text-xs">
               <span className="text-text-muted block">Submitting repayment for</span>
               <strong className="text-text block mt-0.5">
@@ -866,16 +898,17 @@ export default function FriendDashboardPage() {
               <label className="block text-xs font-semibold uppercase tracking-wider text-text-muted mb-1.5">
                 Amount (₹) *
               </label>
-              <input
+              <Input
                 type="number"
-                step="0.01"
-                min="0.01"
-                required
                 data-amount-input="true"
                 value={paymentAmount}
-                onChange={(e) => setPaymentAmount(e.target.value)}
+                onChange={(e) => {
+                  setPaymentAmount(e.target.value);
+                  clearSubmitError('amount');
+                }}
+                error={submitErrors.amount}
                 placeholder="500.00"
-                className="w-full px-3.5 py-2.5 neu-input neu-input-rect text-text placeholder-text-muted text-sm font-semibold focus:outline-none font-mono tabular-nums"
+                className="neu-input-rect font-semibold font-mono tabular-nums"
               />
             </div>
 
@@ -884,26 +917,30 @@ export default function FriendDashboardPage() {
                 <label className="block text-xs font-semibold uppercase tracking-wider text-text-muted mb-1.5">
                   Payment Mode *
                 </label>
-                <select
+                <Dropdown
                   value={paymentMode}
-                  onChange={(e) => setPaymentMode(e.target.value)}
-                  className="w-full px-3.5 py-2.5 neu-input neu-input-rect text-text text-base sm:text-xs focus:outline-none"
-                >
-                  <option value="online">Online (UPI / Bank Transfer)</option>
-                  <option value="cash">Cash</option>
-                </select>
+                  onChange={setPaymentMode}
+                  options={[
+                    { value: 'online', label: 'Online (UPI / Bank Transfer)' },
+                    { value: 'cash', label: 'Cash' },
+                  ]}
+                  ariaLabel="Payment mode"
+                />
               </div>
 
               <div>
                 <label className="block text-xs font-semibold uppercase tracking-wider text-text-muted mb-1.5">
                   Payment Date *
                 </label>
-                <input
+                <Input
                   type="date"
-                  required
                   value={paymentDate}
-                  onChange={(e) => setPaymentDate(e.target.value)}
-                  className="w-full px-3.5 py-2.5 neu-input neu-input-rect text-text text-xs focus:outline-none"
+                  onChange={(e) => {
+                    setPaymentDate(e.target.value);
+                    clearSubmitError('date');
+                  }}
+                  error={submitErrors.date}
+                  className="neu-input-rect"
                 />
               </div>
             </div>
@@ -969,7 +1006,7 @@ export default function FriendDashboardPage() {
         title="Edit & Resubmit Payment"
       >
         {resubmitPayment && (
-          <form onSubmit={handleResubmit} className="space-y-4">
+          <form onSubmit={handleResubmit} noValidate className="space-y-4">
             <div className="p-3 rounded-xl neu-raised-sm text-xs text-danger">
               <span className="font-bold block">Previous Rejection Reason:</span>
               <p className="mt-0.5">{resubmitPayment.rejectReason || 'No reason provided by host'}</p>
@@ -979,15 +1016,16 @@ export default function FriendDashboardPage() {
               <label className="block text-xs font-semibold uppercase tracking-wider text-text-muted mb-1.5">
                 Amount (₹) *
               </label>
-              <input
+              <Input
                 type="number"
-                step="0.01"
-                min="0.01"
-                required
                 data-amount-input="true"
                 value={resubmitAmount}
-                onChange={(e) => setResubmitAmount(e.target.value)}
-                className="w-full px-3.5 py-2.5 neu-input neu-input-rect text-text text-sm font-semibold focus:outline-none font-mono tabular-nums"
+                onChange={(e) => {
+                  setResubmitAmount(e.target.value);
+                  clearResubmitError('amount');
+                }}
+                error={resubmitErrors.amount}
+                className="neu-input-rect font-semibold font-mono tabular-nums"
               />
             </div>
 
@@ -996,14 +1034,15 @@ export default function FriendDashboardPage() {
                 <label className="block text-xs font-semibold uppercase tracking-wider text-text-muted mb-1.5">
                   Payment Mode *
                 </label>
-                <select
+                <Dropdown
                   value={resubmitMode}
-                  onChange={(e) => setResubmitMode(e.target.value)}
-                  className="w-full px-3.5 py-2.5 neu-input neu-input-rect text-text text-base sm:text-xs focus:outline-none"
-                >
-                  <option value="online">Online (UPI / Bank Transfer)</option>
-                  <option value="cash">Cash</option>
-                </select>
+                  onChange={setResubmitMode}
+                  options={[
+                    { value: 'online', label: 'Online (UPI / Bank Transfer)' },
+                    { value: 'cash', label: 'Cash' },
+                  ]}
+                  ariaLabel="Payment mode"
+                />
               </div>
 
               <div>

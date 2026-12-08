@@ -20,6 +20,17 @@ export default function LoginPage() {
   const [loading, setLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
 
+  // Custom inline errors (the form is `noValidate`: the browser never
+  // shows its own bubbles).
+  const [errors, setErrors] = useState({});
+  const clearError = (field) =>
+    setErrors((prev) => {
+      if (!prev[field]) return prev;
+      const next = { ...prev };
+      delete next[field];
+      return next;
+    });
+
   const [searchParams] = useSearchParams();
   const rawNext = searchParams.get('next') || searchParams.get('returnUrl');
   const validNext = isValidNextUrl(rawNext) ? rawNext : null;
@@ -35,7 +46,14 @@ export default function LoginPage() {
     setErrorMessage('');
     setDisabledDetails(null);
     const cleanUsername = username.trim().toLowerCase();
-    if (!cleanUsername || !password) return;
+    const nextErrors = {};
+    if (!cleanUsername) nextErrors.username = 'Enter your username.';
+    if (!password) nextErrors.password = 'Enter your password.';
+    if (Object.keys(nextErrors).length > 0) {
+      setErrors(nextErrors);
+      return;
+    }
+    setErrors({});
 
     // Clear any previous demo mode flag so real credentials query the real backend
     disableDemoMode();
@@ -136,7 +154,7 @@ export default function LoginPage() {
             ) : null}
           </AnimatePresence>
 
-          <form onSubmit={handleSubmit} className="space-y-4">
+          <form onSubmit={handleSubmit} noValidate className="space-y-4">
             <Input
               label="Username"
               type="text"
@@ -147,7 +165,11 @@ export default function LoginPage() {
               required
               placeholder="e.g. vikram"
               value={username}
-              onChange={(e) => setUsername(e.target.value.toLowerCase())}
+              onChange={(e) => {
+                setUsername(e.target.value.toLowerCase());
+                clearError('username');
+              }}
+              error={errors.username}
               hint="Enter your unique Expense Splitter username"
             />
 
@@ -171,7 +193,11 @@ export default function LoginPage() {
                 required
                 placeholder="••••••••"
                 value={password}
-                onChange={(e) => setPassword(e.target.value)}
+                onChange={(e) => {
+                  setPassword(e.target.value);
+                  clearError('password');
+                }}
+                error={errors.password}
                 rightIcon={
                   <button
                     type="button"

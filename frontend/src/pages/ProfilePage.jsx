@@ -3,9 +3,13 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useToast } from '../context/ToastContext.jsx';
 import api from '../api/client.js';
+import { isValidEmail } from '../utils/validation.js';
 import Navbar from '../components/common/Navbar.jsx';
 import AnimatedAmount from '../components/common/AnimatedAmount.jsx';
 import Button from '../components/common/Button.jsx';
+import Input from '../components/common/Input.jsx';
+import Dropdown from '../components/common/Dropdown.jsx';
+import FieldError from '../components/common/FieldError.jsx';
 import { Card } from '../components/common/Card.jsx';
 import { SkeletonStat, SkeletonCard } from '../components/common/Skeleton.jsx';
 import {
@@ -76,6 +80,25 @@ export default function ProfilePage() {
   const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
+
+  // Custom inline errors for the two profile forms (both are
+  // `noValidate`: the browser never shows its own bubbles).
+  const [profileErrors, setProfileErrors] = useState({});
+  const [passwordErrors, setPasswordErrors] = useState({});
+  const clearProfileError = (field) =>
+    setProfileErrors((prev) => {
+      if (!prev[field]) return prev;
+      const next = { ...prev };
+      delete next[field];
+      return next;
+    });
+  const clearPasswordError = (field) =>
+    setPasswordErrors((prev) => {
+      if (!prev[field]) return prev;
+      const next = { ...prev };
+      delete next[field];
+      return next;
+    });
   const [showPasswords, setShowPasswords] = useState(false);
   const [changingPassword, setChangingPassword] = useState(false);
 
@@ -138,6 +161,19 @@ export default function ProfilePage() {
 
   const handleSaveProfile = async (e) => {
     e.preventDefault();
+
+    // Custom validation — failures are shown inline under their field.
+    const nextErrors = {};
+    if (!name.trim()) nextErrors.name = 'Enter your full name.';
+    if (email.trim() && !isValidEmail(email)) {
+      nextErrors.email = 'Enter a valid email address.';
+    }
+    if (Object.keys(nextErrors).length > 0) {
+      setProfileErrors(nextErrors);
+      return;
+    }
+    setProfileErrors({});
+
     try {
       setSavingProfile(true);
       const payload = {
@@ -172,18 +208,25 @@ export default function ProfilePage() {
 
   const handleChangePassword = async (e) => {
     e.preventDefault();
+    const nextErrors = {};
     if (!currentPassword) {
-      addToast('Please enter your current password', 'error');
+      nextErrors.current = 'Enter your current password.';
+    }
+    if (!newPassword) {
+      nextErrors.next = 'Choose a new password.';
+    } else if (newPassword.length < 8) {
+      nextErrors.next = 'New password must be at least 8 characters.';
+    }
+    if (!confirmPassword) {
+      nextErrors.confirm = 'Repeat your new password.';
+    } else if (newPassword && newPassword !== confirmPassword) {
+      nextErrors.confirm = 'New passwords do not match.';
+    }
+    if (Object.keys(nextErrors).length > 0) {
+      setPasswordErrors(nextErrors);
       return;
     }
-    if (newPassword.length < 8) {
-      addToast('New password must be at least 8 characters', 'error');
-      return;
-    }
-    if (newPassword !== confirmPassword) {
-      addToast('New passwords do not match', 'error');
-      return;
-    }
+    setPasswordErrors({});
 
     try {
       setChangingPassword(true);
@@ -451,7 +494,7 @@ export default function ProfilePage() {
               </h2>
             </div>
 
-            <form onSubmit={handleSaveProfile} className="space-y-4">
+            <form onSubmit={handleSaveProfile} noValidate className="space-y-4">
               {/* Username (Locked & Immutable) */}
               <div>
                 <label className="block text-xs font-semibold text-text mb-1">
@@ -479,12 +522,13 @@ export default function ProfilePage() {
                 <label className="block text-xs font-semibold text-text mb-1">
                   Full Name <span className="text-danger">*</span>
                 </label>
-                <input
-                  type="text"
-                  required
+                <Input
                   value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  className="w-full neu-input px-3 py-2 text-base sm:text-xs text-text"
+                  onChange={(e) => {
+                    setName(e.target.value);
+                    clearProfileError('name');
+                  }}
+                  error={profileErrors.name}
                   placeholder="Your full name"
                 />
               </div>
@@ -511,16 +555,17 @@ export default function ProfilePage() {
                   <label className="block text-xs font-semibold text-text mb-1">
                     Email <span className="text-text-muted font-normal">(Optional)</span>
                   </label>
-                  <div className="relative">
-                    <Mail className="w-3.5 h-3.5 text-text-muted absolute left-3 top-3" />
-                    <input
-                      type="email"
-                      value={email}
-                      onChange={(e) => setEmail(e.target.value)}
-                      placeholder="e.g. you@example.com"
-                      className="w-full neu-input pl-9 pr-3 py-2 text-base sm:text-xs text-text"
-                    />
-                  </div>
+                  <Input
+                    type="email"
+                    value={email}
+                    onChange={(e) => {
+                      setEmail(e.target.value);
+                      clearProfileError('email');
+                    }}
+                    error={profileErrors.email}
+                    leftIcon={<Mail className="w-3.5 h-3.5" />}
+                    placeholder="e.g. you@example.com"
+                  />
                 </div>
               </div>
 
@@ -554,29 +599,31 @@ export default function ProfilePage() {
                   <label className="block text-xs font-semibold text-text mb-1">
                     Default Payment Mode
                   </label>
-                  <select
+                  <Dropdown
                     value={defaultPaymentMode}
-                    onChange={(e) => setDefaultPaymentMode(e.target.value)}
-                    className="w-full neu-input neu-input-rect px-3 py-2 text-base sm:text-xs text-text cursor-pointer"
-                  >
-                    <option value="online">Online (UPI / Bank)</option>
-                    <option value="cash">Cash In-Person</option>
-                  </select>
+                    onChange={setDefaultPaymentMode}
+                    options={[
+                      { value: 'online', label: 'Online (UPI / Bank)' },
+                      { value: 'cash', label: 'Cash In-Person' },
+                    ]}
+                    ariaLabel="Default payment mode"
+                  />
                 </div>
 
                 <div>
                   <label className="block text-xs font-semibold text-text mb-1">
                     Default Split Type
                   </label>
-                  <select
+                  <Dropdown
                     value={defaultSplitType}
-                    onChange={(e) => setDefaultSplitType(e.target.value)}
-                    className="w-full neu-input neu-input-rect px-3 py-2 text-base sm:text-xs text-text cursor-pointer"
-                  >
-                    <option value="equal">Equal Split</option>
-                    <option value="exact">Exact Amount</option>
-                    <option value="percentage">Percentage (%)</option>
-                  </select>
+                    onChange={setDefaultSplitType}
+                    options={[
+                      { value: 'equal', label: 'Equal Split' },
+                      { value: 'exact', label: 'Exact Amount' },
+                      { value: 'percentage', label: 'Percentage (%)' },
+                    ]}
+                    ariaLabel="Default split type"
+                  />
                 </div>
               </div>
 
@@ -741,7 +788,7 @@ export default function ProfilePage() {
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             {/* Change Password Form */}
-            <form onSubmit={handleChangePassword} className="space-y-3.5">
+            <form onSubmit={handleChangePassword} noValidate className="space-y-3.5">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-bold text-text">Change Password</span>
                 <button
@@ -755,33 +802,40 @@ export default function ProfilePage() {
               </div>
 
               <div>
-                <input
+                <Input
                   type={showPasswords ? 'text' : 'password'}
-                  required
                   value={currentPassword}
-                  onChange={(e) => setCurrentPassword(e.target.value)}
+                  onChange={(e) => {
+                    setCurrentPassword(e.target.value);
+                    clearPasswordError('current');
+                  }}
+                  error={passwordErrors.current}
                   placeholder="Current Password"
-                  className="w-full neu-input px-3 py-2 text-base sm:text-xs text-text"
                 />
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                <input
+                <Input
                   type={showPasswords ? 'text' : 'password'}
-                  required
                   value={newPassword}
-                  onChange={(e) => setNewPassword(e.target.value)}
+                  onChange={(e) => {
+                    setNewPassword(e.target.value);
+                    clearPasswordError('next');
+                    clearPasswordError('confirm');
+                  }}
+                  error={passwordErrors.next}
                   placeholder="New Password (min 8 chars)"
-                  className="w-full neu-input px-3 py-2 text-base sm:text-xs text-text"
                 />
 
-                <input
+                <Input
                   type={showPasswords ? 'text' : 'password'}
-                  required
                   value={confirmPassword}
-                  onChange={(e) => setConfirmPassword(e.target.value)}
+                  onChange={(e) => {
+                    setConfirmPassword(e.target.value);
+                    clearPasswordError('confirm');
+                  }}
+                  error={passwordErrors.confirm}
                   placeholder="Confirm New Password"
-                  className="w-full neu-input px-3 py-2 text-base sm:text-xs text-text"
                 />
               </div>
 

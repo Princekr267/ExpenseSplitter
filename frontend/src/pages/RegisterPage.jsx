@@ -24,6 +24,7 @@ import { m, AnimatePresence } from 'motion/react';
 import { springs } from '../motion/tokens.js';
 
 import { isValidNextUrl } from '../utils/url.js';
+import { isValidEmail } from '../utils/validation.js';
 
 function getPasswordStrength(password, username) {
   if (!password) return { score: 0, label: 'Too short', color: 'bg-surface-raised' };
@@ -71,6 +72,17 @@ export default function RegisterPage() {
 
   const [loading, setLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
+
+  // Custom inline errors (the form is `noValidate`: the browser never
+  // shows its own bubbles).
+  const [errors, setErrors] = useState({});
+  const clearError = (field) =>
+    setErrors((prev) => {
+      if (!prev[field]) return prev;
+      const next = { ...prev };
+      delete next[field];
+      return next;
+    });
 
   const [searchParams] = useSearchParams();
   const rawNext = searchParams.get('next') || searchParams.get('returnUrl');
@@ -183,34 +195,37 @@ export default function RegisterPage() {
     e.preventDefault();
     setErrorMessage('');
 
+    // Custom validation — every failure is shown inline under its field.
+    const nextErrors = {};
     const cleanUsername = username.trim().toLowerCase();
-    if (!name || !cleanUsername || !password) return;
-
-    if (!/^[a-z][a-z0-9_]{2,19}$/.test(cleanUsername)) {
-      setErrorMessage('Username format is invalid.');
+    if (!name.trim()) nextErrors.name = 'Enter your full name.';
+    if (!allowRegistration && !inviteCode.trim()) {
+      nextErrors.inviteCode = 'An invitation code is required while registration is closed.';
+    }
+    if (!cleanUsername) {
+      nextErrors.username = 'Choose a username.';
+    } else if (!/^[a-z][a-z0-9_]{2,19}$/.test(cleanUsername)) {
+      nextErrors.username = 'Must be 3-20 characters: letters, digits, or underscore, starting with a letter.';
+    } else if (usernameStatus.state === 'taken') {
+      nextErrors.username = 'That username is already taken.';
+    }
+    if (!password) {
+      nextErrors.password = 'Choose a password.';
+    } else if (password.length < 8) {
+      nextErrors.password = 'Password must be at least 8 characters long.';
+    } else if (new TextEncoder().encode(password).length > 72) {
+      nextErrors.password = 'Password cannot exceed 72 bytes.';
+    } else if (password.toLowerCase() === cleanUsername) {
+      nextErrors.password = 'Password cannot be your username.';
+    }
+    if (email.trim() && !isValidEmail(email)) {
+      nextErrors.email = 'Enter a valid email address.';
+    }
+    if (Object.keys(nextErrors).length > 0) {
+      setErrors(nextErrors);
       return;
     }
-
-    if (usernameStatus.state === 'taken') {
-      setErrorMessage('Please choose an available username.');
-      return;
-    }
-
-    if (password.length < 8) {
-      setErrorMessage('Password must be at least 8 characters long.');
-      return;
-    }
-
-    const encoder = new TextEncoder();
-    if (encoder.encode(password).length > 72) {
-      setErrorMessage('Password cannot exceed 72 bytes.');
-      return;
-    }
-
-    if (password.toLowerCase() === cleanUsername) {
-      setErrorMessage('Password cannot be your username.');
-      return;
-    }
+    setErrors({});
 
     try {
       setLoading(true);
@@ -443,7 +458,7 @@ export default function RegisterPage() {
               </div>
             )}
 
-            <form onSubmit={handleSubmit} className="space-y-4">
+            <form onSubmit={handleSubmit} noValidate className="space-y-4">
               {invitePreview && (
                 <div className="neu-inset-sm rounded-[20px] p-3 text-xs text-text flex items-center gap-2">
                   <CheckCircle2 className="w-4 h-4 text-success shrink-0" />
@@ -463,7 +478,11 @@ export default function RegisterPage() {
                   required={!allowRegistration}
                   placeholder="Enter your group invitation code"
                   value={inviteCode}
-                  onChange={(e) => setInviteCode(e.target.value)}
+                  onChange={(e) => {
+                    setInviteCode(e.target.value);
+                    clearError('inviteCode');
+                  }}
+                  error={errors.inviteCode}
                 />
               )}
 
@@ -473,7 +492,11 @@ export default function RegisterPage() {
                 required
                 placeholder="e.g. Vikram Malhotra"
                 value={name}
-                onChange={(e) => setName(e.target.value)}
+                onChange={(e) => {
+                  setName(e.target.value);
+                  clearError('name');
+                }}
+                error={errors.name}
               />
 
               <div>
@@ -486,7 +509,11 @@ export default function RegisterPage() {
                   spellCheck="false"
                   placeholder="e.g. vikram"
                   value={username}
-                  onChange={(e) => setUsername(e.target.value.toLowerCase())}
+                  onChange={(e) => {
+                    setUsername(e.target.value.toLowerCase());
+                    clearError('username');
+                  }}
+                  error={errors.username}
                   rightIcon={
                     usernameStatus.state === 'checking' ? (
                       <Loader2 className="w-4 h-4 animate-spin text-text-muted" />
@@ -519,7 +546,11 @@ export default function RegisterPage() {
                   required
                   placeholder="At least 8 characters (max 72 bytes)"
                   value={password}
-                  onChange={(e) => setPassword(e.target.value)}
+                  onChange={(e) => {
+                    setPassword(e.target.value);
+                    clearError('password');
+                  }}
+                  error={errors.password}
                   rightIcon={
                     <button
                       type="button"
@@ -568,7 +599,11 @@ export default function RegisterPage() {
                     type="email"
                     placeholder="you@example.com"
                     value={email}
-                    onChange={(e) => setEmail(e.target.value)}
+                    onChange={(e) => {
+                      setEmail(e.target.value);
+                      clearError('email');
+                    }}
+                    error={errors.email}
                   />
                   <Input
                     label="Phone (optional)"

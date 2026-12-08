@@ -6,6 +6,13 @@ import { durations, easings } from '../../motion/tokens.js';
  * Neumorphic Form Input: a CONCAVE well sunk into the ground (inset
  * dual shadows). Focus deepens the inset and adds a slate ring.
  * Error state adds a muted red ring. Pill by default.
+ *
+ * Native validation is NEVER used here: `required` only renders the
+ * `*` in the label, and constraint attributes (`min`, `max`, `step`,
+ * `pattern`, `minLength`) are stripped before they reach the DOM, so
+ * the browser can never show its own "Please fill out this field."
+ * bubble. Callers validate in JS and pass the message as `error`.
+ * Forms must also carry `noValidate`.
  */
 const Input = forwardRef(function Input(
   {
@@ -20,11 +27,21 @@ const Input = forwardRef(function Input(
     className = '',
     required = false,
     disabled = false,
+    // Native constraint attributes are deliberately swallowed here:
+    // they would let the browser show its own validation bubble.
+    // Validation is done in JS by the owning form instead.
+    min,
+    max,
+    step,
+    pattern,
+    minLength,
     ...props
   },
   ref
 ) {
   const inputId = id || name || (label ? label.toLowerCase().replace(/\s+/g, '-') : undefined);
+  const errorId = error ? `${inputId}-error` : undefined;
+  const hintId = !error && hint ? `${inputId}-hint` : undefined;
 
   return (
     <div className="w-full space-y-1.5">
@@ -56,7 +73,9 @@ const Input = forwardRef(function Input(
           name={name}
           type={type}
           disabled={disabled}
-          required={required}
+          aria-invalid={error ? true : undefined}
+          aria-required={required || undefined}
+          aria-describedby={errorId || hintId}
           className={`
             neu-input w-full text-text placeholder-text-muted text-base sm:text-sm
             disabled:opacity-50 disabled:cursor-not-allowed
@@ -80,6 +99,7 @@ const Input = forwardRef(function Input(
         {error ? (
           <m.p
             key="error"
+            id={errorId}
             initial={{ opacity: 0, y: -4, height: 0 }}
             animate={{ opacity: 1, y: 0, height: 'auto' }}
             exit={{ opacity: 0, y: -4, height: 0 }}
@@ -91,6 +111,7 @@ const Input = forwardRef(function Input(
         ) : hint ? (
           <m.p
             key="hint"
+            id={hintId}
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}

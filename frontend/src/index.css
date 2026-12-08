@@ -280,12 +280,13 @@
   box-shadow: var(--neu-raised-hover);
 }
 .neu-pressable:active {
-  box-shadow: var(--neu-inset);
   /* CSS owns the press here: every .neu-pressable in the app is a
      plain HTML element (Card, Navbar links, modal rows, feature
      cards) — none of them uses motion whileTap, so there is no
-     double-up. Scale + shadow morph + 1px sink, 180ms. */
+     double-up. Scale + shadow morph + 1px sink, 180ms. The slate
+     wash is the press wave: a soft inward bloom while held. */
   transform: translateY(1px) scale(0.98);
+  box-shadow: var(--neu-inset), inset 0 0 24px rgba(95, 125, 153, 0.14);
 }
 
 /* --- Buttons: fully pill, raised; primary is a slate-tinted raised
@@ -329,6 +330,11 @@
 }
 .neu-btn-primary:hover {
   background: var(--primary-neu-bg-hover);
+}
+.neu-btn-primary:active {
+  /* Press wave: the inset sink plus a soft slate wash that blooms
+     inward for ~180ms, then fades on release. */
+  box-shadow: var(--neu-inset-sm), inset 0 0 24px rgba(95, 125, 153, 0.16);
 }
 .neu-btn-danger {
   color: var(--danger);
@@ -450,8 +456,9 @@
 .neu-segmented-item:active {
   /* Shadow morph only — NO scale here. Segmented items are motion
      buttons (Tabs.jsx whileTap 0.96, ThemeToggle whileTap 0.98); a CSS
-     :active scale would double up. The inset shadow is the sink. */
-  box-shadow: var(--neu-inset-sm);
+     :active scale would double up. The inset shadow is the sink, and
+     the slate wash is the press wave. */
+  box-shadow: var(--neu-inset-sm), inset 0 0 24px rgba(95, 125, 153, 0.14);
   transform: translateY(1px);
 }
 .neu-segmented-item.is-active {
@@ -463,7 +470,7 @@
    rule sits after .is-active so it wins while pressed (equal
    specificity). */
 .neu-segmented-item.is-active:active {
-  box-shadow: var(--neu-inset-sm);
+  box-shadow: var(--neu-inset-sm), inset 0 0 24px rgba(95, 125, 153, 0.14);
 }
 
 /* --- Chips: raised pills; selected = slate-tinted raised --- */
@@ -485,7 +492,7 @@
   box-shadow: var(--neu-raised-hover);
 }
 .neu-chip:active {
-  box-shadow: var(--neu-inset-sm);
+  box-shadow: var(--neu-inset-sm), inset 0 0 24px rgba(95, 125, 153, 0.14);
   /* Scale is safe here: motion chips (SplitSimulator, whileTap 0.96)
      ignore this transform — motion's inline transform wins while
      pressed — while plain-button chips (ExportModal, AdminDashboard)
@@ -495,6 +502,131 @@
 .neu-chip.is-active {
   background: var(--primary-neu-bg);
   color: var(--primary-neu-text);
+}
+
+/* --- Custom dropdown: raised pill trigger, inset option panel.
+   The panel is portaled to <body> (see Dropdown.jsx) so it is never
+   clipped by a scrolling modal; it opens upward near the viewport
+   bottom. Trigger and items share the 180ms press language: hover
+   lifts, :active sinks with the slate press-wave wash. --- */
+.neu-dropdown-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 42px;
+  border: none;
+  border-radius: 16px;
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: var(--neu-inset-sm);
+  font-weight: 600;
+  font-size: 14px;
+  padding: 8px 12px;
+  cursor: pointer;
+  user-select: none;
+  text-align: left;
+  transition: box-shadow 180ms ease-out, transform 180ms ease-out,
+    background-color 180ms ease-out;
+}
+.neu-dropdown-trigger:hover {
+  box-shadow: var(--neu-inset), 0 0 0 1px var(--hairline);
+}
+.neu-dropdown-trigger:active {
+  box-shadow: var(--neu-inset), inset 0 0 24px rgba(95, 125, 153, 0.14);
+  transform: translateY(1px);
+}
+.neu-dropdown-trigger:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+/* Filter-row trigger: hug its content instead of stretching full width. */
+.neu-dropdown-trigger.is-inline {
+  width: auto;
+}
+/* Dense filter rows (admin tables): smaller text and height. */
+.neu-dropdown-trigger.is-compact {
+  font-size: 12px;
+  min-height: 32px;
+  padding: 6px 10px;
+}
+.neu-dropdown-trigger:focus-visible {
+  outline: none;
+  box-shadow: var(--neu-inset), 0 0 0 2px var(--ring);
+}
+/* Error ring on the trigger (this rule sits after the base trigger
+   rule so it wins over it at equal specificity). */
+.neu-dropdown-trigger.neu-input-error {
+  box-shadow: var(--neu-inset-sm), 0 0 0 2px var(--danger);
+}
+.neu-dropdown-trigger.neu-input-error:focus-visible {
+  box-shadow: var(--neu-inset), 0 0 0 2px var(--danger);
+}
+/* Bills-table status pill trigger: same inset well as .status, with
+   room for the chevron. 16px on mobile so iOS does not zoom. */
+.neu-dropdown-trigger.status {
+  padding: 6px 26px 6px 12px;
+  font-size: 16px;
+  min-height: 36px;
+  width: auto;
+  border-radius: 9999px;
+  box-shadow: var(--neu-inset-sm);
+}
+@media (min-width: 640px) {
+  .neu-dropdown-trigger.status {
+    font-size: 12px;
+  }
+}
+
+.neu-dropdown-panel {
+  background: var(--surface);
+  box-shadow: var(--neu-raised);
+  border-radius: 16px;
+  padding: 6px;
+}
+.neu-dropdown-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 40px;
+  border: none;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--text);
+  font-weight: 600;
+  font-size: 13px;
+  padding: 8px 10px;
+  cursor: pointer;
+  user-select: none;
+  transition: box-shadow 180ms ease-out, transform 180ms ease-out,
+    background-color 180ms ease-out, color 180ms ease-out;
+}
+.neu-dropdown-item:hover,
+.neu-dropdown-item.is-highlighted {
+  background: var(--surface);
+  box-shadow: var(--neu-raised-sm);
+}
+.neu-dropdown-item:active {
+  box-shadow: var(--neu-inset-sm), inset 0 0 24px rgba(95, 125, 153, 0.14);
+  transform: translateY(1px);
+}
+.neu-dropdown-item.is-selected {
+  background: var(--primary-neu-bg);
+  color: var(--primary-neu-text);
+  box-shadow: var(--neu-raised-sm);
+}
+.neu-dropdown-item.is-selected .text-text-muted {
+  color: var(--primary-neu-text);
+  opacity: 0.75;
+}
+.neu-dropdown-item.is-disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.neu-dropdown-item.is-disabled:hover {
+  background: transparent;
+  box-shadow: none;
 }
 
 /* --- Calculator keys: circular raised keys that sink on press --- */
@@ -670,7 +802,9 @@ a:focus-visible {
   .neu-segmented-item,
   .neu-toggle,
   .neu-toggle-knob,
-  .neu-input {
+  .neu-input,
+  .neu-dropdown-trigger,
+  .neu-dropdown-item {
     transition: none;
   }
   /* New keyframe animations are disabled: final states render

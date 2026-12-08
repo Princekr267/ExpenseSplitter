@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import Modal from '../common/Modal.jsx';
 import Button from '../common/Button.jsx';
+import Input from '../common/Input.jsx';
 import { Download, AlertCircle, Shield, FileSpreadsheet } from 'lucide-react';
 import { useToast } from '../../context/ToastContext.jsx';
 import api from '../../api/client.js';
@@ -11,18 +12,32 @@ export default function ExportModal({ isOpen, onClose, defaultEntity = 'users' }
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  // Custom inline errors (the form is `noValidate`: the browser never
+  // shows its own bubbles). `error` above stays for server failures.
+  const [errors, setErrors] = useState({});
   const { addToast } = useToast();
+  const clearError = (field) =>
+    setErrors((prev) => {
+      if (!prev[field]) return prev;
+      const next = { ...prev };
+      delete next[field];
+      return next;
+    });
 
   const handleExport = async (e) => {
     e.preventDefault();
-    if (!password) {
-      setError('Admin password is required to export data.');
-      return;
-    }
+    const nextErrors = {};
     if (!reason || reason.trim().length < 3) {
-      setError('Reason must be at least 3 characters.');
+      nextErrors.reason = 'Reason must be at least 3 characters.';
+    }
+    if (!password) {
+      nextErrors.password = 'Admin password is required to export data.';
+    }
+    if (Object.keys(nextErrors).length > 0) {
+      setErrors(nextErrors);
       return;
     }
+    setErrors({});
 
     setLoading(true);
     setError('');
@@ -70,7 +85,7 @@ export default function ExportModal({ isOpen, onClose, defaultEntity = 'users' }
 
   return (
     <Modal isOpen={isOpen} onClose={onClose} title="Export System Data to CSV">
-      <form onSubmit={handleExport} className="space-y-4">
+      <form onSubmit={handleExport} noValidate className="space-y-4">
         <div className="flex items-center gap-3 p-3 rounded-xl neu-raised-sm text-warning text-xs">
           <Shield className="w-5 h-5 flex-shrink-0 text-warning" />
           <span>
@@ -118,13 +133,15 @@ export default function ExportModal({ isOpen, onClose, defaultEntity = 'users' }
           <label className="block text-xs font-bold text-text uppercase tracking-wider mb-1.5">
             Audit Reason
           </label>
-          <input
-            type="text"
-            required
+          <Input
             value={reason}
-            onChange={(e) => setReason(e.target.value)}
+            onChange={(e) => {
+              setReason(e.target.value);
+              clearError('reason');
+            }}
+            error={errors.reason}
             placeholder="e.g. Monthly financial review, backup"
-            className="w-full px-3 py-2 neu-input neu-input-rect text-text text-sm focus:outline-none"
+            className="neu-input-rect"
           />
         </div>
 
@@ -132,13 +149,16 @@ export default function ExportModal({ isOpen, onClose, defaultEntity = 'users' }
           <label className="block text-xs font-bold text-text uppercase tracking-wider mb-1.5">
             Your Admin Password
           </label>
-          <input
+          <Input
             type="password"
-            required
             value={password}
-            onChange={(e) => setPassword(e.target.value)}
+            onChange={(e) => {
+              setPassword(e.target.value);
+              clearError('password');
+            }}
+            error={errors.password}
             placeholder="Enter password to authenticate"
-            className="w-full px-3 py-2 neu-input neu-input-rect text-text text-sm focus:outline-none"
+            className="neu-input-rect"
           />
         </div>
 

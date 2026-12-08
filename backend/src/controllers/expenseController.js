@@ -302,6 +302,34 @@ export async function updateExpense(req, res, next) {
         splitsInput || [],
         personIds || []
       );
+
+      // Mirror createExpense: every recomputed participant must belong to
+      // this group. Without this, a cross-group person id slipped past
+      // validation and died as a 500 on the splits foreign key instead of
+      // a clean 400.
+      const updateParticipantIds = calculatedSplits.map((s) => s.personId);
+      if (updateParticipantIds.length > 0) {
+        const validUpdateParticipants = await db
+          .select({ id: people.id })
+          .from(people)
+          .where(
+            and(
+              eq(people.groupId, groupId),
+              eq(people.isDeleted, false),
+              inArray(people.id, updateParticipantIds)
+            )
+          );
+
+        if (validUpdateParticipants.length !== updateParticipantIds.length) {
+          return res.status(400).json({
+            success: false,
+            error: {
+              code: 'INVALID_PARTICIPANTS',
+              message: 'One or more split participants do not belong to this group.',
+            },
+          });
+        }
+      }
     }
 
     const result = await db.transaction(async (tx) => {

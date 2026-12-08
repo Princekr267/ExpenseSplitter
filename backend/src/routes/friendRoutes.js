@@ -9,6 +9,7 @@ import { authenticate } from '../middleware/authMiddleware.js';
 import { resolveViewingPerson } from '../middleware/privacyMiddleware.js';
 import { validate } from '../middleware/validate.js';
 import { createFriendPaymentSchema, resubmitFriendPaymentSchema } from '../validations/paymentValidation.js';
+import { uuidParamSchema } from '../validations/common.js';
 
 const router = Router();
 
@@ -24,6 +25,6 @@ router.post('/payments', resolveViewingPerson, validate(createFriendPaymentSchem
 router.patch('/payments/:paymentId', resolveViewingPerson, validate(resubmitFriendPaymentSchema), resubmitFriendPayment);
 
 // Friend views all group bills (only if host granted can_view_all_bills)
-router.get('/profiles/:personId/group-bills', getGroupBillsForFriend);
+router.get('/profiles/:personId/group-bills', validate(uuidParamSchema('personId')), getGroupBillsForFriend);
 
 export default router;
