@@ -93,11 +93,6 @@ export default function LandingPage() {
                     {user ? 'Go to Dashboard' : 'Start splitting'}
                   </Button>
                 </Link>
-                <a href="#try-it" className="w-full sm:w-auto">
-                  <Button size="lg" variant="secondary" fullWidth>
-                    See how it works
-                  </Button>
-                </a>
               </m.div>
 
               <span className="block h-px w-24 bg-border mt-8" aria-hidden="true" />
@@ -132,7 +127,7 @@ export default function LandingPage() {
         </section>
 
         {/* Split simulator — a real split, not a screenshot. */}
-        <section id="try-it" className="max-w-6xl mx-auto px-4 sm:px-6 py-14 sm:py-20 scroll-mt-24">
+        <section className="max-w-6xl mx-auto px-4 sm:px-6 py-14 sm:py-20 scroll-mt-24">
           <m.div
             initial={{ opacity: 0, y: 16 }}
             whileInView={{ opacity: 1, y: 0 }}
@@ -169,7 +164,7 @@ export default function LandingPage() {
         </section>
 
         {/* WhatsApp statement — copy left, phone mock right. */}
-        <section id="statement" className="max-w-6xl mx-auto px-4 sm:px-6 py-14 sm:py-20 scroll-mt-24">
+        <section className="max-w-6xl mx-auto px-4 sm:px-6 py-14 sm:py-20 scroll-mt-24">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 items-center">
             <m.div
               initial={{ opacity: 0, y: 16 }}
@@ -216,7 +211,7 @@ export default function LandingPage() {
         </section>
 
         {/* Per-person breakdown — ledger rows, not cards. */}
-        <section id="breakdown" className="max-w-6xl mx-auto px-4 sm:px-6 py-14 sm:py-20 scroll-mt-24">
+        <section className="max-w-6xl mx-auto px-4 sm:px-6 py-14 sm:py-20 scroll-mt-24">
           <m.div
             initial={{ opacity: 0, y: 16 }}
             whileInView={{ opacity: 1, y: 0 }}
@@ -287,23 +282,6 @@ export default function LandingPage() {
               expense splitter
             </span>
           </Link>
-          <nav aria-label="Footer" className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2">
-            {[
-              { label: 'Try it', href: '#try-it' },
-              { label: 'Statements', href: '#statement' },
-              { label: 'Per person', href: '#breakdown' },
-              { label: 'Proof', href: '#proof' },
-              { label: 'Features', href: '#features' },
-            ].map((link) => (
-              <a
-                key={link.label}
-                href={link.href}
-                className="text-xs font-medium text-text-muted hover:text-text transition-colors"
-              >
-                {link.label}
-              </a>
-            ))}
-          </nav>
           <button
             type="button"
             onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}

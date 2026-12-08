@@ -1586,8 +1586,9 @@ a:focus-visible {
 
 /* ==========================================================================
    Water ripple motif (Lentic conversion) — the signature. One drop lands,
-   rings spread, then it goes still. Used in the hero, the simulator's
-   add-bill moment, and empty states — and nowhere else.
+   rings spread in sequence, then the next drop falls: a slow 4.8s loop.
+   Used in the hero, the simulator's add-bill moment, and empty states —
+   and nowhere else.
    ========================================================================== */
 
 /* A single expanding ring: slow, fades as it grows. */
@@ -1604,6 +1605,80 @@ a:focus-visible {
 
 .ripple-expand {
   animation: rippleExpand 1.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  will-change: transform, opacity;
+}
+
+/* Looping water ripple (hero, Proof, Features, empty states): the drop
+   falls, lands, and rings emanate outward in sequence, then it repeats.
+   Every ring runs the same 4.8s cycle — born small and invisible at the
+   centre, spreading to its full radius, fading out — and the inline
+   animation-delay on each ring staggers its phase, so the rings read as
+   one continuous train. The drop lands at 10% of the cycle, just as the
+   innermost ring starts to spread. Colours are the --ripple-* tokens,
+   so dark mode follows automatically. */
+@keyframes rippleRingEmanate {
+  0% {
+    transform: scale(0.1);
+    opacity: 0;
+  }
+  10% {
+    opacity: 0.85;
+  }
+  45% {
+    transform: scale(0.85);
+    opacity: 0.55;
+  }
+  75% {
+    transform: scale(1);
+    opacity: 0.4;
+  }
+  100% {
+    transform: scale(1.06);
+    opacity: 0;
+  }
+}
+
+.ripple-ring-anim {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: rippleRingEmanate 4.8s cubic-bezier(0.22, 0.61, 0.36, 1) infinite both;
+  will-change: transform, opacity;
+}
+
+/* The drop: falls from above, lands with a squash, rebounds, hovers,
+   then fades so the next drop can fall. Same 4.8s cycle as the rings. */
+@keyframes rippleDropFall {
+  0% {
+    transform: translateY(-16px);
+    opacity: 0;
+  }
+  10% {
+    transform: translateY(0) scale(1.08, 0.92);
+    opacity: 1;
+  }
+  22% {
+    transform: translateY(-5px) scale(1);
+    opacity: 1;
+  }
+  38% {
+    transform: translateY(-2px);
+    opacity: 1;
+  }
+  70% {
+    transform: translateY(-2px);
+    opacity: 0.85;
+  }
+  88%,
+  100% {
+    transform: translateY(-2px);
+    opacity: 0;
+  }
+}
+
+.ripple-drop-anim {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: rippleDropFall 4.8s ease-in-out infinite;
   will-change: transform, opacity;
 }
 
@@ -1628,7 +1703,9 @@ a:focus-visible {
 
 @media (prefers-reduced-motion: reduce) {
   .ripple-expand,
-  .animate-shimmer {
+  .animate-shimmer,
+  .ripple-ring-anim,
+  .ripple-drop-anim {
     animation: none;
   }
 }

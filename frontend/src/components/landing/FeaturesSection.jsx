@@ -1,5 +1,4 @@
 import React from 'react';
-import { ArrowRight } from 'lucide-react';
 import RippleRings from '../common/RippleRings.jsx';
 import { m, easings } from '../../motion/index.js';
 
@@ -56,7 +55,7 @@ function FeatureCard({ label, caption, children, className = '', index = 0 }) {
 
 export default function FeaturesSection() {
   return (
-    <section id="features" className="max-w-6xl mx-auto px-4 sm:px-6 py-14 sm:py-20 scroll-mt-24">
+    <section className="max-w-6xl mx-auto px-4 sm:px-6 py-14 sm:py-20 scroll-mt-24">
       {/* Heading left, copy + link right. */}
       <m.div
         initial={{ opacity: 0, y: 16 }}
@@ -72,12 +71,6 @@ export default function FeaturesSection() {
           <p className="text-sm text-text-muted leading-relaxed">
             Five things the ledger does, so the group chat does not have to.
           </p>
-          <a
-            href="#try-it"
-            className="inline-flex items-center gap-1.5 text-sm font-medium text-text hover:text-accent transition-colors mt-2"
-          >
-            Try a real split <ArrowRight className="w-4 h-4" />
-          </a>
         </div>
       </m.div>
 

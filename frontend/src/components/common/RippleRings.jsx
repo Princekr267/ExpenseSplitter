@@ -11,7 +11,15 @@ import React, { useId } from 'react';
  * neumorphic system (the --ripple-* tokens in index.css now derive
  * from the neu shadow colours). The centre is a small raised drop.
  * The outermost ring is cropped by the page edge where the graphic
- * sits against one. The rings are STATIC — no expansion animation.
+ * sits against one.
+ *
+ * ALIVE, not a photo: the drop falls, lands with a squash, rebounds
+ * and fades, while every ring runs the same 4.8s emanate-and-fade
+ * cycle with a staggered phase (inline animation-delay), so the rings
+ * read as one continuous train spreading from the drop, looping
+ * forever. Colours come from the --ripple-* tokens, so dark mode
+ * follows automatically. Under prefers-reduced-motion the animations
+ * are off and the rings sit still at their natural size.
  *
  * Used in the hero, the simulator's add-bill moment, the Proof section
  * and empty states — and nowhere else.
@@ -85,6 +93,15 @@ export default function RippleRings({ size = 360, rings = 6, expanding = false, 
     const t = rings === 1 ? 1 : i / (rings - 1);
     return 26 + t * t * 118 + t * 26;
   });
+  // One shared cycle for the whole motif (see rippleRingEmanate /
+  // rippleDropFall in index.css). Ring i starts 0.48s after the drop
+  // lands, then each following ring is one step later in the cycle, so
+  // the rings spread outward in sequence and loop as a train. The
+  // delay can be negative (ring already mid-cycle) or positive for the
+  // innermost ring (waits at the 0% keyframe, invisible, until the
+  // drop lands — `both` fill mode in the class handles both cases).
+  const CYCLE = 4.8;
+  const DROP_LANDS_AT = 0.48; // 10% of the cycle
 
   return (
     <svg
@@ -107,7 +124,11 @@ export default function RippleRings({ size = 360, rings = 6, expanding = false, 
         const ry = rx * 0.42;
         const fade = 1 - (i / radii.length) * 0.55;
         return (
-          <g key={rx}>
+          <g
+            key={rx}
+            className="ripple-ring-anim"
+            style={{ animationDelay: `${DROP_LANDS_AT - (i * CYCLE) / rings}s` }}
+          >
             {/* Lower-edge shadow: the same ellipse, nudged down. */}
             <ellipse
               cx={cx}
@@ -142,10 +163,14 @@ export default function RippleRings({ size = 360, rings = 6, expanding = false, 
         );
       })}
 
-      {/* Centre drop: a small raised pebble with a soft shadow. */}
+      {/* Centre drop: a small raised pebble with a soft shadow. The
+          shadow stays still on the water; the pebble itself falls,
+          lands, rebounds and fades (rippleDropFall in index.css). */}
       <ellipse cx={cx} cy={cy + 7} rx="11" ry="3.5" fill="var(--ripple-shadow)" fillOpacity="0.3" />
-      <circle cx={cx} cy={cy} r="7" fill={`url(#${gradientId})`} />
-      <circle cx={cx - 2} cy={cy - 2.5} r="2" fill="var(--ripple-highlight)" fillOpacity="0.9" />
+      <g className="ripple-drop-anim">
+        <circle cx={cx} cy={cy} r="7" fill={`url(#${gradientId})`} />
+        <circle cx={cx - 2} cy={cy - 2.5} r="2" fill="var(--ripple-highlight)" fillOpacity="0.9" />
+      </g>
     </svg>
   );
 }

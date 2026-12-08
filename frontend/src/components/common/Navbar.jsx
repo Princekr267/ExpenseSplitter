@@ -81,27 +81,6 @@ export default function Navbar({ onOpenNewGroup }) {
           </span>
         </Link>
 
-        {/* Centre links — landing page only, small grey text. */}
-        {location.pathname === '/' && (
-          <nav aria-label="On this page" className="hidden lg:flex items-center gap-6">
-            {[
-              { label: 'Try it', href: '#try-it' },
-              { label: 'Statements', href: '#statement' },
-              { label: 'Per person', href: '#breakdown' },
-              { label: 'Proof', href: '#proof' },
-              { label: 'Features', href: '#features' },
-            ].map((link) => (
-              <a
-                key={link.label}
-                href={link.href}
-                className="text-xs font-medium text-text-muted hover:text-text transition-colors"
-              >
-                {link.label}
-              </a>
-            ))}
-          </nav>
-        )}
-
         {/* Desktop Navigation (>= md screens) */}
         <div className="hidden md:flex items-center gap-2.5 lg:gap-3">
           {/* Theme Toggle */}
