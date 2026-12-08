@@ -53,7 +53,7 @@ export default function Modal({ isOpen, onClose, title, children, maxWidth = 'ma
               mass: 1,
             }}
             style={{}}
-            className={`w-full ${maxWidth} bg-surface border border-border rounded-t-2xl sm:rounded-2xl shadow-high overflow-hidden flex flex-col max-h-[90vh] text-text transition-colors ring-1 ring-border/50`}
+            className={`w-full ${maxWidth} bg-surface rounded-[20px] shadow-high overflow-hidden flex flex-col max-h-[90vh] text-text transition-colors`}
             onClick={(e) => e.stopPropagation()}
           >
             {/* Mobile Sheet Pull Handle */}
@@ -62,14 +62,14 @@ export default function Modal({ isOpen, onClose, title, children, maxWidth = 'ma
             </div>
 
             {/* Header */}
-            <div className="flex items-center justify-between px-5 py-4 border-b border-border bg-surface shrink-0">
-              <h3 className="text-base font-bold text-text tracking-tight">{title}</h3>
+            <div className="flex items-center justify-between px-5 py-4 border-b border-border/60 bg-surface shrink-0">
+              <h3 className="text-base font-medium text-text tracking-tight">{title}</h3>
               <m.button
                 whileTap={{ scale: 0.98 }}
                 transition={springs.snappy}
                 onClick={onClose}
                 aria-label="Close dialog"
-                className="p-3 sm:p-1 rounded-lg text-text-muted hover:text-text hover:bg-surface-raised transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary cursor-pointer"
+                className="p-3 sm:p-1 rounded-full text-text-muted hover:text-text hover:bg-surface-raised transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary cursor-pointer"
               >
                 <X className="w-5 h-5" />
               </m.button>

@@ -28,8 +28,8 @@ export function FriendStatementCharts({
   if (loading && !analytics) {
     return (
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4 animate-pulse select-none">
-        <div className="h-64 rounded-2xl bg-surface-raised border border-border" />
-        <div className="h-64 rounded-2xl bg-surface-raised border border-border" />
+        <div className="h-64 rounded-[20px] bg-surface-raised" />
+        <div className="h-64 rounded-[20px] bg-surface-raised" />
       </div>
     );
   }

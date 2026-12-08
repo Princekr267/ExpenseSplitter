@@ -22,10 +22,10 @@ export default function ConfirmDialog({
       <div className="space-y-4">
         <div className="flex items-start gap-3">
           <div
-            className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${
+            className={`w-10 h-10 rounded-[16px] flex items-center justify-center shrink-0 ${
               variant === 'danger'
-                ? 'bg-danger/[0.07] text-danger border border-danger/20'
-                : 'bg-warning/[0.07] text-warning border border-warning/20'
+                ? 'bg-danger/[0.07] text-danger'
+                : 'bg-warning/[0.07] text-warning'
             }`}
           >
             {variant === 'danger' ? (

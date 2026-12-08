@@ -32,7 +32,7 @@ export default function ThemeToggle({ className = '', compact = false }) {
         onClick={cycleTheme}
         aria-label={`Current theme: ${currentOption.label}. Click to cycle.`}
         title={`Theme: ${currentOption.label}`}
-        className={`relative p-2 rounded-xl text-text-muted hover:text-text bg-surface-raised hover:bg-surface border border-border transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary overflow-hidden cursor-pointer ${className}`}
+        className={`relative p-2 rounded-full text-text-muted hover:text-text bg-surface-raised hover:bg-surface transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-ring overflow-hidden cursor-pointer ${className}`}
       >
         <AnimatePresence mode="wait" initial={false}>
           <m.span
@@ -54,7 +54,7 @@ export default function ThemeToggle({ className = '', compact = false }) {
     <div
       role="radiogroup"
       aria-label="Theme selection"
-      className={`inline-flex items-center gap-0.5 p-1 rounded-xl bg-surface-raised border border-border ${className}`}
+      className={`inline-flex items-center gap-0.5 p-1 rounded-full bg-surface-raised shadow-low ${className}`}
     >
       {options.map((opt) => {
         const Icon = opt.icon;
@@ -70,7 +70,7 @@ export default function ThemeToggle({ className = '', compact = false }) {
             title={opt.label}
             whileTap={{ scale: 0.98 }}
             onClick={() => setTheme(opt.id)}
-            className={`relative p-1.5 rounded-lg flex items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-primary cursor-pointer ${
+            className={`relative p-1.5 rounded-full flex items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-ring cursor-pointer ${
               isSelected ? 'text-primary font-bold' : 'text-text-muted hover:text-text'
             }`}
           >
@@ -78,8 +78,8 @@ export default function ThemeToggle({ className = '', compact = false }) {
               <m.div
                 layoutId="theme-pill-indicator"
                 transition={springs.smooth}
-                style={{ borderRadius: 8 }}
-                className="absolute inset-0 bg-surface shadow-xs border border-border"
+                style={{ borderRadius: 9999 }}
+                className="absolute inset-0 bg-surface shadow-low rounded-full"
               />
             )}
             <m.span

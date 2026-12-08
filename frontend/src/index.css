@@ -6,17 +6,25 @@
 
 @layer base {
   :root {
-    /* Lentic water palette (light): pale off-white / blue-grey base,
-       one desaturated water-blue accent. Status colours are muted so
-       they sit quietly in the palette while staying distinguishable. */
-    --background: #f5f7f9;
-    --surface: #ffffff;
-    --surface-raised: #edf1f4;
-    --border: #dde5eb;
-    --text: #1b2a38;
-    --text-muted: #5b6d7d;
-    --primary: #3f6e93;
-    --primary-muted: rgba(63, 110, 147, 0.1);
+    /* Lentic reel palette (light): very pale cool grey ground, white
+       soft-shadow cards, near-black ink, mid-grey secondary text.
+       Primary action colour is INK (black pill, white text). The only
+       colour accent is a muted slate/steel blue, used very sparingly.
+       Status colours are muted so they sit quietly while staying
+       distinguishable. */
+    --background: #e9ebec;
+    --surface: #fbfcfd;
+    --surface-raised: #f1f3f4;
+    --border: #dde1e4;
+    --hairline: rgba(17, 17, 17, 0.08);
+    --text: #111111;
+    --text-muted: #6b7280;
+    --ink: #111111;
+    --ink-foreground: #ffffff;
+    --accent: #5f7d99;
+    --accent-muted: rgba(95, 125, 153, 0.1);
+    --primary: #5f7d99;
+    --primary-muted: rgba(95, 125, 153, 0.1);
     --primary-foreground: #ffffff;
     --success: #4e7d63;
     --success-muted: rgba(78, 125, 99, 0.1);
@@ -30,28 +38,35 @@
     --info: #5f7396;
     --info-muted: rgba(95, 115, 150, 0.1);
     --info-foreground: #ffffff;
-    --ring: #3f6e93;
-    --overlay-hover: rgba(27, 42, 56, 0.04);
-    --overlay-pressed: rgba(27, 42, 56, 0.08);
+    --ring: #5f7d99;
+    --overlay-hover: rgba(17, 17, 17, 0.04);
+    --overlay-pressed: rgba(17, 17, 17, 0.08);
     /* Muted slate-blue for secondary text on the landing page only:
        4.5:1+ contrast on background, surface, raised and water wash. */
     --text-muted-soft: #5a6c7c;
 
-    /* Semantic elevation scale — soft, diffuse, blue-grey tinted. */
+    /* Sculpted ripple rings (light): soft grey rings with a darker
+       lower edge and a white highlight — embossed, not flat. */
+    --ripple-ring: #b7bfc6;
+    --ripple-shadow: #9aa4ac;
+    --ripple-highlight: #ffffff;
+    --ripple-drop: #8d979e;
+
+    /* Semantic elevation scale — soft, diffuse GREY shadows, no tint. */
     --shadow-none: none;
-    --shadow-low: 0 1px 3px rgba(27, 42, 56, 0.03), 0 1px 2px rgba(27, 42, 56, 0.02);
-    --shadow-med: 0 6px 18px rgba(27, 42, 56, 0.06), 0 2px 6px rgba(27, 42, 56, 0.03);
-    --shadow-high: 0 20px 44px rgba(27, 42, 56, 0.12), 0 4px 12px rgba(27, 42, 56, 0.05);
+    --shadow-low: 0 1px 2px rgba(17, 17, 17, 0.04), 0 8px 24px rgba(17, 17, 17, 0.06);
+    --shadow-med: 0 2px 4px rgba(17, 17, 17, 0.04), 0 16px 40px rgba(17, 17, 17, 0.08);
+    --shadow-high: 0 4px 8px rgba(17, 17, 17, 0.05), 0 32px 72px rgba(17, 17, 17, 0.12);
 
     /* Chart design tokens (light) */
     --chart-owes: #9e5656;
     --chart-owed: #4e7d63;
     --chart-pending: #8f6f27;
-    --chart-primary: #3f6e93;
+    --chart-primary: #5f7d99;
     --chart-secondary: #7a8ba0;
-    --chart-track: #dde5eb;
-    --chart-grid: #edf1f4;
-    --chart-axis: #5b6d7d;
+    --chart-track: #e3e6e8;
+    --chart-grid: #f1f3f4;
+    --chart-axis: #6b7280;
 
     font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
     color: var(--text);
@@ -59,13 +74,19 @@
   }
 
   .dark {
-    /* Deep still-water dark: blue-grey, never pure black. */
+    /* Deep still-water dark: blue-grey, never pure black. Primary
+       actions are WHITE pills with black text. */
     --background: #0c141c;
     --surface: #121e29;
     --surface-raised: #182634;
     --border: #223243;
+    --hairline: rgba(233, 239, 244, 0.09);
     --text: #e9eff4;
     --text-muted: #93a5b4;
+    --ink: #ffffff;
+    --ink-foreground: #111111;
+    --accent: #7fa8c9;
+    --accent-muted: rgba(127, 168, 201, 0.16);
     --primary: #7fa8c9;
     --primary-muted: rgba(127, 168, 201, 0.16);
     --primary-foreground: #0c141c;
@@ -86,6 +107,12 @@
     --overlay-pressed: rgba(233, 239, 244, 0.1);
     /* Muted slate-blue for secondary text on the landing page only. */
     --text-muted-soft: #a5b6c4;
+
+    /* Sculpted ripple rings (dark): lighter grey on the dark ground. */
+    --ripple-ring: #33465a;
+    --ripple-shadow: #22303e;
+    --ripple-highlight: rgba(233, 239, 244, 0.35);
+    --ripple-drop: #5b7286;
 
     /* Semantic elevation scale (dark mode) */
     --shadow-none: none;
@@ -120,6 +147,8 @@
 
   h1, h2, h3, h4, h5, h6 {
     font-family: 'Manrope', 'DM Sans', sans-serif;
+    font-weight: 400;
+    letter-spacing: -0.02em;
   }
 
   button, input, select, textarea {
@@ -154,29 +183,28 @@
   background: var(--text-muted);
 }
 
-/* Glassmorphism helpers for both themes */
+/* Soft-surface helpers for both themes: no hard border, the shadow
+   does the work. */
 .glass-panel {
   background: var(--surface);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
-  border: 1px solid var(--border);
+  box-shadow: var(--shadow-low);
 }
 
 .dark .glass-panel {
   background: rgba(18, 30, 41, 0.85);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(255, 255, 255, 0.08);
 }
 
 .glass-card {
   background: var(--surface);
-  border: 1px solid var(--border);
+  box-shadow: var(--shadow-low);
 }
 
 .dark .glass-card {
   background: rgba(18, 30, 41, 0.95);
-  border: 1px solid rgba(255, 255, 255, 0.08);
 }
 
 /* Figma-inspired Bento & Billing Dashboard Styles */
@@ -185,8 +213,7 @@
   min-height: 154px;
   padding: 20px;
   overflow: hidden;
-  border-radius: 14px;
-  border: 1px solid var(--border);
+  border-radius: 20px;
   background: var(--surface);
   box-shadow: var(--shadow-low);
   transition: transform 0.2s ease, box-shadow 0.2s ease;
@@ -254,14 +281,13 @@
   overflow: hidden;
   background: var(--surface-raised);
   border-radius: 6px;
-  border: 1px solid var(--border);
 }
 
 .progress-bar-fill {
   display: block;
   height: 100%;
   border-radius: inherit;
-  background: var(--primary);
+  background: var(--ink);
   transition: width 0.6s ease;
 }
 
@@ -287,14 +313,13 @@
   max-height: 54px;
   min-height: 4px;
   border-radius: 3px 3px 0 0;
-  background: var(--primary);
+  background: var(--accent);
   opacity: 0.65;
 }
 
 /* Panel & Tabs */
 .panel {
-  border: 1px solid var(--border);
-  border-radius: 14px;
+  border-radius: 20px;
   background: var(--surface);
   box-shadow: var(--shadow-low);
 }
@@ -540,8 +565,7 @@
    Figma Referenced Bill Design & Tabs
    ========================================================================== */
 .bills-panel {
-  border-radius: 16px;
-  border: 1px solid var(--border);
+  border-radius: 20px;
   background: var(--surface);
   box-shadow: var(--shadow-low);
   /* overflow: clip (not hidden) clips the rounded corners but does NOT
@@ -709,8 +733,8 @@
 }
 
 .bill-icon.utilities {
-  color: #3f6e93 !important;
-  background: rgba(63, 110, 147, 0.1) !important;
+  color: #5f7d99 !important;
+  background: rgba(95, 125, 153, 0.1) !important;
 }
 
 .bill-icon.groceries {
@@ -764,8 +788,7 @@
 
 /* ==========================================================================
    Living Ledger identity (frontend-heavy redesign)
-   Ink-and-paper depth, receipt/stamp motifs, tabular money. One water-blue
-   accent — no purple/blue gradient decoration.
+   Soft embossed surfaces, tabular money. No coloured accent.
    ========================================================================== */
 
 /* Global focus ring: every interactive element gets a visible ring. */
@@ -775,20 +798,10 @@
   border-radius: 6px;
 }
 
-/* Solid ink headline accent — replaces gradient headline text. */
+/* Grey headline accent — the reel alternates near-black and mid-grey
+   words, never a coloured accent. */
 .headline-accent {
-  color: var(--primary);
-}
-
-/* Faint ruled ledger paper used behind hero/simulator panels. */
-.ledger-paper {
-  background-image: repeating-linear-gradient(
-    to bottom,
-    transparent 0,
-    transparent 27px,
-    color-mix(in srgb, var(--text) 5%, transparent) 27px,
-    color-mix(in srgb, var(--text) 5%, transparent) 28px
-  );
+  color: var(--text-muted);
 }
 
 /* Perforated receipt tear line. */
@@ -797,57 +810,10 @@
   position: relative;
 }
 
-/* Rotated rubber-stamp label (e.g. PAID / SETTLED on receipts). */
-.stamp {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 3px 8px;
-  border: 2px solid currentColor;
-  border-radius: 6px;
-  font-size: 10px;
-  font-weight: 800;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  transform: rotate(-3deg);
-  opacity: 0.9;
-}
-
 /* Soft fade masks for horizontal tickers / scrolling strips. */
 .edge-fade-x {
   mask-image: linear-gradient(to right, transparent, black 8%, black 92%, transparent);
   -webkit-mask-image: linear-gradient(to right, transparent, black 8%, black 92%, transparent);
-}
-
-/* Live presence dot with a soft ping ring. */
-.live-dot {
-  position: relative;
-}
-.live-dot::after {
-  content: '';
-  position: absolute;
-  inset: -4px;
-  border-radius: 9999px;
-  border: 2px solid currentColor;
-  opacity: 0.5;
-  animation: livePing 2.8s cubic-bezier(0, 0, 0.2, 1) infinite;
-}
-
-@keyframes livePing {
-  0% {
-    transform: scale(0.6);
-    opacity: 0.6;
-  }
-  80%, 100% {
-    transform: scale(1.6);
-    opacity: 0;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .live-dot::after {
-    animation: none;
-  }
 }
 
 /* ==========================================================================
@@ -857,35 +823,32 @@
    slate-blue secondary text, pale water section washes, slower motion.
    ========================================================================== */
 
-/* Very subtle pale-water wash for alternating landing sections. */
+/* The reel has no tinted section washes — the pale ground is the
+   wash. Kept as a no-op so existing class names stay valid. */
 .section-wash {
-  background: linear-gradient(
-    180deg,
-    color-mix(in srgb, var(--primary) 4.5%, var(--background)),
-    color-mix(in srgb, var(--primary) 2%, var(--background))
-  );
+  background: transparent;
 }
 
-/* Soft, diffuse shadows — larger blur, lower opacity than the app scale. */
+/* Soft, diffuse GREY shadows — larger blur, lower opacity. */
 .landing-soft .shadow-low {
   box-shadow:
-    0 1px 2px rgba(27, 42, 56, 0.03),
-    0 6px 20px rgba(27, 42, 56, 0.05);
+    0 1px 2px rgba(17, 17, 17, 0.03),
+    0 8px 24px rgba(17, 17, 17, 0.05);
 }
 .landing-soft .shadow-med {
   box-shadow:
-    0 2px 4px rgba(27, 42, 56, 0.03),
-    0 14px 36px rgba(27, 42, 56, 0.07);
+    0 2px 4px rgba(17, 17, 17, 0.03),
+    0 16px 40px rgba(17, 17, 17, 0.07);
 }
 .landing-soft .shadow-high {
   box-shadow:
-    0 4px 8px rgba(27, 42, 56, 0.04),
-    0 28px 64px rgba(27, 42, 56, 0.1);
+    0 4px 8px rgba(17, 17, 17, 0.04),
+    0 32px 72px rgba(17, 17, 17, 0.1);
 }
 .landing-soft .hover\:shadow-med:hover {
   box-shadow:
-    0 2px 4px rgba(27, 42, 56, 0.03),
-    0 14px 36px rgba(27, 42, 56, 0.07);
+    0 2px 4px rgba(17, 17, 17, 0.03),
+    0 16px 40px rgba(17, 17, 17, 0.07);
 }
 
 .dark .landing-soft .shadow-low {
@@ -920,11 +883,6 @@
 /* Muted slate-blue secondary text on the landing page only. */
 .landing-soft .text-text-muted {
   color: var(--text-muted-soft);
-}
-
-/* Slower ambient motion on the landing page: the live-dot ping eases off. */
-.landing-soft .live-dot::after {
-  animation-duration: 3.2s;
 }
 
 /* ==========================================================================

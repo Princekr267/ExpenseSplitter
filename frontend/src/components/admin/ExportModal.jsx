@@ -101,7 +101,7 @@ export default function ExportModal({ isOpen, onClose, defaultEntity = 'users' }
                 key={item.id}
                 type="button"
                 onClick={() => setEntity(item.id)}
-                className={`flex items-center gap-2 p-2.5 rounded-xl border text-xs font-semibold transition-all cursor-pointer ${
+                className={`flex items-center gap-2 p-2.5 rounded-full border text-xs font-semibold transition-all cursor-pointer ${
                   entity === item.id
                     ? 'bg-primary/10 border-primary/30 text-primary ring-1 ring-primary/30'
                     : 'bg-surface-raised border-border text-text-muted hover:text-text hover:bg-surface'

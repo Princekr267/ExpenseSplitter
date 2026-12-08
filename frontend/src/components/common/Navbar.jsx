@@ -2,7 +2,6 @@ import React, { useState, useEffect } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext.jsx';
 import {
-  Split,
   LogOut,
   PlusCircle,
   Shield,
@@ -14,6 +13,7 @@ import {
 } from 'lucide-react';
 import ThemeToggle from './ThemeToggle.jsx';
 import AnnouncementBanner from './AnnouncementBanner.jsx';
+import { RippleMark } from './RippleRings.jsx';
 import { m, AnimatePresence } from 'motion/react';
 import { springs } from '../../motion/tokens.js';
 import { isDemoModeActive, disableDemoMode } from '../../api/client.js';
@@ -57,10 +57,10 @@ export default function Navbar({ onOpenNewGroup }) {
 
   return (
     <header
-      className={`sticky top-0 z-40 w-full border-b border-border transition-all duration-200 ${
+      className={`sticky top-0 z-40 w-full transition-all duration-200 ${
         isScrolled
-          ? 'bg-surface/90 backdrop-blur-2xl shadow-med'
-          : 'bg-surface'
+          ? 'bg-surface/90 backdrop-blur-2xl shadow-low'
+          : 'bg-background'
       }`}
     >
       {user && <AnnouncementBanner />}
@@ -69,19 +69,36 @@ export default function Navbar({ onOpenNewGroup }) {
           isScrolled ? 'h-14' : 'h-16'
         }`}
       >
-        {/* Brand Logo */}
-        <Link to="/" className="flex items-center gap-2.5 group">
-          <m.div
-            whileTap={{ scale: 0.98 }}
-            transition={springs.snappy}
-            className="w-9 h-9 rounded-xl bg-primary flex items-center justify-center text-primary-foreground shadow-lg shadow-primary/15 shrink-0"
-          >
-            <Split className="w-5 h-5 font-bold" />
-          </m.div>
-          <span className="font-extrabold text-xl tracking-tight text-text group-hover:text-primary transition-colors">
-            Expense Splitter
+        {/* Brand: small ripple mark + lowercase wordmark. */}
+        <Link to="/" className="flex items-center gap-2 group shrink-0">
+          <span className="text-ink shrink-0">
+            <RippleMark size={26} />
+          </span>
+          <span className="font-semibold text-lg tracking-tight text-text lowercase">
+            expense splitter
           </span>
         </Link>
+
+        {/* Centre links — landing page only, small grey text. */}
+        {location.pathname === '/' && (
+          <nav aria-label="On this page" className="hidden lg:flex items-center gap-6">
+            {[
+              { label: 'Try it', href: '#try-it' },
+              { label: 'Statements', href: '#statement' },
+              { label: 'Per person', href: '#breakdown' },
+              { label: 'Proof', href: '#proof' },
+              { label: 'Features', href: '#features' },
+            ].map((link) => (
+              <a
+                key={link.label}
+                href={link.href}
+                className="text-xs font-medium text-text-muted hover:text-text transition-colors"
+              >
+                {link.label}
+              </a>
+            ))}
+          </nav>
+        )}
 
         {/* Desktop Navigation (>= md screens) */}
         <div className="hidden md:flex items-center gap-2.5 lg:gap-3">
@@ -95,7 +112,7 @@ export default function Navbar({ onOpenNewGroup }) {
                 disableDemoMode();
                 window.location.href = '/login';
               }}
-              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold bg-warning/[0.1] text-warning border border-warning/25 hover:bg-warning/[0.15] transition cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-warning/[0.1] text-warning hover:bg-warning/[0.15] transition cursor-pointer"
               title="Currently viewing offline mock data. Click to reconnect to your real database account."
             >
               <span className="w-1.5 h-1.5 rounded-full bg-warning animate-pulse" />
@@ -111,7 +128,7 @@ export default function Navbar({ onOpenNewGroup }) {
                   whileTap={{ scale: 0.98 }}
                   transition={springs.snappy}
                   onClick={onOpenNewGroup}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-primary text-primary-foreground hover:bg-primary/90 transition-colors shadow-low cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-ink text-ink-foreground hover:shadow-med transition-shadow shadow-low cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
                   <PlusCircle className="w-3.5 h-3.5" />
                   New Group
@@ -121,45 +138,31 @@ export default function Navbar({ onOpenNewGroup }) {
               <Link
                 to="/dashboard"
                 aria-current={location.pathname === '/dashboard' ? 'page' : undefined}
-                className={`relative px-2.5 lg:px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
+                className={`px-2.5 lg:px-3 py-1.5 text-xs font-medium transition-colors ${
                   location.pathname === '/dashboard' || location.pathname.startsWith('/groups/')
                     ? 'text-text'
-                    : 'text-text-muted hover:text-text hover:bg-surface-raised/70'
+                    : 'text-text-muted hover:text-text'
                 }`}
               >
-                {(location.pathname === '/dashboard' || location.pathname.startsWith('/groups/')) && (
-                  <m.span
-                    layoutId="navbar-active-pill"
-                    transition={springs.smooth}
-                    className="absolute inset-0 rounded-lg bg-surface-raised border border-border/70 -z-10"
-                  />
-                )}
-                <span className="relative z-10">Dashboard</span>
+                Dashboard
               </Link>
 
               <Link
                 to="/friend"
                 aria-current={location.pathname === '/friend' ? 'page' : undefined}
-                className={`relative px-2.5 lg:px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
+                className={`px-2.5 lg:px-3 py-1.5 text-xs font-medium transition-colors ${
                   location.pathname === '/friend'
                     ? 'text-text'
-                    : 'text-text-muted hover:text-text hover:bg-surface-raised/70'
+                    : 'text-text-muted hover:text-text'
                 }`}
               >
-                {location.pathname === '/friend' && (
-                  <m.span
-                    layoutId="navbar-active-pill"
-                    transition={springs.smooth}
-                    className="absolute inset-0 rounded-lg bg-surface-raised border border-border/70 -z-10"
-                  />
-                )}
-                <span className="relative z-10">Friend Passbook</span>
+                Friend Passbook
               </Link>
 
               {user.role === 'admin' && (
                 <Link
                   to="/admin"
-                  className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-bold text-warning bg-warning/[0.07] hover:bg-warning/[0.12] border border-warning/25 transition-colors shadow-xs"
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-xs font-bold text-warning bg-warning/[0.07] hover:bg-warning/[0.12] transition-colors"
                 >
                   <Shield className="w-3.5 h-3.5" />
                   Admin
@@ -171,10 +174,10 @@ export default function Navbar({ onOpenNewGroup }) {
               <div className="flex items-center gap-2">
                 <Link
                   to="/profile"
-                  className="flex items-center gap-2 p-1 -m-1 rounded-xl hover:bg-surface-raised transition-colors group"
+                  className="flex items-center gap-2 p-1 -m-1 rounded-full hover:bg-surface-raised transition-colors group"
                   title={`View Profile (@${user.username})`}
                 >
-                  <div className="w-8 h-8 rounded-full bg-primary/10 border border-primary/25 flex items-center justify-center text-text text-xs font-bold shrink-0  transition-transform">
+                  <div className="w-8 h-8 rounded-full bg-surface-raised flex items-center justify-center text-text text-xs font-bold shrink-0 transition-transform">
                     {user.name.charAt(0).toUpperCase()}
                   </div>
                   <div className="flex flex-col min-w-0">
@@ -196,7 +199,7 @@ export default function Navbar({ onOpenNewGroup }) {
                   onClick={handleLogout}
                   title="Log out"
                   aria-label="Log out"
-                  className="p-1.5 rounded-lg text-text-muted hover:text-danger dark:hover:text-danger hover:bg-surface-raised transition-colors ml-0.5 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  className="p-1.5 rounded-full text-text-muted hover:text-danger dark:hover:text-danger hover:bg-surface-raised transition-colors ml-0.5 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
                   <LogOut className="w-4 h-4" />
                 </m.button>
@@ -206,15 +209,15 @@ export default function Navbar({ onOpenNewGroup }) {
             <div className="flex items-center gap-2">
               <Link
                 to="/login"
-                className="px-3 py-1.5 rounded-lg text-xs font-semibold text-text-muted hover:text-text transition-colors"
+                className="px-3 py-1.5 text-xs font-medium text-text-muted hover:text-text transition-colors"
               >
-                Sign In
+                Log in
               </Link>
               <Link
                 to="/register"
-                className="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-primary text-primary-foreground hover:bg-primary/90 transition-colors shadow-sm"
+                className="px-4 py-2 rounded-full text-xs font-semibold bg-ink text-ink-foreground hover:shadow-med transition-shadow shadow-low"
               >
-                Get Started
+                Get started
               </Link>
             </div>
           )}
@@ -233,7 +236,7 @@ export default function Navbar({ onOpenNewGroup }) {
             onClick={() => setIsMobileMenuOpen((prev) => !prev)}
             aria-label={isMobileMenuOpen ? "Close navigation menu" : "Open navigation menu"}
             aria-expanded={isMobileMenuOpen}
-            className="p-2 min-h-11 min-w-11 sm:min-h-0 sm:min-w-0 rounded-xl text-text-muted hover:text-text hover:bg-surface-raised transition-colors border border-border focus:outline-none focus-visible:ring-2 focus-visible:ring-primary cursor-pointer"
+            className="p-2 min-h-11 min-w-11 sm:min-h-0 sm:min-w-0 rounded-full text-text-muted hover:text-text hover:bg-surface-raised transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary cursor-pointer"
           >
             <AnimatePresence mode="wait" initial={false}>
               {isMobileMenuOpen ? (
@@ -273,23 +276,23 @@ export default function Navbar({ onOpenNewGroup }) {
             animate={{ opacity: 1, height: 'auto' }}
             exit={{ opacity: 0, height: 0 }}
             transition={{ type: 'spring', damping: 26, stiffness: 180 }}
-            className="md:hidden border-b border-border bg-surface/95 backdrop-blur-xl overflow-hidden shadow-2xl transition-colors"
+            className="md:hidden bg-surface/95 backdrop-blur-xl overflow-hidden shadow-med transition-colors"
           >
             <div className="px-4 py-4 space-y-3">
               {/* Profile Card if Logged In */}
               {user && (
-                <div className="flex items-center justify-between p-3 rounded-xl bg-surface-raised border border-border">
+                <div className="flex items-center justify-between p-3 rounded-[20px] bg-surface-raised shadow-low">
                   <div className="flex items-center gap-3 min-w-0">
-                    <div className="w-10 h-10 rounded-full bg-primary/10 border border-primary/25 text-primary flex items-center justify-center font-bold text-sm shrink-0">
+                    <div className="w-10 h-10 rounded-full bg-surface text-text flex items-center justify-center font-bold text-sm shrink-0">
                       {user.name.charAt(0).toUpperCase()}
                     </div>
                     <div className="min-w-0">
-                      <div className="font-bold text-sm text-text truncate">{user.name}</div>
+                      <div className="font-semibold text-sm text-text truncate">{user.name}</div>
                       <div className="text-xs text-text-muted truncate">{user.email}</div>
                     </div>
                   </div>
                   {user.role === 'admin' && (
-                    <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-warning/[0.1] text-warning border border-warning/25">
+                    <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-warning/[0.1] text-warning">
                       ADMIN
                     </span>
                   )}
@@ -307,7 +310,7 @@ export default function Navbar({ onOpenNewGroup }) {
                           setIsMobileMenuOpen(false);
                           onOpenNewGroup();
                         }}
-                        className="w-full flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl text-xs font-bold bg-primary text-primary-foreground active:scale-98 transition shadow-sm mb-2 cursor-pointer"
+                        className="w-full flex items-center justify-center gap-2 px-3 py-2.5 rounded-full text-xs font-bold bg-ink text-ink-foreground active:scale-98 transition shadow-low mb-2 cursor-pointer"
                       >
                         <PlusCircle className="w-4 h-4" />
                         <span>Create New Group</span>
@@ -317,7 +320,7 @@ export default function Navbar({ onOpenNewGroup }) {
                     <Link
                       to="/dashboard"
                       onClick={() => setIsMobileMenuOpen(false)}
-                      className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold text-text hover:bg-surface-raised active:bg-surface-raised transition"
+                      className="flex items-center gap-3 px-3 py-2.5 rounded-[16px] text-sm font-medium text-text hover:bg-surface-raised active:bg-surface-raised transition"
                     >
                       <LayoutDashboard className="w-4 h-4 text-success shrink-0" />
                       <span>Dashboard</span>
@@ -326,7 +329,7 @@ export default function Navbar({ onOpenNewGroup }) {
                     <Link
                       to="/friend"
                       onClick={() => setIsMobileMenuOpen(false)}
-                      className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold text-text hover:bg-surface-raised active:bg-surface-raised transition"
+                      className="flex items-center gap-3 px-3 py-2.5 rounded-[16px] text-sm font-medium text-text hover:bg-surface-raised active:bg-surface-raised transition"
                     >
                       <Users className="w-4 h-4 text-info shrink-0" />
                       <span>Friend Passbook</span>
@@ -336,7 +339,7 @@ export default function Navbar({ onOpenNewGroup }) {
                       <Link
                         to="/admin"
                         onClick={() => setIsMobileMenuOpen(false)}
-                        className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-bold text-warning bg-warning/[0.07] hover:bg-warning/[0.12] border border-warning/20 transition"
+                        className="flex items-center gap-3 px-3 py-2.5 rounded-[16px] text-sm font-bold text-warning bg-warning/[0.07] hover:bg-warning/[0.12] transition"
                       >
                         <Shield className="w-4 h-4 shrink-0" />
                         <span>Admin Console</span>
@@ -346,13 +349,13 @@ export default function Navbar({ onOpenNewGroup }) {
                     <Link
                       to="/profile"
                       onClick={() => setIsMobileMenuOpen(false)}
-                      className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold text-text hover:bg-surface-raised active:bg-surface-raised transition"
+                      className="flex items-center gap-3 px-3 py-2.5 rounded-[16px] text-sm font-medium text-text hover:bg-surface-raised active:bg-surface-raised transition"
                     >
-                      <User className="w-4 h-4 text-primary shrink-0" />
+                      <User className="w-4 h-4 text-accent shrink-0" />
                       <span>My Profile</span>
                     </Link>
 
-                    <div className="pt-2 border-t border-border flex items-center justify-between">
+                    <div className="pt-2 border-t border-border/60 flex items-center justify-between">
                       <div className="flex items-center gap-2">
                         <span className="text-xs text-text-muted font-medium">Theme:</span>
                         <ThemeToggle />
@@ -360,7 +363,7 @@ export default function Navbar({ onOpenNewGroup }) {
                       <button
                         type="button"
                         onClick={handleLogout}
-                        className="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold text-danger hover:bg-danger/[0.07] active:bg-danger/[0.12] transition cursor-pointer"
+                        className="flex items-center gap-1.5 px-3 py-2 rounded-full text-xs font-semibold text-danger hover:bg-danger/[0.07] active:bg-danger/[0.12] transition cursor-pointer"
                       >
                         <LogOut className="w-3.5 h-3.5" />
                         <span>Sign Out</span>
@@ -372,18 +375,18 @@ export default function Navbar({ onOpenNewGroup }) {
                     <Link
                       to="/login"
                       onClick={() => setIsMobileMenuOpen(false)}
-                      className="w-full flex items-center justify-center py-2.5 px-4 rounded-xl text-sm font-semibold text-text hover:bg-surface-raised border border-border transition"
+                      className="w-full flex items-center justify-center py-2.5 px-4 rounded-full text-sm font-semibold text-text hover:bg-surface-raised transition"
                     >
-                      Sign In
+                      Log in
                     </Link>
                     <Link
                       to="/register"
                       onClick={() => setIsMobileMenuOpen(false)}
-                      className="w-full flex items-center justify-center py-2.5 px-4 rounded-xl text-sm font-bold bg-primary text-primary-foreground hover:bg-primary/90 transition shadow-sm"
+                      className="w-full flex items-center justify-center py-2.5 px-4 rounded-full text-sm font-bold bg-ink text-ink-foreground transition shadow-low"
                     >
-                      Get Started Free
+                      Get started
                     </Link>
-                    <div className="pt-2 border-t border-border flex items-center justify-between">
+                    <div className="pt-2 border-t border-border/60 flex items-center justify-between">
                       <span className="text-xs text-text-muted font-medium">Appearance:</span>
                       <ThemeToggle />
                     </div>

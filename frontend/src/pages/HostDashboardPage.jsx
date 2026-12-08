@@ -75,7 +75,7 @@ export default function HostDashboardPage() {
                 Household & Spaces
               </span>
             </div>
-            <h1 className="text-2xl sm:text-3xl font-black text-text tracking-tight mt-1">
+            <h1 className="text-2xl sm:text-3xl font-light text-text tracking-tight mt-1 leading-tight">
               Welcome back, {user?.name?.split(' ')[0]} 👋
             </h1>
             <p className="text-xs sm:text-sm text-text-muted mt-1">
@@ -170,7 +170,7 @@ export default function HostDashboardPage() {
         {/* Hosted Groups Section */}
         <section className="space-y-4">
           <div className="flex items-center justify-between">
-            <h2 className="text-base font-bold text-text tracking-tight flex items-center gap-2">
+            <h2 className="text-base font-medium text-text tracking-tight flex items-center gap-2">
               <Layers className="w-4 h-4 text-primary" />
               Spaces Hosted by You
             </h2>
@@ -201,7 +201,7 @@ export default function HostDashboardPage() {
                     <Card hover elevation="low" tint="neutral" className="h-full flex flex-col justify-between space-y-4 p-5 hover:border-primary/50 transition-colors">
                       <div className="space-y-2">
                         <div className="flex items-start justify-between gap-3">
-                          <h3 className="font-bold text-lg text-text group-hover:text-primary transition truncate">
+                          <h3 className="font-medium text-lg text-text group-hover:text-primary transition truncate tracking-tight">
                             {g.name}
                           </h3>
                           <Badge
@@ -245,7 +245,7 @@ export default function HostDashboardPage() {
         {memberGroups.length > 0 && (
           <section className="space-y-4 pt-4 border-t border-border">
             <div className="flex items-center justify-between">
-              <h2 className="text-base font-bold text-text tracking-tight flex items-center gap-2">
+              <h2 className="text-base font-medium text-text tracking-tight flex items-center gap-2">
                 <Users className="w-4 h-4 text-info" />
                 Spaces You Belong To
               </h2>
@@ -260,7 +260,7 @@ export default function HostDashboardPage() {
                   <Link to={`/groups/${g.id}`} className="group block h-full">
                     <Card hover elevation="low" tint="neutral" className="h-full flex flex-col justify-between space-y-3 p-5 hover:border-info/40 transition-colors">
                       <div className="flex items-start justify-between gap-3">
-                        <h3 className="font-bold text-base text-text group-hover:text-info transition truncate">
+                        <h3 className="font-medium text-base text-text group-hover:text-info transition truncate tracking-tight">
                           {g.name}
                         </h3>
                         <Badge variant="info" size="xs">

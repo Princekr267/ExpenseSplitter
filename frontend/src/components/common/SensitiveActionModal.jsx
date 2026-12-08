@@ -73,7 +73,7 @@ export default function SensitiveActionModal({
             maxLength={500}
             placeholder="Explain why this action is being taken (logged in immutable audit logs)..."
             required
-            className="w-full px-3 py-2 rounded-xl bg-surface-raised border border-border text-xs text-text placeholder-text-muted focus:outline-none focus:border-primary transition"
+            className="w-full px-3 py-2 rounded-[16px] bg-surface-raised text-xs text-text placeholder-text-muted focus:outline-none focus:ring-2 focus:ring-ring/40 transition"
           />
           <div className="flex justify-between items-center text-[10px] text-text-muted mt-0.5">
             <span>Min 3, Max 500 characters</span>
@@ -92,7 +92,7 @@ export default function SensitiveActionModal({
               onChange={(e) => setCurrentPassword(e.target.value)}
               placeholder="Enter your admin password to sign this action"
               required
-              className="w-full pl-8 pr-3 py-2 rounded-xl bg-surface-raised border border-border text-xs text-text placeholder-text-muted focus:outline-none focus:border-primary transition"
+              className="w-full pl-8 pr-3 py-2 rounded-full bg-surface-raised text-xs text-text placeholder-text-muted focus:outline-none focus:ring-2 focus:ring-ring/40 transition"
             />
             <Lock className="w-3.5 h-3.5 text-text-muted absolute left-2.5 top-1/2 -translate-y-1/2" />
           </div>

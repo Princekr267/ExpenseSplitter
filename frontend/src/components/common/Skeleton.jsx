@@ -6,7 +6,7 @@ import React from 'react';
 export function Skeleton({ className = '', ...props }) {
   return (
     <div
-      className={`skeleton-shimmer rounded-xl border border-border/50 ${className}`}
+      className={`skeleton-shimmer rounded-[20px] ${className}`}
       {...props}
     />
   );
@@ -18,10 +18,10 @@ export function SkeletonCard({ count = 1 }) {
       {Array.from({ length: count }).map((_, i) => (
         <div
           key={i}
-          className="p-5 rounded-2xl bg-surface border border-border space-y-4 shadow-low"
+          className="p-5 rounded-[20px] bg-surface space-y-4 shadow-low"
         >
           <div className="flex items-center justify-between">
-            <div className="w-1/3 h-5 skeleton-shimmer rounded-lg" />
+            <div className="w-1/3 h-5 skeleton-shimmer rounded-full" />
             <div className="w-16 h-5 skeleton-shimmer rounded-full" />
           </div>
           <div className="space-y-2">
@@ -44,7 +44,7 @@ export function SkeletonRow({ count = 3 }) {
       {Array.from({ length: count }).map((_, i) => (
         <div
           key={i}
-          className="p-3.5 rounded-xl bg-surface border border-border flex items-center justify-between"
+          className="p-3.5 rounded-[20px] bg-surface flex items-center justify-between shadow-low"
         >
           <div className="flex items-center gap-3">
             <div className="w-8 h-8 rounded-full skeleton-shimmer" />
@@ -66,7 +66,7 @@ export function SkeletonStat({ count = 3 }) {
       {Array.from({ length: count }).map((_, i) => (
         <div
           key={i}
-          className="p-4 rounded-xl bg-surface border border-border space-y-2 shadow-low"
+          className="p-4 rounded-[20px] bg-surface space-y-2 shadow-low"
         >
           <div className="w-20 h-3 skeleton-shimmer rounded" />
           <div className="w-28 h-7 skeleton-shimmer rounded" />

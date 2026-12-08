@@ -75,12 +75,12 @@ export default function LoginPage() {
 
       <div className="sm:mx-auto sm:w-full sm:max-w-md text-center">
         <Link to="/" className="inline-flex items-center gap-2 mb-4 group">
-          <div className="w-10 h-10 rounded-xl bg-primary flex items-center justify-center text-primary-foreground shadow-lg shadow-primary/15  transition-transform duration-200">
+          <div className="w-10 h-10 rounded-2xl bg-primary flex items-center justify-center text-primary-foreground shadow-low transition-transform duration-200">
             <Split className="w-6 h-6 font-bold" />
           </div>
-          <span className="font-extrabold text-2xl tracking-tight text-text">Expense Splitter</span>
+          <span className="font-semibold text-2xl tracking-tight text-text">Expense Splitter</span>
         </Link>
-        <h2 className="text-xl font-bold text-text">Sign in to your account</h2>
+        <h2 className="text-xl font-medium text-text">Sign in to your account</h2>
         <p className="mt-1 text-xs text-text-muted">
           Or{' '}
           <Link
@@ -113,7 +113,7 @@ export default function LoginPage() {
                   <span>Account Deactivated</span>
                 </div>
                 <p>Your account has been deactivated by an administrator.</p>
-                <div className="p-2.5 rounded-lg bg-surface/80 border border-danger/25 text-[11px]">
+                <div className="p-2.5 rounded-[16px] bg-surface/80 border border-danger/25 text-[11px]">
                   <span className="font-semibold text-text block mb-0.5">Reason:</span>
                   <p className="italic text-danger">&ldquo;{disabledDetails.reason}&rdquo;</p>
                 </div>

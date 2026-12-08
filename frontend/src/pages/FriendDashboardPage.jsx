@@ -336,7 +336,7 @@ export default function FriendDashboardPage() {
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
             <div className="flex items-center gap-2">
-              <h1 className="text-2xl sm:text-3xl font-black text-text tracking-tight">
+              <h1 className="text-2xl sm:text-3xl font-light text-text tracking-tight leading-tight">
                 Friend Passbook
               </h1>
               <Badge variant="brand" size="xs">
@@ -351,7 +351,7 @@ export default function FriendDashboardPage() {
           <button
             onClick={() => fetchProfiles(true)}
             disabled={refreshing}
-            className="self-start sm:self-auto inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-surface hover:bg-surface-raised border border-border text-text transition disabled:opacity-50 shadow-sm"
+            className="self-start sm:self-auto inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-surface hover:bg-surface-raised border border-[#E3E6E8] dark:border-[#223243] text-text transition disabled:opacity-50 shadow-sm"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${refreshing ? 'animate-spin' : ''}`} />
             <span>Refresh</span>
@@ -417,19 +417,19 @@ export default function FriendDashboardPage() {
             </div>
           </div>
         ) : profiles.length === 0 ? (
-          <div className="bg-surface p-12 rounded-2xl text-center space-y-4 border border-dashed border-border shadow-sm">
-            <div className="w-12 h-12 rounded-2xl bg-surface-raised border border-border flex items-center justify-center mx-auto text-text-muted">
+          <div className="bg-surface p-12 rounded-[20px] text-center space-y-4 border border-dashed border-border shadow-low">
+            <div className="w-12 h-12 rounded-[20px] bg-surface-raised flex items-center justify-center mx-auto text-text-muted">
               <Users className="w-6 h-6" />
             </div>
             <div>
-              <h2 className="text-base font-bold text-text">No Linked Groups Yet</h2>
+              <h2 className="text-base font-medium text-text tracking-tight">No Linked Groups Yet</h2>
               <p className="text-xs text-text-muted max-w-sm mx-auto mt-1 leading-relaxed">
                 When a host adds you to an expense group, they can share an invite link with you. Once you claim it, your statement will appear here!
               </p>
             </div>
             <Link
               to="/dashboard"
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold bg-primary text-primary-foreground hover:bg-primary/90 transition"
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-semibold bg-[#111111] dark:bg-white text-white dark:text-[#111111] hover:bg-[#111111]/90 dark:hover:bg-white/90 transition"
             >
               Go to Host Dashboard
             </Link>
@@ -450,14 +450,14 @@ export default function FriendDashboardPage() {
                   id={`profile-card-${person.id}`}
                   layout="position"
                   transition={springs.smooth}
-                  className="bg-surface rounded-2xl border border-border shadow-low overflow-hidden transition-colors duration-200"
+                  className="bg-surface rounded-[20px] shadow-low overflow-hidden transition-colors duration-200"
                 >
                   {/* Card Header & Summary */}
                   <div className="p-5 sm:p-6 space-y-4">
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                       <div>
                         <div className="flex items-center gap-2">
-                          <h3 className="font-extrabold text-lg text-text">{group.name}</h3>
+                          <h3 className="font-medium text-lg text-text tracking-tight">{group.name}</h3>
                           <Badge
                             variant={group.status === 'active' ? 'active' : 'settled'}
                             size="xs"
@@ -512,7 +512,7 @@ export default function FriendDashboardPage() {
                     </div>
 
                     {/* Quick Stats Grid */}
-                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 p-3 rounded-xl bg-surface-raised border border-border text-xs">
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 p-3 rounded-[20px] bg-surface-raised text-xs">
                       <div>
                         <span className="text-text-muted text-[11px] block">Your Total Share</span>
                         <span className="font-bold text-text block mt-0.5 font-mono tabular-nums">
@@ -545,7 +545,7 @@ export default function FriendDashboardPage() {
 
                     {/* Bill Visibility Privacy Banner */}
                     {!item.person.canViewAllBills ? (
-                      <div className="p-3 rounded-xl bg-surface-raised border border-border flex items-center gap-2.5 text-xs text-text-muted">
+                      <div className="p-3 rounded-[20px] bg-surface-raised flex items-center gap-2.5 text-xs text-text-muted">
                         <Info className="w-4 h-4 text-text-muted shrink-0" />
                         <span className="leading-relaxed">
                           You are viewing your own bills. The host has not enabled full group visibility for you.
@@ -560,7 +560,7 @@ export default function FriendDashboardPage() {
                         <button
                           type="button"
                           onClick={() => handleViewGroupBills(item)}
-                          className="self-start sm:self-auto inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-primary text-primary-foreground hover:bg-primary/90 transition shadow-sm"
+                          className="self-start sm:self-auto inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold bg-[#111111] dark:bg-white text-white dark:text-[#111111] hover:bg-[#111111]/90 dark:hover:bg-white/90 transition shadow-low"
                         >
                           <Eye className="w-3.5 h-3.5" />
                           <span>View All Group Bills</span>
@@ -590,7 +590,7 @@ export default function FriendDashboardPage() {
                         {group.hostUpi && owesMoney && (
                           <a
                             href={`upi://pay?pa=${encodeURIComponent(group.hostUpi)}&pn=${encodeURIComponent(group.hostName || 'Host')}&am=${(summary.remainingToPay / 100).toFixed(2)}&cu=INR`}
-                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-success text-primary-foreground hover:bg-success/90 transition-colors shadow-sm"
+                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold bg-success text-primary-foreground hover:bg-success/90 transition-colors shadow-sm"
                             title={`Pay ₹${(summary.remainingToPay / 100).toFixed(2)} via UPI App to ${group.hostUpi}`}
                           >
                             <CreditCard className="w-3.5 h-3.5" />
@@ -603,7 +603,7 @@ export default function FriendDashboardPage() {
                             whileTap={{ scale: 0.97 }}
                             transition={springs.snappy}
                             onClick={() => handleOpenSubmitPayment(item)}
-                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-primary text-primary-foreground hover:bg-primary/90 transition-colors shadow-sm cursor-pointer"
+                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold bg-[#111111] dark:bg-white text-white dark:text-[#111111] hover:bg-[#111111]/90 dark:hover:bg-white/90 transition-colors shadow-low cursor-pointer"
                           >
                             <Send className="w-3.5 h-3.5" />
                             <span>+ Submit Payment</span>
@@ -640,7 +640,7 @@ export default function FriendDashboardPage() {
                             <>
                               {/* Sticky To Pay Card */}
                               <div className="sticky top-16 z-20 pt-1 pb-2">
-                                <div className="bg-surface/95 backdrop-blur-md p-4 rounded-xl border border-border flex items-center justify-between shadow-md">
+                                <div className="bg-surface/95 backdrop-blur-md p-4 rounded-[20px] flex items-center justify-between shadow-low">
                                   <div>
                                     <span className="text-[11px] font-bold text-text-muted uppercase tracking-wider block">
                                       To Pay
@@ -746,7 +746,7 @@ export default function FriendDashboardPage() {
                                                 </div>
                                                 <button
                                                   onClick={() => handleOpenResubmitModal(p, item)}
-                                                  className="self-start sm:self-auto inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-bold bg-danger/[0.12] text-danger hover:bg-danger/[0.2] border border-danger/30 transition"
+                                                  className="self-start sm:self-auto inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-danger/[0.12] text-danger hover:bg-danger/[0.2] border border-danger/30 transition"
                                                 >
                                                   <Edit2 className="w-3 h-3" />
                                                   <span>Edit & Resubmit</span>
@@ -786,7 +786,7 @@ export default function FriendDashboardPage() {
                                       <m.div
                                         key={exp.expenseId}
                                         variants={listItem}
-                                        className="p-3 rounded-xl bg-surface border border-border text-xs flex items-center justify-between gap-3 shadow-xs"
+                                        className="p-3 rounded-[20px] bg-surface text-xs flex items-center justify-between gap-3 shadow-low"
                                       >
                                         <div>
                                           <h5 className="font-bold text-text">{exp.title}</h5>
@@ -828,7 +828,7 @@ export default function FriendDashboardPage() {
       >
         {activeProfileForPayment && (
           <form onSubmit={handleSubmitPayment} className="space-y-4">
-            <div className="p-3 rounded-xl bg-surface-raised border border-border text-xs">
+            <div className="p-3 rounded-[20px] bg-surface-raised text-xs">
               <span className="text-text-muted block">Submitting repayment for</span>
               <strong className="text-text block mt-0.5">
                 {activeProfileForPayment.group.name} ({activeProfileForPayment.person.name})
@@ -929,14 +929,14 @@ export default function FriendDashboardPage() {
               <button
                 type="button"
                 onClick={() => setSubmitModalOpen(false)}
-                className="px-4 py-2 rounded-xl text-xs font-semibold text-text-muted hover:text-text transition"
+                className="px-4 py-2 rounded-full text-xs font-semibold text-text-muted hover:text-text transition"
               >
                 Cancel
               </button>
               <button
                 type="submit"
                 disabled={submittingPayment}
-                className="px-5 py-2 rounded-xl text-xs font-bold bg-primary text-primary-foreground hover:bg-primary/90 transition flex items-center gap-1.5 disabled:opacity-50 shadow-sm"
+                className="px-5 py-2 rounded-full text-xs font-bold bg-[#111111] dark:bg-white text-white dark:text-[#111111] hover:bg-[#111111]/90 dark:hover:bg-white/90 transition flex items-center gap-1.5 disabled:opacity-50 shadow-low"
               >
                 {submittingPayment ? (
                   <div className="w-3.5 h-3.5 rounded-full border-2 border-primary-foreground border-t-transparent animate-spin" />
@@ -1036,14 +1036,14 @@ export default function FriendDashboardPage() {
               <button
                 type="button"
                 onClick={() => setResubmitModalOpen(false)}
-                className="px-4 py-2 rounded-xl text-xs font-semibold text-text-muted hover:text-text transition"
+                className="px-4 py-2 rounded-full text-xs font-semibold text-text-muted hover:text-text transition"
               >
                 Cancel
               </button>
               <button
                 type="submit"
                 disabled={resubmitting}
-                className="px-5 py-2 rounded-xl text-xs font-bold bg-primary text-primary-foreground hover:bg-primary/90 transition flex items-center gap-1.5 disabled:opacity-50 shadow-sm"
+                className="px-5 py-2 rounded-full text-xs font-bold bg-[#111111] dark:bg-white text-white dark:text-[#111111] hover:bg-[#111111]/90 dark:hover:bg-white/90 transition flex items-center gap-1.5 disabled:opacity-50 shadow-low"
               >
                 {resubmitting ? (
                   <div className="w-3.5 h-3.5 rounded-full border-2 border-primary-foreground border-t-transparent animate-spin" />
@@ -1075,7 +1075,7 @@ export default function FriendDashboardPage() {
         ) : (
           <div className="space-y-6 max-h-[70vh] overflow-y-auto pr-1">
             {/* Group Members List */}
-            <div className="p-3.5 rounded-xl bg-surface-raised border border-border space-y-2">
+            <div className="p-3.5 rounded-[20px] bg-surface-raised space-y-2">
               <span className="text-[11px] font-bold uppercase tracking-wider text-text-muted block">
                 Group Members ({groupBillsData.members?.length || 0})
               </span>
@@ -1083,10 +1083,10 @@ export default function FriendDashboardPage() {
                 {groupBillsData.members?.map((m) => (
                   <span
                     key={m.id}
-                    className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-medium border ${
+                    className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-[14px] text-xs font-medium border ${
                       m.isHost
                         ? 'bg-warning/[0.07] border-warning/25 text-warning'
-                        : 'bg-surface border-border text-text'
+                        : 'bg-surface border-[#E3E6E8] dark:border-[#223243] text-text'
                     }`}
                   >
                     {m.name}
@@ -1113,7 +1113,7 @@ export default function FriendDashboardPage() {
                   {groupBillsData.expenses?.map((exp) => (
                     <div
                       key={exp.id}
-                      className="p-4 rounded-xl bg-surface border border-border space-y-3 shadow-xs"
+                      className="p-4 rounded-[20px] bg-surface space-y-3 shadow-low"
                     >
                       <div className="flex items-start justify-between gap-3">
                         <div className="space-y-0.5">
@@ -1149,10 +1149,10 @@ export default function FriendDashboardPage() {
                           {exp.splits?.map((s, idx) => (
                             <div
                               key={idx}
-                              className={`p-2 rounded-lg text-xs border ${
+                              className={`p-2 rounded-[14px] text-xs border ${
                                 s.isMine
                                   ? 'bg-primary/[0.07] border-primary/25 text-primary'
-                                  : 'bg-surface-raised border-border text-text'
+                                  : 'bg-surface-raised border-[#E3E6E8] dark:border-[#223243] text-text'
                               }`}
                             >
                               <div className="flex items-center justify-between gap-1">

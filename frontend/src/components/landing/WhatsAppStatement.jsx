@@ -20,24 +20,24 @@ Send ₹3,933 to Aarav when you can.`;
 export default function WhatsAppStatement() {
   return (
     <figure className="mx-auto w-full max-w-[340px]">
-      <div className="rounded-[2rem] border border-border bg-surface shadow-med overflow-hidden">
+      <div className="rounded-[2rem] bg-surface shadow-med overflow-hidden">
         {/* Chat header */}
-        <div className="flex items-center gap-3 bg-surface-raised border-b border-border px-4 py-3">
-          <span className="w-9 h-9 rounded-full bg-primary text-primary-foreground grid place-items-center text-sm font-extrabold shrink-0" aria-hidden="true">
+        <div className="flex items-center gap-3 bg-surface-raised px-4 py-3">
+          <span className="w-9 h-9 rounded-full bg-ink text-ink-foreground grid place-items-center text-sm font-semibold shrink-0" aria-hidden="true">
             ES
           </span>
           <span className="min-w-0">
-            <span className="block text-sm font-bold text-text truncate">Expense Splitter</span>
+            <span className="block text-sm font-medium text-text truncate">Expense Splitter</span>
             <span className="flex items-center gap-1.5 text-[11px] text-text-muted">
-              <span className="live-dot w-1.5 h-1.5 rounded-full bg-primary text-primary inline-block" />
+              <span className="w-1.5 h-1.5 rounded-full bg-accent inline-block" />
               statement · just now
             </span>
           </span>
         </div>
 
         {/* Chat body */}
-        <div className="ledger-paper px-3 py-4">
-          <div className="max-w-[92%] rounded-2xl rounded-tl-sm bg-surface border border-border px-3.5 py-2.5 shadow-low">
+        <div className="px-3 py-4">
+          <div className="max-w-[92%] rounded-2xl rounded-tl-sm bg-surface-raised px-3.5 py-2.5 shadow-low">
             <p className="text-[13px] leading-relaxed text-text whitespace-pre-line">
               {MESSAGE}
             </p>

@@ -82,7 +82,7 @@ export default function ShareLinksTab() {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h2 className="text-base sm:text-lg font-bold text-text flex items-center gap-2">
+          <h2 className="text-base sm:text-lg font-medium text-text flex items-center gap-2 tracking-tight">
             <Share2 className="w-5 h-5 text-primary" />
             Share Links & Invites Overview
           </h2>
@@ -111,7 +111,7 @@ export default function ShareLinksTab() {
         </div>
       </div>
 
-      <div className="rounded-2xl border border-border bg-surface overflow-hidden shadow-xs">
+      <div className="rounded-[20px] bg-surface overflow-hidden shadow-low">
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
@@ -158,7 +158,7 @@ export default function ShareLinksTab() {
                             ? 'bg-primary/[0.07] text-primary border border-primary/20'
                             : item.status === 'expired'
                             ? 'bg-warning/[0.07] text-warning border border-warning/20'
-                            : 'bg-surface-raised text-text-muted border border-border'
+                            : 'bg-surface-raised text-text-muted border border-[#E3E6E8] dark:border-[#223243]'
                         }`}
                       >
                         {item.status}

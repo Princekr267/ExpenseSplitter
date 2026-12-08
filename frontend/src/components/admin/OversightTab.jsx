@@ -153,7 +153,7 @@ export default function OversightTab() {
               setSubTab('payments');
               setPage(1);
             }}
-            className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer whitespace-nowrap ${
+            className={`px-3 py-1.5 rounded-full text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer whitespace-nowrap ${
               subTab === 'payments'
                 ? 'bg-primary/10 text-primary border border-primary/25'
                 : 'text-text-muted hover:text-text bg-surface-raised/50 border border-transparent'
@@ -168,7 +168,7 @@ export default function OversightTab() {
               setSubTab('expenses');
               setPage(1);
             }}
-            className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer whitespace-nowrap ${
+            className={`px-3 py-1.5 rounded-full text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer whitespace-nowrap ${
               subTab === 'expenses'
                 ? 'bg-primary/10 text-primary border border-primary/25'
                 : 'text-text-muted hover:text-text bg-surface-raised/50 border border-transparent'
@@ -183,7 +183,7 @@ export default function OversightTab() {
               setSubTab('pending');
               setPage(1);
             }}
-            className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer whitespace-nowrap ${
+            className={`px-3 py-1.5 rounded-full text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer whitespace-nowrap ${
               subTab === 'pending'
                 ? 'bg-warning/[0.1] text-warning border border-warning/25'
                 : 'text-text-muted hover:text-warning bg-surface-raised/50 border border-transparent'
@@ -240,7 +240,7 @@ export default function OversightTab() {
       )}
 
       {/* Table view */}
-      <div className="rounded-2xl border border-border bg-surface overflow-hidden shadow-xs">
+      <div className="rounded-[20px] bg-surface overflow-hidden shadow-low">
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>

@@ -619,7 +619,7 @@ export default function AdminDashboardPage() {
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
             <div className="flex items-center gap-2">
-              <h1 className="text-2xl sm:text-3xl font-black text-text tracking-tight">
+              <h1 className="text-2xl sm:text-3xl font-light text-text tracking-tight leading-tight">
                 Admin Control Center
               </h1>
               <Badge variant="warning" size="xs">
@@ -635,7 +635,7 @@ export default function AdminDashboardPage() {
             <button
               type="button"
               onClick={() => setExportModalOpen(true)}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-surface hover:bg-surface-raised border border-border text-text transition shadow-sm hover:scale-[1.02] active:scale-[0.98] cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-surface hover:bg-surface-raised border border-[#E3E6E8] dark:border-[#223243] text-text transition shadow-sm hover:scale-[1.02] active:scale-[0.98] cursor-pointer"
             >
               <Download className="w-3.5 h-3.5 text-primary" />
               <span>Export CSV</span>
@@ -649,7 +649,7 @@ export default function AdminDashboardPage() {
                 if (activeTab === 'settings') fetchSettings();
                 if (activeTab === 'audit') fetchAuditLogs();
               }}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-surface hover:bg-surface-raised border border-border text-text transition shadow-sm hover:scale-[1.02] active:scale-[0.98] cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-surface hover:bg-surface-raised border border-[#E3E6E8] dark:border-[#223243] text-text transition shadow-sm hover:scale-[1.02] active:scale-[0.98] cursor-pointer"
             >
               <RefreshCw className="w-3.5 h-3.5" />
               <span>Refresh All</span>
@@ -721,7 +721,7 @@ export default function AdminDashboardPage() {
                 <Stagger className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4">
                   {/* Total Users */}
                   <m.div variants={listItem}>
-                    <div className="p-4 rounded-2xl bg-surface border border-border shadow-xs space-y-1">
+                    <div className="p-4 rounded-[20px] bg-surface shadow-low space-y-1">
                       <div className="flex items-center justify-between text-text-muted">
                         <span className="text-[10px] sm:text-xs font-bold uppercase tracking-wider">Total Users</span>
                         <Users className="w-4 h-4 text-primary" />
@@ -737,7 +737,7 @@ export default function AdminDashboardPage() {
 
                   {/* Active Groups */}
                   <m.div variants={listItem}>
-                    <div className="p-4 rounded-2xl bg-surface border border-border shadow-xs space-y-1">
+                    <div className="p-4 rounded-[20px] bg-surface shadow-low space-y-1">
                       <div className="flex items-center justify-between text-text-muted">
                         <span className="text-[10px] sm:text-xs font-bold uppercase tracking-wider">Active Groups</span>
                         <Layers className="w-4 h-4 text-success" />
@@ -753,7 +753,7 @@ export default function AdminDashboardPage() {
 
                   {/* Total Tracked Volume */}
                   <m.div variants={listItem}>
-                    <div className="p-4 rounded-2xl bg-surface border border-border shadow-xs space-y-1">
+                    <div className="p-4 rounded-[20px] bg-surface shadow-low space-y-1">
                       <div className="flex items-center justify-between text-text-muted">
                         <span className="text-[10px] sm:text-xs font-bold uppercase tracking-wider">Total Tracked</span>
                         <CreditCard className="w-4 h-4 text-info" />
@@ -769,7 +769,7 @@ export default function AdminDashboardPage() {
 
                   {/* Total Pending Volume */}
                   <m.div variants={listItem}>
-                    <div className="p-4 rounded-2xl bg-surface border border-border shadow-xs space-y-1">
+                    <div className="p-4 rounded-[20px] bg-surface shadow-low space-y-1">
                       <div className="flex items-center justify-between text-text-muted">
                         <span className="text-[10px] sm:text-xs font-bold uppercase tracking-wider">Total Pending</span>
                         <Clock className="w-4 h-4 text-warning" />
@@ -785,7 +785,7 @@ export default function AdminDashboardPage() {
 
                   {/* Pending Older Than Alert Threshold */}
                   <m.div variants={listItem}>
-                    <div className="p-4 rounded-2xl bg-surface border border-border shadow-xs space-y-1">
+                    <div className="p-4 rounded-[20px] bg-surface shadow-low space-y-1">
                       <div className="flex items-center justify-between text-text-muted">
                         <span className="text-[10px] sm:text-xs font-bold uppercase tracking-wider">Pending &gt; {stats.overview?.pendingAlertDays || 3}d</span>
                         <AlertTriangle className="w-4 h-4 text-warning" />
@@ -801,7 +801,7 @@ export default function AdminDashboardPage() {
 
                   {/* Voided Records */}
                   <m.div variants={listItem}>
-                    <div className="p-4 rounded-2xl bg-surface border border-border shadow-xs space-y-1">
+                    <div className="p-4 rounded-[20px] bg-surface shadow-low space-y-1">
                       <div className="flex items-center justify-between text-text-muted">
                         <span className="text-[10px] sm:text-xs font-bold uppercase tracking-wider">Voided Records</span>
                         <XCircle className="w-4 h-4 text-danger" />
@@ -817,7 +817,7 @@ export default function AdminDashboardPage() {
 
                   {/* Open Reset Requests */}
                   <m.div variants={listItem}>
-                    <div className="p-4 rounded-2xl bg-surface border border-border shadow-xs space-y-1">
+                    <div className="p-4 rounded-[20px] bg-surface shadow-low space-y-1">
                       <div className="flex items-center justify-between text-text-muted">
                         <span className="text-[10px] sm:text-xs font-bold uppercase tracking-wider">Reset Requests</span>
                         <KeyRound className="w-4 h-4 text-info" />
@@ -833,7 +833,7 @@ export default function AdminDashboardPage() {
 
                   {/* Admin Actions Today */}
                   <m.div variants={listItem}>
-                    <div className="p-4 rounded-2xl bg-surface border border-border shadow-xs space-y-1">
+                    <div className="p-4 rounded-[20px] bg-surface shadow-low space-y-1">
                       <div className="flex items-center justify-between text-text-muted">
                         <span className="text-[10px] sm:text-xs font-bold uppercase tracking-wider">Admin Actions Today</span>
                         <Shield className="w-4 h-4 text-primary" />
@@ -849,10 +849,10 @@ export default function AdminDashboardPage() {
                 </Stagger>
 
                 {/* Signups Per Day Chart */}
-                <div className="p-5 rounded-2xl bg-surface border border-border space-y-3 shadow-xs">
+                <div className="p-5 rounded-[20px] bg-surface space-y-3 shadow-low">
                   <div className="flex items-center justify-between">
                     <div>
-                      <h3 className="text-sm font-bold text-text flex items-center gap-2">
+                      <h3 className="text-sm font-medium text-text flex items-center gap-2 tracking-tight">
                         <TrendingUp className="w-4 h-4 text-primary" />
                         <span>Daily User Registrations (Last 14 Days)</span>
                       </h3>
@@ -865,9 +865,9 @@ export default function AdminDashboardPage() {
                 </div>
 
                 {/* Recent Activity */}
-                <div className="p-5 rounded-2xl bg-surface border border-border space-y-4 shadow-xs">
+                <div className="p-5 rounded-[20px] bg-surface space-y-4 shadow-low">
                   <div className="flex items-center justify-between">
-                    <h3 className="text-sm font-bold text-text">Recent Platform Actions</h3>
+                    <h3 className="text-sm font-medium text-text tracking-tight">Recent Platform Actions</h3>
                     <button
                       onClick={() => setActiveTab('audit')}
                       className="text-xs text-primary font-bold hover:underline cursor-pointer"
@@ -880,7 +880,7 @@ export default function AdminDashboardPage() {
                     {stats.recentActivity?.map((act) => (
                       <div
                         key={act.id}
-                        className="p-3 rounded-xl bg-surface-raised border border-border flex items-center justify-between gap-3 text-xs"
+                        className="p-3 rounded-[20px] bg-surface-raised flex items-center justify-between gap-3 text-xs"
                       >
                         <div className="flex items-center gap-2.5 min-w-0 flex-1">
                           <Badge variant="neutral" size="xs" className="shrink-0">
@@ -920,7 +920,7 @@ export default function AdminDashboardPage() {
           <div className="space-y-4">
             <div className="flex items-center justify-between">
               <div>
-                <h2 className="text-base font-bold text-text">Open Password Reset Requests</h2>
+                <h2 className="text-base font-medium text-text tracking-tight">Open Password Reset Requests</h2>
                 <p className="text-xs text-text-muted mt-0.5">
                   Users who cannot sign in and have submitted a request for administrator assistance.
                 </p>
@@ -936,9 +936,9 @@ export default function AdminDashboardPage() {
                 <span>Checking reset requests queue...</span>
               </div>
             ) : resetRequests.length === 0 ? (
-              <div className="p-8 rounded-2xl bg-surface border border-border text-center space-y-2">
+              <div className="p-8 rounded-[20px] bg-surface text-center space-y-2 shadow-low">
                 <CheckCircle2 className="w-8 h-8 text-success mx-auto" />
-                <h3 className="text-sm font-bold text-text">No pending reset requests</h3>
+                <h3 className="text-sm font-medium text-text tracking-tight">No pending reset requests</h3>
                 <p className="text-xs text-text-muted max-w-md mx-auto">
                   All users are either logged in or have had their credentials addressed.
                 </p>
@@ -948,7 +948,7 @@ export default function AdminDashboardPage() {
                 {resetRequests.map((req) => (
                   <div
                     key={req.id}
-                    className="p-4 rounded-2xl bg-surface border border-border shadow-xs space-y-3"
+                    className="p-4 rounded-[20px] bg-surface shadow-low space-y-3"
                   >
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                       <div className="flex items-center gap-2.5">
@@ -986,7 +986,7 @@ export default function AdminDashboardPage() {
                     </div>
 
                     {req.note && (
-                      <div className="p-2.5 rounded-xl bg-surface-raised border border-border text-xs text-text-muted flex items-start gap-2">
+                      <div className="p-2.5 rounded-[20px] bg-surface-raised text-xs text-text-muted flex items-start gap-2">
                         <MessageSquare className="w-3.5 h-3.5 mt-0.5 text-text-muted shrink-0" />
                         <span className="italic">&ldquo;{req.note}&rdquo;</span>
                       </div>
@@ -1010,7 +1010,7 @@ export default function AdminDashboardPage() {
         {activeTab === 'users' && (
           <div className="space-y-4">
             {/* Search and Filters Bar */}
-            <div className="p-4 rounded-2xl bg-surface border border-border space-y-3">
+            <div className="p-4 rounded-[20px] bg-surface space-y-3 shadow-low">
               <div className="flex flex-col sm:flex-row gap-3">
                 <div className="relative flex-1">
                   <Search className="w-4 h-4 text-text-muted absolute left-3 top-1/2 -translate-y-1/2" />
@@ -1076,7 +1076,7 @@ export default function AdminDashboardPage() {
                 <span>Loading users catalog...</span>
               </div>
             ) : usersList.length === 0 ? (
-              <div className="p-8 rounded-2xl bg-surface border border-border text-center text-xs text-text-muted">
+              <div className="p-8 rounded-[20px] bg-surface text-center text-xs text-text-muted shadow-low">
                 No users found matching current filters.
               </div>
             ) : (
@@ -1092,10 +1092,10 @@ export default function AdminDashboardPage() {
                 {usersList.map((u) => (
                   <div
                     key={u.id}
-                    className="p-3.5 rounded-xl bg-surface border border-border shadow-xs flex flex-col lg:grid lg:grid-cols-12 gap-3 items-start lg:items-center text-xs"
+                    className="p-3.5 rounded-[20px] bg-surface shadow-low flex flex-col lg:grid lg:grid-cols-12 gap-3 items-start lg:items-center text-xs"
                   >
                     <div className="col-span-4 flex items-center gap-2.5 min-w-0">
-                      <div className="w-8 h-8 rounded-xl bg-primary/[0.07] border border-primary/20 text-primary font-bold flex items-center justify-center text-xs shrink-0">
+                      <div className="w-8 h-8 rounded-[14px] bg-primary/[0.07] border border-primary/20 text-primary font-bold flex items-center justify-center text-xs shrink-0">
                         {u.name?.charAt(0) || 'U'}
                       </div>
                       <div className="min-w-0">
@@ -1266,7 +1266,7 @@ export default function AdminDashboardPage() {
         {activeTab === 'groups' && (
           <div className="space-y-4">
             {/* Search and Filters Bar */}
-            <div className="p-4 rounded-2xl bg-surface border border-border space-y-3">
+            <div className="p-4 rounded-[20px] bg-surface space-y-3 shadow-low">
               <div className="flex flex-col sm:flex-row gap-3">
                 <div className="relative flex-1">
                   <Search className="w-4 h-4 text-text-muted absolute left-3 top-1/2 -translate-y-1/2" />
@@ -1332,7 +1332,7 @@ export default function AdminDashboardPage() {
                 <span>Loading groups directory...</span>
               </div>
             ) : groupsList.length === 0 ? (
-              <div className="p-8 rounded-2xl bg-surface border border-border text-center text-xs text-text-muted">
+              <div className="p-8 rounded-[20px] bg-surface text-center text-xs text-text-muted shadow-low">
                 No groups found matching current filters.
               </div>
             ) : (
@@ -1347,7 +1347,7 @@ export default function AdminDashboardPage() {
                 {groupsList.map((g) => (
                   <div
                     key={g.id}
-                    className="p-3.5 rounded-xl bg-surface border border-border shadow-xs flex flex-col lg:grid lg:grid-cols-12 gap-3 items-start lg:items-center text-xs"
+                    className="p-3.5 rounded-[20px] bg-surface shadow-low flex flex-col lg:grid lg:grid-cols-12 gap-3 items-start lg:items-center text-xs"
                   >
                     <div className="col-span-4 min-w-0">
                       <button
@@ -1502,7 +1502,7 @@ export default function AdminDashboardPage() {
         {activeTab === 'settings' && (
           <div className="max-w-2xl space-y-6">
             <div>
-              <h2 className="text-base font-bold text-text">System Configuration & Policies</h2>
+              <h2 className="text-base font-medium text-text tracking-tight">System Configuration & Policies</h2>
               <p className="text-xs text-text-muted mt-0.5">
                 Global platform behavior, registration gates, and announcement broadcasts.
               </p>
@@ -1514,7 +1514,7 @@ export default function AdminDashboardPage() {
                 <span>Loading system settings...</span>
               </div>
             ) : (
-              <div className="p-6 rounded-2xl bg-surface border border-border shadow-xs space-y-6">
+              <div className="p-6 rounded-[20px] bg-surface shadow-low space-y-6">
                 {/* allowRegistration */}
                 <div className="flex items-start justify-between gap-4 pb-5 border-b border-border">
                   <div className="space-y-1">
@@ -1660,7 +1660,7 @@ export default function AdminDashboardPage() {
         {/* TAB 6: AUDIT TRAIL */}
         {activeTab === 'audit' && (
           <div className="space-y-4">
-            <div className="p-4 rounded-2xl bg-surface border border-border flex flex-col sm:flex-row gap-3 flex-wrap">
+            <div className="p-4 rounded-[20px] bg-surface flex flex-col sm:flex-row gap-3 flex-wrap shadow-low">
               <input
                 type="text"
                 value={auditSearchFilter}
@@ -1695,7 +1695,7 @@ export default function AdminDashboardPage() {
               <button
                 type="button"
                 onClick={() => setAuditAdminOnly((prev) => !prev)}
-                className={`px-3 py-2 rounded-xl text-xs font-semibold border transition cursor-pointer ${
+                className={`px-3 py-2 rounded-full text-xs font-semibold border transition cursor-pointer ${
                   auditAdminOnly
                     ? 'bg-primary/15 border-primary/30 text-primary'
                     : 'bg-surface-raised border-border text-text-muted hover:text-text'
@@ -1711,7 +1711,7 @@ export default function AdminDashboardPage() {
                 <span>Loading immutable audit trail...</span>
               </div>
             ) : auditLogs.length === 0 ? (
-              <div className="p-8 rounded-2xl bg-surface border border-border text-center text-xs text-text-muted">
+              <div className="p-8 rounded-[20px] bg-surface text-center text-xs text-text-muted shadow-low">
                 No audit entries found.
               </div>
             ) : (
@@ -1719,7 +1719,7 @@ export default function AdminDashboardPage() {
                 {auditLogs.map((log) => (
                   <div
                     key={log.id}
-                    className="p-3.5 rounded-xl bg-surface border border-border shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs"
+                    className="p-3.5 rounded-[20px] bg-surface shadow-low flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs"
                   >
                     <div className="space-y-1">
                       <div className="flex items-center gap-2 flex-wrap">
@@ -1850,7 +1850,7 @@ export default function AdminDashboardPage() {
 
             <div className="space-y-1.5">
               <span className="font-semibold text-text block">Direct Reset Link</span>
-              <div className="flex items-center gap-2 p-2 rounded-xl bg-surface-raised border border-border">
+              <div className="flex items-center gap-2 p-2 rounded-[20px] bg-surface-raised">
                 <input
                   type="text"
                   readOnly
@@ -1860,7 +1860,7 @@ export default function AdminDashboardPage() {
                 <button
                   type="button"
                   onClick={() => handleCopyField('link', resetResult.link)}
-                  className="p-1.5 rounded-lg hover:bg-surface text-primary cursor-pointer transition shrink-0"
+                  className="p-1.5 rounded-full hover:bg-surface text-primary cursor-pointer transition shrink-0"
                   title="Copy link"
                 >
                   {copiedField === 'link' ? <Check className="w-4 h-4 text-success" /> : <Copy className="w-4 h-4" />}
@@ -1870,14 +1870,14 @@ export default function AdminDashboardPage() {
 
             <div className="space-y-1.5">
               <span className="font-semibold text-text block">6-Digit Code</span>
-              <div className="flex items-center gap-2 p-2 rounded-xl bg-surface-raised border border-border">
+              <div className="flex items-center gap-2 p-2 rounded-[20px] bg-surface-raised">
                 <span className="font-mono text-base font-extrabold text-primary flex-1 tracking-widest pl-2">
                   {resetResult.code}
                 </span>
                 <button
                   type="button"
                   onClick={() => handleCopyField('code', resetResult.code)}
-                  className="p-1.5 rounded-lg hover:bg-surface text-primary cursor-pointer transition shrink-0"
+                  className="p-1.5 rounded-full hover:bg-surface text-primary cursor-pointer transition shrink-0"
                   title="Copy code"
                 >
                   {copiedField === 'code' ? <Check className="w-4 h-4 text-success" /> : <Copy className="w-4 h-4" />}
@@ -1897,7 +1897,7 @@ export default function AdminDashboardPage() {
                 <button
                   type="button"
                   onClick={() => handleCopyField('message', resetResult.whatsappMessage)}
-                  className="absolute right-2 top-2 p-1.5 rounded-lg bg-surface border border-border text-primary hover:bg-surface-raised cursor-pointer transition"
+                  className="absolute right-2 top-2 p-1.5 rounded-full bg-surface border border-[#E3E6E8] dark:border-[#223243] text-primary hover:bg-surface-raised cursor-pointer transition"
                   title="Copy message"
                 >
                   {copiedField === 'message' ? <Check className="w-4 h-4 text-success" /> : <Copy className="w-4 h-4" />}
@@ -1923,7 +1923,7 @@ export default function AdminDashboardPage() {
           size="md"
         >
           <form onSubmit={handleGenerateReset} className="space-y-4 text-xs">
-            <div className="p-3.5 rounded-xl bg-surface-raised border border-border space-y-1">
+            <div className="p-3.5 rounded-[20px] bg-surface-raised space-y-1">
               <span className="text-text-muted block">Generating reset for</span>
               <strong className="text-text font-bold text-sm block">
                 {resetModalUser.name} (@{resetModalUser.username})
@@ -2001,7 +2001,7 @@ export default function AdminDashboardPage() {
                 <span className="font-bold text-text-muted uppercase text-[10px] tracking-wider block">
                   State Before Action
                 </span>
-                <pre className="p-3 rounded-xl bg-surface-raised border border-border overflow-x-auto text-[11px] font-mono text-text max-h-64">
+                <pre className="p-3 rounded-[20px] bg-surface-raised overflow-x-auto text-[11px] font-mono text-text max-h-64">
                   {selectedAuditLog.before ? JSON.stringify(selectedAuditLog.before, null, 2) : 'null'}
                 </pre>
               </div>
@@ -2010,7 +2010,7 @@ export default function AdminDashboardPage() {
                 <span className="font-bold text-text-muted uppercase text-[10px] tracking-wider block">
                   State After Action
                 </span>
-                <pre className="p-3 rounded-xl bg-surface-raised border border-border overflow-x-auto text-[11px] font-mono text-text max-h-64">
+                <pre className="p-3 rounded-[20px] bg-surface-raised overflow-x-auto text-[11px] font-mono text-text max-h-64">
                   {selectedAuditLog.after ? JSON.stringify(selectedAuditLog.after, null, 2) : 'null'}
                 </pre>
               </div>

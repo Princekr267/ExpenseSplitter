@@ -50,7 +50,7 @@ export default function PasswordChangedBanner() {
           </p>
           <button
             onClick={dismissPasswordNotice}
-            className="absolute right-0 top-1/2 -translate-y-1/2 p-1.5 rounded-lg hover:bg-warning/[0.12] active:scale-[0.98] text-warning transition shrink-0 cursor-pointer focus:outline-none focus:ring-2 focus:ring-warning/40"
+            className="absolute right-0 top-1/2 -translate-y-1/2 p-1.5 rounded-full hover:bg-warning/[0.12] active:scale-[0.98] text-warning transition shrink-0 cursor-pointer focus:outline-none focus:ring-2 focus:ring-warning/40"
             aria-label="Dismiss password change notice"
           >
             <X className="w-4 h-4" />

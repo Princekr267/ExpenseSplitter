@@ -293,12 +293,12 @@ export default function RegisterPage() {
 
       <div className="sm:mx-auto sm:w-full sm:max-w-md text-center print:hidden">
         <Link to="/" className="inline-flex items-center gap-2 mb-4 group">
-          <div className="w-10 h-10 rounded-xl bg-primary flex items-center justify-center text-primary-foreground shadow-lg shadow-primary/15  transition-transform duration-200">
+          <div className="w-10 h-10 rounded-2xl bg-primary flex items-center justify-center text-primary-foreground shadow-low transition-transform duration-200">
             <Split className="w-6 h-6 font-bold" />
           </div>
-          <span className="font-extrabold text-2xl tracking-tight text-text">Expense Splitter</span>
+          <span className="font-semibold text-2xl tracking-tight text-text">Expense Splitter</span>
         </Link>
-        <h2 className="text-xl font-bold text-text">
+        <h2 className="text-xl font-medium text-text">
           {registeredRecoveryCodes ? 'Save Your Recovery Codes' : 'Create your account'}
         </h2>
         {!registeredRecoveryCodes && (
@@ -325,7 +325,7 @@ export default function RegisterPage() {
             <div className="p-4 rounded-xl bg-warning/[0.07] border border-warning/20 text-warning text-xs flex gap-3">
               <ShieldAlert className="w-5 h-5 text-warning shrink-0 mt-0.5" />
               <div>
-                <p className="font-bold text-sm text-text mb-1">
+                <p className="font-semibold text-sm text-text mb-1">
                   Save these now
                 </p>
                 <p>
@@ -336,11 +336,11 @@ export default function RegisterPage() {
             </div>
 
             {/* 2x4 Grid of Recovery Codes */}
-            <div className="grid grid-cols-2 gap-2.5 p-4 rounded-xl bg-surface-raised/50 border border-border">
+            <div className="grid grid-cols-2 gap-2.5 p-4 rounded-[20px] bg-surface-raised/50 shadow-low">
               {registeredRecoveryCodes.map((code, index) => (
                 <div
                   key={index}
-                  className="px-3 py-2 bg-surface rounded-lg border border-border/80 text-center font-mono text-xs sm:text-sm font-semibold tracking-wider text-text select-all"
+                  className="px-3 py-2 bg-surface rounded-[16px] text-center font-mono text-xs sm:text-sm font-semibold tracking-wider text-text select-all shadow-low"
                 >
                   {code}
                 </div>
@@ -386,7 +386,7 @@ export default function RegisterPage() {
                   id="confirm-saved-checkbox"
                   checked={confirmedSaved}
                   onChange={(e) => setConfirmedSaved(e.target.checked)}
-                  className="mt-0.5 rounded border-border text-primary focus:ring-primary w-4 h-4"
+                  className="mt-0.5 rounded border-border text-primary focus:ring-ring w-4 h-4"
                 />
                 <span className="font-medium">
                   I have saved my recovery codes in a safe place.

@@ -57,13 +57,13 @@ const Input = forwardRef(function Input(
           disabled={disabled}
           required={required}
           className={`
-            w-full rounded-xl bg-surface-raised border text-text placeholder-text-muted text-base sm:text-sm transition-all duration-150
-            focus:outline-none focus:ring-1 focus:ring-ring focus:border-ring
+            w-full rounded-full bg-surface-raised text-text placeholder-text-muted text-base sm:text-sm transition-all duration-150
+            focus:outline-none focus:ring-1 focus:ring-ring
             disabled:opacity-50 disabled:cursor-not-allowed
-            ${leftIcon ? 'pl-10' : 'px-3.5'}
-            ${rightIcon ? 'pr-10' : 'px-3.5'}
+            ${leftIcon ? 'pl-10' : 'px-4'}
+            ${rightIcon ? 'pr-10' : 'px-4'}
             py-2.5 min-h-[42px]
-            ${error ? 'border-danger/60 focus:ring-danger focus:border-danger' : 'border-border'}
+            ${error ? 'ring-1 ring-danger focus:ring-danger' : ''}
             ${className}
           `}
           {...props}

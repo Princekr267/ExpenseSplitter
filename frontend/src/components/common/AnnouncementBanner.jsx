@@ -84,7 +84,7 @@ export default function AnnouncementBanner() {
         <button
           onClick={handleDismiss}
           aria-label="Dismiss announcement"
-          className="absolute right-0 top-1/2 -translate-y-1/2 p-1 rounded-md hover:bg-black/10 dark:hover:bg-white/10 text-current cursor-pointer transition shrink-0"
+          className="absolute right-0 top-1/2 -translate-y-1/2 p-1 rounded-full hover:bg-black/10 dark:hover:bg-white/10 text-current cursor-pointer transition shrink-0"
         >
           <X className="w-3.5 h-3.5" />
         </button>

@@ -120,12 +120,12 @@ export default function ForgotPasswordPage() {
 
       <div className="sm:mx-auto sm:w-full sm:max-w-md text-center">
         <Link to="/" className="inline-flex items-center gap-2 mb-4 group">
-          <div className="w-10 h-10 rounded-xl bg-primary flex items-center justify-center text-primary-foreground shadow-lg shadow-primary/15  transition-transform duration-200">
+          <div className="w-10 h-10 rounded-2xl bg-primary flex items-center justify-center text-primary-foreground shadow-low transition-transform duration-200">
             <Split className="w-6 h-6 font-bold" />
           </div>
-          <span className="font-extrabold text-2xl tracking-tight text-text">Expense Splitter</span>
+          <span className="font-semibold text-2xl tracking-tight text-text">Expense Splitter</span>
         </Link>
-        <h2 className="text-xl font-bold text-text">Account Recovery</h2>
+        <h2 className="text-xl font-medium text-text">Account Recovery</h2>
         <p className="mt-1 text-xs text-text-muted">
           Remember your password?{' '}
           <Link
@@ -155,9 +155,9 @@ export default function ForgotPasswordPage() {
               {/* Option A */}
               <div
                 onClick={() => setActiveTab('code')}
-                className="p-3.5 rounded-xl border border-border hover:border-primary/40 bg-surface hover:bg-surface-raised/60 transition cursor-pointer flex items-start gap-3 group"
+                className="p-3.5 rounded-[20px] bg-surface hover:bg-surface-raised/60 shadow-low transition cursor-pointer flex items-start gap-3 group"
               >
-                <div className="p-2 rounded-lg bg-primary/[0.07] text-primary shrink-0  transition-transform">
+                <div className="p-2 rounded-[16px] bg-primary/[0.07] text-primary shrink-0 transition-transform">
                   <KeyRound className="w-5 h-5" />
                 </div>
                 <div className="flex-1 min-w-0">
@@ -178,9 +178,9 @@ export default function ForgotPasswordPage() {
               {/* Option B: Admin Reset Request */}
               <div
                 onClick={() => setActiveTab('request')}
-                className="p-3.5 rounded-xl border border-border hover:border-warning/40 bg-surface hover:bg-surface-raised/60 transition cursor-pointer flex items-start gap-3 group"
+                className="p-3.5 rounded-[20px] bg-surface hover:bg-surface-raised/60 shadow-low transition cursor-pointer flex items-start gap-3 group"
               >
-                <div className="p-2 rounded-lg bg-warning/[0.07] text-warning shrink-0  transition-transform">
+                <div className="p-2 rounded-[16px] bg-warning/[0.07] text-warning shrink-0 transition-transform">
                   <ShieldAlert className="w-5 h-5" />
                 </div>
                 <div className="flex-1 min-w-0">
@@ -390,7 +390,7 @@ export default function ForgotPasswordPage() {
                     placeholder="e.g. Lost recovery codes, member of Manali Road Trip group"
                     value={reqNote}
                     onChange={(e) => setReqNote(e.target.value)}
-                    className="w-full px-3 py-2 text-xs rounded-xl border border-border bg-surface text-text focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary"
+                    className="w-full px-3 py-2 text-xs rounded-[16px] bg-surface text-text focus:outline-none focus:ring-2 focus:ring-ring/40"
                   />
                 </div>
 

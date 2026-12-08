@@ -24,12 +24,12 @@ export default function EmptyState({
       initial={{ opacity: 0, y: 6 }}
       animate={{ opacity: 1, y: 0 }}
       transition={springs.smooth}
-      className={`p-8 sm:p-12 rounded-2xl bg-surface border border-dashed border-border text-center flex flex-col items-center justify-center space-y-3.5 ${className}`}
+      className={`p-8 sm:p-12 rounded-[20px] bg-surface shadow-low text-center flex flex-col items-center justify-center space-y-3.5 ${className}`}
     >
       {icon && (
         <div className="relative grid place-items-center mb-1">
           {ripple && (
-            <span className="pointer-events-none absolute text-primary" aria-hidden="true">
+            <span className="pointer-events-none absolute text-accent" aria-hidden="true">
               <RippleRings size={96} />
             </span>
           )}
@@ -37,7 +37,7 @@ export default function EmptyState({
             initial={{ opacity: 0, scale: 0.96 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={springs.smooth}
-            className="relative w-12 h-12 rounded-2xl bg-surface-raised border border-border flex items-center justify-center text-text-muted shadow-inner"
+            className="relative w-12 h-12 rounded-full bg-surface-raised flex items-center justify-center text-text-muted shadow-low"
           >
             {icon}
           </m.div>
@@ -45,7 +45,7 @@ export default function EmptyState({
       )}
 
       <div className="space-y-1 max-w-sm mx-auto">
-        <h3 className="text-sm sm:text-base font-bold text-text tracking-tight">
+        <h3 className="text-sm sm:text-base font-medium text-text tracking-tight">
           {title}
         </h3>
         {description && (

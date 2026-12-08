@@ -22,6 +22,13 @@ export default {
           DEFAULT: 'var(--text)',
           muted: 'var(--text-muted)',
         },
+        ink: {
+          DEFAULT: 'var(--ink)',
+          foreground: 'var(--ink-foreground)',
+        },
+        accent: {
+          DEFAULT: 'var(--accent)',
+        },
         muted: 'var(--text-muted)',
         primary: {
           DEFAULT: 'var(--primary)',

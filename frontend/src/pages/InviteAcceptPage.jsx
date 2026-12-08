@@ -163,7 +163,7 @@ export default function InviteAcceptPage() {
         action: (
           <Link
             to="/"
-            className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl text-xs font-semibold bg-surface-raised hover:bg-surface-elevated text-text border border-border transition"
+            className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full text-xs font-semibold bg-surface-raised hover:bg-surface-elevated text-text border border-[#E3E6E8] dark:border-[#223243] transition"
           >
             Go to Expense Splitter
           </Link>
@@ -179,13 +179,13 @@ export default function InviteAcceptPage() {
           <div className="flex flex-col sm:flex-row items-center gap-3">
             <Link
               to="/login"
-              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl text-xs font-bold bg-primary hover:bg-primary/90 text-primary-foreground transition shadow-lg shadow-primary/15"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full text-xs font-bold bg-[#111111] dark:bg-white hover:bg-[#111111]/90 dark:hover:bg-white/90 text-white dark:text-[#111111] transition shadow-med"
             >
               Sign In to Your Account
             </Link>
             <Link
               to="/"
-              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs font-semibold bg-surface-raised hover:bg-surface-elevated text-text border border-border transition"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-full text-xs font-semibold bg-surface-raised hover:bg-surface-elevated text-text border border-[#E3E6E8] dark:border-[#223243] transition"
             >
               Go to Home
             </Link>
@@ -201,7 +201,7 @@ export default function InviteAcceptPage() {
         action: (
           <Link
             to="/"
-            className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl text-xs font-semibold bg-surface-raised hover:bg-surface-elevated text-text border border-border transition"
+            className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full text-xs font-semibold bg-surface-raised hover:bg-surface-elevated text-text border border-[#E3E6E8] dark:border-[#223243] transition"
           >
             Return to Expense Splitter
           </Link>
@@ -216,7 +216,7 @@ export default function InviteAcceptPage() {
         action: (
           <Link
             to="/"
-            className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl text-xs font-semibold bg-surface-raised hover:bg-surface-elevated text-text border border-border transition"
+            className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full text-xs font-semibold bg-surface-raised hover:bg-surface-elevated text-text border border-[#E3E6E8] dark:border-[#223243] transition"
           >
             Go to Home
           </Link>
@@ -239,7 +239,7 @@ export default function InviteAcceptPage() {
           >
             <IconComponent className="w-7 h-7" />
           </div>
-          <h2 className="text-2xl font-black tracking-tight text-text">{currentError.title}</h2>
+          <h2 className="text-2xl font-medium tracking-tight text-text">{currentError.title}</h2>
           <p className="text-xs text-text-muted max-w-sm mx-auto mt-2 mb-6 leading-relaxed">
             {currentError.description}
           </p>
@@ -272,14 +272,14 @@ export default function InviteAcceptPage() {
               <Sparkles className="w-3 h-3" />
               Profile Connected
             </span>
-            <h2 className="text-2xl font-black text-text tracking-tight">You're All Set! 🎉</h2>
+            <h2 className="text-2xl font-medium text-text tracking-tight">You're All Set! 🎉</h2>
             <p className="text-xs text-text-muted max-w-sm mx-auto leading-relaxed">
               You are now connected to <strong className="text-text font-bold">{groupName}</strong> as{' '}
               <strong className="text-primary font-bold">{profileLabel}</strong>.
             </p>
           </div>
 
-          <div className="p-4 rounded-xl bg-surface border border-border space-y-3 text-left">
+          <div className="p-4 rounded-[20px] bg-surface space-y-3 text-left shadow-low">
             <div className="flex items-center justify-between text-xs">
               <span className="text-text-muted">Connected Account</span>
               <span className="font-semibold text-text">@{user?.username}</span>
@@ -303,14 +303,14 @@ export default function InviteAcceptPage() {
                   ? `/friend?groupId=${targetGroupId}&personId=${targetPersonId || ''}`
                   : '/friend'
               }
-              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-xl text-xs font-bold bg-primary hover:bg-primary/90 text-primary-foreground transition shadow-lg shadow-primary/15"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-full text-xs font-bold bg-[#111111] dark:bg-white hover:bg-[#111111]/90 dark:hover:bg-white/90 text-white dark:text-[#111111] transition shadow-med"
             >
               <span>View My Itemized Statement</span>
               <ArrowRight className="w-3.5 h-3.5" />
             </Link>
             <Link
               to="/dashboard"
-              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl text-xs font-semibold bg-surface-raised hover:bg-surface-elevated text-text border border-border transition"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full text-xs font-semibold bg-surface-raised hover:bg-surface-elevated text-text border border-[#E3E6E8] dark:border-[#223243] transition"
             >
               Go to Home Dashboard
             </Link>
@@ -343,12 +343,12 @@ export default function InviteAcceptPage() {
       </div>
 
       <div className="mt-6 sm:mx-auto sm:w-full sm:max-w-md">
-        <div className="bg-surface p-6 sm:p-8 rounded-2xl shadow-xl space-y-6 border border-border transition-colors">
+        <div className="bg-surface p-6 sm:p-8 rounded-[20px] shadow-med space-y-6 transition-colors">
           <div className="text-center space-y-1">
             <span className="text-[11px] font-semibold uppercase tracking-wider text-text-muted">
               You are invited to join
             </span>
-            <h1 className="text-2xl font-black text-text tracking-tight">
+            <h1 className="text-2xl font-light text-text tracking-tight leading-tight">
               {inviteData?.groupName}
             </h1>
             {inviteData?.hostName && (
@@ -359,7 +359,7 @@ export default function InviteAcceptPage() {
           </div>
 
           {/* Profile To Claim Box */}
-          <div className="p-4 rounded-xl bg-surface-raised/60 border border-border/80 space-y-2 text-center">
+          <div className="p-4 rounded-[20px] bg-surface-raised/60 space-y-2 text-center">
             <span className="text-[10px] uppercase font-semibold text-text-muted tracking-wider">
               Profile to Claim
             </span>
@@ -387,7 +387,7 @@ export default function InviteAcceptPage() {
           {/* Actions based on auth status */}
           {user ? (
             <div className="space-y-3">
-              <div className="p-3 rounded-lg bg-surface-raised/40 border border-border text-xs text-text flex items-center justify-between">
+              <div className="p-3 rounded-[20px] bg-surface-raised/40 text-xs text-text flex items-center justify-between">
                 <div className="flex items-center gap-2 truncate">
                   <div className="w-6 h-6 rounded-full bg-primary/15 text-primary flex items-center justify-center text-[10px] font-bold shrink-0">
                     <User className="w-3.5 h-3.5" />
@@ -411,7 +411,7 @@ export default function InviteAcceptPage() {
                 type="button"
                 onClick={() => handleClaim(false)}
                 disabled={claiming}
-                className="w-full py-3 px-4 rounded-xl text-xs font-bold bg-primary hover:bg-primary/90 text-primary-foreground transition shadow-lg shadow-primary/15 flex items-center justify-center gap-2 disabled:opacity-50"
+                className="w-full py-3 px-4 rounded-full text-xs font-bold bg-[#111111] dark:bg-white hover:bg-[#111111]/90 dark:hover:bg-white/90 text-white dark:text-[#111111] transition shadow-med flex items-center justify-center gap-2 disabled:opacity-50"
               >
                 {claiming ? (
                   <div className="w-4 h-4 rounded-full border-2 border-primary-foreground border-t-transparent animate-spin" />
@@ -431,13 +431,13 @@ export default function InviteAcceptPage() {
               <div className="grid grid-cols-2 gap-3">
                 <Link
                   to={`/register?invite=${encodeURIComponent(code)}`}
-                  className="py-2.5 px-3 rounded-xl text-xs font-bold text-center bg-primary text-primary-foreground hover:bg-primary/90 transition shadow-md shadow-primary/15"
+                  className="py-2.5 px-3 rounded-full text-xs font-bold text-center bg-[#111111] dark:bg-white text-white dark:text-[#111111] hover:bg-[#111111]/90 dark:hover:bg-white/90 transition shadow-low"
                 >
                   Create Account & Join
                 </Link>
                 <Link
                   to={`/login?next=${encodeURIComponent(`/invite/${code}`)}`}
-                  className="py-2.5 px-3 rounded-xl text-xs font-semibold text-center bg-surface-raised border border-border text-text hover:bg-surface-elevated transition"
+                  className="py-2.5 px-3 rounded-full text-xs font-semibold text-center bg-surface-raised border border-[#E3E6E8] dark:border-[#223243] text-text hover:bg-surface-elevated transition"
                 >
                   I Have an Account
                 </Link>

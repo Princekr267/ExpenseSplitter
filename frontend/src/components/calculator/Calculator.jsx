@@ -219,7 +219,7 @@ export default function Calculator() {
         title={isOpen ? "Close Calculator" : "Open Calculator"}
         aria-label="Open financial calculator"
         aria-expanded={isOpen}
-        className={`fixed bottom-6 left-4 sm:left-6 z-[60] w-12 h-12 sm:w-14 sm:h-14 rounded-2xl shadow-2xl transition-all duration-200 flex items-center justify-center border focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 ${
+        className={`fixed bottom-6 left-4 sm:left-6 z-[60] w-12 h-12 sm:w-14 sm:h-14 rounded-full shadow-2xl transition-all duration-200 flex items-center justify-center border focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 ${
           'opacity-100'
         } ${
           isOpen
@@ -240,7 +240,7 @@ export default function Calculator() {
             hasTargetInput={hasTargetInput}
             onUseResult={fillTargetInput}
             onClose={() => setIsOpen(false)}
-            rootClassName="fixed inset-x-0 bottom-0 sm:inset-auto sm:bottom-24 sm:left-6 z-[70] w-full sm:w-[360px] bg-surface border-t sm:border border-border rounded-t-3xl sm:rounded-2xl shadow-2xl overflow-hidden backdrop-blur-xl flex flex-col max-h-[88vh] sm:max-h-[640px] text-text transition-colors ring-1 ring-border/50"
+            rootClassName="fixed inset-x-0 bottom-0 sm:inset-auto sm:bottom-24 sm:left-6 z-[70] w-full sm:w-[360px] bg-surface border-t rounded-t-3xl sm:rounded-[20px] shadow-med overflow-hidden backdrop-blur-xl flex flex-col max-h-[88vh] sm:max-h-[640px] text-text transition-colors"
           />
         )}
       </AnimatePresence>

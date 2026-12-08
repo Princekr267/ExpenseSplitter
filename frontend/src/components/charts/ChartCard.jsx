@@ -35,7 +35,7 @@ export function ChartCard({
       initial="hidden"
       whileInView="visible"
       viewport={{ once: true, margin: '-10%' }}
-      className={`glass-card rounded-2xl p-4 sm:p-5 flex flex-col justify-between transition-shadow duration-200 ${
+      className={`glass-card rounded-[20px] p-4 sm:p-5 flex flex-col justify-between transition-shadow duration-200 ${
         isHoverCapable ? 'hover:shadow-lg hover:border-border/80' : ''
       } ${className}`}
       style={{ minHeight }}
@@ -62,7 +62,7 @@ export function ChartCard({
               onClick={() => setShowTable((prev) => !prev)}
               aria-expanded={showTable}
               aria-label={showTable ? 'Switch to graphical chart' : 'View chart data as table'}
-              className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium rounded-lg border border-border bg-surface hover:bg-surface-raised text-text-muted hover:text-text transition-colors min-h-[36px]"
+              className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium rounded-full border border-[#E3E6E8] dark:border-[#223243] bg-surface hover:bg-surface-raised text-text-muted hover:text-text transition-colors min-h-[36px]"
             >
               {showTable ? (
                 <>
@@ -92,7 +92,7 @@ export function ChartCard({
         {loading ? (
           /* Transform-based shimmer skeleton */
           <div className="w-full h-full flex flex-col justify-center items-center py-6 space-y-4">
-            <div className="w-full h-44 rounded-xl bg-surface-raised relative overflow-hidden">
+            <div className="w-full h-44 rounded-[20px] bg-surface-raised relative overflow-hidden">
               <div
                 className="absolute inset-0 bg-gradient-to-r from-transparent via-text/5 to-transparent -translate-x-full animate-[shimmer_1.6s_infinite]"
                 style={{
@@ -120,7 +120,7 @@ export function ChartCard({
               <button
                 type="button"
                 onClick={onRetry}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg bg-surface-raised hover:bg-border text-text transition-colors min-h-[44px] min-w-[44px]"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-full bg-surface-raised hover:bg-border text-text transition-colors min-h-[44px] min-w-[44px]"
               >
                 <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>Retry</span>
@@ -140,7 +140,7 @@ export function ChartCard({
           </div>
         ) : showTable && tableData ? (
           /* Accessible Data Table View */
-          <div className="w-full overflow-x-auto rounded-xl border border-border">
+          <div className="w-full overflow-x-auto rounded-[20px]">
             <table className="w-full text-left text-xs">
               {tableData.caption && (
                 <caption className="sr-only">{tableData.caption}</caption>

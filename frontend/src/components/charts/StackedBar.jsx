@@ -56,7 +56,7 @@ export function StackedBar({
     >
       {/* Horizontal Stack Bar */}
       <div
-        className="w-full rounded-xl overflow-hidden flex bg-surface-raised border border-border/50 p-0.5"
+        className="w-full rounded-[20px] overflow-hidden flex bg-surface-raised p-0.5"
         style={{ height: `${height}px` }}
       >
         {validItems.map((item, idx) => {

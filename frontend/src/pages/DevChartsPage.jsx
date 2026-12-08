@@ -82,13 +82,13 @@ export default function DevChartsPage() {
     <MotionConfig reducedMotion={reducedMotionMode}>
       <div className="min-h-screen bg-background text-text p-4 sm:p-8 max-w-7xl mx-auto space-y-8">
         {/* Header with Dev Controls */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 rounded-2xl bg-surface border border-border shadow-sm">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 rounded-[20px] bg-surface shadow-low">
           <div>
             <div className="flex items-center gap-2">
               <span className="px-2 py-0.5 rounded text-[11px] font-bold uppercase tracking-wider bg-primary/10 text-primary">
                 Dev Environment
               </span>
-              <h1 className="text-xl sm:text-2xl font-bold tracking-tight">
+              <h1 className="text-xl sm:text-2xl font-light tracking-tight leading-tight">
                 Chart Primitives Visual QA
               </h1>
             </div>
@@ -119,7 +119,7 @@ export default function DevChartsPage() {
 
         {/* Section 1: Host Group Visualizations */}
         <section className="space-y-4">
-          <h2 className="text-sm font-bold uppercase tracking-wider text-text-muted">
+          <h2 className="text-sm font-medium uppercase tracking-wider text-text-muted">
             1. Host Group Dashboard Charts
           </h2>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
@@ -197,7 +197,7 @@ export default function DevChartsPage() {
 
         {/* Section 2: Friend Statement & Share Link Charts */}
         <section className="space-y-4">
-          <h2 className="text-sm font-bold uppercase tracking-wider text-text-muted">
+          <h2 className="text-sm font-medium uppercase tracking-wider text-text-muted">
             2. Friend Statement Visualizations
           </h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
@@ -248,7 +248,7 @@ export default function DevChartsPage() {
 
         {/* Section 3: Admin Status Breakdown */}
         <section className="space-y-4">
-          <h2 className="text-sm font-bold uppercase tracking-wider text-text-muted">
+          <h2 className="text-sm font-medium uppercase tracking-wider text-text-muted">
             3. Admin Payments Breakdown
           </h2>
           <div className="grid grid-cols-1 gap-5">
@@ -263,7 +263,7 @@ export default function DevChartsPage() {
 
         {/* Section 4: Edge Cases & Extreme States */}
         <section className="space-y-4">
-          <h2 className="text-sm font-bold uppercase tracking-wider text-text-muted">
+          <h2 className="text-sm font-medium uppercase tracking-wider text-text-muted">
             4. Edge Cases: Empty, Huge & Tiny Amounts, Loading, Error
           </h2>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">

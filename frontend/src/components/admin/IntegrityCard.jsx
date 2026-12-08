@@ -53,7 +53,7 @@ export default function IntegrityCard({ onSelectGroup }) {
   const isClean = report && report.status === 'clean';
 
   return (
-    <div className="rounded-2xl border border-border bg-surface p-5 sm:p-6 space-y-6 shadow-xs">
+    <div className="rounded-[20px] bg-surface p-5 sm:p-6 space-y-6 shadow-low">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="flex items-center gap-3">
           <div className={`p-3 rounded-2xl ${isClean ? 'bg-success/[0.07] text-success border border-success/20' : 'bg-danger/[0.07] text-danger border border-danger/20'}`}>
@@ -61,7 +61,7 @@ export default function IntegrityCard({ onSelectGroup }) {
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <h2 className="text-base sm:text-lg font-bold text-text">Database Integrity Engine</h2>
+              <h2 className="text-base sm:text-lg font-medium text-text tracking-tight">Database Integrity Engine</h2>
               {report && (
                 <span className={`px-2 py-0.5 text-[10px] font-bold rounded-full uppercase tracking-wider ${
                   isClean
@@ -92,7 +92,7 @@ export default function IntegrityCard({ onSelectGroup }) {
       {report ? (
         <div className="space-y-4">
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <div className="p-3.5 rounded-xl bg-surface-raised border border-border">
+            <div className="p-3.5 rounded-[20px] bg-surface-raised">
               <span className="text-[10px] font-bold text-text-muted uppercase tracking-wider block mb-1">
                 Last Verified
               </span>
@@ -103,7 +103,7 @@ export default function IntegrityCard({ onSelectGroup }) {
                 })}
               </span>
             </div>
-            <div className="p-3.5 rounded-xl bg-surface-raised border border-border">
+            <div className="p-3.5 rounded-[20px] bg-surface-raised">
               <span className="text-[10px] font-bold text-text-muted uppercase tracking-wider block mb-1">
                 Execution Duration
               </span>
@@ -111,7 +111,7 @@ export default function IntegrityCard({ onSelectGroup }) {
                 {report.durationMs} ms
               </span>
             </div>
-            <div className="p-3.5 rounded-xl bg-surface-raised border border-border">
+            <div className="p-3.5 rounded-[20px] bg-surface-raised">
               <span className="text-[10px] font-bold text-text-muted uppercase tracking-wider block mb-1">
                 Issues Detected
               </span>
@@ -130,7 +130,7 @@ export default function IntegrityCard({ onSelectGroup }) {
             </div>
           ) : (
             <div className="space-y-2">
-              <h3 className="text-xs font-bold text-text uppercase tracking-wider">
+              <h3 className="text-xs font-medium text-text uppercase tracking-wider">
                 Integrity Discrepancies ({report.issues.length})
               </h3>
               <div className="space-y-2 max-h-72 overflow-y-auto pr-1">

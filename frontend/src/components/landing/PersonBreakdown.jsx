@@ -12,7 +12,7 @@ import { AnimatedProgressBar } from '../../motion/index.js';
 const PEOPLE = [
   {
     name: 'Aarav',
-    color: '#3f6e93',
+    color: '#5f7d99',
     share: 5733,
     paid: 12999,
     status: 'Cleared',
@@ -43,7 +43,7 @@ const inr = (n) => `₹${Number(n || 0).toLocaleString('en-IN')}`;
 
 export default function PersonBreakdown() {
   return (
-    <div className="rounded-2xl border border-border bg-surface shadow-low overflow-hidden">
+    <div className="rounded-[20px] bg-surface shadow-low overflow-hidden">
       <div className="divide-y divide-border">
         {PEOPLE.map((person) => {
           const percent = Math.min(100, Math.round((person.paid / person.share) * 100));
@@ -56,14 +56,14 @@ export default function PersonBreakdown() {
               {/* Person */}
               <div className="flex items-center gap-3 min-w-0">
                 <span
-                  className="w-9 h-9 rounded-full grid place-items-center text-sm font-extrabold text-white shrink-0"
+                  className="w-9 h-9 rounded-full grid place-items-center text-sm font-semibold text-white shrink-0"
                   style={{ backgroundColor: person.color }}
                   aria-hidden="true"
                 >
                   {person.name.charAt(0)}
                 </span>
                 <span className="min-w-0">
-                  <strong className="block text-sm font-bold text-text truncate">{person.name}</strong>
+                  <strong className="block text-sm font-medium text-text truncate">{person.name}</strong>
                   <span className="block text-xs text-text-muted truncate">{person.note}</span>
                 </span>
               </div>
@@ -75,7 +75,7 @@ export default function PersonBreakdown() {
                     Paid <strong className="text-text tabular-nums">{inr(person.paid)}</strong> of{' '}
                     <strong className="text-text tabular-nums">{inr(person.share)}</strong>
                   </span>
-                  <span className="font-mono font-bold text-text tabular-nums">{percent}%</span>
+                  <span className="font-mono font-semibold text-text tabular-nums">{percent}%</span>
                 </div>
                 <AnimatedProgressBar percent={percent} className="!mt-0" />
               </div>
@@ -85,7 +85,7 @@ export default function PersonBreakdown() {
                 <span className="text-sm text-text-muted">
                   Left <strong className={`tabular-nums ${left > 0 ? 'text-warning' : 'text-success'}`}>{inr(left)}</strong>
                 </span>
-                <span className={`px-2.5 py-1 rounded-full text-xs font-bold border shrink-0 ${person.pill}`}>
+                <span className={`px-2.5 py-1 rounded-full text-xs font-semibold border shrink-0 ${person.pill}`}>
                   {person.status}
                 </span>
               </div>
@@ -93,7 +93,7 @@ export default function PersonBreakdown() {
           );
         })}
       </div>
-      <p className="px-4 sm:px-5 py-3 border-t border-border bg-surface-raised/60 text-xs text-text-muted leading-relaxed">
+      <p className="px-4 sm:px-5 py-3 border-t border-border/60 bg-surface-raised/60 text-xs text-text-muted leading-relaxed">
         Flat 402, November — Rent ₹12,000, Electricity ₹1,800, Groceries ₹2,400, Wi-Fi ₹999.
         Total ₹17,199, split three ways: ₹5,733 each.
       </p>

@@ -49,7 +49,7 @@ const AVATAR_COLORS = [
   { id: 'rose', name: 'Dusty Rose', bg: 'bg-danger', hex: '#9e5656' },
   { id: 'amber', name: 'Ochre', bg: 'bg-warning', hex: '#8f6f27' },
   { id: 'cyan', name: 'Steel Blue', bg: 'bg-[#7a8ba0]', hex: '#7a8ba0' },
-  { id: 'blue', name: 'Water Blue', bg: 'bg-primary', hex: '#3f6e93' },
+  { id: 'blue', name: 'Slate Blue', bg: 'bg-primary', hex: '#5f7d99' },
   { id: 'teal', name: 'Deep Water', bg: 'bg-[#34597a]', hex: '#34597a' },
 ];
 
@@ -277,7 +277,7 @@ export default function ProfilePage() {
       <main className="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
         {loading && !profileData ? (
           <div className="space-y-6">
-            <div className="h-28 rounded-2xl skeleton-shimmer border border-border" />
+            <div className="h-28 rounded-[20px] skeleton-shimmer" />
             <SkeletonStat count={4} />
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
               <SkeletonCard count={2} />
@@ -291,18 +291,18 @@ export default function ProfilePage() {
               <div className="flex items-center gap-4">
                 {/* Dynamic Initials Avatar */}
                 <div
-                  className={`w-16 h-16 rounded-2xl flex items-center justify-center font-black text-xl text-white shadow-low ${selectedColorObj.bg} shrink-0 select-none transition-colors duration-200`}
+                  className={`w-16 h-16 rounded-2xl flex items-center justify-center font-semibold text-xl text-white shadow-low ${selectedColorObj.bg} shrink-0 select-none transition-colors duration-200`}
                 >
                   {initials}
                 </div>
 
                 <div className="space-y-1 min-w-0">
                   <div className="flex items-center gap-2 flex-wrap">
-                    <h1 className="text-xl sm:text-2xl font-black text-text tracking-tight truncate">
+                    <h1 className="text-xl sm:text-2xl font-semibold text-text tracking-tight truncate">
                       {name || user.name || 'User Profile'}
                     </h1>
                     {user.role === 'admin' && (
-                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-bold bg-warning/[0.07] text-warning border border-warning/25">
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-warning/[0.07] text-warning border border-warning/25">
                         <Shield className="w-3 h-3" /> Admin
                       </span>
                     )}
@@ -312,7 +312,7 @@ export default function ProfilePage() {
                     <button
                       type="button"
                       onClick={handleCopyUsername}
-                      className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-mono font-semibold bg-surface-raised hover:bg-surface text-text-muted hover:text-text border border-border transition-colors cursor-pointer"
+                      className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-mono font-semibold bg-surface-raised hover:bg-surface text-text-muted hover:text-text transition-colors cursor-pointer"
                       title="Click to copy username"
                     >
                       <span>@{user.username}</span>
@@ -359,10 +359,10 @@ export default function ProfilePage() {
                     key={sec.id}
                     type="button"
                     onClick={() => setActiveQuickSection(sec.id)}
-                    className={`px-3 py-1.5 rounded-lg text-xs font-semibold shrink-0 transition-colors cursor-pointer ${
+                    className={`px-3 py-1.5 rounded-full text-xs font-semibold shrink-0 transition-colors cursor-pointer ${
                       isActive
-                        ? 'bg-surface-raised text-text border border-border'
-                        : 'text-text-muted hover:text-text hover:bg-surface-raised/60 border border-transparent'
+                        ? 'bg-[#111111] text-white dark:bg-white dark:text-[#111111]'
+                        : 'text-text-muted hover:text-text hover:bg-surface-raised/60'
                     }`}
                   >
                     {sec.label}
@@ -378,7 +378,7 @@ export default function ProfilePage() {
             <span className="text-[11px] font-bold uppercase tracking-wider text-success block">
               You Receive
             </span>
-            <div className="text-xl sm:text-2xl font-black text-success block font-mono">
+            <div className="text-xl sm:text-2xl font-semibold text-success block font-mono">
               <AnimatedAmount amount={stats.totalOwedToMe} />
             </div>
             <span className="text-[11px] text-text-muted block">Across hosted groups</span>
@@ -388,7 +388,7 @@ export default function ProfilePage() {
             <span className="text-[11px] font-bold uppercase tracking-wider text-danger block">
               You Pay
             </span>
-            <div className="text-xl sm:text-2xl font-black text-danger block font-mono">
+            <div className="text-xl sm:text-2xl font-semibold text-danger block font-mono">
               <AnimatedAmount amount={stats.totalIOwe} />
             </div>
             <span className="text-[11px] text-text-muted block">Across friend groups</span>
@@ -398,7 +398,7 @@ export default function ProfilePage() {
             <span className="text-[11px] font-bold uppercase tracking-wider text-info block">
               Pending Approvals
             </span>
-            <div className="text-xl sm:text-2xl font-black text-info block font-mono">
+            <div className="text-xl sm:text-2xl font-semibold text-info block font-mono">
               <AnimatedAmount amount={stats.pendingApprovals} />
             </div>
             <span className="text-[11px] text-text-muted block">Waiting on host</span>
@@ -408,7 +408,7 @@ export default function ProfilePage() {
             <span className="text-[11px] font-bold uppercase tracking-wider text-text-muted block">
               Groups Active
             </span>
-            <div className="text-xl sm:text-2xl font-black text-text block font-mono">
+            <div className="text-xl sm:text-2xl font-semibold text-text block font-mono">
               <AnimatedNumber value={stats.groupsHosted + stats.linkedProfiles} />
             </div>
             <span className="text-[11px] text-text-muted block">
@@ -448,7 +448,7 @@ export default function ProfilePage() {
           <Card elevation="low" className="p-5 sm:p-6 space-y-5 h-full">
             <div className="flex items-center gap-2 pb-3 border-b border-border">
               <User className="w-4 h-4 text-primary" />
-              <h2 className="text-sm font-bold text-text uppercase tracking-wider">
+              <h2 className="text-sm font-semibold text-text uppercase tracking-wider">
                 Personal Information
               </h2>
             </div>
@@ -467,7 +467,7 @@ export default function ProfilePage() {
                     type="text"
                     value={user.username || ''}
                     disabled
-                    className="w-full bg-surface-raised/70 border border-border rounded-xl pl-7 pr-9 py-2 text-base sm:text-xs font-mono text-text-muted cursor-not-allowed"
+                    className="w-full bg-surface-raised/70 rounded-full pl-7 pr-9 py-2 text-base sm:text-xs font-mono text-text-muted cursor-not-allowed"
                   />
                   <Lock className="w-3.5 h-3.5 text-text-muted absolute right-3 top-3" />
                 </div>
@@ -486,7 +486,7 @@ export default function ProfilePage() {
                   required
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  className="w-full bg-surface-raised border border-border focus:border-ring rounded-xl px-3 py-2 text-base sm:text-xs text-text transition outline-none"
+                  className="w-full bg-surface-raised rounded-full px-3 py-2 text-base sm:text-xs text-text transition outline-none focus:ring-2 focus:ring-ring/40"
                   placeholder="Your full name"
                 />
               </div>
@@ -504,7 +504,7 @@ export default function ProfilePage() {
                       value={phone}
                       onChange={(e) => setPhone(e.target.value)}
                       placeholder="e.g. 9876543210"
-                      className="w-full bg-surface-raised border border-border focus:border-ring rounded-xl pl-9 pr-3 py-2 text-base sm:text-xs text-text transition outline-none font-mono"
+                      className="w-full bg-surface-raised rounded-full pl-9 pr-3 py-2 text-base sm:text-xs text-text transition outline-none focus:ring-2 focus:ring-ring/40 font-mono"
                     />
                   </div>
                 </div>
@@ -520,7 +520,7 @@ export default function ProfilePage() {
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       placeholder="e.g. you@example.com"
-                      className="w-full bg-surface-raised border border-border focus:border-ring rounded-xl pl-9 pr-3 py-2 text-base sm:text-xs text-text transition outline-none"
+                      className="w-full bg-surface-raised rounded-full pl-9 pr-3 py-2 text-base sm:text-xs text-text transition outline-none focus:ring-2 focus:ring-ring/40"
                     />
                   </div>
                 </div>
@@ -559,7 +559,7 @@ export default function ProfilePage() {
                   <select
                     value={defaultPaymentMode}
                     onChange={(e) => setDefaultPaymentMode(e.target.value)}
-                    className="w-full bg-surface-raised border border-border rounded-xl px-3 py-2 text-base sm:text-xs text-text outline-none cursor-pointer"
+                    className="w-full bg-surface-raised rounded-[16px] px-3 py-2 text-base sm:text-xs text-text outline-none cursor-pointer focus:ring-2 focus:ring-ring/40"
                   >
                     <option value="online">Online (UPI / Bank)</option>
                     <option value="cash">Cash In-Person</option>
@@ -573,7 +573,7 @@ export default function ProfilePage() {
                   <select
                     value={defaultSplitType}
                     onChange={(e) => setDefaultSplitType(e.target.value)}
-                    className="w-full bg-surface-raised border border-border rounded-xl px-3 py-2 text-base sm:text-xs text-text outline-none cursor-pointer"
+                    className="w-full bg-surface-raised rounded-[16px] px-3 py-2 text-base sm:text-xs text-text outline-none cursor-pointer focus:ring-2 focus:ring-ring/40"
                   >
                     <option value="equal">Equal Split</option>
                     <option value="exact">Exact Amount</option>
@@ -603,7 +603,7 @@ export default function ProfilePage() {
           <Card elevation="low" className="p-5 sm:p-6 space-y-5 h-full">
             <div className="flex items-center gap-2 pb-3 border-b border-border">
               <CreditCard className="w-4 h-4 text-success" />
-              <h2 className="text-sm font-bold text-text uppercase tracking-wider">
+              <h2 className="text-sm font-semibold text-text uppercase tracking-wider">
                 UPI & Repayment Settings
               </h2>
             </div>
@@ -620,7 +620,7 @@ export default function ProfilePage() {
                     value={upiId}
                     onChange={(e) => setUpiId(e.target.value)}
                     placeholder="e.g. rahul@okhdfcbank or 9876543210@paytm"
-                    className="w-full bg-surface-raised border border-border focus:border-ring rounded-xl pl-9 pr-3 py-2 text-base sm:text-xs text-text transition outline-none font-mono"
+                    className="w-full bg-surface-raised rounded-full pl-9 pr-3 py-2 text-base sm:text-xs text-text transition outline-none focus:ring-2 focus:ring-ring/40 font-mono"
                   />
                 </div>
                 <p className="text-[11px] text-text-muted mt-1">
@@ -629,7 +629,7 @@ export default function ProfilePage() {
               </div>
 
               {/* Show UPI Spring Toggle */}
-              <div className="flex items-center justify-between p-3.5 rounded-xl bg-surface-raised border border-border">
+              <div className="flex items-center justify-between p-3.5 rounded-[20px] bg-surface-raised">
                 <div className="space-y-0.5 pr-4">
                   <span className="text-xs font-bold text-text block">
                     Show UPI to Friends in Groups
@@ -658,7 +658,7 @@ export default function ProfilePage() {
               </div>
 
               {/* Live Preview of UPI Card */}
-              <div className="p-4 rounded-xl border border-dashed border-border bg-surface-raised/40 space-y-2.5 overflow-hidden">
+              <div className="p-4 rounded-[20px] bg-surface-raised/40 space-y-2.5 overflow-hidden">
                 <span className="text-[11px] font-bold uppercase tracking-wider text-text-muted block">
                   Friend View Live Preview
                 </span>
@@ -672,7 +672,7 @@ export default function ProfilePage() {
                       transition={springs.snappy}
                       className="space-y-2"
                     >
-                      <div className="flex items-center justify-between p-2.5 rounded-lg bg-surface border border-success/25 text-xs shadow-low">
+                      <div className="flex items-center justify-between p-2.5 rounded-[16px] bg-surface text-xs shadow-low">
                         <div className="flex items-center gap-2 min-w-0">
                           <CreditCard className="w-4 h-4 text-success shrink-0" />
                           <div className="min-w-0">
@@ -697,7 +697,7 @@ export default function ProfilePage() {
                       animate={{ opacity: 1, y: 0, scale: 1 }}
                       exit={{ opacity: 0, y: -6, scale: 0.98 }}
                       transition={springs.snappy}
-                      className="p-3 rounded-lg bg-surface border border-border text-xs text-text-muted flex items-center gap-2"
+                      className="p-3 rounded-[16px] bg-surface text-xs text-text-muted flex items-center gap-2 shadow-low"
                     >
                       <AlertCircle className="w-4 h-4 text-warning shrink-0" />
                       <span>
@@ -730,13 +730,13 @@ export default function ProfilePage() {
           <div className="flex items-center justify-between pb-3 border-b border-border flex-wrap gap-2">
             <div className="flex items-center gap-2">
               <KeyRound className="w-4 h-4 text-warning" />
-              <h2 className="text-sm font-bold text-text uppercase tracking-wider">
+              <h2 className="text-sm font-semibold text-text uppercase tracking-wider">
                 Security & Credentials
               </h2>
             </div>
 
             {/* Recovery Code Remaining Count */}
-            <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold bg-surface-raised border border-border">
+            <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-surface-raised">
               <Shield className="w-3.5 h-3.5 text-primary" />
               <span>
                 Recovery Codes:{' '}
@@ -769,7 +769,7 @@ export default function ProfilePage() {
                   value={currentPassword}
                   onChange={(e) => setCurrentPassword(e.target.value)}
                   placeholder="Current Password"
-                  className="w-full bg-surface-raised border border-border focus:border-ring rounded-xl px-3 py-2 text-base sm:text-xs text-text transition outline-none"
+                  className="w-full bg-surface-raised rounded-full px-3 py-2 text-base sm:text-xs text-text transition outline-none focus:ring-2 focus:ring-ring/40"
                 />
               </div>
 
@@ -780,7 +780,7 @@ export default function ProfilePage() {
                   value={newPassword}
                   onChange={(e) => setNewPassword(e.target.value)}
                   placeholder="New Password (min 8 chars)"
-                  className="w-full bg-surface-raised border border-border focus:border-ring rounded-xl px-3 py-2 text-base sm:text-xs text-text transition outline-none"
+                  className="w-full bg-surface-raised rounded-full px-3 py-2 text-base sm:text-xs text-text transition outline-none focus:ring-2 focus:ring-ring/40"
                 />
 
                 <input
@@ -789,7 +789,7 @@ export default function ProfilePage() {
                   value={confirmPassword}
                   onChange={(e) => setConfirmPassword(e.target.value)}
                   placeholder="Confirm New Password"
-                  className="w-full bg-surface-raised border border-border focus:border-ring rounded-xl px-3 py-2 text-base sm:text-xs text-text transition outline-none"
+                  className="w-full bg-surface-raised rounded-full px-3 py-2 text-base sm:text-xs text-text transition outline-none focus:ring-2 focus:ring-ring/40"
                 />
               </div>
 
@@ -808,7 +808,7 @@ export default function ProfilePage() {
                           <span className="text-text-muted">Password strength</span>
                           <span className="font-bold text-text">{pwdStrength.label}</span>
                         </div>
-                        <div className="h-1.5 rounded-full bg-surface-raised overflow-hidden border border-border/50">
+                        <div className="h-1.5 rounded-full bg-surface-raised overflow-hidden">
                           <m.div
                             initial={{ width: 0 }}
                             animate={{ width: `${pwdStrength.percent}%` }}
@@ -864,7 +864,7 @@ export default function ProfilePage() {
                 </p>
               </div>
 
-              <div className="p-3.5 rounded-xl bg-danger/5 border border-danger/20 space-y-2.5">
+              <div className="p-3.5 rounded-[20px] bg-danger/5 space-y-2.5">
                 <div className="flex items-start gap-2 text-xs text-danger">
                   <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
                   <span>
@@ -895,7 +895,7 @@ export default function ProfilePage() {
           <Card elevation="low" className="p-5 sm:p-6 space-y-4">
             <div className="flex items-center gap-2 pb-3 border-b border-border">
               <Users className="w-4 h-4 text-info" />
-              <h2 className="text-sm font-bold text-text uppercase tracking-wider">
+              <h2 className="text-sm font-semibold text-text uppercase tracking-wider">
                 My Linked Groups ({profileData.groups.length})
               </h2>
             </div>
@@ -905,7 +905,7 @@ export default function ProfilePage() {
                   <Link
                     key={g.personId}
                     to={`/groups/${g.groupId}`}
-                    className="p-3.5 rounded-xl bg-surface-raised hover:bg-surface border border-border hover:border-primary/40 flex items-center justify-between gap-3 transition-colors group"
+                    className="p-3.5 rounded-[20px] bg-surface-raised hover:bg-surface shadow-low flex items-center justify-between gap-3 transition-colors group"
                   >
                     <div className="min-w-0">
                       <span className="font-semibold text-xs text-text block truncate group-hover:text-primary transition-colors">

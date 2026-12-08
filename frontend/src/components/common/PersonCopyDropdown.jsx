@@ -310,8 +310,8 @@ ${balanceStr}${upiStr}`;
             transition: { duration: durations.fast },
           }}
           transition={springs.snappy}
-          style={{ borderRadius: 12, position: 'fixed', top: menuPos.top, left: menuPos.left, zIndex: 50 }}
-          className="w-56 bg-surface border border-border shadow-2xl py-1.5 backdrop-blur-xl text-xs space-y-0.5 transition-colors overflow-hidden"
+          style={{ borderRadius: 20, position: 'fixed', top: menuPos.top, left: menuPos.left, zIndex: 50 }}
+          className="w-56 bg-surface shadow-med py-1.5 backdrop-blur-xl text-xs space-y-0.5 transition-colors overflow-hidden"
         >
           <m.button
             whileTap={{ scale: 0.98 }}
@@ -364,7 +364,7 @@ ${balanceStr}${upiStr}`;
               </m.button>
 
               {person.linkedUserId ? (
-                <div className="px-3 py-3 sm:py-2 flex items-center gap-2.5 text-success bg-success/[0.07] rounded-lg mx-1">
+                <div className="px-3 py-3 sm:py-2 flex items-center gap-2.5 text-success bg-success/[0.07] rounded-[16px] mx-1">
                   <UserCheck className="w-4 h-4 shrink-0" />
                   <div>
                     <span className="font-bold block">Account Linked</span>
@@ -433,7 +433,7 @@ ${balanceStr}${upiStr}`;
         whileTap={{ scale: 0.98 }}
         transition={springs.snappy}
         onClick={handleToggle}
-        className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-surface hover:bg-surface-raised text-text-muted hover:text-text border border-border transition-colors shadow-xs cursor-pointer"
+        className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-xs font-semibold bg-surface border border-[#E3E6E8] dark:border-[#223243] text-text hover:bg-surface-raised text-text-muted hover:text-text transition-colors shadow-low cursor-pointer"
         title="Share & Copy Statement"
       >
         <AnimatePresence mode="wait" initial={false}>

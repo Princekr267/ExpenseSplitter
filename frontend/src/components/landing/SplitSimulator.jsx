@@ -24,7 +24,7 @@ import {
 /* Muted water-palette avatar colours: water blue, ochre, slate blue,
    mauve. All pass 4.5:1 for white initials. */
 const PEOPLE = [
-  { id: 'aarav', name: 'Aarav', color: '#3f6e93' },
+  { id: 'aarav', name: 'Aarav', color: '#5f7d99' },
   { id: 'diya', name: 'Diya', color: '#8f6f27' },
   { id: 'rohan', name: 'Rohan', color: '#5f7396' },
   { id: 'meera', name: 'Meera', color: '#8f5d70' },
@@ -130,43 +130,43 @@ export default function SplitSimulator() {
   };
 
   return (
-    <div className="bg-surface border border-border rounded-2xl p-5 sm:p-6 shadow-med text-left">
+    <div className="bg-surface rounded-[20px] p-5 sm:p-6 shadow-med text-left">
       {/* Ledger header */}
-      <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-border">
+      <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-border/60">
         <div>
-          <span className="text-[11px] font-bold uppercase tracking-wider text-primary flex items-center gap-1.5">
-            <span className="live-dot w-2 h-2 rounded-full bg-primary text-primary inline-block" />
+          <span className="text-[11px] font-semibold uppercase tracking-wider text-text-muted flex items-center gap-1.5">
+            <span className="w-2 h-2 rounded-full bg-accent inline-block" />
             Live Split Simulator
           </span>
-          <h2 className="text-base sm:text-lg font-extrabold text-text mt-0.5">
+          <h2 className="text-base sm:text-lg font-medium text-text mt-0.5">
             Flat 402 • Try a real split
           </h2>
         </div>
-        <span className="stamp text-primary">No signup</span>
+        <span className="text-[11px] font-medium text-text-muted">No signup</span>
       </div>
 
       {/* Simulator controls */}
       <div className="pt-4 space-y-4">
         <div className="grid grid-cols-1 sm:grid-cols-[1fr_1.4fr] gap-3">
           <label className="block">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-text-muted">
+            <span className="text-[11px] font-semibold uppercase tracking-wider text-text-muted">
               Bill amount
             </span>
-            <div className="mt-1 flex items-center gap-1.5 rounded-xl border border-border bg-background px-3 focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/30 transition">
-              <span className="text-lg font-extrabold text-text">₹</span>
+            <div className="mt-1 flex items-center gap-1.5 rounded-full bg-surface-raised px-3 focus-within:ring-2 focus-within:ring-ring transition">
+              <span className="text-lg font-semibold text-text">₹</span>
               <input
                 type="text"
                 inputMode="numeric"
                 value={amount}
                 onChange={(e) => setAmount(e.target.value.replace(/[^0-9]/g, '').slice(0, 7))}
                 aria-label="Bill amount in rupees"
-                className="w-full bg-transparent text-base sm:text-lg font-extrabold text-text tabular-nums py-2.5 min-h-[44px] placeholder:text-text-muted/50"
+                className="w-full bg-transparent text-base sm:text-lg font-semibold text-text tabular-nums py-2.5 min-h-[44px] placeholder:text-text-muted/50"
                 placeholder="1200"
               />
             </div>
           </label>
           <label className="block">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-text-muted">
+            <span className="text-[11px] font-semibold uppercase tracking-wider text-text-muted">
               What&rsquo;s it for?
             </span>
             <input
@@ -174,7 +174,7 @@ export default function SplitSimulator() {
               value={title}
               onChange={(e) => setTitle(e.target.value.slice(0, 40))}
               aria-label="Bill title"
-              className="mt-1 w-full rounded-xl border border-border bg-background px-3 py-2.5 min-h-[44px] text-base font-semibold text-text focus:border-primary focus:ring-2 focus:ring-primary/30 transition placeholder:text-text-muted/50"
+              className="mt-1 w-full rounded-full bg-surface-raised px-4 py-2.5 min-h-[44px] text-base font-medium text-text focus:ring-2 focus:ring-ring transition placeholder:text-text-muted/50"
               placeholder="Airport Cab"
             />
           </label>
@@ -182,7 +182,7 @@ export default function SplitSimulator() {
 
         {/* People chips */}
         <div>
-          <span className="text-[11px] font-bold uppercase tracking-wider text-text-muted flex items-center gap-1.5">
+          <span className="text-[11px] font-semibold uppercase tracking-wider text-text-muted flex items-center gap-1.5">
             <Users className="w-3.5 h-3.5" /> Split between
           </span>
           <div className="mt-2 flex flex-wrap gap-2" role="group" aria-label="People sharing this bill">
@@ -196,10 +196,10 @@ export default function SplitSimulator() {
                   transition={springs.calm}
                   onClick={() => togglePerson(person.id)}
                   aria-pressed={active}
-                  className={`min-h-[44px] px-3.5 rounded-full border text-sm font-bold cursor-pointer transition-colors flex items-center gap-2 ${
+                  className={`min-h-[44px] px-3.5 rounded-full text-sm font-semibold cursor-pointer transition-colors flex items-center gap-2 ${
                     active
-                      ? 'bg-primary text-primary-foreground border-primary shadow-low'
-                      : 'bg-surface text-text-muted border-border hover:border-primary/50 hover:text-text'
+                      ? 'bg-ink text-ink-foreground shadow-low'
+                      : 'bg-surface-raised text-text-muted hover:text-text'
                   }`}
                 >
                   <span
@@ -218,13 +218,13 @@ export default function SplitSimulator() {
         </div>
 
         {/* Live per-person share */}
-        <div className="rounded-xl bg-surface-raised border border-border px-4 py-3 flex flex-wrap items-center justify-between gap-2">
-          <span className="text-sm text-text-muted font-semibold">
+        <div className="rounded-[16px] bg-surface-raised px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+          <span className="text-sm text-text-muted font-medium">
             Each of the {selected.length} pays
           </span>
-          <span className="text-2xl font-black text-text tabular-nums">
+          <span className="text-2xl font-medium text-text tabular-nums">
             <AnimatedNumber value={Math.round(share)} prefix="₹" />
-            <span className="text-sm font-bold text-text-muted"> / person</span>
+            <span className="text-sm font-medium text-text-muted"> / person</span>
           </span>
         </div>
 
@@ -234,7 +234,7 @@ export default function SplitSimulator() {
           transition={springs.calm}
           onClick={addBill}
           disabled={amountNum <= 0}
-          className="w-full min-h-[48px] rounded-xl bg-primary text-primary-foreground font-extrabold text-sm flex items-center justify-center gap-2 shadow-low hover:shadow-med transition-shadow cursor-pointer disabled:opacity-50 disabled:pointer-events-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+          className="w-full min-h-[48px] rounded-full bg-ink text-ink-foreground font-semibold text-sm flex items-center justify-center gap-2 shadow-low hover:shadow-med transition-shadow cursor-pointer disabled:opacity-50 disabled:pointer-events-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
         >
           <Plus className="w-4 h-4" />
           Add &ldquo;{title.trim() || 'Shared Bill'}&rdquo; to the ledger
@@ -249,11 +249,11 @@ export default function SplitSimulator() {
             { label: 'Paid', value: totals.paid, tone: 'text-success' },
             { label: 'Left', value: left, tone: left > 0 ? 'text-warning' : 'text-success' },
           ].map((stat) => (
-            <div key={stat.label} className="p-3 rounded-xl bg-surface-raised border border-border">
-              <span className="text-[11px] font-semibold uppercase tracking-wider text-text-muted block">
+            <div key={stat.label} className="p-3 rounded-[16px] bg-surface-raised">
+              <span className="text-[11px] font-medium uppercase tracking-wider text-text-muted block">
                 {stat.label}
               </span>
-              <strong className={`text-sm sm:text-lg font-extrabold mt-0.5 block ${stat.tone}`}>
+              <strong className={`text-sm sm:text-lg font-semibold mt-0.5 block ${stat.tone}`}>
                 <AnimatedAmount amount={stat.value * 100} />
               </strong>
             </div>
@@ -269,7 +269,7 @@ export default function SplitSimulator() {
         </div>
 
         {/* Bill list with layout animation */}
-        <div className="relative divide-y divide-border border border-border rounded-xl overflow-hidden bg-background/40">
+        <div className="relative divide-y divide-border rounded-[16px] overflow-hidden bg-surface-raised/60">
           {rippleKey > 0 && (
             <RippleRings key={rippleKey} expanding size={280} />
           )}
@@ -287,14 +287,14 @@ export default function SplitSimulator() {
                   className="touch-pressable px-3.5 py-2.5 flex items-center justify-between gap-3 hover:bg-surface-raised/60 transition-colors"
                 >
                   <div className="flex items-center gap-3 min-w-0">
-                    <span className="w-8 h-8 rounded-lg bg-surface-raised border border-border flex items-center justify-center text-primary shrink-0">
+                    <span className="w-8 h-8 rounded-full bg-surface flex items-center justify-center text-accent shrink-0">
                       <Icon className="w-4 h-4" />
                     </span>
                     <div className="text-left min-w-0">
-                      <strong className="text-xs sm:text-sm font-bold text-text flex items-center gap-2 truncate">
+                      <strong className="text-xs sm:text-sm font-medium text-text flex items-center gap-2 truncate">
                         {bill.title}
                         {bill.fresh && (
-                          <span className="text-[9px] font-extrabold uppercase tracking-wider bg-primary/10 text-primary px-1.5 py-0.5 rounded-full shrink-0">
+                          <span className="text-[9px] font-bold uppercase tracking-wider bg-accent/10 text-accent px-1.5 py-0.5 rounded-full shrink-0">
                             New
                           </span>
                         )}

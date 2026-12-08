@@ -158,8 +158,8 @@ export default function AddPaymentModal({
         <m.div
           layout="position"
           transition={springs.smooth}
-          style={{ borderRadius: 16 }}
-          className="rounded-2xl border border-border bg-surface-raised/40 overflow-hidden shadow-xs"
+          style={{ borderRadius: 20 }}
+          className="rounded-[20px] bg-surface-raised/40 overflow-hidden shadow-low"
         >
           {/* Card Header Toggle Button */}
           <m.button
@@ -167,10 +167,10 @@ export default function AddPaymentModal({
             whileTap={{ scale: 0.99, transition: springs.snappy }}
             onClick={() => setIsBillsExpanded((prev) => !prev)}
             aria-expanded={isBillsExpanded}
-            className="w-full flex items-center justify-between p-3.5 sm:p-4 text-left hover:bg-surface-raised/80 transition cursor-pointer select-none group focus:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-2xl"
+            className="w-full flex items-center justify-between p-3.5 sm:p-4 text-left hover:bg-surface-raised/80 transition cursor-pointer select-none group focus:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-[20px]"
           >
             <div className="flex items-center gap-3 min-w-0">
-              <div className="w-9 h-9 rounded-xl bg-primary/[0.07] border border-primary/20 flex items-center justify-center text-primary  transition-transform shrink-0">
+              <div className="w-9 h-9 rounded-[16px] bg-primary/[0.07] flex items-center justify-center text-primary transition-transform shrink-0">
                 <Receipt className="w-4 h-4" />
               </div>
               <div className="min-w-0">
@@ -197,7 +197,7 @@ export default function AddPaymentModal({
               <m.div
                 animate={{ rotate: isBillsExpanded ? 180 : 0 }}
                 transition={springs.smooth}
-                className={`p-1.5 rounded-lg border border-border bg-surface ${
+                className={`p-1.5 rounded-full bg-surface shadow-low ${
                   isBillsExpanded ? 'bg-primary/[0.07] border-primary/25' : ''
                 }`}
               >
@@ -253,15 +253,15 @@ export default function AddPaymentModal({
                                 setToPersonId(p.id);
                               }
                             }}
-                            className={`p-2.5 rounded-xl border text-xs flex items-center justify-between gap-2 cursor-pointer transition  ${
+                            className={`p-2.5 rounded-[16px] text-xs flex items-center justify-between gap-2 cursor-pointer transition shadow-low ${
                               isSelected
-                                ? 'bg-primary/[0.07] border-primary/25 shadow-xs'
-                                : 'bg-surface-raised/70 hover:bg-surface-raised border-border'
+                                ? 'bg-primary/[0.07] shadow-low'
+                                : 'bg-surface-raised/70 hover:bg-surface-raised'
                             }`}
                             title={`Click to autofill from ${p.name}`}
                           >
                             <div className="flex items-center gap-2 min-w-0">
-                              <div className="w-6 h-6 rounded-full bg-surface border border-border flex items-center justify-center font-bold text-[10px] text-text-muted shrink-0">
+                              <div className="w-6 h-6 rounded-full bg-surface flex items-center justify-center font-bold text-[10px] text-text-muted shrink-0">
                                 {p.name.charAt(0).toUpperCase()}
                               </div>
                               <div className="min-w-0">
@@ -317,7 +317,7 @@ export default function AddPaymentModal({
                     </div>
 
                     {expenses.length === 0 ? (
-                      <div className="p-4 rounded-xl bg-surface-raised/40 border border-border text-center">
+                      <div className="p-4 rounded-[20px] bg-surface-raised/40 text-center">
                         <p className="text-xs text-text-muted italic">
                           No expenses recorded yet in this group.
                         </p>
@@ -327,7 +327,7 @@ export default function AddPaymentModal({
                         {expenses.map((exp) => (
                           <div
                             key={exp.id}
-                            className="p-3 rounded-xl bg-surface-raised/80 border border-border text-xs space-y-2 shadow-xs"
+                            className="p-3 rounded-[20px] bg-surface-raised/80 text-xs space-y-2 shadow-low"
                           >
                             {/* Bill Top Bar */}
                             <div className="flex items-start justify-between gap-2">
@@ -337,7 +337,7 @@ export default function AddPaymentModal({
                                     {exp.title}
                                   </h5>
                                   {exp.splitType && (
-                                    <span className="text-[9px] font-semibold uppercase px-1.5 py-0.5 rounded bg-surface border border-border text-text-muted">
+                                    <span className="text-[9px] font-semibold uppercase px-1.5 py-0.5 rounded-full bg-surface text-text-muted">
                                       {exp.splitType}
                                     </span>
                                   )}
@@ -355,7 +355,7 @@ export default function AddPaymentModal({
                                 )}
                               </div>
                               <div className="text-right shrink-0">
-                                <span className="font-extrabold text-text font-mono tabular-nums text-sm">
+                                <span className="font-semibold text-text font-mono tabular-nums text-sm">
                                   {formatINR(exp.totalAmount)}
                                 </span>
                               </div>
@@ -376,12 +376,12 @@ export default function AddPaymentModal({
                                     return (
                                       <div
                                         key={idx}
-                                        className={`p-1.5 rounded-lg border text-[11px] flex items-center justify-between gap-1 transition ${
+                                        className={`p-1.5 rounded-[16px] text-[11px] flex items-center justify-between gap-1 transition ${
                                           isSender || isSelf
-                                            ? 'bg-primary/[0.07] border-primary/25 font-semibold'
+                                            ? 'bg-primary/[0.07] font-semibold'
                                             : isReceiver
-                                            ? 'bg-success/[0.07] border-success/25'
-                                            : 'bg-surface border-border text-text-muted'
+                                            ? 'bg-success/[0.07]'
+                                            : 'bg-surface text-text-muted'
                                         }`}
                                       >
                                         <span className="truncate">
@@ -415,7 +415,7 @@ export default function AddPaymentModal({
               Who Paid (Sender) *
             </label>
             {!isHost && currentPerson ? (
-              <div className="w-full px-3.5 py-2.5 rounded-xl bg-surface-raised border border-border text-text text-sm flex items-center justify-between">
+              <div className="w-full px-3.5 py-2.5 rounded-[16px] bg-surface-raised text-text text-sm flex items-center justify-between">
                 <span className="font-semibold">{currentPerson.name}</span>
                 <span className="text-[10px] px-2 py-0.5 rounded-full bg-primary/10 text-primary font-bold uppercase">
                   You
@@ -431,7 +431,7 @@ export default function AddPaymentModal({
                     setAmountRupees(paiseToRupees(payer.remainingToPay));
                   }
                 }}
-                className="w-full px-3.5 py-2.5 rounded-xl bg-surface-raised border border-border text-text text-sm focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition"
+                className="w-full px-3.5 py-2.5 rounded-[16px] bg-surface-raised text-text text-sm focus:outline-none focus:ring-2 focus:ring-ring/40 transition"
               >
                 {people.map((p) => (
                   <option key={p.id} value={p.id}>
@@ -482,7 +482,7 @@ export default function AddPaymentModal({
             <select
               value={toPersonId}
               onChange={(e) => setToPersonId(e.target.value)}
-              className="w-full px-3.5 py-2.5 rounded-xl bg-surface-raised border border-border text-text text-sm focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition"
+              className="w-full px-3.5 py-2.5 rounded-[16px] bg-surface-raised text-text text-sm focus:outline-none focus:ring-2 focus:ring-ring/40 transition"
             >
               {recipientOptions.map((p) => (
                 <option key={p.id} value={p.id}>
@@ -528,7 +528,7 @@ export default function AddPaymentModal({
                 type="button"
                 aria-expanded={showCalculator}
                 onClick={() => setShowCalculator((prev) => !prev)}
-                className={`inline-flex items-center gap-1 text-[11px] font-semibold text-success hover:underline cursor-pointer rounded px-1 ${
+                className={`inline-flex items-center gap-1 text-[11px] font-semibold text-success hover:underline cursor-pointer rounded-full px-1.5 ${
                   showCalculator ? 'bg-success/[0.07]' : ''
                 }`}
                 title="Show calculator to compute repayment"
@@ -546,7 +546,7 @@ export default function AddPaymentModal({
               data-amount-input="true"
               value={amountRupees}
               onChange={(e) => setAmountRupees(e.target.value)}
-              className="w-full px-3.5 py-2.5 rounded-xl bg-surface-raised border border-border text-text placeholder-text-muted text-sm font-semibold focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition font-mono tabular-nums"
+              className="w-full px-3.5 py-2.5 rounded-full bg-surface-raised text-text placeholder-text-muted text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-ring/40 transition font-mono tabular-nums"
             />
           </div>
 
@@ -554,13 +554,13 @@ export default function AddPaymentModal({
             <label className="block text-xs font-semibold uppercase tracking-wider text-text-muted mb-1.5">
               Payment Mode *
             </label>
-            <div className="grid grid-cols-2 gap-2 p-1 rounded-xl bg-surface-raised border border-border">
+            <div className="grid grid-cols-2 gap-2 p-1 rounded-full bg-surface-raised">
               <button
                 type="button"
                 onClick={() => setMode('online')}
-                className={`py-1.5 text-xs font-semibold rounded-lg transition cursor-pointer ${
+                className={`py-1.5 text-xs font-semibold rounded-full transition cursor-pointer ${
                   mode === 'online'
-                    ? 'bg-primary text-primary-foreground shadow'
+                    ? 'bg-[#111111] text-white dark:bg-white dark:text-[#111111] shadow-low'
                     : 'text-text-muted hover:text-text'
                 }`}
               >
@@ -569,9 +569,9 @@ export default function AddPaymentModal({
               <button
                 type="button"
                 onClick={() => setMode('cash')}
-                className={`py-1.5 text-xs font-semibold rounded-lg transition cursor-pointer ${
+                className={`py-1.5 text-xs font-semibold rounded-full transition cursor-pointer ${
                   mode === 'cash'
-                    ? 'bg-primary text-primary-foreground shadow'
+                    ? 'bg-[#111111] text-white dark:bg-white dark:text-[#111111] shadow-low'
                     : 'text-text-muted hover:text-text'
                 }`}
               >
@@ -595,7 +595,7 @@ export default function AddPaymentModal({
                 addToast(`Filled ₹${rupeesFormatted} into amount field!`, 'success');
               }}
               onClose={() => setShowCalculator(false)}
-              rootClassName="w-full bg-surface border border-border rounded-2xl shadow-xl overflow-hidden flex flex-col max-h-[420px] text-text ring-1 ring-border/50"
+              rootClassName="w-full bg-surface rounded-[20px] shadow-med overflow-hidden flex flex-col max-h-[420px] text-text"
             />
           )}
         </AnimatePresence>
@@ -611,7 +611,7 @@ export default function AddPaymentModal({
               placeholder={mode === 'online' ? 'e.g. UPI/1283912903' : 'Handed cash in person'}
               value={reference}
               onChange={(e) => setReference(e.target.value)}
-              className="w-full px-3.5 py-2.5 rounded-xl bg-surface-raised border border-border text-text placeholder-text-muted text-sm focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition"
+              className="w-full px-3.5 py-2.5 rounded-full bg-surface-raised text-text placeholder-text-muted text-sm focus:outline-none focus:ring-2 focus:ring-ring/40 transition"
             />
           </div>
 
@@ -623,7 +623,7 @@ export default function AddPaymentModal({
               type="date"
               value={date}
               onChange={(e) => setDate(e.target.value)}
-              className="w-full px-3.5 py-2.5 rounded-xl bg-surface-raised border border-border text-text text-sm focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition"
+              className="w-full px-3.5 py-2.5 rounded-full bg-surface-raised text-text text-sm focus:outline-none focus:ring-2 focus:ring-ring/40 transition"
             />
           </div>
         </div>
@@ -638,16 +638,16 @@ export default function AddPaymentModal({
             placeholder="e.g. Settle dinner split, Part payment"
             value={description}
             onChange={(e) => setDescription(e.target.value)}
-            className="w-full px-3.5 py-2.5 rounded-xl bg-surface-raised border border-border text-text placeholder-text-muted text-sm focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition"
+            className="w-full px-3.5 py-2.5 rounded-full bg-surface-raised text-text placeholder-text-muted text-sm focus:outline-none focus:ring-2 focus:ring-ring/40 transition"
           />
         </div>
 
         {isHost ? (
-          <p className="text-[11px] text-success/90 bg-success/[0.07] p-2.5 rounded-lg border border-success/20">
+          <p className="text-[11px] text-success/90 bg-success/[0.07] p-2.5 rounded-[16px] border border-success/20">
             ✓ Recorded by you as host. This payment is automatically accepted and immediately updates everyone's payments.
           </p>
         ) : (
-          <p className="text-[11px] text-warning/90 bg-warning/[0.07] p-2.5 rounded-lg border border-warning/20">
+          <p className="text-[11px] text-warning/90 bg-warning/[0.07] p-2.5 rounded-[16px] border border-warning/20">
             ⏳ Submitted for approval. This payment will be pending until reviewed and accepted by the host.
           </p>
         )}
@@ -657,14 +657,14 @@ export default function AddPaymentModal({
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-2 rounded-xl text-xs font-semibold text-text-muted hover:text-text transition cursor-pointer"
+            className="px-4 py-2 rounded-full text-xs font-semibold text-text-muted hover:text-text transition cursor-pointer"
           >
             Cancel
           </button>
           <button
             type="submit"
             disabled={loading}
-            className="px-5 py-2 rounded-xl text-xs font-semibold bg-primary text-primary-foreground hover:bg-primary/90 transition shadow-lg shadow-primary/15 disabled:opacity-50 cursor-pointer"
+            className="px-5 py-2 rounded-full text-xs font-semibold bg-[#111111] text-white dark:bg-white dark:text-[#111111] transition shadow-low disabled:opacity-50 cursor-pointer"
           >
             {loading
               ? isHost

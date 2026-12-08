@@ -2,50 +2,144 @@ import React from 'react';
 
 /**
  * <RippleRings>
- * The signature motif of the Lentic-style conversion: one drop lands,
- * concentric rings spread, then it goes still. A quiet SVG — three thin
- * rings around a filled centre drop, in the water-blue primary.
+ * The signature motif of the Lentic-style redesign: a drop lands in
+ * still water and the rings spread. Sculpted, not flat: 6–7 concentric
+ * HORIZONTALLY STRETCHED (elliptical) rings, thin, spacing widening
+ * slightly outward, each ring drawn with a soft white highlight on its
+ * upper edge and a darker grey shadow on its lower edge so the rings
+ * read as embossed 3-D water. The centre is a small raised drop. The
+ * outermost ring is cropped by the page edge where the graphic sits
+ * against one. The rings are STATIC — no expansion animation.
  *
- * Used in exactly three places: the landing hero (static, large), the
- * simulator's add-bill moment (expanding, once), and empty states
- * (static, small). Nowhere else.
+ * Used in the hero, the simulator's add-bill moment, the Proof section
+ * and empty states — and nowhere else.
  *
  * Props:
- * - size: pixel width/height of the square SVG (default 180)
- * - expanding: when true, renders one ring with the slow ripple-expand
- *   animation instead of the static rings (pair with a `key` that changes
- *   per event so it replays)
+ * - size: pixel WIDTH of the SVG (default 360); height follows the
+ *   360:200 ellipse aspect
+ * - rings: how many concentric rings (default 6)
+ * - expanding: when true, renders slow expanding elliptical rings
+ *   instead of the static ones (pair with a `key` that changes per
+ *   event so it replays)
  * - className: extra classes for positioning
+ *
+ * <RippleMark> is the small wordmark ripple: three concentric rings
+ * around a filled drop, for the navbar and footer logo.
  */
-export default function RippleRings({ size = 180, expanding = false, className = '' }) {
+const ASPECT = 200 / 360;
+
+export function RippleMark({ size = 28, className = '' }) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 28 28"
+      fill="none"
+      aria-hidden="true"
+      className={className}
+    >
+      <circle cx="14" cy="14" r="12" stroke="currentColor" strokeWidth="1.6" strokeOpacity="0.45" />
+      <circle cx="14" cy="14" r="8" stroke="currentColor" strokeWidth="1.6" strokeOpacity="0.7" />
+      <circle cx="14" cy="14" r="4" stroke="currentColor" strokeWidth="1.6" />
+      <circle cx="14" cy="14" r="1.6" fill="currentColor" />
+    </svg>
+  );
+}
+
+export default function RippleRings({ size = 360, rings = 6, expanding = false, className = '' }) {
+  const height = Math.round(size * ASPECT);
+
   if (expanding) {
     return (
       <span
         aria-hidden="true"
-        className={`pointer-events-none absolute inset-0 grid place-items-center overflow-hidden rounded-2xl ${className}`}
+        className={`pointer-events-none absolute inset-0 grid place-items-center overflow-hidden rounded-[20px] ${className}`}
       >
-        <span className="ripple-expand block rounded-full border border-primary/50" style={{ width: size, height: size }} />
         <span
-          className="ripple-expand absolute block rounded-full border border-primary/30"
-          style={{ width: size * 0.7, height: size * 0.7, animationDelay: '0.18s' }}
+          className="ripple-expand block rounded-full border-2"
+          style={{ width: size, height: size * ASPECT, borderColor: 'var(--ripple-ring)' }}
+        />
+        <span
+          className="ripple-expand absolute block rounded-full border-2"
+          style={{
+            width: size * 0.66,
+            height: size * ASPECT * 0.66,
+            borderColor: 'var(--ripple-ring)',
+            animationDelay: '0.25s',
+          }}
         />
       </span>
     );
   }
 
+  const cx = 180;
+  const cy = 100;
+  // Ring radii widen slightly outward, like real ripples.
+  const radii = Array.from({ length: rings }, (_, i) => {
+    const t = rings === 1 ? 1 : i / (rings - 1);
+    return 26 + t * t * 118 + t * 26;
+  });
+
   return (
     <svg
       width={size}
-      height={size}
-      viewBox="0 0 180 180"
+      height={height}
+      viewBox="0 0 360 200"
       fill="none"
       aria-hidden="true"
       className={className}
     >
-      <circle cx="90" cy="90" r="26" stroke="currentColor" strokeOpacity="0.22" strokeWidth="1" />
-      <circle cx="90" cy="90" r="54" stroke="currentColor" strokeOpacity="0.13" strokeWidth="1" />
-      <circle cx="90" cy="90" r="82" stroke="currentColor" strokeOpacity="0.07" strokeWidth="1" />
-      <circle cx="90" cy="90" r="4" fill="currentColor" fillOpacity="0.45" />
+      <defs>
+        <radialGradient id="rippleDrop" cx="50%" cy="38%" r="65%">
+          <stop offset="0%" stopColor="var(--ripple-highlight)" />
+          <stop offset="55%" stopColor="var(--ripple-ring)" />
+          <stop offset="100%" stopColor="var(--ripple-drop)" />
+        </radialGradient>
+      </defs>
+
+      {radii.map((rx, i) => {
+        const ry = rx * 0.42;
+        const fade = 1 - (i / radii.length) * 0.55;
+        return (
+          <g key={rx}>
+            {/* Lower-edge shadow: the same ellipse, nudged down. */}
+            <ellipse
+              cx={cx}
+              cy={cy + 2}
+              rx={rx}
+              ry={ry}
+              stroke="var(--ripple-shadow)"
+              strokeOpacity={0.35 * fade}
+              strokeWidth="2"
+            />
+            {/* Upper-edge highlight: the same ellipse, nudged up. */}
+            <ellipse
+              cx={cx}
+              cy={cy - 1.5}
+              rx={rx}
+              ry={ry}
+              stroke="var(--ripple-highlight)"
+              strokeOpacity={0.8 * fade}
+              strokeWidth="1.5"
+            />
+            {/* The ring itself. */}
+            <ellipse
+              cx={cx}
+              cy={cy}
+              rx={rx}
+              ry={ry}
+              stroke="var(--ripple-ring)"
+              strokeOpacity={0.55 * fade}
+              strokeWidth="2"
+            />
+          </g>
+        );
+      })}
+
+      {/* Centre drop: a small raised pebble with a soft shadow. */}
+      <ellipse cx={cx} cy={cy + 7} rx="11" ry="3.5" fill="var(--ripple-shadow)" fillOpacity="0.3" />
+      <circle cx={cx} cy={cy} r="7" fill="url(#rippleDrop)" />
+      <circle cx={cx - 2} cy={cy - 2.5} r="2" fill="var(--ripple-highlight)" fillOpacity="0.9" />
     </svg>
   );
 }

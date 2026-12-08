@@ -45,12 +45,12 @@ export default class ErrorBoundary extends React.Component {
 
       if (isChunkError) {
         return (
-          <div className="p-8 max-w-md mx-auto my-12 rounded-2xl bg-surface border border-primary/25 text-center space-y-4 shadow-xl">
+          <div className="p-8 max-w-md mx-auto my-12 rounded-[20px] bg-surface text-center space-y-4 shadow-med">
             <div className="w-12 h-12 rounded-2xl bg-primary/[0.07] text-primary flex items-center justify-center mx-auto">
               <Sparkles className="w-6 h-6 animate-pulse" />
             </div>
             <div className="space-y-1.5">
-              <h3 className="text-base font-extrabold text-text tracking-tight">
+              <h3 className="text-base font-semibold text-text tracking-tight">
                 New App Version Available
               </h3>
               <p className="text-xs text-text-muted leading-relaxed">
@@ -61,7 +61,7 @@ export default class ErrorBoundary extends React.Component {
               <button
                 type="button"
                 onClick={this.handleReload}
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-primary text-primary-foreground hover:bg-primary/90 transition shadow-sm cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-semibold bg-[#111111] text-white dark:bg-white dark:text-[#111111] transition shadow-low cursor-pointer"
               >
                 <RefreshCw className="w-3.5 h-3.5" />
                 <span>Reload App</span>
@@ -72,12 +72,12 @@ export default class ErrorBoundary extends React.Component {
       }
 
       return (
-        <div className="p-6 max-w-lg mx-auto rounded-2xl bg-surface border border-border text-center space-y-4 my-8 shadow-sm">
-          <div className="w-12 h-12 rounded-2xl bg-danger/[0.07] border border-danger/20 text-danger flex items-center justify-center mx-auto">
+        <div className="p-6 max-w-lg mx-auto rounded-[20px] bg-surface text-center space-y-4 my-8 shadow-low">
+          <div className="w-12 h-12 rounded-[20px] bg-danger/[0.07] text-danger flex items-center justify-center mx-auto">
             <AlertCircle className="w-6 h-6" />
           </div>
           <div className="space-y-1.5">
-            <h3 className="text-base font-bold text-text tracking-tight">
+            <h3 className="text-base font-semibold text-text tracking-tight">
               {this.props.title || 'Something went wrong rendering this section'}
             </h3>
             <p className="text-xs text-text-muted max-w-sm mx-auto leading-relaxed">
@@ -90,7 +90,7 @@ export default class ErrorBoundary extends React.Component {
             <button
               type="button"
               onClick={this.handleRetry}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-surface-raised hover:bg-surface-elevated text-text border border-border transition cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-semibold bg-surface border border-[#E3E6E8] dark:border-[#223243] text-text hover:bg-surface-raised transition cursor-pointer"
             >
               <RefreshCw className="w-3.5 h-3.5" />
               <span>Try Again</span>
@@ -98,14 +98,14 @@ export default class ErrorBoundary extends React.Component {
             <button
               type="button"
               onClick={this.handleReload}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-surface-raised hover:bg-surface-elevated text-text border border-border transition cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-semibold bg-surface border border-[#E3E6E8] dark:border-[#223243] text-text hover:bg-surface-raised transition cursor-pointer"
             >
               <span>Reload Page</span>
             </button>
             <button
               type="button"
               onClick={this.handleGoHome}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-primary text-primary-foreground hover:bg-primary/90 transition shadow-sm cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-semibold bg-[#111111] text-white dark:bg-white dark:text-[#111111] transition shadow-low cursor-pointer"
             >
               <Home className="w-3.5 h-3.5" />
               <span>Go Home</span>

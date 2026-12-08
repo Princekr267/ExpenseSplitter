@@ -132,12 +132,12 @@ export default function ResetPasswordPage() {
 
       <div className="sm:mx-auto sm:w-full sm:max-w-md text-center">
         <Link to="/" className="inline-flex items-center gap-2 mb-4 group">
-          <div className="w-10 h-10 rounded-xl bg-primary flex items-center justify-center text-primary-foreground shadow-lg shadow-primary/15  transition-transform duration-200">
+          <div className="w-10 h-10 rounded-2xl bg-primary flex items-center justify-center text-primary-foreground shadow-low transition-transform duration-200">
             <Split className="w-6 h-6 font-bold" />
           </div>
-          <span className="font-extrabold text-2xl tracking-tight text-text">Expense Splitter</span>
+          <span className="font-semibold text-2xl tracking-tight text-text">Expense Splitter</span>
         </Link>
-        <h2 className="text-xl font-bold text-text">Set New Password</h2>
+        <h2 className="text-xl font-medium text-text">Set New Password</h2>
         <p className="mt-1 text-xs text-text-muted">
           Remembered your password?{' '}
           <Link to="/login" className="text-success hover:underline font-semibold">
@@ -150,11 +150,11 @@ export default function ResetPasswordPage() {
         <Card className="space-y-5 animate-scale-in">
           {/* Mode Switch tabs (if not currently loaded with a valid token) */}
           {tokenValidation.status !== 'valid' && (
-            <div className="flex rounded-lg bg-surface-raised p-1 text-xs font-semibold">
+            <div className="flex rounded-full bg-surface-raised p-1 text-xs font-semibold">
               <button
                 type="button"
                 onClick={() => setMode('code')}
-                className={`flex-1 py-1.5 rounded-md transition ${
+                className={`flex-1 py-1.5 rounded-full transition ${
                   mode === 'code' ? 'bg-surface text-text shadow-sm' : 'text-text-muted hover:text-text'
                 }`}
               >
@@ -163,7 +163,7 @@ export default function ResetPasswordPage() {
               <button
                 type="button"
                 onClick={() => setMode('link')}
-                className={`flex-1 py-1.5 rounded-md transition ${
+                className={`flex-1 py-1.5 rounded-full transition ${
                   mode === 'link' ? 'bg-surface text-text shadow-sm' : 'text-text-muted hover:text-text'
                 }`}
               >
