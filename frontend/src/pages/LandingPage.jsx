@@ -249,8 +249,14 @@ export default function LandingPage() {
         {/* Built for still water — the 5-card feature section. */}
         <FeaturesSection />
 
-        {/* Closing — a huge white pill bar. */}
-        <section className="max-w-6xl mx-auto px-4 sm:px-6 pb-16">
+      </main>
+
+      {/* Footer — the page ends properly: closing pill, brand row, slim
+          bottom row, then the giant wordmark cropped by the bottom edge.
+          No section nav links anywhere in it. */}
+      <footer className="pt-16 sm:pt-20">
+        {/* Closing — a huge raised pill bar. */}
+        <div className="max-w-6xl mx-auto px-4 sm:px-6">
           <m.div
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
@@ -268,12 +274,10 @@ export default function LandingPage() {
               </Button>
             </Link>
           </m.div>
-        </section>
-      </main>
+        </div>
 
-      {/* Footer nav — thin divider above, giant cropped wordmark below. */}
-      <footer className="border-t border-border/60">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-10 flex flex-col sm:flex-row items-center justify-between gap-6">
+        {/* Brand row — logo, and the line it is made for. */}
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 pt-12 pb-10 flex flex-col sm:flex-row items-center justify-between gap-3">
           <Link to="/" className="flex items-center gap-2">
             <span className="text-ink">
               <RippleMark size={24} />
@@ -282,6 +286,15 @@ export default function LandingPage() {
               expense splitter
             </span>
           </Link>
+          <p className="text-xs text-text-muted text-center sm:text-right">
+            Made for roommates, flatmates and trip groups.
+          </p>
+        </div>
+
+        {/* Slim bottom row — copyright, a small human touch, back to top. */}
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-5 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-text-muted border-t border-border/60">
+          <span>Expense Splitter © {new Date().getFullYear()}</span>
+          <span>No spreadsheets were harmed.</span>
           <button
             type="button"
             onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
@@ -290,13 +303,10 @@ export default function LandingPage() {
             Back to top ↑
           </button>
         </div>
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 pb-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-text-muted">
-          <span>Expense Splitter © {new Date().getFullYear()} — Made for roommates, flatmates and trip groups.</span>
-          <span>No spreadsheets were harmed.</span>
-        </div>
+
         {/* Giant tone-on-tone wordmark, cropped by the bottom edge. */}
         <div aria-hidden="true" className="overflow-hidden select-none">
-          <p className="text-center font-bold tracking-tight leading-[0.72] text-[17vw] text-text/[0.05] translate-y-[30%] lowercase">
+          <p className="text-center font-bold tracking-tight leading-[0.72] text-[17vw] text-text/[0.09] translate-y-[30%] lowercase">
             expense splitter
           </p>
         </div>

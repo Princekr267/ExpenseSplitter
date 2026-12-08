@@ -1585,8 +1585,9 @@ a:focus-visible {
 }
 
 /* ==========================================================================
-   Water ripple motif (Lentic conversion) — the signature. One drop lands,
-   rings spread in sequence, then the next drop falls: a slow 4.8s loop.
+   Water ripple motif (Lentic conversion) — the signature. One drop drifts
+   down, rings spread in sequence, then the next drop arrives: a slow 9s
+   loop, calm like still water.
    Used in the hero, the simulator's add-bill moment, and empty states —
    and nowhere else.
    ========================================================================== */
@@ -1608,32 +1609,30 @@ a:focus-visible {
   will-change: transform, opacity;
 }
 
-/* Looping water ripple (hero, Proof, Features, empty states): the drop
-   falls, lands, and rings emanate outward in sequence, then it repeats.
-   Every ring runs the same 4.8s cycle — born small and invisible at the
-   centre, spreading to its full radius, fading out — and the inline
-   animation-delay on each ring staggers its phase, so the rings read as
-   one continuous train. The drop lands at 10% of the cycle, just as the
-   innermost ring starts to spread. Colours are the --ripple-* tokens,
-   so dark mode follows automatically. */
+/* Looping water ripple (hero, Proof, Features, empty states): still
+   water, not a splash. The drop drifts down slowly and rests; rings are
+   born small at the drop and expand to full radius while fading, one
+   after another, on a slow 9s cycle. Every ring runs the same cycle —
+   born small and invisible at the centre, spreading to its full radius,
+   fading out — and the inline animation-delay on each ring staggers its
+   phase, so the rings read as one slow, continuous train. The drop
+   settles at ~12% of the cycle, just as the innermost ring starts to
+   spread. Colours are the --ripple-* tokens, so dark mode follows
+   automatically. */
 @keyframes rippleRingEmanate {
   0% {
     transform: scale(0.1);
     opacity: 0;
   }
-  10% {
-    opacity: 0.85;
+  8% {
+    opacity: 0.75;
   }
-  45% {
-    transform: scale(0.85);
-    opacity: 0.55;
-  }
-  75% {
-    transform: scale(1);
-    opacity: 0.4;
+  55% {
+    transform: scale(0.75);
+    opacity: 0.45;
   }
   100% {
-    transform: scale(1.06);
+    transform: scale(1.05);
     opacity: 0;
   }
 }
@@ -1641,36 +1640,32 @@ a:focus-visible {
 .ripple-ring-anim {
   transform-box: fill-box;
   transform-origin: center;
-  animation: rippleRingEmanate 4.8s cubic-bezier(0.22, 0.61, 0.36, 1) infinite both;
+  animation: rippleRingEmanate 9s cubic-bezier(0.33, 1, 0.68, 1) infinite both;
   will-change: transform, opacity;
 }
 
-/* The drop: falls from above, lands with a squash, rebounds, hovers,
-   then fades so the next drop can fall. Same 4.8s cycle as the rings. */
-@keyframes rippleDropFall {
+/* The drop: a slow, calm descent — no fall, no squash, no rebound. It
+   drifts down a few pixels, rests on the water, then fades out slowly
+   so the next drop can arrive. Same 9s cycle as the rings. */
+@keyframes rippleDropCalm {
   0% {
-    transform: translateY(-16px);
+    transform: translateY(-6px);
     opacity: 0;
   }
-  10% {
-    transform: translateY(0) scale(1.08, 0.92);
+  12% {
+    transform: translateY(0);
     opacity: 1;
   }
-  22% {
-    transform: translateY(-5px) scale(1);
+  62% {
+    transform: translateY(0);
     opacity: 1;
   }
-  38% {
-    transform: translateY(-2px);
-    opacity: 1;
+  85% {
+    transform: translateY(0);
+    opacity: 0.55;
   }
-  70% {
-    transform: translateY(-2px);
-    opacity: 0.85;
-  }
-  88%,
   100% {
-    transform: translateY(-2px);
+    transform: translateY(0);
     opacity: 0;
   }
 }
@@ -1678,7 +1673,7 @@ a:focus-visible {
 .ripple-drop-anim {
   transform-box: fill-box;
   transform-origin: center;
-  animation: rippleDropFall 4.8s ease-in-out infinite;
+  animation: rippleDropCalm 9s ease-in-out infinite;
   will-change: transform, opacity;
 }
 
