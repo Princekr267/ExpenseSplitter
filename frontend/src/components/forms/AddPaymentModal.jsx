@@ -178,7 +178,203 @@ export default function AddPaymentModal({
       maxWidth="max-w-2xl"
     >
       <form onSubmit={handleSubmit} noValidate className="space-y-4">
-        {/* Expandable Bills & Member Payments Card */}
+        {/* From -> To */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label className="block text-xs font-semibold uppercase tracking-wider text-text-muted mb-1.5">
+              Who Paid (Sender) *
+            </label>
+            {!isHost && currentPerson ? (
+              <div className="neu-inset-sm w-full px-3.5 py-2.5 rounded-[16px] text-text text-sm flex items-center justify-between">
+                <span className="font-semibold">{currentPerson.name}</span>
+                <span className="neu-inset-sm text-[10px] px-2 py-0.5 rounded-full text-primary font-bold uppercase">
+                  You
+                </span>
+              </div>
+            ) : (
+              <Dropdown
+                value={fromPersonId}
+                onChange={(v) => {
+                  setFromPersonId(v);
+                  clearError('parties');
+                  const payer = people.find((p) => p.id === v);
+                  if (payer && payer.remainingToPay > 0) {
+                    setAmountRupees(paiseToRupees(payer.remainingToPay));
+                  }
+                }}
+                options={people.map((p) => ({
+                  value: p.id,
+                  label: `${p.name}${p.isHost ? ' (Host)' : ''}`,
+                  hint: getPayShortLabel(p),
+                }))}
+                ariaLabel="Who paid (sender)"
+                invalid={Boolean(errors.parties)}
+              />
+            )}
+
+            {/* Sender Summary line */}
+            {selectedPayer && (
+              <div className="mt-1.5 flex items-center justify-between text-[11px]">
+                <span className="text-text-muted">
+                  To settle:{' '}
+                  <strong
+                    className={
+                      selectedPayer.remainingToPay > 0
+                        ? 'text-danger font-mono'
+                        : selectedPayer.groupOwesYou > 0
+                        ? 'text-success font-mono'
+                        : 'text-text-muted font-mono'
+                    }
+                  >
+                    {selectedPayer.remainingToPay > 0
+                      ? `To pay ${formatINR(selectedPayer.remainingToPay)}`
+                      : selectedPayer.groupOwesYou > 0
+                      ? `To receive ${formatINR(selectedPayer.groupOwesYou)}`
+                      : 'All clear (₹0.00)'}
+                  </strong>
+                </span>
+                {selectedPayer.remainingToPay > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => setAmountRupees(paiseToRupees(selectedPayer.remainingToPay))}
+                    className="text-[10px] font-bold text-primary hover:underline cursor-pointer"
+                  >
+                    Fill ₹{(selectedPayer.remainingToPay / 100).toFixed(2)}
+                  </button>
+                )}
+              </div>
+            )}
+          </div>
+
+          <div>
+            <label className="block text-xs font-semibold uppercase tracking-wider text-text-muted mb-1.5">
+              Received By (Recipient) *
+            </label>
+            <Dropdown
+              value={toPersonId}
+              onChange={(v) => {
+                setToPersonId(v);
+                clearError('parties');
+              }}
+              options={recipientOptions.map((p) => ({
+                value: p.id,
+                label: `${p.name}${p.isHost ? ' (Host)' : ''}`,
+                hint: getPayShortLabel(p),
+              }))}
+              ariaLabel="Received by (recipient)"
+              invalid={Boolean(errors.parties)}
+            />
+            <FieldError id="parties-error">{errors.parties}</FieldError>
+
+            {/* Recipient Summary line */}
+            {selectedRecipient && (
+              <div className="mt-1.5 flex items-center justify-between text-[11px]">
+                <span className="text-text-muted">
+                  To settle:{' '}
+                  <strong
+                    className={
+                      selectedRecipient.remainingToPay > 0
+                        ? 'text-danger font-mono'
+                        : selectedRecipient.groupOwesYou > 0
+                        ? 'text-success font-mono'
+                        : 'text-text-muted font-mono'
+                    }
+                  >
+                    {selectedRecipient.remainingToPay > 0
+                      ? `To pay ${formatINR(selectedRecipient.remainingToPay)}`
+                      : selectedRecipient.groupOwesYou > 0
+                      ? `To receive ${formatINR(selectedRecipient.groupOwesYou)}`
+                      : 'All clear (₹0.00)'}
+                  </strong>
+                </span>
+              </div>
+            )}
+          </div>
+        </div>
+
+        {/* Amount & Mode */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <div className="flex items-center justify-between mb-1.5">
+              <label className="block text-xs font-semibold uppercase tracking-wider text-text-muted">
+                Amount (₹) *
+              </label>
+              <button
+                type="button"
+                aria-expanded={showCalculator}
+                onClick={() => setShowCalculator((prev) => !prev)}
+                className={`inline-flex items-center gap-1 text-[11px] font-semibold !text-success rounded-full px-1.5 py-0.5 cursor-pointer ${
+                  showCalculator ? 'neu-inset-sm' : 'neu-btn neu-btn-ghost'
+                }`}
+                title="Show calculator to compute repayment"
+              >
+                <CalcIcon className="w-3 h-3" />
+                Calc
+              </button>
+            </div>
+            <Input
+              type="number"
+              placeholder="0.00"
+              data-amount-input="true"
+              value={amountRupees}
+              onChange={(e) => {
+                setAmountRupees(e.target.value);
+                clearError('amount');
+              }}
+              error={errors.amount}
+              className="font-semibold font-mono tabular-nums"
+            />
+          </div>
+
+          <div>
+            <label className="block text-xs font-semibold uppercase tracking-wider text-text-muted mb-1.5">
+              Payment Mode *
+            </label>
+            <div className="grid grid-cols-2 gap-2 p-1 rounded-full neu-inset-sm">
+              <button
+                type="button"
+                onClick={() => setMode('online')}
+                className={`neu-segmented-item py-1.5 text-xs cursor-pointer ${
+                  mode === 'online' ? 'is-active' : ''
+                }`}
+              >
+                Online / UPI
+              </button>
+              <button
+                type="button"
+                onClick={() => setMode('cash')}
+                className={`neu-segmented-item py-1.5 text-xs cursor-pointer ${
+                  mode === 'cash' ? 'is-active' : ''
+                }`}
+              >
+                Cash
+              </button>
+            </div>
+          </div>
+        </div>
+
+        {/* Embedded Calculator — fills the Amount above. Lives inside
+            this modal so nothing floats above it. */}
+        <AnimatePresence>
+          {showCalculator && (
+            <CalculatorPanel
+              key="calculator-embedded-panel"
+              embedded
+              hasTargetInput
+              onUseResult={(rupeesFormatted) => {
+                setAmountRupees(rupeesFormatted);
+                setShowCalculator(false);
+                addToast(`Filled ₹${rupeesFormatted} into amount field!`, 'success');
+              }}
+              onClose={() => setShowCalculator(false)}
+              rootClassName="w-full bg-surface rounded-[20px] shadow-med overflow-hidden flex flex-col max-h-[420px] text-text"
+            />
+          )}
+        </AnimatePresence>
+
+        {/* Expandable Bills & Member Payments Card — reference, kept
+            below the payment fields so the form itself is filled in
+            first and the breakdown is there to check against. */}
         <m.div
           layout="position"
           transition={springs.smooth}
@@ -431,200 +627,6 @@ export default function AddPaymentModal({
             )}
           </AnimatePresence>
         </m.div>
-
-        {/* From -> To */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label className="block text-xs font-semibold uppercase tracking-wider text-text-muted mb-1.5">
-              Who Paid (Sender) *
-            </label>
-            {!isHost && currentPerson ? (
-              <div className="neu-inset-sm w-full px-3.5 py-2.5 rounded-[16px] text-text text-sm flex items-center justify-between">
-                <span className="font-semibold">{currentPerson.name}</span>
-                <span className="neu-inset-sm text-[10px] px-2 py-0.5 rounded-full text-primary font-bold uppercase">
-                  You
-                </span>
-              </div>
-            ) : (
-              <Dropdown
-                value={fromPersonId}
-                onChange={(v) => {
-                  setFromPersonId(v);
-                  clearError('parties');
-                  const payer = people.find((p) => p.id === v);
-                  if (payer && payer.remainingToPay > 0) {
-                    setAmountRupees(paiseToRupees(payer.remainingToPay));
-                  }
-                }}
-                options={people.map((p) => ({
-                  value: p.id,
-                  label: `${p.name}${p.isHost ? ' (Host)' : ''}`,
-                  hint: getPayShortLabel(p),
-                }))}
-                ariaLabel="Who paid (sender)"
-                invalid={Boolean(errors.parties)}
-              />
-            )}
-
-            {/* Sender Summary line */}
-            {selectedPayer && (
-              <div className="mt-1.5 flex items-center justify-between text-[11px]">
-                <span className="text-text-muted">
-                  To settle:{' '}
-                  <strong
-                    className={
-                      selectedPayer.remainingToPay > 0
-                        ? 'text-danger font-mono'
-                        : selectedPayer.groupOwesYou > 0
-                        ? 'text-success font-mono'
-                        : 'text-text-muted font-mono'
-                    }
-                  >
-                    {selectedPayer.remainingToPay > 0
-                      ? `To pay ${formatINR(selectedPayer.remainingToPay)}`
-                      : selectedPayer.groupOwesYou > 0
-                      ? `To receive ${formatINR(selectedPayer.groupOwesYou)}`
-                      : 'All clear (₹0.00)'}
-                  </strong>
-                </span>
-                {selectedPayer.remainingToPay > 0 && (
-                  <button
-                    type="button"
-                    onClick={() => setAmountRupees(paiseToRupees(selectedPayer.remainingToPay))}
-                    className="text-[10px] font-bold text-primary hover:underline cursor-pointer"
-                  >
-                    Fill ₹{(selectedPayer.remainingToPay / 100).toFixed(2)}
-                  </button>
-                )}
-              </div>
-            )}
-          </div>
-
-          <div>
-            <label className="block text-xs font-semibold uppercase tracking-wider text-text-muted mb-1.5">
-              Received By (Recipient) *
-            </label>
-            <Dropdown
-              value={toPersonId}
-              onChange={(v) => {
-                setToPersonId(v);
-                clearError('parties');
-              }}
-              options={recipientOptions.map((p) => ({
-                value: p.id,
-                label: `${p.name}${p.isHost ? ' (Host)' : ''}`,
-                hint: getPayShortLabel(p),
-              }))}
-              ariaLabel="Received by (recipient)"
-              invalid={Boolean(errors.parties)}
-            />
-            <FieldError id="parties-error">{errors.parties}</FieldError>
-
-            {/* Recipient Summary line */}
-            {selectedRecipient && (
-              <div className="mt-1.5 flex items-center justify-between text-[11px]">
-                <span className="text-text-muted">
-                  To settle:{' '}
-                  <strong
-                    className={
-                      selectedRecipient.remainingToPay > 0
-                        ? 'text-danger font-mono'
-                        : selectedRecipient.groupOwesYou > 0
-                        ? 'text-success font-mono'
-                        : 'text-text-muted font-mono'
-                    }
-                  >
-                    {selectedRecipient.remainingToPay > 0
-                      ? `To pay ${formatINR(selectedRecipient.remainingToPay)}`
-                      : selectedRecipient.groupOwesYou > 0
-                      ? `To receive ${formatINR(selectedRecipient.groupOwesYou)}`
-                      : 'All clear (₹0.00)'}
-                  </strong>
-                </span>
-              </div>
-            )}
-          </div>
-        </div>
-
-        {/* Amount & Mode */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <div className="flex items-center justify-between mb-1.5">
-              <label className="block text-xs font-semibold uppercase tracking-wider text-text-muted">
-                Amount (₹) *
-              </label>
-              <button
-                type="button"
-                aria-expanded={showCalculator}
-                onClick={() => setShowCalculator((prev) => !prev)}
-                className={`inline-flex items-center gap-1 text-[11px] font-semibold !text-success rounded-full px-1.5 py-0.5 cursor-pointer ${
-                  showCalculator ? 'neu-inset-sm' : 'neu-btn neu-btn-ghost'
-                }`}
-                title="Show calculator to compute repayment"
-              >
-                <CalcIcon className="w-3 h-3" />
-                Calc
-              </button>
-            </div>
-            <Input
-              type="number"
-              placeholder="0.00"
-              data-amount-input="true"
-              value={amountRupees}
-              onChange={(e) => {
-                setAmountRupees(e.target.value);
-                clearError('amount');
-              }}
-              error={errors.amount}
-              className="font-semibold font-mono tabular-nums"
-            />
-          </div>
-
-          <div>
-            <label className="block text-xs font-semibold uppercase tracking-wider text-text-muted mb-1.5">
-              Payment Mode *
-            </label>
-            <div className="grid grid-cols-2 gap-2 p-1 rounded-full neu-inset-sm">
-              <button
-                type="button"
-                onClick={() => setMode('online')}
-                className={`neu-segmented-item py-1.5 text-xs cursor-pointer ${
-                  mode === 'online' ? 'is-active' : ''
-                }`}
-              >
-                Online / UPI
-              </button>
-              <button
-                type="button"
-                onClick={() => setMode('cash')}
-                className={`neu-segmented-item py-1.5 text-xs cursor-pointer ${
-                  mode === 'cash' ? 'is-active' : ''
-                }`}
-              >
-                Cash
-              </button>
-            </div>
-          </div>
-        </div>
-
-        {/* Embedded Calculator — fills the Amount above. Lives inside
-            this modal so nothing floats above it. */}
-        <AnimatePresence>
-          {showCalculator && (
-            <CalculatorPanel
-              key="calculator-embedded-panel"
-              embedded
-              hasTargetInput
-              onUseResult={(rupeesFormatted) => {
-                setAmountRupees(rupeesFormatted);
-                setShowCalculator(false);
-                addToast(`Filled ₹${rupeesFormatted} into amount field!`, 'success');
-              }}
-              onClose={() => setShowCalculator(false)}
-              rootClassName="w-full bg-surface rounded-[20px] shadow-med overflow-hidden flex flex-col max-h-[420px] text-text"
-            />
-          )}
-        </AnimatePresence>
 
         {/* Reference and Date */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">

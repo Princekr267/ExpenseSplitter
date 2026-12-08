@@ -51,12 +51,17 @@ export default function LandingPage() {
             cropped by the edge. */}
         <section className="relative pt-14 sm:pt-20 pb-16 px-4 sm:px-6 overflow-hidden">
           <div className="max-w-6xl mx-auto relative z-10">
-            <div className="max-w-[560px]">
+            {/* Headline on the left, the cab story told as a numbered
+                sequence in a narrow right-hand margin — the story reads
+                as a sequence here, not as a headline plus a card. The
+                margin note sits lower than the headline, on purpose. */}
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-10">
+              <div className="lg:col-span-7">
               <m.h1
                 initial={{ opacity: 0, y: 16 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.5, ease: easings.premium }}
-                className="text-[44px] sm:text-6xl font-light tracking-tight text-text leading-[1.05]"
+                className="text-[44px] sm:text-6xl font-light tracking-tight text-text leading-[1.05] max-w-[560px]"
               >
                 The cab was ₹1,200.{' '}
                 <span className="text-text-muted">Diya paid.</span>{' '}
@@ -89,19 +94,43 @@ export default function LandingPage() {
               </m.div>
 
               <span className="block h-px w-24 bg-border mt-8" aria-hidden="true" />
-              {!user && (
-                <p className="text-xs text-text-muted mt-4">
-                  Free to start. Your roommates don&rsquo;t need an account.
-                </p>
-              )}
+              </div>
+
+              {/* Margin note: the cab story, step by step. */}
+              <m.aside
+                initial={{ opacity: 0, y: 14 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.5, delay: 0.2, ease: easings.premium }}
+                className="lg:col-span-4 lg:col-start-9 lg:pt-24"
+              >
+                <ol className="space-y-4">
+                  {[
+                    { step: '01', text: 'Diya paid ₹1,200 for the cab.' },
+                    { step: '02', text: 'Everyone else forgot.' },
+                    { step: '03', text: 'The ledger didn\u2019t.' },
+                  ].map((item) => (
+                    <li key={item.step} className="flex items-baseline gap-3">
+                      <span className="font-mono text-xs text-text-muted shrink-0">{item.step}</span>
+                      <span className="text-sm text-text leading-relaxed">{item.text}</span>
+                    </li>
+                  ))}
+                </ol>
+                {!user && (
+                  <p className="text-xs text-text-muted mt-6 pt-4 border-t border-border/60">
+                    Free to start. Your roommates don&rsquo;t need an account.
+                  </p>
+                )}
+              </m.aside>
             </div>
 
-            {/* Long white pill strip — the real features. */}
+            {/* Long white pill strip — the real features. Shortened and
+                left-aligned under the headline instead of stretched
+                full-width, so it reads as placed, not as a bar. */}
             <m.div
               initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.5, delay: 0.22, ease: easings.premium }}
-              className="neu-raised-lg mt-14 rounded-full px-2 py-2 flex items-center gap-1 overflow-x-auto no-scrollbar"
+              className="neu-raised-lg mt-14 rounded-full px-2 py-2 flex items-center gap-1 overflow-x-auto no-scrollbar max-w-3xl"
             >
               {HERO_STRIP.map((item) => {
                 const Icon = item.icon;
@@ -119,11 +148,13 @@ export default function LandingPage() {
 
             {/* Wide water surface anchoring the bottom of the hero:
                 three drops fall in sequence and big rings sweep across
-                the whole width. The pond sits below the pill strip, so
-                it never crowds the headline or the CTA, on any screen. */}
+                the whole width. Offset to the right on large screens —
+                the pond sits under the margin note, not centred under
+                the headline — so it never crowds the headline or the
+                CTA, on any screen. */}
             <div
               aria-hidden="true"
-              className="neu-inset mt-10 sm:mt-12 h-[180px] sm:h-[260px] lg:h-[300px] overflow-hidden rounded-[28px]"
+              className="neu-inset mt-10 sm:mt-12 h-[180px] sm:h-[260px] lg:h-[300px] overflow-hidden rounded-[28px] lg:ml-20"
             >
               <RippleRings
                 size={720}
@@ -138,14 +169,19 @@ export default function LandingPage() {
           </div>
         </section>
 
-        {/* Split simulator — a real split, not a screenshot. */}
-        <section className="max-w-6xl mx-auto px-4 sm:px-6 py-14 sm:py-20 scroll-mt-24">
+        {/* Split simulator — a real split, not a screenshot. The section
+            breathes wider than the hero (max-w-7xl) and the simulator
+            sits on the left, seven columns wide, while the heading
+            rides a narrow right-hand rail dropped a little lower —
+            the tool is the star, the words just stand beside it. */}
+        <section className="max-w-7xl mx-auto px-4 sm:px-6 py-16 sm:py-24 scroll-mt-24">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10">
           <m.div
             initial={{ opacity: 0, y: 16 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 0.3 }}
             transition={{ duration: 0.4, ease: easings.premium }}
-            className="space-y-2 mb-8 max-w-xl"
+            className="space-y-2 lg:col-span-4 lg:col-start-9 lg:order-2 lg:pt-12"
           >
             <h2 className="text-2xl sm:text-3xl font-light text-text tracking-tight leading-[1.15]">
               One bill in, the maths done.
@@ -162,7 +198,7 @@ export default function LandingPage() {
               entrance and the simulator jumped. */}
           <m.div
             style={{ y: previewY, scale: previewScale }}
-            className="scroll-mt-24"
+            className="scroll-mt-24 lg:col-span-7 lg:order-1"
           >
             <m.div
               initial={{ opacity: 0, y: 20 }}
@@ -173,17 +209,21 @@ export default function LandingPage() {
               <SplitSimulator />
             </m.div>
           </m.div>
+          </div>
         </section>
 
-        {/* WhatsApp statement — copy left, phone mock right. */}
-        <section className="max-w-6xl mx-auto px-4 sm:px-6 py-14 sm:py-20 scroll-mt-24">
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 items-center">
+        {/* WhatsApp statement — the quiet moment: a narrower section
+            (max-w-5xl) with tighter spacing, the phone on the LEFT
+            this time, and the copy on the right dropped lower, so the
+            two columns are staggered instead of sitting level. */}
+        <section className="max-w-5xl mx-auto px-4 sm:px-6 py-10 sm:py-14 scroll-mt-24">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
             <m.div
               initial={{ opacity: 0, y: 16 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, amount: 0.3 }}
               transition={{ duration: 0.4, ease: easings.premium }}
-              className="space-y-4"
+              className="space-y-4 lg:col-span-6 lg:col-start-7 lg:order-2 lg:mt-20"
             >
               <span className="text-xs font-medium text-text-muted flex items-center gap-2">
                 <MessageCircle className="w-4 h-4" />
@@ -216,20 +256,25 @@ export default function LandingPage() {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, amount: 0.2 }}
               transition={{ duration: 0.5, ease: easings.premium }}
+              className="lg:col-span-5 lg:order-1"
             >
               <WhatsAppStatement />
             </m.div>
           </div>
         </section>
 
-        {/* Per-person breakdown — ledger rows, not cards. */}
-        <section className="max-w-6xl mx-auto px-4 sm:px-6 py-14 sm:py-20 scroll-mt-24">
+        {/* Per-person breakdown — ledger rows, not cards. The heading
+            is a narrow left rail and the ledger takes the wide right
+            eight columns, the mirror image of the simulator section
+            above it, so the two big tools don't repeat each other. */}
+        <section className="max-w-6xl mx-auto px-4 sm:px-6 py-16 sm:py-24 scroll-mt-24">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10">
           <m.div
             initial={{ opacity: 0, y: 16 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 0.3 }}
             transition={{ duration: 0.4, ease: easings.premium }}
-            className="space-y-2 mb-8"
+            className="space-y-2 lg:col-span-4"
           >
             <span className="text-xs font-medium text-text-muted flex items-center gap-2">
               <Rows3 className="w-4 h-4" />
@@ -250,15 +295,17 @@ export default function LandingPage() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 0.2 }}
             transition={{ duration: 0.5, ease: easings.premium }}
+            className="lg:col-span-8"
           >
             <PersonBreakdown />
           </m.div>
+          </div>
         </section>
 
-        {/* Proof — two-column stats on real Flat 402 figures. */}
+        {/* Proof — staggered stats on real Flat 402 figures. */}
         <ProofSection />
 
-        {/* Built for still water — the 5-card feature section. */}
+        {/* Built for still water — the feature section, uneven grid. */}
         <FeaturesSection />
 
       </main>
@@ -267,8 +314,10 @@ export default function LandingPage() {
           bottom row, then the giant wordmark cropped by the bottom edge.
           No section nav links anywhere in it. */}
       <footer className="pt-16 sm:pt-20">
-        {/* Closing — a huge raised pill bar. */}
-        <div className="max-w-6xl mx-auto px-4 sm:px-6">
+        {/* Closing — a huge raised pill bar, narrower than the page
+            and left-aligned: it ends the page on one side, not
+            centred like every other block. */}
+        <div className="max-w-4xl px-4 sm:px-6">
           <m.div
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}

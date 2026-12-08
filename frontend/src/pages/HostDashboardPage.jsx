@@ -5,7 +5,7 @@ import CreateGroupModal from '../components/forms/CreateGroupModal.jsx';
 import Badge from '../components/common/Badge.jsx';
 import Button from '../components/common/Button.jsx';
 import { Card } from '../components/common/Card.jsx';
-import { SkeletonStat, SkeletonCard } from '../components/common/Skeleton.jsx';
+import { Skeleton, SkeletonCard } from '../components/common/Skeleton.jsx';
 import EmptyState from '../components/common/EmptyState.jsx';
 import ErrorState from '../components/common/ErrorState.jsx';
 import api from '../api/client.js';
@@ -20,7 +20,6 @@ import {
   Home,
   CheckCircle2,
   Clock,
-  Sparkles,
 } from 'lucide-react';
 import {
   m,
@@ -93,68 +92,60 @@ export default function HostDashboardPage() {
           </Button>
         </Reveal>
 
-        {/* Quick Stat Highlights Bento */}
+        {/* At-a-glance strip — one panel, not three equal cards. "Hosted
+            Spaces" is the count that matters here, so it takes the wide
+            left side; Active and Settled sit as two quieter rows on the
+            right with their progress bars. */}
         {loading ? (
-          <SkeletonStat count={3} />
+          <Skeleton className="h-[132px] w-full" />
         ) : (
-          <Stagger className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
-            <m.div variants={listItem}>
-              <div className="stat-card">
-                <div className="stat-top">
-                  <span>Hosted Spaces</span>
-                  <span className="stat-icon green">
-                    <Home className="w-4 h-4" />
-                  </span>
-                </div>
-                <strong>
-                  <CountUp value={hostedGroups.length} />
-                </strong>
-                <p>Spaces organized by you</p>
-                <div className="mini-bars" aria-hidden="true">
-                  {[36, 52, 44, 65, 59, 78, 70, 92].map((height, index) => (
-                    <i key={index} style={{ height: height * 0.7 }} />
-                  ))}
-                </div>
-              </div>
-            </m.div>
+          <div className="bg-surface rounded-[20px] shadow-low p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center gap-5 sm:gap-0">
+            <div className="sm:flex-[1.4] sm:pr-8 min-w-0">
+              <span className="text-xs font-bold uppercase tracking-wider text-text-muted flex items-center gap-1.5">
+                <Home className="w-3.5 h-3.5 text-primary" />
+                Hosted Spaces
+              </span>
+              <strong className="block mt-1 text-3xl sm:text-4xl font-black font-mono tabular-nums text-text">
+                <CountUp value={hostedGroups.length} />
+              </strong>
+              <p className="text-xs text-text-muted mt-1">Spaces organized by you</p>
+            </div>
 
-            <m.div variants={listItem}>
-              <div className="stat-card">
-                <div className="stat-top">
-                  <span>Active Spaces</span>
-                  <span className="stat-icon green">
-                    <Clock className="w-4 h-4" />
+            <div className="sm:flex-1 sm:border-l sm:border-border sm:pl-8 space-y-4">
+              <div>
+                <div className="flex items-baseline justify-between gap-3">
+                  <span className="text-xs text-text-muted flex items-center gap-1.5">
+                    <Clock className="w-3.5 h-3.5 text-primary" />
+                    Active Spaces
                   </span>
+                  <strong className="font-mono tabular-nums text-base font-extrabold text-primary">
+                    <CountUp value={totalActive} />
+                  </strong>
                 </div>
-                <strong className="text-primary">
-                  <CountUp value={totalActive} />
-                </strong>
-                <p>Currently tracking expenses</p>
+                <p className="text-[11px] text-text-muted mt-0.5">Currently tracking expenses</p>
                 <AnimatedProgressBar
                   percent={hostedGroups.length > 0 ? (totalActive / hostedGroups.length) * 100 : 0}
                 />
               </div>
-            </m.div>
 
-            <m.div variants={listItem}>
-              <div className="stat-card">
-                <div className="stat-top">
-                  <span>Settled Spaces</span>
-                  <span className="stat-icon amber">
-                    <CheckCircle2 className="w-4 h-4" />
+              <div className="pt-4 border-t border-border">
+                <div className="flex items-baseline justify-between gap-3">
+                  <span className="text-xs text-text-muted flex items-center gap-1.5">
+                    <CheckCircle2 className="w-3.5 h-3.5 text-success" />
+                    Settled Spaces
                   </span>
+                  <strong className="font-mono tabular-nums text-base font-extrabold text-text">
+                    <CountUp value={totalSettled} />
+                  </strong>
                 </div>
-                <strong>
-                  <CountUp value={totalSettled} />
-                </strong>
-                <p>Fully settled & locked ledgers</p>
+                <p className="text-[11px] text-text-muted mt-0.5">Fully settled &amp; locked ledgers</p>
                 <AnimatedProgressBar
                   tone="amber"
                   percent={hostedGroups.length > 0 ? (totalSettled / hostedGroups.length) * 100 : 0}
                 />
               </div>
-            </m.div>
-          </Stagger>
+            </div>
+          </div>
         )}
 
         {/* Error State with Retry */}

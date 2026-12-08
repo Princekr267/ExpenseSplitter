@@ -4,9 +4,11 @@ import { m, easings } from '../../motion/index.js';
 
 /**
  * "Built for still water" — the reel's 5-card feature section,
- * translated to real Expense Splitter features. Top row: 2 large
- * cards. Second row: 3 smaller cards. Each card: tiny grey label at
- * the top, the visual in the middle, a tiny caption at the bottom.
+ * translated to real Expense Splitter features. The cards are no
+ * longer two neat rows (2 large, 3 equal): they sit on a 12-column
+ * grid at uneven widths — 7 and 5 on the first row, 3, 4 and 5 on
+ * the second, with the middle card of the second row dropped lower
+ * — so the grid reads as placed, not templated.
  *
  * Card visuals and their real features:
  * 1. Ripple rings — one payment ripples to everyone it touches.
@@ -74,9 +76,10 @@ export default function FeaturesSection() {
         </div>
       </m.div>
 
-      {/* 5 cards: 2 large on top, 3 smaller below. */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5">
-        <FeatureCard index={0} label="One payment" caption="One payment ripples to everyone it touches.">
+      {/* 5 cards on a 12-column grid at uneven widths: 7 + 5, then
+          3 + 4 + 5, the middle card of the second row dropped lower. */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-4 sm:gap-5">
+        <FeatureCard index={0} label="One payment" caption="One payment ripples to everyone it touches." className="lg:col-span-7">
           <RippleRings size={220} rings={5} className="max-w-full h-auto" />
         </FeatureCard>
 
@@ -84,6 +87,7 @@ export default function FeaturesSection() {
           index={1}
           label="Four statuses"
           caption="Paid, Half Paid, Pending, Cleared. Every bill wears one."
+          className="lg:col-span-5"
         >
           <div className="grid grid-cols-2 gap-2.5 w-full max-w-[280px]">
             {STATUSES.map((status) => (
@@ -103,8 +107,8 @@ export default function FeaturesSection() {
         </FeatureCard>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-5 mt-4 sm:mt-5">
-        <FeatureCard index={2} label="Wrong split?" caption="Flag it, or cancel the request. Nothing is final until it is settled.">
+      <div className="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-12 gap-4 sm:gap-5 mt-4 sm:mt-5">
+        <FeatureCard index={2} label="Wrong split?" caption="Flag it, or cancel the request. Nothing is final until it is settled." className="lg:col-span-3">
           <div className="flex items-center gap-5">
             <span className="neu-raised w-14 h-14 rounded-full grid place-items-center text-2xl font-light text-text" aria-hidden="true">
               !
@@ -115,13 +119,13 @@ export default function FeaturesSection() {
           </div>
         </FeatureCard>
 
-        <FeatureCard index={3} label="Reminders" caption="Nudges stay on, so nobody has to chase anyone.">
+        <FeatureCard index={3} label="Reminders" caption="Nudges stay on, so nobody has to chase anyone." className="lg:col-span-4 lg:mt-8">
           <span className="neu-toggle is-on" aria-hidden="true">
             <span className="neu-toggle-knob" />
           </span>
         </FeatureCard>
 
-        <FeatureCard index={4} label="Household spending" caption="November, bar by bar. Rent, Electricity, Groceries, Wi-Fi.">
+        <FeatureCard index={4} label="Household spending" caption="November, bar by bar. Rent, Electricity, Groceries, Wi-Fi." className="lg:col-span-5">
           <div className="flex items-end gap-3 h-28" aria-hidden="true">
             {SPENDING_BARS.map((bar) => (
               <span key={bar.label} className="flex flex-col items-center gap-1.5 h-full justify-end">
@@ -136,14 +140,18 @@ export default function FeaturesSection() {
         </FeatureCard>
       </div>
 
-      {/* Large statement, then three small columns. */}
+      {/* Large statement, then three small columns. The whole block is
+          pushed to the right (max-w-4xl, margin-left auto) so it
+          answers the left-aligned heading above it instead of
+          repeating the same centred line. */}
       <m.div
         initial={{ opacity: 0, y: 16 }}
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true, margin: '-60px' }}
         transition={{ duration: 0.4, ease: easings.premium }}
+        className="mt-16 sm:mt-20 ml-auto max-w-4xl"
       >
-        <p className="mt-16 sm:mt-20 text-3xl sm:text-4xl font-light text-text leading-[1.15] tracking-tight max-w-3xl">
+        <p className="text-3xl sm:text-4xl font-light text-text leading-[1.15] tracking-tight max-w-3xl">
           <span className="block">Every bill written down.</span>
           <span className="block text-text-muted">Every person told their own number.</span>
           <span className="block">Nobody chased.</span>

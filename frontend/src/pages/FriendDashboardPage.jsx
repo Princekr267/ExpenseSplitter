@@ -44,7 +44,7 @@ import {
 import { listItem } from '../motion/variants.js';
 import { Card } from '../components/common/Card.jsx';
 import AnimatedAmount from '../components/common/AnimatedAmount.jsx';
-import { SkeletonStat, SkeletonCard } from '../components/common/Skeleton.jsx';
+import { Skeleton, SkeletonCard } from '../components/common/Skeleton.jsx';
 import FriendStatementSkeleton from '../components/charts/FriendStatementSkeleton.jsx';
 
 const FriendStatementCharts = React.lazy(() => import('../components/charts/FriendStatementCharts.jsx'));
@@ -404,50 +404,58 @@ export default function FriendDashboardPage() {
           />
         )}
 
-        {/* Global Summary Cards Bento — staggered fade-up on mount (~50ms
-            between cards). CountUp already animates the figures; no second
-            number animation is added. */}
+        {/* Global summary — one strip, not three equal cards. "To Pay" is
+            the star: it gets the wide, calm left side, while Pending
+            Approvals and Linked Groups sit as two quiet rows on the right.
+            CountUp already animates the figures; no second number animation
+            is added. */}
         {profiles.length > 0 && (
-          <Stagger className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
+          <Stagger>
             <m.div variants={listItem}>
-              <Card elevation="low" className="p-4 space-y-1">
-                <span className="text-[11px] font-bold uppercase tracking-wider text-text-muted block">
-                  To Pay
-                </span>
-                <span className={`text-xl sm:text-2xl font-black mt-1 block font-mono tabular-nums ${totalRemainingAcrossGroups > 0 ? 'text-danger' : 'text-success'}`}>
-                  <CountUp value={totalRemainingAcrossGroups / 100} prefix="₹" decimals={2} />
-                </span>
-                <span className="text-[11px] text-text-muted block">
-                  Across all groups
-                </span>
-              </Card>
-            </m.div>
+              <Card elevation="low" className="p-5 sm:p-6">
+                <div className="flex flex-col sm:flex-row sm:items-center gap-5 sm:gap-0">
+                  <div className="sm:flex-[1.5] sm:pr-8 min-w-0">
+                    <span className="text-[11px] font-bold uppercase tracking-wider text-text-muted block">
+                      To Pay
+                    </span>
+                    <span className={`text-3xl sm:text-4xl font-black mt-1 block font-mono tabular-nums ${totalRemainingAcrossGroups > 0 ? 'text-danger' : 'text-success'}`}>
+                      <CountUp value={totalRemainingAcrossGroups / 100} prefix="₹" decimals={2} />
+                    </span>
+                    <span className="text-xs text-text-muted block mt-1">
+                      Across all groups
+                    </span>
+                  </div>
 
-            <m.div variants={listItem}>
-              <Card elevation="low" className="p-4 space-y-1">
-                <span className="text-[11px] font-bold uppercase tracking-wider text-warning block">
-                  Pending Approvals
-                </span>
-                <span className="text-xl sm:text-2xl font-black text-warning mt-1 block font-mono tabular-nums">
-                  <CountUp value={totalPendingAcrossGroups / 100} prefix="₹" decimals={2} />
-                </span>
-                <span className="text-[11px] text-text-muted block">
-                  Submitted to host
-                </span>
-              </Card>
-            </m.div>
+                  <div className="sm:flex-1 sm:border-l sm:border-border sm:pl-8 space-y-4">
+                    <div>
+                      <div className="flex items-baseline justify-between gap-3">
+                        <span className="text-[11px] font-bold uppercase tracking-wider text-warning">
+                          Pending Approvals
+                        </span>
+                        <span className="text-lg font-black text-warning font-mono tabular-nums">
+                          <CountUp value={totalPendingAcrossGroups / 100} prefix="₹" decimals={2} />
+                        </span>
+                      </div>
+                      <span className="text-[11px] text-text-muted block mt-0.5">
+                        Submitted to host
+                      </span>
+                    </div>
 
-            <m.div variants={listItem}>
-              <Card elevation="low" className="p-4 space-y-1">
-                <span className="text-[11px] font-bold uppercase tracking-wider text-text-muted block">
-                  Linked Groups
-                </span>
-                <span className="text-xl sm:text-2xl font-black text-text mt-1 block font-mono tabular-nums">
-                  <CountUp value={profiles.length} />
-                </span>
-                <span className="text-[11px] text-text-muted block">
-                  Active group memberships
-                </span>
+                    <div className="pt-4 border-t border-border">
+                      <div className="flex items-baseline justify-between gap-3">
+                        <span className="text-[11px] font-bold uppercase tracking-wider text-text-muted">
+                          Linked Groups
+                        </span>
+                        <span className="text-lg font-black text-text font-mono tabular-nums">
+                          <CountUp value={profiles.length} />
+                        </span>
+                      </div>
+                      <span className="text-[11px] text-text-muted block mt-0.5">
+                        Active group memberships
+                      </span>
+                    </div>
+                  </div>
+                </div>
               </Card>
             </m.div>
           </Stagger>
@@ -456,7 +464,7 @@ export default function FriendDashboardPage() {
         {/* Loading State */}
         {loading ? (
           <div className="space-y-4 py-4">
-            <SkeletonStat count={3} />
+            <Skeleton className="h-[118px] w-full" />
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <SkeletonCard count={2} />
             </div>
@@ -530,7 +538,7 @@ export default function FriendDashboardPage() {
                             <span className="text-[10px] uppercase font-bold text-danger tracking-wider block">
                               To Pay Host
                             </span>
-                            <span className="text-xl font-black text-danger block font-mono tabular-nums">
+                            <span className="text-2xl font-black text-danger block font-mono tabular-nums">
                               {formatINR(summary.remainingToPay)}
                             </span>
                           </div>
@@ -548,7 +556,7 @@ export default function FriendDashboardPage() {
                             <span className="text-[10px] uppercase font-bold text-success tracking-wider block">
                               Host Pays You
                             </span>
-                            <span className="text-xl font-black text-success block font-mono tabular-nums">
+                            <span className="text-2xl font-black text-success block font-mono tabular-nums">
                               {formatINR(summary.groupOwesYou)}
                             </span>
                           </div>
@@ -556,26 +564,28 @@ export default function FriendDashboardPage() {
                       </div>
                     </div>
 
-                    {/* Quick Stats Grid */}
-                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 p-3 rounded-[20px] neu-inset-sm text-xs">
-                      <div>
-                        <span className="text-text-muted text-[11px] block">Your Total Share</span>
-                        <span className="font-bold text-text block mt-0.5 font-mono tabular-nums">
+                    {/* Ledger line — one quiet row of the three supporting
+                        figures, not three mini-cards. The balance above is
+                        the star; these just explain it. */}
+                    <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5 px-3.5 py-2.5 rounded-[20px] neu-inset-sm text-xs">
+                      <span className="text-text-muted">
+                        Your Total Share{' '}
+                        <strong className="font-bold text-text font-mono tabular-nums">
                           {formatINR(summary.shareSplitsTotal)}
-                        </span>
-                      </div>
-                      <div>
-                        <span className="text-text-muted text-[11px] block">Accepted Repayments</span>
-                        <span className="font-bold text-success block mt-0.5 font-mono tabular-nums">
+                        </strong>
+                      </span>
+                      <span className="text-text-muted">
+                        Accepted Repayments{' '}
+                        <strong className="font-bold text-success font-mono tabular-nums">
                           {formatINR(summary.acceptedSentTotal)}
-                        </span>
-                      </div>
-                      <div>
-                        <span className="text-text-muted text-[11px] block">Pending Approvals</span>
-                        <span className="font-bold text-info block mt-0.5 font-mono tabular-nums">
+                        </strong>
+                      </span>
+                      <span className="text-text-muted">
+                        Pending Approvals{' '}
+                        <strong className="font-bold text-info font-mono tabular-nums">
                           {formatINR(summary.pendingSentTotal)}
-                        </span>
-                      </div>
+                        </strong>
+                      </span>
                     </div>
 
                     {/* Admin Frozen Notice */}
@@ -635,7 +645,7 @@ export default function FriendDashboardPage() {
                         {group.hostUpi && owesMoney && (
                           <a
                             href={`upi://pay?pa=${encodeURIComponent(group.hostUpi)}&pn=${encodeURIComponent(group.hostName || 'Host')}&am=${(summary.remainingToPay / 100).toFixed(2)}&cu=INR`}
-                            className="inline-flex items-center gap-1.5 px-3 py-1.5 min-h-11 sm:min-h-[36px] rounded-full text-xs font-bold neu-btn neu-btn-primary"
+                            className="inline-flex items-center gap-1.5 px-3 py-1.5 min-h-11 sm:min-h-[36px] rounded-full text-xs font-bold neu-btn"
                             title={`Pay ₹${(summary.remainingToPay / 100).toFixed(2)} via UPI App to ${group.hostUpi}`}
                           >
                             <CreditCard className="w-3.5 h-3.5" />

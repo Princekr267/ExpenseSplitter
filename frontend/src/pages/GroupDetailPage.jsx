@@ -6,7 +6,7 @@ import Button from '../components/common/Button.jsx';
 import { Card } from '../components/common/Card.jsx';
 import Tabs from '../components/common/Tabs.jsx';
 import EmptyState from '../components/common/EmptyState.jsx';
-import { SkeletonCard, SkeletonStat } from '../components/common/Skeleton.jsx';
+import { SkeletonCard, Skeleton } from '../components/common/Skeleton.jsx';
 import ConfirmDialog from '../components/common/ConfirmDialog.jsx';
 import Modal from '../components/common/Modal.jsx';
 import Input from '../components/common/Input.jsx';
@@ -37,7 +37,6 @@ import {
   Lock,
   Unlock,
   CheckCircle2,
-  Clock,
   ChevronRight,
   AlertCircle,
   Share2,
@@ -47,9 +46,7 @@ import {
   EyeOff,
   Pencil,
   Calendar,
-  Check,
   Coins,
-  Sparkles,
   Search,
   Filter,
   Home,
@@ -1046,7 +1043,7 @@ ${window.location.origin}/dashboard`);
         <Navbar />
         <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-8 space-y-6">
           <div className="w-48 h-8 bg-surface rounded-[20px] skeleton-shimmer" />
-          <SkeletonStat count={4} />
+          <Skeleton className="h-[132px] w-full" />
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <SkeletonCard count={4} />
           </div>
@@ -1211,6 +1208,90 @@ ${window.location.origin}/dashboard`);
           </div>
         </div>
 
+        {/* Group summary — one strip above the bills, not four equal cards
+            below them. Pending Dues is the number the host watches, so it
+            gets the wide, calm left side; Overall Bills, Total Paid and
+            Settlement Health sit as quieter rows on the right. */}
+        {!isHiddenViewer && summary && (
+          <section aria-label="Billing summary" className="bg-surface rounded-[20px] shadow-low p-5 sm:p-6">
+            <div className="flex flex-col md:flex-row md:items-center gap-5 md:gap-0">
+              <div className="md:flex-[1.5] md:pr-8 min-w-0">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-text-muted flex items-center gap-1.5">
+                  <Coins className="w-3.5 h-3.5" />
+                  Pending Dues
+                </span>
+                <strong className="block mt-1 text-3xl sm:text-4xl font-black font-mono tabular-nums text-warning">
+                  {formatINR(totalRemainingDues)}
+                </strong>
+                <p className="text-xs text-text-muted mt-1">
+                  {unpaidMembers.length} member{unpaidMembers.length === 1 ? '' : 's'} have balances
+                </p>
+                <div className="flex items-center -space-x-1.5 mt-3">
+                  {unpaidMembers.slice(0, 4).map((mItem) => (
+                    <span
+                      key={mItem.id}
+                      className="avatar-badge avatar-badge-sm bg-primary"
+                      title={mItem.name}
+                    >
+                      {mItem.name.slice(0, 2).toUpperCase()}
+                    </span>
+                  ))}
+                  {unpaidMembers.length > 4 && (
+                    <span className="text-[10px] text-text-muted font-bold pl-2">
+                      +{unpaidMembers.length - 4}
+                    </span>
+                  )}
+                </div>
+              </div>
+
+              <div className="md:flex-1 md:border-l md:border-border md:pl-8 space-y-4">
+                <div className="flex items-baseline justify-between gap-3">
+                  <span className="text-xs text-text-muted">
+                    Overall Bills
+                    <span className="block text-[11px]">Across {expenses.length} bills recorded</span>
+                  </span>
+                  <strong className="font-mono tabular-nums text-base font-extrabold text-text shrink-0">
+                    {formatINR(summary.totalSpent)}
+                  </strong>
+                </div>
+
+                <div className="pt-4 border-t border-border">
+                  <div className="flex items-baseline justify-between gap-3">
+                    <span className="text-xs text-text-muted">
+                      Total Paid
+                      <span className="block text-[11px]">{repaidPercent}% of total bills collected</span>
+                    </span>
+                    <strong className="font-mono tabular-nums text-base font-extrabold text-primary shrink-0">
+                      {formatINR(summary.totalReceived)}
+                    </strong>
+                  </div>
+                  <AnimatedProgressBar percent={repaidPercent} />
+                </div>
+
+                <div className="pt-4 border-t border-border">
+                  <div className="flex items-baseline justify-between gap-3">
+                    <span className="text-xs text-text-muted">
+                      Settlement Health
+                      <span className="block text-[11px]">
+                        {unpaidMembers.length === 0
+                          ? 'All roommate bills are ₹0.00'
+                          : 'Pending member contributions'}
+                      </span>
+                    </span>
+                    <strong className="text-base font-extrabold text-text shrink-0">
+                      {unpaidMembers.length === 0 ? (
+                        <span className="text-primary text-xl">All Settled! 🎉</span>
+                      ) : (
+                        <span>{unpaidMembers.length} Pending</span>
+                      )}
+                    </strong>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+        )}
+
         {/* MAIN NAVIGATION TABS */}
         <Tabs
           tabs={[
@@ -1233,8 +1314,10 @@ ${window.location.origin}/dashboard`);
           <div className="space-y-6 animate-fade-in">
             {/* The Bills Panel (Figma Referenced Bill Design) */}
             <div className="bills-panel">
-              {/* Bills Header with Controls & Toggle Buttons */}
-              <div className="bills-header">
+              {/* Bills Header — title on top, one toolbar row beneath it.
+                  The controls sit directly over the list they filter
+                  instead of stacked in a right-aligned tower. */}
+              <div className="px-5 sm:px-6 pt-5 pb-4 space-y-3">
                 <div>
                   <h2 className="text-base sm:text-lg font-medium text-text tracking-tight">Bills</h2>
                   <p className="text-xs text-text-muted mt-0.5">
@@ -1242,11 +1325,9 @@ ${window.location.origin}/dashboard`);
                   </p>
                 </div>
 
-                <div className="flex flex-col gap-2.5">
-                  {/* Row 1: Search */}
-                  <div className="flex items-center gap-2.5 flex-wrap justify-end">
+                <div className="flex items-center gap-2 sm:gap-2.5 flex-wrap">
                   {/* Search box */}
-                  <div className="relative w-full sm:w-48">
+                  <div className="relative flex-1 min-w-40 sm:max-w-56">
                     <Search className="w-3.5 h-3.5 text-text-muted absolute left-3 top-1/2 -translate-y-1/2" />
                     <input
                       type="text"
@@ -1256,10 +1337,7 @@ ${window.location.origin}/dashboard`);
                       className="w-full h-11 sm:h-8 pl-8 pr-3 text-base sm:text-xs neu-input neu-input-rect text-text placeholder:text-text-muted"
                     />
                   </div>
-                  </div>
 
-                  {/* Row 2: Filters & view controls */}
-                  <div className="flex items-center gap-2 sm:gap-2.5 flex-wrap justify-end">
                   {/* Category Filter */}
                   <div className="relative">
                     <Dropdown
@@ -1309,7 +1387,7 @@ ${window.location.origin}/dashboard`);
                   )}
 
                   {/* View Mode Switcher (Table / Cards) */}
-                  <div className="neu-segmented">
+                  <div className="neu-segmented ml-auto">
                     <button
                       type="button"
                       onClick={() => setViewMode('table')}
@@ -1332,8 +1410,6 @@ ${window.location.origin}/dashboard`);
                       <LayoutGrid className="w-3.5 h-3.5" />
                       <span className="hidden sm:inline">Cards</span>
                     </button>
-                  </div>
-
                   </div>
                 </div>
               </div>
@@ -1390,8 +1466,8 @@ ${window.location.origin}/dashboard`);
                 const selRemaining = Math.max(0, sel.remainingToPay || 0);
 
                 return (
-                  <div className="mx-4 sm:mx-6 my-4 p-4 rounded-[20px] neu-raised-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
-                    <div className="flex items-center gap-3">
+                  <div className="mx-4 sm:mx-6 my-4 p-4 sm:p-5 rounded-[20px] neu-raised-sm flex flex-col md:flex-row md:items-center gap-4 md:gap-6">
+                    <div className="flex items-center gap-3 md:flex-1 min-w-0">
                       <span className="avatar-badge bg-primary text-xs">
                         {sel.name.slice(0, 2).toUpperCase()}
                       </span>
@@ -1407,30 +1483,24 @@ ${window.location.origin}/dashboard`);
                       </div>
                     </div>
 
-                    {/* Financial details: Total, Paid, Left */}
-                    <div className="grid grid-cols-3 gap-1.5 sm:gap-2 text-center">
-                      <div className="px-2 sm:px-3 py-1.5 rounded-[20px] bg-surface shadow-low">
-                        <span className="text-[10px] uppercase font-bold text-text-muted block">Total Bill</span>
-                        <strong className="text-[11px] sm:text-sm font-bold text-text font-mono">
-                          {formatINR(sel.shareSplitsTotal || 0)}
-                        </strong>
-                      </div>
-                      <div className="px-2 sm:px-3 py-1.5 rounded-[20px] bg-surface shadow-low">
-                        <span className="text-[10px] uppercase font-bold text-text-muted block">Amount Paid</span>
-                        <strong className="text-[11px] sm:text-sm font-bold text-primary font-mono">
-                          {formatINR(sel.acceptedSentPaymentsTotal || 0)}
-                        </strong>
-                      </div>
-                      <div className="px-2 sm:px-3 py-1.5 rounded-[20px] bg-surface shadow-low">
-                        <span className="text-[10px] uppercase font-bold text-text-muted block">Amount Left</span>
-                        <strong
-                          className={`text-[11px] sm:text-sm font-bold font-mono ${
-                            selRemaining > 0 ? 'text-warning' : 'text-primary'
-                          }`}
-                        >
-                          {formatINR(selRemaining)}
-                        </strong>
-                      </div>
+                    {/* Amount Left — the figure that matters, with Total and
+                        Paid as a quiet line beneath it instead of three
+                        equal mini-cards. */}
+                    <div className="md:text-right shrink-0">
+                      <span className="text-[10px] uppercase font-bold text-text-muted block tracking-wider">
+                        Amount Left
+                      </span>
+                      <strong
+                        className={`text-2xl font-black font-mono tabular-nums block ${
+                          selRemaining > 0 ? 'text-warning' : 'text-primary'
+                        }`}
+                      >
+                        {formatINR(selRemaining)}
+                      </strong>
+                      <span className="text-[11px] text-text-muted block mt-0.5">
+                        Total {formatINR(sel.shareSplitsTotal || 0)} · Paid{' '}
+                        {formatINR(sel.acceptedSentPaymentsTotal || 0)}
+                      </span>
                     </div>
 
                     {/* Quick Actions */}
@@ -1768,33 +1838,27 @@ ${window.location.origin}/dashboard`);
                                 </div>
                               </div>
 
-                              {/* Financial Breakdown (Total, Paid, Left) */}
-                              <div className="grid grid-cols-3 gap-2 py-3 px-3.5 rounded-[20px] neu-inset-sm text-center">
-                                <div>
-                                  <span className="text-[10px] uppercase font-bold text-text-muted block tracking-wider">
-                                    Total Bill
-                                  </span>
-                                  <strong className="text-xs sm:text-sm font-extrabold text-text font-mono mt-0.5 block">
-                                    {formatINR(totalShare)}
-                                  </strong>
-                                </div>
-                                <div>
-                                  <span className="text-[10px] uppercase font-bold text-text-muted block tracking-wider">
-                                    Amount Paid
-                                  </span>
-                                  <strong className="text-xs sm:text-sm font-extrabold text-primary font-mono mt-0.5 block">
-                                    {formatINR(paid)}
-                                  </strong>
-                                </div>
+                              {/* Amount Left is the figure — Total and Paid
+                                  sit as a quiet line beside it, not three
+                                  equal mini-cards. */}
+                              <div className="flex items-end justify-between gap-3 py-3 px-3.5 rounded-[20px] neu-inset-sm">
                                 <div>
                                   <span className="text-[10px] uppercase font-bold text-text-muted block tracking-wider">
                                     Amount Left
                                   </span>
-                                  <strong className={`text-xs sm:text-sm font-extrabold font-mono mt-0.5 block ${
+                                  <strong className={`text-xl font-black font-mono tabular-nums block mt-0.5 ${
                                     remaining > 0 ? 'text-warning' : 'text-primary'
                                   }`}>
                                     {formatINR(remaining)}
                                   </strong>
+                                </div>
+                                <div className="text-right text-[11px] text-text-muted leading-relaxed shrink-0">
+                                  <span className="block">
+                                    Total <strong className="font-mono font-bold text-text">{formatINR(totalShare)}</strong>
+                                  </span>
+                                  <span className="block">
+                                    Paid <strong className="font-mono font-bold text-primary">{formatINR(paid)}</strong>
+                                  </span>
                                 </div>
                               </div>
 
@@ -2039,95 +2103,6 @@ ${window.location.origin}/dashboard`);
             )}
           </div>
         )}
-        {/* TOP BENTO STATS GRID (Requirement 3: Full details for room of persons) */}
-        {!isHiddenViewer && summary && (
-          <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4" aria-label="Billing summary">
-            {/* 1. Overall Bill / Total Spent */}
-            <article className="stat-card">
-              <div className="stat-top">
-                <span>Overall Bills</span>
-                <span className="stat-icon green">
-                  <Receipt className="w-4 h-4" />
-                </span>
-              </div>
-              <strong>{formatINR(summary.totalSpent)}</strong>
-              <p>Across {expenses.length} bills recorded</p>
-              <div className="mini-bars" aria-hidden="true">
-                {[36, 52, 44, 65, 59, 78, 70, 92].map((height, index) => (
-                  <i key={index} style={{ height: height * 0.7 }} />
-                ))}
-              </div>
-            </article>
-
-            {/* 2. Paid / Repaid Amount */}
-            <article className="stat-card">
-              <div className="stat-top">
-                <span>Total Paid</span>
-                <span className="stat-icon green">
-                  <Check className="w-4 h-4" />
-                </span>
-              </div>
-              <strong className="text-primary">{formatINR(summary.totalReceived)}</strong>
-              <p>{repaidPercent}% of total bills collected</p>
-              <AnimatedProgressBar percent={repaidPercent} />
-            </article>
-
-            {/* 3. Pending / Amount Left */}
-            <article className="stat-card">
-              <div className="stat-top">
-                <span>Pending Dues</span>
-                <span className="stat-icon amber">
-                  <Coins className="w-4 h-4" />
-                </span>
-              </div>
-              <strong className="text-warning">{formatINR(totalRemainingDues)}</strong>
-              <p>{unpaidMembers.length} member{unpaidMembers.length === 1 ? '' : 's'} have balances</p>
-              <AnimatedProgressBar
-                tone="amber"
-                percent={Math.min(100, 100 - repaidPercent)}
-              />
-            </article>
-
-            {/* 4. Dues / Settlement Health */}
-            <article className="stat-card">
-              <div className="stat-top">
-                <span>Settlement Health</span>
-                <span className="stat-icon red">
-                  <Clock className="w-4 h-4" />
-                </span>
-              </div>
-              <strong>
-                {unpaidMembers.length === 0 ? (
-                  <span className="text-primary text-xl">All Settled! 🎉</span>
-                ) : (
-                  <span>{unpaidMembers.length} Pending</span>
-                )}
-              </strong>
-              <p>
-                {unpaidMembers.length === 0
-                  ? 'All roommate bills are ₹0.00'
-                  : 'Pending member contributions'}
-              </p>
-              <div className="flex items-center -space-x-1.5 mt-2">
-                {unpaidMembers.slice(0, 4).map((mItem) => (
-                  <span
-                    key={mItem.id}
-                    className="avatar-badge avatar-badge-sm bg-primary"
-                    title={mItem.name}
-                  >
-                    {mItem.name.slice(0, 2).toUpperCase()}
-                  </span>
-                ))}
-                {unpaidMembers.length > 4 && (
-                  <span className="text-[10px] text-text-muted font-bold pl-2">
-                    +{unpaidMembers.length - 4}
-                  </span>
-                )}
-              </div>
-            </article>
-          </section>
-        )}
-
         {/* GRAPH SECTION (Requirement 3: Graph section where all bills are shown in graphs) */}
         <section className="panel spending-panel bg-surface rounded-[20px] p-5 sm:p-6 shadow-low overflow-hidden mb-6">
           <div className="panel-header flex items-start justify-between gap-4 flex-wrap">
@@ -2397,20 +2372,20 @@ ${window.location.origin}/dashboard`);
           size="md"
         >
           <form onSubmit={handleQuickPaySubmit} noValidate className="space-y-4">
-            {/* Person's current billing stats */}
-            <div className="grid grid-cols-3 gap-1.5 sm:gap-2 py-3 px-2.5 sm:px-3.5 rounded-[20px] neu-inset-sm text-center text-xs">
-              <div>
-                <span className="text-[10px] uppercase font-bold text-text-muted block">Total Bill</span>
-                <strong className="font-mono text-[11px] sm:text-xs mt-0.5 block">{formatINR(quickPayPerson.shareSplitsTotal)}</strong>
-              </div>
-              <div>
-                <span className="text-[10px] uppercase font-bold text-text-muted block">Already Paid</span>
-                <strong className="font-mono text-primary text-[11px] sm:text-xs mt-0.5 block">{formatINR(quickPayPerson.acceptedSentPaymentsTotal)}</strong>
-              </div>
-              <div>
-                <span className="text-[10px] uppercase font-bold text-text-muted block">Current Left</span>
-                <strong className="font-mono text-warning text-[11px] sm:text-xs mt-0.5 block">{formatINR(quickPayPerson.remainingToPay)}</strong>
-              </div>
+            {/* Person's current billing — "Current Left" is the figure
+                that decides this payment, so it leads; Total Bill and
+                Already Paid sit as a quiet line beneath it. */}
+            <div className="p-4 rounded-[20px] neu-inset-sm">
+              <span className="text-[10px] uppercase font-bold text-text-muted block tracking-wider">
+                Current Left to Pay
+              </span>
+              <strong className="font-mono font-black text-2xl text-warning block mt-0.5 tabular-nums">
+                {formatINR(quickPayPerson.remainingToPay)}
+              </strong>
+              <span className="text-[11px] text-text-muted block mt-1">
+                Total Bill {formatINR(quickPayPerson.shareSplitsTotal)} · Already Paid{' '}
+                <span className="text-primary font-semibold">{formatINR(quickPayPerson.acceptedSentPaymentsTotal)}</span>
+              </span>
             </div>
 
             {/* Which bill is this payment for? */}
@@ -2624,7 +2599,7 @@ ${window.location.origin}/dashboard`);
               Invite roommates to join this space or share bills so everyone stays on the same page.
             </p>
 
-            {/* WhatsApp Group Share */}
+            {/* WhatsApp Group Share — the main way this gets shared. */}
             <div className="p-4 rounded-[20px] neu-raised-sm space-y-2">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-bold text-text flex items-center gap-1.5">
@@ -2640,27 +2615,25 @@ ${window.location.origin}/dashboard`);
               </p>
             </div>
 
-            {/* Space Invite Link */}
-            <div className="p-4 rounded-[20px] neu-raised-sm space-y-2">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-bold text-text flex items-center gap-1.5">
-                  <Link2 className="w-4 h-4 text-primary" />
-                  Roommate Join Link
-                </span>
-                <Button
-                  size="xs"
-                  variant="secondary"
-                  onClick={() => {
-                    navigator.clipboard.writeText(window.location.href);
-                    addToast('Copied space link to clipboard! 📋', 'success');
-                  }}
-                >
-                  Copy Link
-                </Button>
-              </div>
-              <p className="text-[11px] text-text-muted">
+            {/* Space Invite Link — secondary, one quiet row. */}
+            <div className="px-3.5 py-3 rounded-[20px] neu-inset-sm flex items-center gap-3">
+              <span className="text-xs font-bold text-text flex items-center gap-1.5 shrink-0">
+                <Link2 className="w-4 h-4 text-primary" />
+                Roommate Join Link
+              </span>
+              <span className="text-[11px] text-text-muted flex-1 min-w-0">
                 Roommates can open this link to access the dashboard and view expenses.
-              </p>
+              </span>
+              <Button
+                size="xs"
+                variant="secondary"
+                onClick={() => {
+                  navigator.clipboard.writeText(window.location.href);
+                  addToast('Copied space link to clipboard! 📋', 'success');
+                }}
+              >
+                Copy Link
+              </Button>
             </div>
 
             <div className="flex justify-end pt-2">
@@ -2681,20 +2654,19 @@ ${window.location.origin}/dashboard`);
           size="lg"
         >
           <div className="space-y-4">
-            {/* Totals */}
-            <div className="grid grid-cols-3 gap-1.5 sm:gap-2 py-3 px-2.5 sm:px-4 rounded-[20px] neu-inset-sm text-center text-xs">
-              <div>
-                <span className="text-[10px] uppercase font-bold text-text-muted block">Total Share</span>
-                <strong className="font-mono text-[11px] sm:text-sm mt-0.5 block">{formatINR(detailPerson.shareSplitsTotal)}</strong>
-              </div>
-              <div>
-                <span className="text-[10px] uppercase font-bold text-text-muted block">Amount Paid</span>
-                <strong className="font-mono text-[11px] sm:text-sm text-primary mt-0.5 block">{formatINR(detailPerson.acceptedSentPaymentsTotal)}</strong>
-              </div>
-              <div>
-                <span className="text-[10px] uppercase font-bold text-text-muted block">Remaining Left</span>
-                <strong className="font-mono text-[11px] sm:text-sm text-warning mt-0.5 block">{formatINR(detailPerson.remainingToPay)}</strong>
-              </div>
+            {/* Totals — "Remaining Left" leads; Total Share and Amount
+                Paid sit as a quiet line beneath it. */}
+            <div className="p-4 rounded-[20px] neu-inset-sm">
+              <span className="text-[10px] uppercase font-bold text-text-muted block tracking-wider">
+                Remaining Left
+              </span>
+              <strong className="font-mono font-black text-2xl text-warning block mt-0.5 tabular-nums">
+                {formatINR(detailPerson.remainingToPay)}
+              </strong>
+              <span className="text-[11px] text-text-muted block mt-1">
+                Total Share {formatINR(detailPerson.shareSplitsTotal)} · Amount Paid{' '}
+                <span className="text-primary font-semibold">{formatINR(detailPerson.acceptedSentPaymentsTotal)}</span>
+              </span>
             </div>
 
             {/* Expense splits for this person */}
