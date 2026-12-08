@@ -64,7 +64,7 @@ export function ThemeProvider({ children }) {
       // Update meta theme-color
       const metaThemeColor = document.querySelector('meta[name="theme-color"]');
       if (metaThemeColor) {
-        metaThemeColor.setAttribute('content', isDark ? '#020617' : '#f8fafc');
+        metaThemeColor.setAttribute('content', isDark ? '#0c141c' : '#e0e5ec');
       }
 
       const timer = setTimeout(() => {

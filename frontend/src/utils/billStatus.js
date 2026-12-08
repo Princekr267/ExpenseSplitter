@@ -3,7 +3,12 @@
  * "Cleared" is a host-set status for a bill settled without a payment
  * (adjusted against an earlier payment, or forgiven). It gets its own
  * muted slate-blue pill so it is never confused with sage "Paid" —
- * no money moved. All pills use the muted water-palette tokens.
+ * no money moved.
+ *
+ * Pills are the neumorphic `.status` inset wells (no borders, no
+ * tinted fills): inset = state/display, raised = actionable. The
+ * colour lives in the `.status.<key>` CSS rules, so "Cleared" renders
+ * as info slate blue, distinct from sage "Paid".
  */
 
 export function getBillStatusKey(status) {
@@ -16,12 +21,12 @@ export function getBillStatusKey(status) {
 export function getBillStatusPillClass(statusKey) {
   switch (statusKey) {
     case 'paid':
-      return 'bg-success/[0.07] text-success border-success/20 hover:bg-success/[0.12]';
+      return 'status paid';
     case 'half':
-      return 'bg-warning/[0.07] text-warning border-warning/20 hover:bg-warning/[0.12]';
+      return 'status half-paid';
     case 'cleared':
-      return 'bg-info/[0.07] text-info border-info/20 hover:bg-info/[0.12]';
+      return 'status settled';
     default:
-      return 'bg-danger/[0.07] text-danger border-danger/20 hover:bg-danger/[0.12]';
+      return 'status pending';
   }
 }

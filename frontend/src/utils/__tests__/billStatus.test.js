@@ -13,11 +13,16 @@ test('maps each bill status to its pill key, including Cleared', () => {
 test('Cleared gets a muted slate-blue (info) pill, distinct from sage Paid', () => {
   const cleared = getBillStatusPillClass('cleared');
   const paid = getBillStatusPillClass('paid');
-  assert.match(cleared, /info/);
-  assert.doesNotMatch(cleared, /success/);
-  assert.match(paid, /success/);
-  assert.doesNotMatch(paid, /info/);
+  // `.status.settled` renders in info slate blue; `.status.paid` in
+  // success sage — the colour lives in the CSS, the classes must differ.
+  assert.match(cleared, /settled/);
+  assert.doesNotMatch(cleared, /paid/);
+  assert.match(paid, /paid/);
+  assert.doesNotMatch(paid, /settled/);
   assert.notEqual(cleared, paid);
+  // Neumorphic inset wells: no tinted fills, no borders.
+  assert.doesNotMatch(cleared, /bg-|border/);
+  assert.doesNotMatch(paid, /bg-|border/);
 });
 
 test('every status key has a pill class', () => {

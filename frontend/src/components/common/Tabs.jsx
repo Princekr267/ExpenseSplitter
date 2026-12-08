@@ -44,7 +44,9 @@ export default function Tabs({
               <m.div
                 layoutId={layoutId}
                 transition={springs.smooth}
-                className="absolute inset-0 rounded-full bg-surface shadow-neu-sm"
+                // No shadow here: the button's .is-active rule already
+                // raises the pill (shadow-neu-sm on this div doubled it).
+                className="absolute inset-0 rounded-full bg-surface"
                 aria-hidden="true"
               />
             )}

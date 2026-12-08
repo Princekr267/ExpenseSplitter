@@ -41,9 +41,9 @@ import {
 } from 'lucide-react';
 
 /* Avatar colour ids are stored per user, so ids stay stable; names and
-   hexes now use the muted water palette (all pass 4.5:1 for white). */
+   hexes use the muted water palette. */
 const AVATAR_COLORS = [
-  { id: 'indigo', name: 'Slate Blue', bg: 'bg-info', hex: '#5f7396' },
+  { id: 'indigo', name: 'Indigo Slate', bg: 'bg-info', hex: '#5f7396' },
   { id: 'emerald', name: 'Sage', bg: 'bg-success', hex: '#4e7d63' },
   { id: 'violet', name: 'Mauve', bg: 'bg-[#8f5d70]', hex: '#8f5d70' },
   { id: 'rose', name: 'Dusty Rose', bg: 'bg-danger', hex: '#9e5656' },

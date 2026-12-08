@@ -31,7 +31,7 @@ export default function Modal({ isOpen, onClose, title, children, maxWidth = 'ma
           exit={{ opacity: 0 }}
           transition={{ duration: 0.2, ease: easings.easeOut }}
           onClick={onClose}
-          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-[#1B2A38]/60 dark:bg-[#0C141C]/80 backdrop-blur-md transition-colors"
+          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-[var(--overlay-backdrop)] backdrop-blur-md transition-colors"
         >
           <m.div
             key="modal-dialog"

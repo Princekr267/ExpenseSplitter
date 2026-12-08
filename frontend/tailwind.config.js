@@ -62,18 +62,6 @@ export default {
           grid: 'var(--chart-grid)',
           axis: 'var(--chart-axis)',
         },
-        brand: {
-          50: '#f2f6f9',
-          100: '#e2eaf0',
-          200: '#c3d4e0',
-          300: '#9db9ce',
-          400: '#7fa8c9',
-          500: '#5e8cad',
-          600: '#3f6e93',
-          700: '#34597a',
-          800: '#2b4a66',
-          900: '#233d55',
-        },
       },
       boxShadow: {
         none: 'var(--shadow-none)',

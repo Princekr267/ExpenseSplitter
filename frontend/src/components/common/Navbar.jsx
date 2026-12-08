@@ -55,6 +55,14 @@ export default function Navbar({ onOpenNewGroup }) {
     navigate('/login');
   };
 
+  // Same behaviour as the desktop "Demo Mode • Exit" button: clear the
+  // demo flag and send the visitor to the real login page.
+  const handleExitDemo = () => {
+    setIsMobileMenuOpen(false);
+    disableDemoMode();
+    window.location.href = '/login';
+  };
+
   return (
     <header className="sticky top-0 z-40 w-full transition-all duration-200 neu-raised">
       {user && <AnnouncementBanner />}
@@ -97,7 +105,7 @@ export default function Navbar({ onOpenNewGroup }) {
         {/* Desktop Navigation (>= md screens) */}
         <div className="hidden md:flex items-center gap-2.5 lg:gap-3">
           {/* Theme Toggle */}
-          <ThemeToggle />
+          <ThemeToggle id="theme-desktop" />
 
           {isDemoModeActive() && (
             <button
@@ -293,6 +301,21 @@ export default function Navbar({ onOpenNewGroup }) {
                 </div>
               )}
 
+              {/* Demo exit (mobile): the desktop button is hidden below
+                  md, so without this a phone user in demo mode has no
+                  visible way out. Same behaviour as desktop. */}
+              {isDemoModeActive() && (
+                <button
+                  type="button"
+                  onClick={handleExitDemo}
+                  className="neu-btn w-full justify-center gap-2 py-2.5 px-3 min-h-[44px] text-xs font-bold text-warning cursor-pointer"
+                  title="Currently viewing offline mock data. Click to reconnect to your real database account."
+                >
+                  <span className="w-1.5 h-1.5 rounded-full bg-warning animate-pulse" />
+                  Demo Mode • Exit
+                </button>
+              )}
+
               {/* Navigation Links */}
               <div className="space-y-1">
                 {user ? (
@@ -333,7 +356,7 @@ export default function Navbar({ onOpenNewGroup }) {
                       <Link
                         to="/admin"
                         onClick={() => setIsMobileMenuOpen(false)}
-                        className="flex items-center gap-3 px-3 py-2.5 rounded-[16px] text-sm font-bold text-warning bg-warning/[0.07] hover:bg-warning/[0.12] transition"
+                        className="neu-pressable flex items-center gap-3 px-3 py-2.5 rounded-[16px] text-sm font-bold text-warning transition"
                       >
                         <Shield className="w-4 h-4 shrink-0" />
                         <span>Admin Console</span>
@@ -352,7 +375,7 @@ export default function Navbar({ onOpenNewGroup }) {
                     <div className="pt-2 border-t border-border/60 flex items-center justify-between">
                       <div className="flex items-center gap-2">
                         <span className="text-xs text-text-muted font-medium">Theme:</span>
-                        <ThemeToggle />
+                        <ThemeToggle id="theme-drawer" />
                       </div>
                       <button
                         type="button"
@@ -366,6 +389,18 @@ export default function Navbar({ onOpenNewGroup }) {
                   </>
                 ) : (
                   <div className="space-y-2 pt-1">
+                    {/* Demo exit (mobile, logged out): same as above. */}
+                    {isDemoModeActive() && (
+                      <button
+                        type="button"
+                        onClick={handleExitDemo}
+                        className="neu-btn w-full justify-center gap-2 py-2.5 px-3 min-h-[44px] text-xs font-bold text-warning cursor-pointer"
+                        title="Currently viewing offline mock data. Click to reconnect to your real database account."
+                      >
+                        <span className="w-1.5 h-1.5 rounded-full bg-warning animate-pulse" />
+                        Demo Mode • Exit
+                      </button>
+                    )}
                     <Link
                       to="/login"
                       onClick={() => setIsMobileMenuOpen(false)}
@@ -382,7 +417,7 @@ export default function Navbar({ onOpenNewGroup }) {
                     </Link>
                     <div className="pt-2 border-t border-border/60 flex items-center justify-between">
                       <span className="text-xs text-text-muted font-medium">Appearance:</span>
-                      <ThemeToggle />
+                      <ThemeToggle id="theme-drawer" />
                     </div>
                   </div>
                 )}

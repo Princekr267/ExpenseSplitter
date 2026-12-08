@@ -33,7 +33,7 @@ export default function Button({
   ...props
 }) {
   const baseStyles =
-    'neu-btn relative inline-flex items-center justify-center font-semibold tracking-tight overflow-hidden focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 select-none';
+    'neu-btn relative inline-flex items-center justify-center font-semibold tracking-tight overflow-hidden focus:outline-none select-none';
 
   const variants = {
     primary: 'neu-btn-primary',

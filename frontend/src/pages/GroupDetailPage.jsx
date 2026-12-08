@@ -66,18 +66,19 @@ import {
 } from '../motion/index.js';
 import { listItem } from '../motion/variants.js';
 
-/* Bill-icon category colours, muted water palette. */
+/* Bill-icon category colours, muted water palette. Theme-aware via
+   --decor-* so they read on the dark ground too. */
 const CATEGORY_COLORS = {
-  cab: '#8f6f27',
-  bus: '#5f7396',
-  food: '#4e7d63',
-  movie: '#8f5d70',
-  others: '#7a8ba0',
-  Rent: '#5f7d99',
-  Utilities: '#5f7396',
-  Food: '#4e7d63',
-  Groceries: '#4e7d63',
-  Other: '#7a8ba0',
+  cab: 'var(--decor-ochre)',
+  bus: 'var(--decor-slate)',
+  food: 'var(--decor-sage)',
+  movie: 'var(--decor-mauve)',
+  others: 'var(--decor-steel)',
+  Rent: 'var(--decor-blue)',
+  Utilities: 'var(--decor-slate)',
+  Food: 'var(--decor-sage)',
+  Groceries: 'var(--decor-sage)',
+  Other: 'var(--decor-steel)',
 };
 
 const getBillCategory = (bill) => {
@@ -93,15 +94,15 @@ const getCategoryDetails = (catKey) => {
   const norm = (catKey || '').toLowerCase();
   switch (norm) {
     case 'cab':
-      return { label: 'Cab', icon: '🚕', color: '#8f6f27', badgeClass: 'neu-inset-sm text-warning' };
+      return { label: 'Cab', icon: '🚕', color: 'var(--decor-ochre)', badgeClass: 'neu-inset-sm text-warning' };
     case 'bus':
-      return { label: 'Bus', icon: '🚌', color: '#5f7396', badgeClass: 'neu-inset-sm text-info' };
+      return { label: 'Bus', icon: '🚌', color: 'var(--decor-slate)', badgeClass: 'neu-inset-sm text-info' };
     case 'food':
-      return { label: 'Food', icon: '🍔', color: '#4e7d63', badgeClass: 'neu-inset-sm text-success' };
+      return { label: 'Food', icon: '🍔', color: 'var(--decor-sage)', badgeClass: 'neu-inset-sm text-success' };
     case 'movie':
-      return { label: 'Movie', icon: '🎬', color: '#8f5d70', badgeClass: 'neu-inset-sm text-info' };
+      return { label: 'Movie', icon: '🎬', color: 'var(--decor-mauve)', badgeClass: 'neu-inset-sm text-info' };
     default:
-      return { label: 'Others', icon: '📦', color: '#7a8ba0', badgeClass: 'neu-inset-sm text-text-muted' };
+      return { label: 'Others', icon: '📦', color: 'var(--decor-steel)', badgeClass: 'neu-inset-sm text-text-muted' };
   }
 };
 
@@ -714,7 +715,7 @@ ${window.location.origin}/dashboard`);
     const total = summary?.totalSpent || 1;
     const categories = Object.keys(map).map((catName) => {
       const catKey = catName.toLowerCase();
-      const color = CATEGORY_COLORS[catKey] || CATEGORY_COLORS[catName] || '#7a8ba0';
+      const color = CATEGORY_COLORS[catKey] || CATEGORY_COLORS[catName] || 'var(--decor-steel)';
       return {
         name: catName,
         amount: map[catName],
@@ -724,7 +725,7 @@ ${window.location.origin}/dashboard`);
     });
 
     if (categories.length === 0) {
-      categories.push({ name: 'General', amount: summary?.totalSpent || 0, percent: 100, color: '#5f7d99' });
+      categories.push({ name: 'General', amount: summary?.totalSpent || 0, percent: 100, color: 'var(--decor-blue)' });
     }
     categories.sort((a, b) => b.amount - a.amount);
     return categories;
@@ -732,7 +733,7 @@ ${window.location.origin}/dashboard`);
 
   // Donut chart conic gradient
   const donutGradient = useMemo(() => {
-    if (!categoryStats.length) return 'conic-gradient(#5f7d99 0% 100%)';
+    if (!categoryStats.length) return 'conic-gradient(var(--decor-blue) 0% 100%)';
     let curr = 0;
     const slices = categoryStats.map((item) => {
       const start = curr;
@@ -1584,7 +1585,7 @@ ${window.location.origin}/dashboard`);
                                     value={row.status}
                                     disabled={group?.status !== 'active' || (row.isCleared && !isHost)}
                                     onChange={(e) => handleUpdateSplitStatus(row, e.target.value)}
-                                    className={`text-base sm:text-xs font-semibold py-2.5 sm:py-1 px-2.5 neu-input appearance-none pr-6 min-h-11 sm:min-h-[36px] ${
+                                    className={`status-select appearance-none min-h-11 sm:min-h-[36px] ${
                                       group?.status !== 'active' || (row.isCleared && !isHost)
                                         ? 'cursor-not-allowed opacity-60'
                                         : 'cursor-pointer'
@@ -1678,7 +1679,7 @@ ${window.location.origin}/dashboard`);
                                       value={row.status}
                                       disabled={group?.status !== 'active' || (row.isCleared && !isHost)}
                                       onChange={(e) => handleUpdateSplitStatus(row, e.target.value)}
-                                      className={`text-base font-semibold py-2 px-2.5 neu-input appearance-none pr-6 min-h-11 ${
+                                      className={`status-select appearance-none min-h-11 ${
                                         group?.status !== 'active' || (row.isCleared && !isHost)
                                           ? 'cursor-not-allowed opacity-60'
                                           : 'cursor-pointer'

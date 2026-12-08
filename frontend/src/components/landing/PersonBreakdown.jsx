@@ -12,7 +12,7 @@ import { AnimatedProgressBar } from '../../motion/index.js';
 const PEOPLE = [
   {
     name: 'Aarav',
-    color: '#5f7d99',
+    color: 'var(--decor-blue)',
     share: 5733,
     paid: 12999,
     status: 'Cleared',
@@ -21,7 +21,7 @@ const PEOPLE = [
   },
   {
     name: 'Diya',
-    color: '#8f6f27',
+    color: 'var(--decor-ochre)',
     share: 5733,
     paid: 1800,
     status: 'Pending',
@@ -30,7 +30,7 @@ const PEOPLE = [
   },
   {
     name: 'Rohan',
-    color: '#5f7396',
+    color: 'var(--decor-slate)',
     share: 5733,
     paid: 2400,
     status: 'Pending',

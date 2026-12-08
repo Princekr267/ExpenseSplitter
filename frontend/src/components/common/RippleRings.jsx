@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useId } from 'react';
 
 /**
  * <RippleRings>
@@ -50,6 +50,10 @@ export function RippleMark({ size = 28, className = '' }) {
 
 export default function RippleRings({ size = 360, rings = 6, expanding = false, className = '' }) {
   const height = Math.round(size * ASPECT);
+  // Unique gradient id per instance: several ripples share a page, and
+  // a hardcoded id would duplicate it in the DOM. (useId returns e.g.
+  // ":r0:" — colons stripped so the url(#...) reference stays plain.)
+  const gradientId = useId().replace(/:/g, '');
 
   if (expanding) {
     return (
@@ -92,7 +96,7 @@ export default function RippleRings({ size = 360, rings = 6, expanding = false, 
       className={className}
     >
       <defs>
-        <radialGradient id="rippleDrop" cx="50%" cy="38%" r="65%">
+        <radialGradient id={gradientId} cx="50%" cy="38%" r="65%">
           <stop offset="0%" stopColor="var(--ripple-highlight)" />
           <stop offset="55%" stopColor="var(--ripple-ring)" />
           <stop offset="100%" stopColor="var(--ripple-drop)" />
@@ -140,7 +144,7 @@ export default function RippleRings({ size = 360, rings = 6, expanding = false, 
 
       {/* Centre drop: a small raised pebble with a soft shadow. */}
       <ellipse cx={cx} cy={cy + 7} rx="11" ry="3.5" fill="var(--ripple-shadow)" fillOpacity="0.3" />
-      <circle cx={cx} cy={cy} r="7" fill="url(#rippleDrop)" />
+      <circle cx={cx} cy={cy} r="7" fill={`url(#${gradientId})`} />
       <circle cx={cx - 2} cy={cy - 2.5} r="2" fill="var(--ripple-highlight)" fillOpacity="0.9" />
     </svg>
   );

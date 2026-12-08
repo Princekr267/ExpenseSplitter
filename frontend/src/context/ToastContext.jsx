@@ -75,12 +75,21 @@ export function ToastProvider({ children }) {
                     ? { opacity: 1, x: 0, scale: 1 }
                     : { opacity: 1, y: 0, scale: 1 }
                 }
-                exit={{
-                  opacity: 0,
-                  scale: 0.97,
-                  y: 8,
-                  transition: { duration: durations.base, ease: easings.easeIn },
-                }}
+                exit={
+                  isDesktop
+                    ? {
+                        opacity: 0,
+                        scale: 0.97,
+                        x: 24,
+                        transition: { duration: durations.base, ease: easings.easeIn },
+                      }
+                    : {
+                        opacity: 0,
+                        scale: 0.97,
+                        y: 12,
+                        transition: { duration: durations.base, ease: easings.easeIn },
+                      }
+                }
                 transition={{
                   type: 'spring',
                   damping: 28,

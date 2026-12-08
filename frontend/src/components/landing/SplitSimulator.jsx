@@ -22,12 +22,12 @@ import {
 } from '../../motion/index.js';
 
 /* Muted water-palette avatar colours: water blue, ochre, slate blue,
-   mauve. All pass 4.5:1 for white initials. */
+   mauve. Theme-aware via --decor-* so they read on the dark ground too. */
 const PEOPLE = [
-  { id: 'aarav', name: 'Aarav', color: '#5f7d99' },
-  { id: 'diya', name: 'Diya', color: '#8f6f27' },
-  { id: 'rohan', name: 'Rohan', color: '#5f7396' },
-  { id: 'meera', name: 'Meera', color: '#8f5d70' },
+  { id: 'aarav', name: 'Aarav', color: 'var(--decor-blue)' },
+  { id: 'diya', name: 'Diya', color: 'var(--decor-ochre)' },
+  { id: 'rohan', name: 'Rohan', color: 'var(--decor-slate)' },
+  { id: 'meera', name: 'Meera', color: 'var(--decor-mauve)' },
 ];
 
 const STATUS_ORDER = ['Pending', 'Half Paid', 'Paid', 'Cleared'];
@@ -35,7 +35,7 @@ const STATUS_ORDER = ['Pending', 'Half Paid', 'Paid', 'Cleared'];
 /* Seeds match the hero ledger excerpt, so the page tells one story. */
 const SEED_BILLS = [
   { id: 'rent', title: 'Rent', person: 'Aarav', amount: 12000, icon: Home, status: 'Paid' },
-  { id: 'electricity', title: 'Electricity', person: 'Diya', amount: 1850, icon: Zap, status: 'Half Paid' },
+  { id: 'electricity', title: 'Electricity', person: 'Diya', amount: 1800, icon: Zap, status: 'Half Paid' },
   { id: 'goa-cab', title: 'Goa Cab', person: 'Rohan', amount: 900, icon: Car, status: 'Pending' },
 ];
 
@@ -283,7 +283,7 @@ export default function SplitSimulator() {
                   animate={{ opacity: 1, y: 0, scale: 1 }}
                   exit={{ opacity: 0, scale: 0.97 }}
                   transition={springs.calm}
-                  className="touch-pressable px-3.5 py-2.5 flex items-center justify-between gap-3 transition-colors"
+                  className="neu-pressable px-3.5 py-2.5 flex items-center justify-between gap-3 transition-colors"
                 >
                   <div className="flex items-center gap-3 min-w-0">
                     <span className="neu-icon-well neu-icon-well-round text-accent shrink-0">

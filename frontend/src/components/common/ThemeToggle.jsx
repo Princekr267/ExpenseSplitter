@@ -4,7 +4,7 @@ import { m, AnimatePresence } from 'motion/react';
 import { useTheme } from '../../context/ThemeContext.jsx';
 import { springs, durations } from '../../motion/tokens.js';
 
-export default function ThemeToggle({ className = '', compact = false }) {
+export default function ThemeToggle({ className = '', compact = false, id = 'theme' }) {
   const { theme, setTheme } = useTheme();
 
   const options = [
@@ -76,10 +76,15 @@ export default function ThemeToggle({ className = '', compact = false }) {
           >
             {isSelected && (
               <m.div
-                layoutId="theme-pill-indicator"
+                // Unique per instance: the header and the mobile drawer
+                // each mount a full ThemeToggle, and a shared layoutId
+                // would let the sliding pill teleport between them.
+                layoutId={`${id}-pill-indicator`}
                 transition={springs.smooth}
                 style={{ borderRadius: 9999 }}
-                className="absolute inset-0 bg-surface shadow-neu-sm rounded-full"
+                // No shadow here: the button's .is-active rule already
+                // raises the pill (shadow-neu-sm on this div doubled it).
+                className="absolute inset-0 bg-surface rounded-full"
               />
             )}
             <m.span

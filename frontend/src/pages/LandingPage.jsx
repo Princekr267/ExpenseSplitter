@@ -149,15 +149,22 @@ export default function LandingPage() {
             </p>
           </m.div>
 
+          {/* Scroll-linked transform on the OUTER wrapper, entrance
+              animation on the INNER one: both drove `y` on the same
+              element before, so the scroll value took over after the
+              entrance and the simulator jumped. */}
           <m.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.2 }}
             style={{ y: previewY, scale: previewScale }}
-            transition={{ duration: 0.5, ease: easings.premium }}
             className="scroll-mt-24"
           >
-            <SplitSimulator />
+            <m.div
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.2 }}
+              transition={{ duration: 0.5, ease: easings.premium }}
+            >
+              <SplitSimulator />
+            </m.div>
           </m.div>
         </section>
 

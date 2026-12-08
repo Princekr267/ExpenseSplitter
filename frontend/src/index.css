@@ -19,27 +19,39 @@
     --border: #c9ced6;
     --hairline: rgba(17, 17, 17, 0.08);
     --text: #111111;
-    --text-muted: #5f6b7a;
+    --text-muted: #5b6775;
     --ink: #111111;
     --ink-foreground: #ffffff;
-    --accent: #5f7d99;
-    --accent-muted: rgba(95, 125, 153, 0.12);
-    --primary: #5f7d99;
-    --primary-muted: rgba(95, 125, 153, 0.12);
+    --accent: #4f6880;
+    --accent-muted: rgba(79, 104, 128, 0.12);
+    --primary: #4f6880;
+    --primary-muted: rgba(79, 104, 128, 0.12);
     --primary-foreground: #ffffff;
-    --success: #4e7d63;
-    --success-muted: rgba(78, 125, 99, 0.12);
+    --success: #456e58;
+    --success-muted: rgba(69, 110, 88, 0.12);
     --success-foreground: #ffffff;
-    --warning: #8f6f27;
-    --warning-muted: rgba(143, 111, 39, 0.12);
+    --warning: #7e6122;
+    --warning-muted: rgba(126, 97, 34, 0.12);
     --warning-foreground: #ffffff;
-    --danger: #9e5656;
-    --danger-muted: rgba(158, 86, 86, 0.12);
+    --danger: #975252;
+    --danger-muted: rgba(151, 82, 82, 0.12);
     --danger-foreground: #ffffff;
-    --info: #5f7396;
-    --info-muted: rgba(95, 115, 150, 0.12);
+    --info: #556686;
+    --info-muted: rgba(85, 102, 134, 0.12);
     --info-foreground: #ffffff;
-    --ring: #5f7d99;
+    --ring: #4f6880;
+    /* Modal backdrop tint (theme-aware; was a hardcoded hex). */
+    --overlay-backdrop: rgba(27, 42, 56, 0.6);
+    /* Muted-palette decorative fills (avatars, category icons, status
+       dots). Light values are the original hexes, unchanged; dark
+       values are lightened so the fills read on the dark ground. */
+    --decor-blue: #5f7d99;
+    --decor-ochre: #8f6f27;
+    --decor-slate: #5f7396;
+    --decor-mauve: #8f5d70;
+    --decor-sage: #4e7d63;
+    --decor-steel: #7a8ba0;
+    --decor-indigo: #6a6fa0;
     --overlay-hover: rgba(17, 17, 17, 0.04);
     --overlay-pressed: rgba(17, 17, 17, 0.08);
     /* Muted slate-blue for secondary text on the landing page only:
@@ -78,14 +90,14 @@
     --shadow-high: var(--neu-raised-lg);
 
     /* Chart design tokens (light) */
-    --chart-owes: #9e5656;
-    --chart-owed: #4e7d63;
-    --chart-pending: #8f6f27;
-    --chart-primary: #5f7d99;
+    --chart-owes: #975252;
+    --chart-owed: #456e58;
+    --chart-pending: #7e6122;
+    --chart-primary: #4f6880;
     --chart-secondary: #7a8ba0;
     --chart-track: #e3e6e8;
     --chart-grid: #f1f3f4;
-    --chart-axis: #6b7280;
+    --chart-axis: #606673;
 
     font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
     color: var(--text);
@@ -130,6 +142,15 @@
     --overlay-pressed: rgba(233, 239, 244, 0.1);
     /* Muted slate-blue for secondary text on the landing page only. */
     --text-muted-soft: #a5b6c4;
+    /* Modal backdrop tint (dark) + decorative fills (lightened). */
+    --overlay-backdrop: rgba(12, 20, 28, 0.8);
+    --decor-blue: #7fa8c9;
+    --decor-ochre: #c9a86a;
+    --decor-slate: #93a3c9;
+    --decor-mauve: #c99aad;
+    --decor-sage: #7fa98f;
+    --decor-steel: #a5b6c4;
+    --decor-indigo: #a3a8d6;
 
     /* Neumorphic shadow colours + stacks (dark). */
     --neu-dark: rgba(0, 0, 0, 0.55);
@@ -1206,6 +1227,27 @@ a:focus-visible {
   color: var(--info);
 }
 
+/* Status <select> in the Bills table: the same inset well as .status,
+   with select-appropriate padding for the chevron. Used together with
+   .status + a status key class (paid / half-paid / pending / settled).
+   .status is unlayered CSS so it beats Tailwind's layered padding and
+   font-size utilities — this rule (also unlayered, later in the file)
+   re-asserts the select's own padding and size. 16px on mobile so iOS
+   does not zoom on focus; 12px from sm up, like the table. */
+.status-select {
+  /* inline-block, not the .status inline-flex: a <select> must keep
+     its native control rendering. */
+  display: inline-block;
+  padding: 6px 26px 6px 12px;
+  font-size: 16px;
+}
+
+@media (min-width: 640px) {
+  .status-select {
+    font-size: 12px;
+  }
+}
+
 /* Category Icons: small raised wells; the icon colour carries the
    category cue, the surface stays the ground colour. */
 .bill-icon {
@@ -1221,23 +1263,23 @@ a:focus-visible {
 }
 
 .bill-icon.rent {
-  color: #5f7396 !important;
+  color: var(--decor-slate) !important;
 }
 
 .bill-icon.utilities {
-  color: #5f7d99 !important;
+  color: var(--decor-blue) !important;
 }
 
 .bill-icon.groceries {
-  color: #8f6f27 !important;
+  color: var(--decor-ochre) !important;
 }
 
 .bill-icon.internet {
-  color: #6a6fa0 !important;
+  color: var(--decor-indigo) !important;
 }
 
 .bill-icon.services {
-  color: #8f5d70 !important;
+  color: var(--decor-mauve) !important;
 }
 
 .table-wrap {

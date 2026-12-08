@@ -13,7 +13,7 @@ import { m, CountUp, easings } from '../../motion/index.js';
  * Left: a large ripple with the per-person share in its centre.
  * Right: heading + 4 stat rows separated by hairline dividers.
  * The only colour accent is the slate-blue ₹0 figure.
- * Figures count up once when scrolled into view (CountUp, 0.6s);
+ * Figures count up from 0 when scrolled into view (CountUp, once);
  * rows fade up in sequence, 50ms apart.
  */
 const ROWS = [

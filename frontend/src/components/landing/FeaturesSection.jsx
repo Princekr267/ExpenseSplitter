@@ -21,10 +21,10 @@ import { m, easings } from '../../motion/index.js';
  */
 
 const STATUSES = [
-  { name: 'Paid', dot: '#4e7d63' },
-  { name: 'Half Paid', dot: '#8f6f27' },
-  { name: 'Pending', dot: '#9e5656' },
-  { name: 'Cleared', dot: '#5f7396' },
+  { name: 'Paid', dot: 'var(--success)' },
+  { name: 'Half Paid', dot: 'var(--warning)' },
+  { name: 'Pending', dot: 'var(--danger)' },
+  { name: 'Cleared', dot: 'var(--info)' },
 ];
 
 /* Flat 402, November — the same four bills as the breakdown. */
