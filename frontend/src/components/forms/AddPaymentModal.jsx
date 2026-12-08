@@ -183,7 +183,7 @@ export default function AddPaymentModal({
           layout="position"
           transition={springs.smooth}
           style={{ borderRadius: 20 }}
-          className="border border-line bg-surface rounded-sm overflow-hidden"
+          className="neu-raised rounded-[20px] overflow-hidden"
         >
           {/* Card Header Toggle Button */}
           <m.button
@@ -191,10 +191,10 @@ export default function AddPaymentModal({
             whileTap={{ scale: 0.99, transition: springs.snappy }}
             onClick={() => setIsBillsExpanded((prev) => !prev)}
             aria-expanded={isBillsExpanded}
-            className="w-full flex items-center justify-between p-3.5 sm:p-4 text-left transition cursor-pointer select-none group focus:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-sm"
+            className="w-full flex items-center justify-between p-3.5 sm:p-4 text-left transition cursor-pointer select-none group focus:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-[20px]"
           >
             <div className="flex items-center gap-3 min-w-0">
-              <div className="grid h-9 w-9 shrink-0 place-items-center rounded-sm border border-line bg-surface-2 text-muted !text-accent shrink-0">
+              <div className="neu-icon-well !text-primary shrink-0">
                 <Receipt className="w-4 h-4" />
               </div>
               <div className="min-w-0">
@@ -202,11 +202,11 @@ export default function AddPaymentModal({
                   <span className="text-xs sm:text-sm font-bold text-text">
                     Bills & Member Payments Breakdown
                   </span>
-                  <span className="border border-line bg-surface-2 text-[10px] px-2 py-0.5 rounded-sm font-bold text-accent">
+                  <span className="neu-inset-sm text-[10px] px-2 py-0.5 rounded-full font-bold text-primary">
                     {expenses.length} {expenses.length === 1 ? 'Bill' : 'Bills'} • {formatINR(totalExpensesPaise)}
                   </span>
                 </div>
-                <p className="text-[11px] text-muted mt-0.5 truncate">
+                <p className="text-[11px] text-text-muted mt-0.5 truncate">
                   {isBillsExpanded
                     ? 'Tap to hide bill details'
                     : 'Tap to reveal all bills and split shares'}
@@ -215,17 +215,17 @@ export default function AddPaymentModal({
             </div>
 
             <div className="flex items-center gap-2 shrink-0 ml-2">
-              <span className="text-xs font-semibold text-accent hidden sm:inline">
+              <span className="text-xs font-semibold text-primary hidden sm:inline">
                 {isBillsExpanded ? 'Hide' : 'Reveal'}
               </span>
               <m.div
                 animate={{ rotate: isBillsExpanded ? 180 : 0 }}
                 transition={springs.smooth}
-                className={`border border-line bg-surface p-1.5 rounded-sm ${
-                  isBillsExpanded ? 'border border-line bg-surface-2' : ''
+                className={`neu-raised-sm p-1.5 rounded-full ${
+                  isBillsExpanded ? 'neu-inset-sm' : ''
                 }`}
               >
-                <ChevronDown className="w-4 h-4 text-muted" />
+                <ChevronDown className="w-4 h-4 text-text-muted" />
               </m.div>
             </div>
           </m.button>
@@ -242,19 +242,19 @@ export default function AddPaymentModal({
                   height: springs.smooth,
                   opacity: { duration: durations.fast, ease: easings.easeOut },
                 }}
-                className="overflow-hidden border-t border-line"
+                className="overflow-hidden border-t border-border"
               >
                 <div className="p-3.5 sm:p-4 bg-surface space-y-4 max-h-80 overflow-y-auto">
                   {/* Member Payments Overview */}
                   <div className="space-y-2">
                     <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-1.5 text-muted">
-                        <Users className="w-3.5 h-3.5 text-accent" />
+                      <div className="flex items-center gap-1.5 text-text-muted">
+                        <Users className="w-3.5 h-3.5 text-primary" />
                         <span className="text-[11px] font-bold uppercase tracking-wider text-text">
                           Member Payments
                         </span>
                       </div>
-                      <span className="text-[10px] text-muted">
+                      <span className="text-[10px] text-text-muted">
                         Click any member to autofill
                       </span>
                     </div>
@@ -277,27 +277,27 @@ export default function AddPaymentModal({
                                 setToPersonId(p.id);
                               }
                             }}
-                            className={`p-2.5 rounded-sm text-xs flex items-center justify-between gap-2 cursor-pointer transition ${
+                            className={`p-2.5 rounded-[16px] text-xs flex items-center justify-between gap-2 cursor-pointer transition ${
                               isSelected
-                                ? 'border border-line bg-surface-2'
-                                : 'border border-line bg-surface transition-all duration-150 hover:shadow-hard active:translate-x-[2px] active:translate-y-[2px] active:shadow-none'
+                                ? 'neu-inset-sm'
+                                : 'neu-raised-sm neu-pressable'
                             }`}
                             title={`Click to autofill from ${p.name}`}
                           >
                             <div className="flex items-center gap-2 min-w-0">
-                              <div className="border border-line bg-surface w-6 h-6 rounded-sm flex items-center justify-center font-bold text-[10px] text-muted shrink-0">
+                              <div className="neu-raised-sm w-6 h-6 rounded-full flex items-center justify-center font-bold text-[10px] text-text-muted shrink-0">
                                 {p.name.charAt(0).toUpperCase()}
                               </div>
                               <div className="min-w-0">
                                 <div className="flex items-center gap-1.5">
                                   <span className="font-semibold text-text truncate">{p.name}</span>
                                   {p.isHost && (
-                                    <span className="border border-line bg-surface-2 text-[9px] px-1 py-0.2 rounded-sm text-warning font-bold uppercase">
+                                    <span className="neu-inset-sm text-[9px] px-1 py-0.2 rounded-full text-warning font-bold uppercase">
                                       Host
                                     </span>
                                   )}
                                   {currentPerson && p.id === currentPerson.id && (
-                                    <span className="border border-line bg-surface-2 text-[9px] px-1 py-0.2 rounded-sm text-accent font-bold uppercase">
+                                    <span className="neu-inset-sm text-[9px] px-1 py-0.2 rounded-full text-primary font-bold uppercase">
                                       You
                                     </span>
                                   )}
@@ -315,7 +315,7 @@ export default function AddPaymentModal({
                                   To receive {formatINR(p.groupOwesYou)}
                                 </span>
                               ) : (
-                                <span className="text-muted font-mono text-[10px] block">
+                                <span className="text-text-muted font-mono text-[10px] block">
                                   All clear (₹0)
                                 </span>
                               )}
@@ -327,22 +327,22 @@ export default function AddPaymentModal({
                   </div>
 
                   {/* All Group Bills with Itemized Details */}
-                  <div className="space-y-2.5 pt-3 border-t border-line">
+                  <div className="space-y-2.5 pt-3 border-t border-border">
                     <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-1.5 text-muted">
-                        <Receipt className="w-3.5 h-3.5 text-accent" />
+                      <div className="flex items-center gap-1.5 text-text-muted">
+                        <Receipt className="w-3.5 h-3.5 text-primary" />
                         <span className="text-[11px] font-bold uppercase tracking-wider text-text">
                           All Group Bills ({expenses.length})
                         </span>
                       </div>
-                      <span className="text-[10px] font-mono font-semibold text-muted">
+                      <span className="text-[10px] font-mono font-semibold text-text-muted">
                         Total: {formatINR(totalExpensesPaise)}
                       </span>
                     </div>
 
                     {expenses.length === 0 ? (
-                      <div className="border border-line bg-surface-2 p-4 rounded-sm text-center">
-                        <p className="text-xs text-muted italic">
+                      <div className="neu-inset-sm p-4 rounded-[20px] text-center">
+                        <p className="text-xs text-text-muted italic">
                           No expenses recorded yet in this group.
                         </p>
                       </div>
@@ -351,7 +351,7 @@ export default function AddPaymentModal({
                         {expenses.map((exp) => (
                           <div
                             key={exp.id}
-                            className="border border-line bg-surface p-3 rounded-sm text-xs space-y-2"
+                            className="neu-raised-sm p-3 rounded-[20px] text-xs space-y-2"
                           >
                             {/* Bill Top Bar */}
                             <div className="flex items-start justify-between gap-2">
@@ -361,19 +361,19 @@ export default function AddPaymentModal({
                                     {exp.title}
                                   </h5>
                                   {exp.splitType && (
-                                    <span className="border border-line bg-surface-2 text-[9px] font-semibold uppercase px-1.5 py-0.5 rounded-sm text-muted">
+                                    <span className="neu-inset-sm text-[9px] font-semibold uppercase px-1.5 py-0.5 rounded-full text-text-muted">
                                       {exp.splitType}
                                     </span>
                                   )}
                                 </div>
-                                <p className="text-[11px] text-muted">
+                                <p className="text-[11px] text-text-muted">
                                   {formatDate(exp.date)} • Paid by{' '}
                                   <strong className="text-text font-medium">
                                     {exp.paidByPerson?.name || 'Unknown'}
                                   </strong>
                                 </p>
                                 {exp.description && (
-                                  <p className="text-[10px] text-muted line-clamp-1">
+                                  <p className="text-[10px] text-text-muted line-clamp-1">
                                     {exp.description}
                                   </p>
                                 )}
@@ -387,8 +387,8 @@ export default function AddPaymentModal({
 
                             {/* Member Split Breakdown for this Bill */}
                             {exp.splits && exp.splits.length > 0 && (
-                              <div className="pt-2 border-t border-line space-y-1">
-                                <span className="text-[9px] font-bold uppercase tracking-wider text-muted block">
+                              <div className="pt-2 border-t border-border/70 space-y-1">
+                                <span className="text-[9px] font-bold uppercase tracking-wider text-text-muted block">
                                   Split Shares ({exp.splits.length} members)
                                 </span>
                                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-1.5">
@@ -400,12 +400,12 @@ export default function AddPaymentModal({
                                     return (
                                       <div
                                         key={idx}
-                                        className={`border border-line bg-surface-2 p-1.5 rounded-sm text-[11px] flex items-center justify-between gap-1 transition ${
+                                        className={`neu-inset-sm p-1.5 rounded-[16px] text-[11px] flex items-center justify-between gap-1 transition ${
                                           isSender || isSelf
                                             ? 'font-semibold'
                                             : isReceiver
                                             ? ''
-                                            : 'text-muted'
+                                            : 'text-text-muted'
                                         }`}
                                       >
                                         <span className="truncate">
@@ -435,13 +435,13 @@ export default function AddPaymentModal({
         {/* From -> To */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label className="block text-xs font-semibold uppercase tracking-wider text-muted mb-1.5">
+            <label className="block text-xs font-semibold uppercase tracking-wider text-text-muted mb-1.5">
               Who Paid (Sender) *
             </label>
             {!isHost && currentPerson ? (
-              <div className="border border-line bg-surface-2 w-full px-3.5 py-2.5 rounded-sm text-text text-sm flex items-center justify-between">
+              <div className="neu-inset-sm w-full px-3.5 py-2.5 rounded-[16px] text-text text-sm flex items-center justify-between">
                 <span className="font-semibold">{currentPerson.name}</span>
-                <span className="border border-line bg-surface-2 text-[10px] px-2 py-0.5 rounded-sm text-accent font-bold uppercase">
+                <span className="neu-inset-sm text-[10px] px-2 py-0.5 rounded-full text-primary font-bold uppercase">
                   You
                 </span>
               </div>
@@ -469,7 +469,7 @@ export default function AddPaymentModal({
             {/* Sender Summary line */}
             {selectedPayer && (
               <div className="mt-1.5 flex items-center justify-between text-[11px]">
-                <span className="text-muted">
+                <span className="text-text-muted">
                   To settle:{' '}
                   <strong
                     className={
@@ -477,7 +477,7 @@ export default function AddPaymentModal({
                         ? 'text-danger font-mono'
                         : selectedPayer.groupOwesYou > 0
                         ? 'text-success font-mono'
-                        : 'text-muted font-mono'
+                        : 'text-text-muted font-mono'
                     }
                   >
                     {selectedPayer.remainingToPay > 0
@@ -491,7 +491,7 @@ export default function AddPaymentModal({
                   <button
                     type="button"
                     onClick={() => setAmountRupees(paiseToRupees(selectedPayer.remainingToPay))}
-                    className="text-[10px] font-bold text-accent hover:underline cursor-pointer"
+                    className="text-[10px] font-bold text-primary hover:underline cursor-pointer"
                   >
                     Fill ₹{(selectedPayer.remainingToPay / 100).toFixed(2)}
                   </button>
@@ -501,7 +501,7 @@ export default function AddPaymentModal({
           </div>
 
           <div>
-            <label className="block text-xs font-semibold uppercase tracking-wider text-muted mb-1.5">
+            <label className="block text-xs font-semibold uppercase tracking-wider text-text-muted mb-1.5">
               Received By (Recipient) *
             </label>
             <Dropdown
@@ -523,7 +523,7 @@ export default function AddPaymentModal({
             {/* Recipient Summary line */}
             {selectedRecipient && (
               <div className="mt-1.5 flex items-center justify-between text-[11px]">
-                <span className="text-muted">
+                <span className="text-text-muted">
                   To settle:{' '}
                   <strong
                     className={
@@ -531,7 +531,7 @@ export default function AddPaymentModal({
                         ? 'text-danger font-mono'
                         : selectedRecipient.groupOwesYou > 0
                         ? 'text-success font-mono'
-                        : 'text-muted font-mono'
+                        : 'text-text-muted font-mono'
                     }
                   >
                     {selectedRecipient.remainingToPay > 0
@@ -550,15 +550,15 @@ export default function AddPaymentModal({
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <div className="flex items-center justify-between mb-1.5">
-              <label className="block text-xs font-semibold uppercase tracking-wider text-muted">
+              <label className="block text-xs font-semibold uppercase tracking-wider text-text-muted">
                 Amount (₹) *
               </label>
               <button
                 type="button"
                 aria-expanded={showCalculator}
                 onClick={() => setShowCalculator((prev) => !prev)}
-                className={`inline-flex items-center gap-1 text-[11px] font-semibold !text-success rounded-sm px-1.5 py-0.5 cursor-pointer ${
-                  showCalculator ? 'btn btn-primary' : 'btn btn-ghost'
+                className={`inline-flex items-center gap-1 text-[11px] font-semibold !text-success rounded-full px-1.5 py-0.5 cursor-pointer ${
+                  showCalculator ? 'neu-inset-sm' : 'neu-btn neu-btn-ghost'
                 }`}
                 title="Show calculator to compute repayment"
               >
@@ -581,15 +581,15 @@ export default function AddPaymentModal({
           </div>
 
           <div>
-            <label className="block text-xs font-semibold uppercase tracking-wider text-muted mb-1.5">
+            <label className="block text-xs font-semibold uppercase tracking-wider text-text-muted mb-1.5">
               Payment Mode *
             </label>
-            <div className="grid grid-cols-2 gap-2 p-1 rounded-sm border border-line bg-surface-2">
+            <div className="grid grid-cols-2 gap-2 p-1 rounded-full neu-inset-sm">
               <button
                 type="button"
                 onClick={() => setMode('online')}
-                className={`rounded-sm px-3 py-1.5 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring cursor-pointer ${
-                  mode === 'online' ? '!bg-accent !text-accent-ink' : 'text-muted hover:text-text'
+                className={`neu-segmented-item py-1.5 text-xs cursor-pointer ${
+                  mode === 'online' ? 'is-active' : ''
                 }`}
               >
                 Online / UPI
@@ -597,8 +597,8 @@ export default function AddPaymentModal({
               <button
                 type="button"
                 onClick={() => setMode('cash')}
-                className={`rounded-sm px-3 py-1.5 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring cursor-pointer ${
-                  mode === 'cash' ? '!bg-accent !text-accent-ink' : 'text-muted hover:text-text'
+                className={`neu-segmented-item py-1.5 text-xs cursor-pointer ${
+                  mode === 'cash' ? 'is-active' : ''
                 }`}
               >
                 Cash
@@ -621,7 +621,7 @@ export default function AddPaymentModal({
                 addToast(`Filled ₹${rupeesFormatted} into amount field!`, 'success');
               }}
               onClose={() => setShowCalculator(false)}
-              rootClassName="w-full bg-surface rounded-sm border border-line shadow-hard overflow-hidden flex flex-col max-h-[420px] text-text"
+              rootClassName="w-full bg-surface rounded-[20px] shadow-med overflow-hidden flex flex-col max-h-[420px] text-text"
             />
           )}
         </AnimatePresence>
@@ -629,7 +629,7 @@ export default function AddPaymentModal({
         {/* Reference and Date */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label className="block text-xs font-semibold uppercase tracking-wider text-muted mb-1.5">
+            <label className="block text-xs font-semibold uppercase tracking-wider text-text-muted mb-1.5">
               {mode === 'online' ? 'UPI / Ref No (Optional)' : 'Location / Note'}
             </label>
             <input
@@ -637,12 +637,12 @@ export default function AddPaymentModal({
               placeholder={mode === 'online' ? 'e.g. UPI/1283912903' : 'Handed cash in person'}
               value={reference}
               onChange={(e) => setReference(e.target.value)}
-              className="input-hard w-full px-3.5 py-2.5 text-text placeholder:text-faint text-sm"
+              className="neu-input w-full px-3.5 py-2.5 text-text placeholder-text-muted text-sm"
             />
           </div>
 
           <div>
-            <label className="block text-xs font-semibold uppercase tracking-wider text-muted mb-1.5">
+            <label className="block text-xs font-semibold uppercase tracking-wider text-text-muted mb-1.5">
               Date
             </label>
             <Input
@@ -659,7 +659,7 @@ export default function AddPaymentModal({
 
         {/* Optional Description */}
         <div>
-          <label className="block text-xs font-semibold uppercase tracking-wider text-muted mb-1.5">
+          <label className="block text-xs font-semibold uppercase tracking-wider text-text-muted mb-1.5">
             Note (Optional)
           </label>
           <input
@@ -667,33 +667,33 @@ export default function AddPaymentModal({
             placeholder="e.g. Settle dinner split, Part payment"
             value={description}
             onChange={(e) => setDescription(e.target.value)}
-            className="input-hard w-full px-3.5 py-2.5 text-text placeholder:text-faint text-sm"
+            className="neu-input w-full px-3.5 py-2.5 text-text placeholder-text-muted text-sm"
           />
         </div>
 
         {isHost ? (
-          <p className="border border-line bg-surface-2 text-[11px] text-success p-2.5 rounded-sm">
+          <p className="neu-inset-sm text-[11px] text-success p-2.5 rounded-[16px]">
             ✓ Recorded by you as host. This payment is automatically accepted and immediately updates everyone's payments.
           </p>
         ) : (
-          <p className="border border-line bg-surface-2 text-[11px] text-warning p-2.5 rounded-sm">
+          <p className="neu-inset-sm text-[11px] text-warning p-2.5 rounded-[16px]">
             ⏳ Submitted for approval. This payment will be pending until reviewed and accepted by the host.
           </p>
         )}
 
         {/* Modal Actions */}
-        <div className="flex items-center justify-end gap-3 pt-3 border-t border-line">
+        <div className="flex items-center justify-end gap-3 pt-3 border-t border-border">
           <button
             type="button"
             onClick={onClose}
-            className="btn btn-ghost px-4 py-2 text-xs cursor-pointer"
+            className="neu-btn neu-btn-ghost px-4 py-2 text-xs cursor-pointer"
           >
             Cancel
           </button>
           <button
             type="submit"
             disabled={loading}
-            className="btn btn-primary px-5 py-2 text-xs cursor-pointer"
+            className="neu-btn neu-btn-primary px-5 py-2 text-xs cursor-pointer"
           >
             {loading
               ? isHost

@@ -3,10 +3,9 @@ import { m, AnimatePresence } from 'motion/react';
 import { durations, easings } from '../../motion/tokens.js';
 
 /**
- * Editorial-brutalist Form Input (styles live in index.css as
- * `.input-hard`): a FLAT field with a hard 2px ink border and square
- * corners. Focus adds a 2px accent ring; the error state adds a 2px
- * danger ring (`input-hard-error`) plus the shake.
+ * Neumorphic Form Input: a CONCAVE well sunk into the ground (inset
+ * dual shadows). Focus deepens the inset and adds a slate ring.
+ * Error state adds a muted red ring. Pill by default.
  *
  * Native validation is NEVER used here: `required` only renders the
  * `*` in the label, and constraint attributes (`min`, `max`, `step`,
@@ -50,7 +49,7 @@ const Input = forwardRef(function Input(
         <div className="flex items-center justify-between">
           <label
             htmlFor={inputId}
-            className="block font-mono text-[11px] font-normal uppercase tracking-wider text-muted"
+            className="block text-xs font-semibold uppercase tracking-wider text-text-muted"
           >
             {label} {required && <span className="text-danger">*</span>}
           </label>
@@ -63,7 +62,7 @@ const Input = forwardRef(function Input(
         className="relative flex items-center"
       >
         {leftIcon && (
-          <div className="absolute left-3.5 flex items-center pointer-events-none text-muted">
+          <div className="absolute left-3.5 flex items-center pointer-events-none text-text-muted">
             {leftIcon}
           </div>
         )}
@@ -78,19 +77,19 @@ const Input = forwardRef(function Input(
           aria-required={required || undefined}
           aria-describedby={errorId || hintId}
           className={`
-            input-hard w-full text-text placeholder:text-faint text-base sm:text-sm
+            neu-input w-full text-text placeholder-text-muted text-base sm:text-sm
             disabled:opacity-50 disabled:cursor-not-allowed
             ${leftIcon ? 'pl-10' : 'px-4'}
             ${rightIcon ? 'pr-10' : 'px-4'}
             py-2.5 min-h-[42px]
-            ${error ? 'input-hard-error' : ''}
+            ${error ? 'neu-input-error' : ''}
             ${className}
           `}
           {...props}
         />
 
         {rightIcon && (
-          <div className="absolute right-3.5 flex items-center text-muted">
+          <div className="absolute right-3.5 flex items-center text-text-muted">
             {rightIcon}
           </div>
         )}
@@ -117,7 +116,7 @@ const Input = forwardRef(function Input(
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: durations.fast }}
-            className="text-[11px] text-muted mt-1"
+            className="text-[11px] text-text-muted mt-1"
           >
             {hint}
           </m.p>

@@ -65,8 +65,8 @@ export default function AnnouncementBanner() {
     <div
       ref={bannerRef}
       role="alert"
-      className={`border border-line bg-surface w-full px-4 py-2 sm:py-2.5 text-xs font-medium transition-colors relative ${
-        isWarning ? 'text-warning' : 'text-accent'
+      className={`neu-raised-sm w-full px-4 py-2 sm:py-2.5 text-xs font-medium transition-colors relative ${
+        isWarning ? 'text-warning' : 'text-primary'
       }`}
     >
       <div className="max-w-5xl mx-auto relative flex items-center justify-center px-7 sm:px-10 min-h-[1.5rem]">
@@ -74,7 +74,7 @@ export default function AnnouncementBanner() {
           {isWarning ? (
             <AlertTriangle className="w-4 h-4 shrink-0 inline-block align-text-bottom mr-1.5 -mt-0.5 text-warning" />
           ) : (
-            <Info className="w-4 h-4 shrink-0 inline-block align-text-bottom mr-1.5 -mt-0.5 text-accent" />
+            <Info className="w-4 h-4 shrink-0 inline-block align-text-bottom mr-1.5 -mt-0.5 text-primary" />
           )}
           {/* Strictly plain text rendering - NO dangerouslySetInnerHTML */}
           <span>{String(announcement.message)}</span>
@@ -82,7 +82,7 @@ export default function AnnouncementBanner() {
         <button
           onClick={handleDismiss}
           aria-label="Dismiss announcement"
-          className="btn h-8 w-8 min-w-8 p-0 btn-ghost absolute right-0 top-0 bottom-0 my-auto shrink-0"
+          className="neu-btn neu-btn-icon-sm neu-btn-ghost absolute right-0 top-0 bottom-0 my-auto shrink-0"
         >
           <X className="w-3.5 h-3.5" />
         </button>

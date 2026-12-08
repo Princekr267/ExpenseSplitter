@@ -96,15 +96,8 @@ export function ToastProvider({ children }) {
                   stiffness: 200,
                   mass: 1,
                 }}
-                className="card-hard pointer-events-auto relative overflow-hidden w-full max-w-sm flex items-center justify-between gap-3 p-3.5 pl-5 text-text"
+                className="pointer-events-auto relative overflow-hidden w-full max-w-sm flex items-center justify-between gap-3 p-3.5 neu-toast text-text"
               >
-                {/* Type-colour left bar: success / error / info */}
-                <span
-                  className={`absolute left-0 top-0 bottom-0 w-1 ${
-                    isSuccess ? 'bg-success' : isError ? 'bg-danger' : 'bg-info'
-                  }`}
-                  aria-hidden="true"
-                />
                 <m.div
                   animate={isError ? { x: [0, -3, 3, -2, 0] } : undefined}
                   transition={isError ? { duration: 0.3 } : undefined}
@@ -134,7 +127,7 @@ export function ToastProvider({ children }) {
                         } catch {}
                         removeToast(toast.id);
                       }}
-                      className="btn px-2.5 py-1 rounded-sm text-xs font-bold text-text focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                      className="neu-btn px-2.5 py-1 rounded-full text-xs font-bold text-text focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                     >
                       {toast.action.label || 'Action'}
                     </button>
@@ -143,7 +136,7 @@ export function ToastProvider({ children }) {
                     type="button"
                     whileTap={{ scale: 0.96 }}
                     onClick={() => removeToast(toast.id)}
-                    className="btn btn-ghost h-8 w-8 min-w-8 p-0 text-muted hover:text-text shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    className="neu-btn neu-btn-ghost neu-btn-icon-sm text-text-muted hover:text-text shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                     aria-label="Dismiss notification"
                   >
                     <X className="w-4 h-4" />

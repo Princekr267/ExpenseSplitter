@@ -1,29 +1,29 @@
 import React from 'react';
+import RippleRings from '../common/RippleRings.jsx';
 import { m, easings } from '../../motion/index.js';
-import SectionHead from './SectionHead.jsx';
 
 /**
- * "Built for still water" — the 5 features as NUMBERED LINES (Produx
- * manner), not cards. Each line: a mono number, an uppercase display
- * title, the same caption as before, and a small hard-edged visual on
- * the right. The water ripple that illustrated feature 01 is gone —
- * replaced by a hard rule: one payment, three squares, one arrow.
+ * "Built for still water" — the reel's 5-card feature section,
+ * translated to real Expense Splitter features. Top row: 2 large
+ * cards. Second row: 3 smaller cards. Each card: tiny grey label at
+ * the top, the visual in the middle, a tiny caption at the bottom.
  *
- * The five features, unchanged:
- * 1. One payment — one payment ripples to everyone it touches.
- * 2. Four statuses — Paid, Half Paid, Pending, Cleared.
- * 3. Wrong split? — flag it, or cancel the request.
- * 4. Reminders — nudges stay on.
- * 5. Household spending — November, bar by bar, from the real Flat
- *    402 demo data (Rent ₹12,000, Electricity ₹1,800, Groceries
- *    ₹2,400, Wi-Fi ₹999; bar heights proportional to the amounts).
+ * Card visuals and their real features:
+ * 1. Ripple rings — one payment ripples to everyone it touches.
+ * 2. 2×2 squircle tiles — the four real bill statuses, in the muted
+ *    status colours (sage, ochre, dusty rose, slate blue).
+ * 3. "!" / "×" circles — flag a wrong split, or cancel a request.
+ * 4. Toggle, on — settlement reminders stay on.
+ * 5. Bar chart — household spending from the real Flat 402 November
+ *    demo data: Rent ₹12,000, Electricity ₹1,800, Groceries ₹2,400,
+ *    Wi-Fi ₹999. Bar heights are proportional to the amounts.
  */
 
 const STATUSES = [
-  { name: 'Paid', dot: 'var(--status-paid)' },
-  { name: 'Half Paid', dot: 'var(--status-half)' },
-  { name: 'Pending', dot: 'var(--status-pending)' },
-  { name: 'Cleared', dot: 'var(--status-cleared)' },
+  { name: 'Paid', dot: 'var(--success)' },
+  { name: 'Half Paid', dot: 'var(--warning)' },
+  { name: 'Pending', dot: 'var(--danger)' },
+  { name: 'Cleared', dot: 'var(--info)' },
 ];
 
 /* Flat 402, November — the same four bills as the breakdown. */
@@ -35,75 +35,64 @@ const SPENDING_BARS = [
 ];
 const MAX_SPENDING = Math.max(...SPENDING_BARS.map((b) => b.amount));
 
-function FeatureLine({ no, title, caption, children, index = 0 }) {
+/* Static display cards: no navigation and nothing opens from them, so
+   they are not .neu-pressable — press feedback is for things you tap. */
+function FeatureCard({ label, caption, children, className = '', index = 0 }) {
   return (
     <m.div
-      initial={{ opacity: 0, y: 12 }}
+      initial={{ opacity: 0, y: 16 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: '-60px' }}
       transition={{ duration: 0.35, delay: index * 0.05, ease: easings.premium }}
-      className="grid grid-cols-[auto_1fr] sm:grid-cols-[64px_1fr_auto] gap-x-4 sm:gap-x-6 gap-y-2 items-center py-6 border-t-2 border-line-strong last:border-b-2"
+      className={`neu-raised rounded-[20px] p-5 sm:p-6 flex flex-col min-h-[220px] ${className}`}
     >
-      <span className="font-mono font-bold text-lg text-accent tabular-nums">{no}</span>
-      <div className="min-w-0">
-        <h3 className="font-display uppercase text-xl sm:text-2xl text-text tracking-wide leading-none">
-          {title}
-        </h3>
-        <p className="text-xs sm:text-sm text-muted leading-relaxed mt-1.5 max-w-md">{caption}</p>
-      </div>
-      <div className="col-start-2 sm:col-start-3 row-start-2 sm:row-start-1 justify-self-start sm:justify-self-end">
-        {children}
-      </div>
+      <p className="text-[11px] font-medium uppercase tracking-wider text-text-muted">{label}</p>
+      <div className="flex-1 grid place-items-center py-6 min-h-0">{children}</div>
+      <p className="text-xs text-text-muted leading-relaxed">{caption}</p>
     </m.div>
   );
 }
 
 export default function FeaturesSection() {
   return (
-    <section className="max-w-6xl mx-auto px-4 sm:px-6 py-14 sm:py-20">
-      <SectionHead
-        no="05"
-        label="features"
-        lines={['Built for', 'still water.']}
-        intro={
-          <>
-            Five things the ledger does, so the <strong className="text-text font-semibold">group chat</strong> does not
-            have to.
-          </>
-        }
-      />
+    <section className="max-w-6xl mx-auto px-4 sm:px-6 py-14 sm:py-20 scroll-mt-24">
+      {/* Heading left, copy + link right. */}
+      <m.div
+        initial={{ opacity: 0, y: 16 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true, margin: '-60px' }}
+        transition={{ duration: 0.4, ease: easings.premium }}
+        className="flex flex-col sm:flex-row sm:items-end justify-between gap-6 mb-10"
+      >
+        <h2 className="text-3xl sm:text-4xl font-light text-text tracking-tight leading-[1.1]">
+          Built for still water.
+        </h2>
+        <div className="max-w-sm">
+          <p className="text-sm text-text-muted leading-relaxed">
+            Five things the ledger does, so the group chat does not have to.
+          </p>
+        </div>
+      </m.div>
 
-      <div>
-        <FeatureLine
-          index={0}
-          no="01"
-          title="One payment"
-          caption="One payment ripples to everyone it touches."
-        >
-          {/* One square, one arrow, three squares: the payment fans out. */}
-          <div className="flex items-center gap-1.5" aria-hidden="true">
-            <span className="w-6 h-6 bg-accent border-2 border-line-strong" />
-            <span className="font-mono font-bold text-accent">→</span>
-            <span className="w-6 h-6 bg-surface border-2 border-line-strong" />
-            <span className="w-6 h-6 bg-surface border-2 border-line-strong" />
-            <span className="w-6 h-6 bg-surface border-2 border-line-strong" />
-          </div>
-        </FeatureLine>
+      {/* 5 cards: 2 large on top, 3 smaller below. */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5">
+        <FeatureCard index={0} label="One payment" caption="One payment ripples to everyone it touches.">
+          <RippleRings size={220} rings={5} className="max-w-full h-auto" />
+        </FeatureCard>
 
-        <FeatureLine
+        <FeatureCard
           index={1}
-          no="02"
-          title="Four statuses"
+          label="Four statuses"
           caption="Paid, Half Paid, Pending, Cleared. Every bill wears one."
         >
-          <div className="grid grid-cols-2 gap-2">
+          <div className="grid grid-cols-2 gap-2.5 w-full max-w-[280px]">
             {STATUSES.map((status) => (
               <span
                 key={status.name}
-                className="flex items-center gap-2 border border-line-strong bg-surface px-2.5 py-1.5 text-xs font-semibold text-text"
+                className="neu-raised-sm flex items-center gap-2 rounded-[14px] px-3 py-2.5 text-xs font-medium text-text"
               >
                 <span
-                  className="w-2 h-2 shrink-0"
+                  className="w-2 h-2 rounded-full shrink-0"
                   style={{ backgroundColor: status.dot }}
                   aria-hidden="true"
                 />
@@ -111,54 +100,40 @@ export default function FeaturesSection() {
               </span>
             ))}
           </div>
-        </FeatureLine>
+        </FeatureCard>
+      </div>
 
-        <FeatureLine
-          index={2}
-          no="03"
-          title="Wrong split?"
-          caption="Flag it, or cancel the request. Nothing is final until it is settled."
-        >
-          <div className="flex items-center gap-3" aria-hidden="true">
-            <span className="w-11 h-11 grid place-items-center border-2 border-line-strong bg-surface font-display text-xl text-text">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-5 mt-4 sm:mt-5">
+        <FeatureCard index={2} label="Wrong split?" caption="Flag it, or cancel the request. Nothing is final until it is settled.">
+          <div className="flex items-center gap-5">
+            <span className="neu-raised w-14 h-14 rounded-full grid place-items-center text-2xl font-light text-text" aria-hidden="true">
               !
             </span>
-            <span className="w-11 h-11 grid place-items-center border-2 border-line-strong bg-surface-2 font-display text-xl text-muted">
+            <span className="neu-inset w-14 h-14 rounded-full grid place-items-center text-2xl font-light text-text-muted" aria-hidden="true">
               ×
             </span>
           </div>
-        </FeatureLine>
+        </FeatureCard>
 
-        <FeatureLine
-          index={3}
-          no="04"
-          title="Reminders"
-          caption="Nudges stay on, so nobody has to chase anyone."
-        >
-          {/* Hard toggle, on: bordered track, accent knob parked right. */}
-          <span className="block w-[52px] h-[30px] border-2 border-line-strong bg-surface-2 relative" aria-hidden="true">
-            <span className="absolute top-[3px] right-[3px] w-[20px] h-[20px] bg-accent border border-line-strong" />
+        <FeatureCard index={3} label="Reminders" caption="Nudges stay on, so nobody has to chase anyone.">
+          <span className="neu-toggle is-on" aria-hidden="true">
+            <span className="neu-toggle-knob" />
           </span>
-        </FeatureLine>
+        </FeatureCard>
 
-        <FeatureLine
-          index={4}
-          no="05"
-          title="Household spending"
-          caption="November, bar by bar. Rent, Electricity, Groceries, Wi-Fi."
-        >
-          <div className="flex items-end gap-2.5 h-24" aria-hidden="true">
-            {SPENDING_BARS.map((bar, i) => (
+        <FeatureCard index={4} label="Household spending" caption="November, bar by bar. Rent, Electricity, Groceries, Wi-Fi.">
+          <div className="flex items-end gap-3 h-28" aria-hidden="true">
+            {SPENDING_BARS.map((bar) => (
               <span key={bar.label} className="flex flex-col items-center gap-1.5 h-full justify-end">
                 <span
-                  className={`w-7 border border-line-strong ${i === 0 ? 'bg-accent' : 'bg-text'}`}
+                  className="neu-raised-sm w-7 rounded-t-[8px]"
                   style={{ height: `${Math.max(8, Math.round((bar.amount / MAX_SPENDING) * 100))}%` }}
                 />
-                <span className="font-mono text-[10px] text-muted">{bar.label}</span>
+                <span className="text-[10px] text-text-muted">{bar.label}</span>
               </span>
             ))}
           </div>
-        </FeatureLine>
+        </FeatureCard>
       </div>
 
       {/* Large statement, then three small columns. */}
@@ -168,9 +143,9 @@ export default function FeaturesSection() {
         viewport={{ once: true, margin: '-60px' }}
         transition={{ duration: 0.4, ease: easings.premium }}
       >
-        <p className="mt-16 sm:mt-20 font-display uppercase text-text leading-[0.95] tracking-wide text-[clamp(1.75rem,5vw,2.75rem)] max-w-3xl">
+        <p className="mt-16 sm:mt-20 text-3xl sm:text-4xl font-light text-text leading-[1.15] tracking-tight max-w-3xl">
           <span className="block">Every bill written down.</span>
-          <span className="block text-muted">Every person told their own number.</span>
+          <span className="block text-text-muted">Every person told their own number.</span>
           <span className="block">Nobody chased.</span>
         </p>
 
@@ -190,8 +165,8 @@ export default function FeaturesSection() {
             },
           ].map((col) => (
             <div key={col.title}>
-              <h3 className="font-display uppercase text-base text-text tracking-wide">{col.title}</h3>
-              <p className="text-sm text-muted leading-relaxed mt-2">{col.body}</p>
+              <h3 className="text-sm font-medium text-text">{col.title}</h3>
+              <p className="text-sm text-text-muted leading-relaxed mt-2">{col.body}</p>
             </div>
           ))}
         </div>

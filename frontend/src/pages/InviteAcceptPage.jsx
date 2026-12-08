@@ -157,13 +157,13 @@ export default function InviteAcceptPage() {
       expired: {
         icon: Clock,
         title: 'Invite Link Expired',
-        color: 'text-warning border border-line bg-surface-2',
+        color: 'text-warning neu-inset-sm',
         description:
           'This single-use invite code was valid for 7 days and has expired. Please ask your group host to generate a new invite link.',
         action: (
           <Link
             to="/"
-            className="btn inline-flex items-center justify-center gap-2 px-5 py-2.5 min-h-11 text-xs font-semibold text-text"
+            className="neu-btn inline-flex items-center justify-center gap-2 px-5 py-2.5 min-h-11 text-xs font-semibold text-text"
           >
             Go to Expense Splitter
           </Link>
@@ -172,20 +172,20 @@ export default function InviteAcceptPage() {
       used: {
         icon: AlertTriangle,
         title: 'Invite Already Claimed',
-        color: 'text-danger border border-line bg-surface-2',
+        color: 'text-danger neu-inset-sm',
         description:
           'This invite link has already been claimed by an account. Member invite links are single-use only.',
         action: (
           <div className="flex flex-col sm:flex-row items-center gap-3">
             <Link
               to="/login"
-              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 min-h-11 rounded-sm text-xs font-bold btn btn-primary"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 min-h-11 rounded-full text-xs font-bold neu-btn neu-btn-primary"
             >
               Sign In to Your Account
             </Link>
             <Link
               to="/"
-              className="btn w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2.5 min-h-11 text-xs font-semibold text-text"
+              className="neu-btn w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2.5 min-h-11 text-xs font-semibold text-text"
             >
               Go to Home
             </Link>
@@ -195,13 +195,13 @@ export default function InviteAcceptPage() {
       revoked: {
         icon: ShieldAlert,
         title: 'Invite Revoked',
-        color: 'text-danger border border-line bg-surface-2',
+        color: 'text-danger neu-inset-sm',
         description:
           'This invite link was revoked by the group host or administrator, or the associated group has been removed.',
         action: (
           <Link
             to="/"
-            className="btn inline-flex items-center justify-center gap-2 px-5 py-2.5 min-h-11 text-xs font-semibold text-text"
+            className="neu-btn inline-flex items-center justify-center gap-2 px-5 py-2.5 min-h-11 text-xs font-semibold text-text"
           >
             Return to Expense Splitter
           </Link>
@@ -210,13 +210,13 @@ export default function InviteAcceptPage() {
       invalid: {
         icon: AlertTriangle,
         title: 'Invalid Invite Link',
-        color: 'text-danger border border-line bg-surface-2',
+        color: 'text-danger neu-inset-sm',
         description:
           'We could not find an active invite matching this link. Please check the URL or request a new invite link from your host.',
         action: (
           <Link
             to="/"
-            className="btn inline-flex items-center justify-center gap-2 px-5 py-2.5 min-h-11 text-xs font-semibold text-text"
+            className="neu-btn inline-flex items-center justify-center gap-2 px-5 py-2.5 min-h-11 text-xs font-semibold text-text"
           >
             Go to Home
           </Link>
@@ -228,19 +228,19 @@ export default function InviteAcceptPage() {
     const IconComponent = currentError.icon;
 
     return (
-      <div className="min-h-screen bg-bg text-text flex flex-col justify-center py-12 px-4 sm:px-6 lg:px-8 relative transition-colors">
+      <div className="min-h-screen bg-background text-text flex flex-col justify-center py-12 px-4 sm:px-6 lg:px-8 relative transition-colors">
         <div className="absolute top-4 right-4 z-20">
           <ThemeToggle />
         </div>
 
         <div className="sm:mx-auto sm:w-full sm:max-w-md text-center">
           <div
-            className={`w-14 h-14 rounded-sm border border-line bg-surface flex items-center justify-center mx-auto mb-4 ${currentError.color}`}
+            className={`w-14 h-14 rounded-2xl neu-raised-sm flex items-center justify-center mx-auto mb-4 ${currentError.color}`}
           >
             <IconComponent className="w-7 h-7" />
           </div>
           <h2 className="text-2xl font-medium tracking-tight text-text">{currentError.title}</h2>
-          <p className="text-xs text-muted max-w-sm mx-auto mt-2 mb-6 leading-relaxed">
+          <p className="text-xs text-text-muted max-w-sm mx-auto mt-2 mb-6 leading-relaxed">
             {currentError.description}
           </p>
           <div className="flex justify-center">{currentError.action}</div>
@@ -257,39 +257,39 @@ export default function InviteAcceptPage() {
     const profileLabel = inviteData?.profileLabel || 'Member Profile';
 
     return (
-      <div className="min-h-screen bg-bg text-text flex flex-col justify-center py-12 px-4 sm:px-6 lg:px-8 relative transition-colors">
+      <div className="min-h-screen bg-background text-text flex flex-col justify-center py-12 px-4 sm:px-6 lg:px-8 relative transition-colors">
         <div className="absolute top-4 right-4 z-20">
           <ThemeToggle />
         </div>
 
         <div className="sm:mx-auto sm:w-full sm:max-w-md text-center space-y-6">
-          <div className="w-16 h-16 rounded-sm border border-line bg-surface flex items-center justify-center text-success mx-auto">
+          <div className="w-16 h-16 rounded-2xl neu-raised-sm flex items-center justify-center text-success mx-auto">
             <CheckCircle2 className="w-9 h-9" />
           </div>
 
           <div className="space-y-2">
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-sm text-[11px] font-semibold border border-line bg-surface text-success">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold neu-raised-sm text-success">
               <Sparkles className="w-3 h-3" />
               Profile Connected
             </span>
-            <h2 className="text-2xl font-display uppercase tracking-wide text-text">You're All Set! 🎉</h2>
-            <p className="text-xs text-muted max-w-sm mx-auto leading-relaxed">
+            <h2 className="text-2xl font-medium text-text tracking-tight">You're All Set! 🎉</h2>
+            <p className="text-xs text-text-muted max-w-sm mx-auto leading-relaxed">
               You are now connected to <strong className="text-text font-bold">{groupName}</strong> as{' '}
-              <strong className="text-accent font-bold">{profileLabel}</strong>.
+              <strong className="text-primary font-bold">{profileLabel}</strong>.
             </p>
           </div>
 
-          <div className="p-4 rounded-sm border border-line bg-surface space-y-3 text-left">
+          <div className="p-4 rounded-[20px] neu-raised-sm space-y-3 text-left">
             <div className="flex items-center justify-between text-xs">
-              <span className="text-muted">Connected Account</span>
+              <span className="text-text-muted">Connected Account</span>
               <span className="font-semibold text-text">@{user?.username}</span>
             </div>
             <div className="flex items-center justify-between text-xs">
-              <span className="text-muted">Group</span>
+              <span className="text-text-muted">Group</span>
               <span className="font-semibold text-text">{groupName}</span>
             </div>
             <div className="flex items-center justify-between text-xs">
-              <span className="text-muted">Member Profile</span>
+              <span className="text-text-muted">Member Profile</span>
               <span className="font-semibold text-success">
                 {profileLabel}
               </span>
@@ -303,14 +303,14 @@ export default function InviteAcceptPage() {
                   ? `/friend?groupId=${targetGroupId}&personId=${targetPersonId || ''}`
                   : '/friend'
               }
-              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-2.5 min-h-11 rounded-sm text-xs font-bold btn btn-primary"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-2.5 min-h-11 rounded-full text-xs font-bold neu-btn neu-btn-primary"
             >
               <span>View My Itemized Statement</span>
               <ArrowRight className="w-3.5 h-3.5" />
             </Link>
             <Link
               to="/dashboard"
-              className="btn w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 min-h-11 text-xs font-semibold text-text"
+              className="neu-btn w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 min-h-11 text-xs font-semibold text-text"
             >
               Go to Home Dashboard
             </Link>
@@ -322,20 +322,20 @@ export default function InviteAcceptPage() {
 
   // Active Invite Card
   return (
-    <div className="min-h-screen bg-bg text-text flex flex-col justify-center py-12 px-4 sm:px-6 lg:px-8 relative transition-colors">
+    <div className="min-h-screen bg-background text-text flex flex-col justify-center py-12 px-4 sm:px-6 lg:px-8 relative transition-colors">
       <div className="absolute top-4 right-4 z-20">
         <ThemeToggle />
       </div>
 
       <div className="sm:mx-auto sm:w-full sm:max-w-md text-center">
         <Link to="/" className="inline-flex items-center gap-2 mb-4 group">
-          <div className="w-10 h-10 rounded-sm border border-line bg-surface flex items-center justify-center text-accent">
+          <div className="w-10 h-10 rounded-xl neu-raised-sm flex items-center justify-center text-primary">
             <Split className="w-6 h-6 font-bold" />
           </div>
           <span className="font-extrabold text-2xl tracking-tight text-text">Expense Splitter</span>
         </Link>
         <div>
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-sm text-[11px] font-semibold border border-line bg-surface text-success">
+          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold neu-raised-sm text-success">
             <UserCheck className="w-3 h-3" />
             Member Invite
           </span>
@@ -343,43 +343,43 @@ export default function InviteAcceptPage() {
       </div>
 
       <div className="mt-6 sm:mx-auto sm:w-full sm:max-w-md">
-        <div className="card-hard p-6 sm:p-8 space-y-6">
+        <div className="neu-raised-lg p-6 sm:p-8 rounded-[20px] space-y-6">
           <div className="text-center space-y-1">
-            <span className="text-[11px] font-semibold uppercase tracking-wider text-muted">
+            <span className="text-[11px] font-semibold uppercase tracking-wider text-text-muted">
               You are invited to join
             </span>
-            <h1 className="text-2xl font-display uppercase tracking-wide text-text leading-tight">
+            <h1 className="text-2xl font-light text-text tracking-tight leading-tight">
               {inviteData?.groupName}
             </h1>
             {inviteData?.hostName && (
-              <p className="text-xs text-muted mt-0.5">
+              <p className="text-xs text-text-muted mt-0.5">
                 Invited by <span className="font-medium text-text">{inviteData.hostName}</span>
               </p>
             )}
           </div>
 
           {/* Profile To Claim Box */}
-          <div className="p-4 rounded-sm border border-line bg-surface-2 space-y-2 text-center">
-            <span className="text-[10px] uppercase font-semibold text-muted tracking-wider">
+          <div className="p-4 rounded-[20px] neu-inset-sm space-y-2 text-center">
+            <span className="text-[10px] uppercase font-semibold text-text-muted tracking-wider">
               Profile to Claim
             </span>
             <div className="text-lg font-bold text-success">
               {inviteData?.profileLabel}
             </div>
-            <p className="text-[11px] text-muted leading-relaxed">
+            <p className="text-[11px] text-text-muted leading-relaxed">
               Claiming links this member profile to your Expense Splitter account so you can view personal statements, track pooled balances, and submit payments.
             </p>
           </div>
 
           {inviteData?.expiresAt && (
-            <div className="flex items-center justify-center gap-1.5 text-[11px] text-muted">
-              <Calendar className="w-3.5 h-3.5 text-muted" />
+            <div className="flex items-center justify-center gap-1.5 text-[11px] text-text-muted">
+              <Calendar className="w-3.5 h-3.5 text-text-muted" />
               <span>Valid until {formatDate(inviteData.expiresAt)}</span>
             </div>
           )}
 
           {claimError && (
-            <div className="p-3 rounded-sm border border-line bg-surface text-danger text-xs font-medium text-center">
+            <div className="p-3 rounded-xl neu-raised-sm text-danger text-xs font-medium text-center">
               {claimError}
             </div>
           )}
@@ -387,20 +387,20 @@ export default function InviteAcceptPage() {
           {/* Actions based on auth status */}
           {user ? (
             <div className="space-y-3">
-              <div className="p-3 rounded-sm border border-line bg-surface-2 text-xs text-text flex items-center justify-between">
+              <div className="p-3 rounded-[20px] neu-inset-sm text-xs text-text flex items-center justify-between">
                 <div className="flex items-center gap-2 truncate">
-                  <div className="w-6 h-6 rounded-sm border border-line bg-surface-2 text-accent flex items-center justify-center text-[10px] font-bold shrink-0">
+                  <div className="w-6 h-6 rounded-full neu-inset-sm text-primary flex items-center justify-center text-[10px] font-bold shrink-0">
                     <User className="w-3.5 h-3.5" />
                   </div>
                   <div className="truncate">
                     Signed in as <span className="font-bold">{user.name}</span>{' '}
-                    <span className="text-muted font-normal">(@{user.username})</span>
+                    <span className="text-text-muted font-normal">(@{user.username})</span>
                   </div>
                 </div>
                 <button
                   type="button"
                   onClick={handleSwitchAccount}
-                  className="text-[11px] font-semibold text-muted hover:text-accent transition ml-2 shrink-0 flex items-center gap-1"
+                  className="text-[11px] font-semibold text-text-muted hover:text-primary transition ml-2 shrink-0 flex items-center gap-1"
                 >
                   <LogOut className="w-3 h-3" />
                   <span>Switch</span>
@@ -411,10 +411,10 @@ export default function InviteAcceptPage() {
                 type="button"
                 onClick={() => handleClaim(false)}
                 disabled={claiming}
-                className="w-full py-3 px-4 rounded-sm text-xs font-bold btn btn-primary flex items-center justify-center gap-2 disabled:opacity-50"
+                className="w-full py-3 px-4 rounded-full text-xs font-bold neu-btn neu-btn-primary flex items-center justify-center gap-2 disabled:opacity-50"
               >
                 {claiming ? (
-                  <div className="w-4 h-4 rounded-full border-2 border-accent-ink border-t-transparent animate-spin" />
+                  <div className="w-4 h-4 rounded-full border-2 border-primary-foreground border-t-transparent animate-spin" />
                 ) : (
                   <>
                     <ShieldCheck className="w-4 h-4" />
@@ -425,19 +425,19 @@ export default function InviteAcceptPage() {
             </div>
           ) : (
             <div className="space-y-3 pt-2">
-              <p className="text-xs text-muted text-center">
+              <p className="text-xs text-text-muted text-center">
                 Please create an account or sign in to claim your member profile:
               </p>
               <div className="grid grid-cols-2 gap-3">
                 <Link
                   to={`/register?invite=${encodeURIComponent(code)}`}
-                  className="py-2.5 px-3 min-h-11 rounded-sm text-xs font-bold text-center btn btn-primary"
+                  className="py-2.5 px-3 min-h-11 rounded-full text-xs font-bold text-center neu-btn neu-btn-primary"
                 >
                   Create Account & Join
                 </Link>
                 <Link
                   to={`/login?next=${encodeURIComponent(`/invite/${code}`)}`}
-                  className="btn py-2.5 px-3 min-h-11 text-xs font-semibold text-center text-text"
+                  className="neu-btn py-2.5 px-3 min-h-11 text-xs font-semibold text-center text-text"
                 >
                   I Have an Account
                 </Link>

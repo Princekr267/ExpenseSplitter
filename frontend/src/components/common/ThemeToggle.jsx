@@ -32,7 +32,7 @@ export default function ThemeToggle({ className = '', compact = false, id = 'the
         onClick={cycleTheme}
         aria-label={`Current theme: ${currentOption.label}. Click to cycle.`}
         title={`Theme: ${currentOption.label}`}
-        className={`btn btn-ghost h-10 w-10 min-w-10 p-0 ${className}`}
+        className={`neu-btn neu-btn-ghost neu-btn-icon ${className}`}
       >
         <AnimatePresence mode="wait" initial={false}>
           <m.span
@@ -43,7 +43,7 @@ export default function ThemeToggle({ className = '', compact = false, id = 'the
             transition={{ ...springs.snappy, duration: durations.fast }}
             className="flex items-center justify-center"
           >
-            <Icon className="w-4 h-4 text-accent" />
+            <Icon className="w-4 h-4 text-primary" />
           </m.span>
         </AnimatePresence>
       </m.button>
@@ -54,7 +54,7 @@ export default function ThemeToggle({ className = '', compact = false, id = 'the
     <div
       role="radiogroup"
       aria-label="Theme selection"
-      className={`inline-flex items-center gap-1 rounded-sm border border-line bg-surface-2 p-1 ${className}`}
+      className={`neu-segmented ${className}`}
     >
       {options.map((opt) => {
         const Icon = opt.icon;
@@ -70,8 +70,8 @@ export default function ThemeToggle({ className = '', compact = false, id = 'the
             title={opt.label}
             whileTap={{ scale: 0.98 }}
             onClick={() => setTheme(opt.id)}
-            className={`relative flex items-center justify-center rounded-sm p-1.5 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
-              isSelected ? 'text-accent-ink' : 'text-muted hover:text-text'
+            className={`neu-segmented-item relative p-1.5 flex items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+              isSelected ? 'is-active text-primary font-bold' : 'text-text-muted hover:text-text'
             }`}
           >
             {isSelected && (
@@ -81,7 +81,10 @@ export default function ThemeToggle({ className = '', compact = false, id = 'the
                 // would let the sliding pill teleport between them.
                 layoutId={`${id}-pill-indicator`}
                 transition={springs.smooth}
-                className="absolute inset-0 bg-accent rounded-sm"
+                style={{ borderRadius: 9999 }}
+                // No shadow here: the button's .is-active rule already
+                // raises the pill (shadow-neu-sm on this div doubled it).
+                className="absolute inset-0 bg-surface rounded-full"
               />
             )}
             <m.span

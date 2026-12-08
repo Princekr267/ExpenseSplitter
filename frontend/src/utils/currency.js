@@ -75,7 +75,7 @@ export function getBalanceVisuals(netPaise) {
       status: 'owes',
       label: 'To Pay',
       colorClass: 'text-danger',
-      bgClass: 'border border-line bg-surface-2 text-danger',
+      bgClass: 'bg-danger/[0.07] border-danger/25 text-danger',
       badgeVariant: 'danger',
     };
   }
@@ -84,15 +84,15 @@ export function getBalanceVisuals(netPaise) {
       status: 'owed',
       label: 'To Receive',
       colorClass: 'text-success',
-      bgClass: 'border border-line bg-surface-2 text-success',
+      bgClass: 'bg-success/[0.07] border-success/25 text-success',
       badgeVariant: 'success',
     };
   }
   return {
     status: 'settled',
     label: 'All Clear',
-    colorClass: 'text-muted',
-    bgClass: 'border border-line bg-surface-2 text-muted',
+    colorClass: 'text-text-muted',
+    bgClass: 'bg-surface-raised border-border text-text-muted',
     badgeVariant: 'settled',
   };
 }

@@ -86,7 +86,7 @@ export default function ExportModal({ isOpen, onClose, defaultEntity = 'users' }
   return (
     <Modal isOpen={isOpen} onClose={onClose} title="Export System Data to CSV">
       <form onSubmit={handleExport} noValidate className="space-y-4">
-        <div className="flex items-center gap-3 p-3 rounded-sm border border-line bg-surface text-warning text-xs">
+        <div className="flex items-center gap-3 p-3 rounded-xl neu-raised-sm text-warning text-xs">
           <Shield className="w-5 h-5 flex-shrink-0 text-warning" />
           <span>
             Sensitive admin action. Exporting raw data is audited and requires confirmation with your admin password.
@@ -94,7 +94,7 @@ export default function ExportModal({ isOpen, onClose, defaultEntity = 'users' }
         </div>
 
         {error && (
-          <div className="flex items-center gap-2 p-3 rounded-sm border border-line bg-surface text-danger text-xs">
+          <div className="flex items-center gap-2 p-3 rounded-xl neu-raised-sm text-danger text-xs">
             <AlertCircle className="w-4 h-4 flex-shrink-0 text-danger" />
             <span>{error}</span>
           </div>
@@ -116,13 +116,13 @@ export default function ExportModal({ isOpen, onClose, defaultEntity = 'users' }
                 key={item.id}
                 type="button"
                 onClick={() => setEntity(item.id)}
-                className={`chip flex items-center gap-2 p-2.5 min-h-11 sm:min-h-[36px] text-xs font-semibold ${
+                className={`neu-chip flex items-center gap-2 p-2.5 min-h-11 sm:min-h-[36px] text-xs font-semibold ${
                   entity === item.id
                     ? 'is-active'
-                    : 'text-muted hover:text-text'
+                    : 'text-text-muted hover:text-text'
                 }`}
               >
-                <FileSpreadsheet className="w-4 h-4" />
+                <FileSpreadsheet className="w-4 h-4 text-primary" />
                 <span>{item.label}</span>
               </button>
             ))}
@@ -141,7 +141,7 @@ export default function ExportModal({ isOpen, onClose, defaultEntity = 'users' }
             }}
             error={errors.reason}
             placeholder="e.g. Monthly financial review, backup"
-            className=""
+            className="neu-input-rect"
           />
         </div>
 
@@ -158,11 +158,11 @@ export default function ExportModal({ isOpen, onClose, defaultEntity = 'users' }
             }}
             error={errors.password}
             placeholder="Enter password to authenticate"
-            className=""
+            className="neu-input-rect"
           />
         </div>
 
-        <div className="flex justify-end gap-2 pt-2 border-t border-line">
+        <div className="flex justify-end gap-2 pt-2 border-t border-border">
           <Button variant="ghost" type="button" onClick={onClose} disabled={loading}>
             Cancel
           </Button>

@@ -36,7 +36,7 @@ export function ColumnBars({
 
   if (!buckets || buckets.length === 0) {
     return (
-      <div className="w-full h-40 flex items-center justify-center text-xs text-muted">
+      <div className="w-full h-40 flex items-center justify-center text-xs text-text-muted">
         No aging bucket data available.
       </div>
     );
@@ -94,7 +94,7 @@ export function ColumnBars({
           y1={margin.top + innerHeight}
           x2={margin.left + innerWidth}
           y2={margin.top + innerHeight}
-          stroke="var(--line)"
+          stroke="var(--chart-grid)"
           strokeWidth="1.5"
         />
 
@@ -108,10 +108,10 @@ export function ColumnBars({
           const isOldest = bucket.key.includes('15') || idx === buckets.length - 1;
           const barColor =
             isOldest && amt > 0
-              ? 'var(--danger)'
+              ? 'var(--chart-owes)'
               : amt > 0
-              ? 'var(--accent)'
-              : 'var(--surface-2)';
+              ? 'var(--chart-primary)'
+              : 'var(--chart-track)';
 
           return (
             <g key={bucket.key}>
@@ -181,7 +181,7 @@ export function ColumnBars({
                 }}
                 viewport={{ once: true, margin: '-10%' }}
                 className={`text-[10px] font-mono font-semibold tabular-nums pointer-events-none ${
-                  isOldest && amt > 0 ? 'fill-danger' : 'fill-text'
+                  isOldest && amt > 0 ? 'fill-[var(--chart-owes)]' : 'fill-text'
                 }`}
               >
                 {formatCompactINR(amt, true)}
@@ -192,7 +192,7 @@ export function ColumnBars({
                 x={x + colWidth / 2}
                 y={margin.top + innerHeight + 18}
                 textAnchor="middle"
-                className="fill-muted text-[10px] font-mono font-medium pointer-events-none"
+                className="fill-[var(--chart-axis)] text-[10px] font-mono font-medium pointer-events-none"
               >
                 {bucket.key}d
               </text>
@@ -218,7 +218,7 @@ export function ColumnBars({
               {activeBucket.key} days pending
             </div>
             {activeBucket.people !== undefined && (
-              <div className="text-[10px] text-muted">
+              <div className="text-[10px] text-text-muted">
                 {activeBucket.people} {activeBucket.people === 1 ? 'person' : 'people'}
               </div>
             )}

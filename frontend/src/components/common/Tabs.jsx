@@ -3,10 +3,9 @@ import { m } from 'motion/react';
 import { springs } from '../../motion/tokens.js';
 
 /**
- * Editorial-brutalist Tabs: a flat segmented bar (1px rule, surface-2
- * fill); the selected tab is a SOLID ACCENT slab that slides between
- * options (layoutId) with dark ink text. No underline, no pill, no
- * soft shadow.
+ * Neumorphic Tabs: an INSET segmented bar; the selected tab is a
+ * RAISED pill that slides between options (layoutId). Tapping a tab
+ * sinks it briefly (:active -> inset). No underline, no border.
  */
 export default function Tabs({
   tabs = [], // [{ id, label, icon, count, badgeAlert }]
@@ -19,7 +18,7 @@ export default function Tabs({
     <div
       role="tablist"
       aria-label="Content sections"
-      className={`inline-flex items-center gap-1 rounded-sm border border-line bg-surface-2 p-1 overflow-x-auto no-scrollbar max-w-full ${className}`}
+      className={`neu-segmented overflow-x-auto no-scrollbar max-w-full ${className}`}
     >
       {tabs.map((tab) => {
         const isActive = activeTab === tab.id;
@@ -37,15 +36,17 @@ export default function Tabs({
             transition={springs.snappy}
             onClick={() => onChange(tab.id)}
             className={`
-              relative flex items-center gap-2 shrink-0 rounded-sm px-3 py-1.5 min-h-11 sm:min-h-[36px] text-xs sm:text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${tab.className || ''}
-              ${isActive ? 'text-accent-ink' : 'text-muted hover:text-text'}
+              neu-segmented-item relative px-3 py-1.5 min-h-11 sm:min-h-[36px] text-xs sm:text-sm flex items-center gap-2 shrink-0 focus-visible:ring-2 focus-visible:ring-ring ${tab.className || ''}
+              ${isActive ? 'is-active' : ''}
             `}
           >
             {isActive && (
               <m.div
                 layoutId={layoutId}
                 transition={springs.smooth}
-                className="absolute inset-0 rounded-sm bg-accent"
+                // No shadow here: the button's .is-active rule already
+                // raises the pill (shadow-neu-sm on this div doubled it).
+                className="absolute inset-0 rounded-full bg-surface"
                 aria-hidden="true"
               />
             )}
@@ -56,18 +57,18 @@ export default function Tabs({
                   transition={springs.snappy}
                   className="flex items-center"
                 >
-                  <Icon className={`w-4 h-4 ${isActive ? 'text-accent-ink' : 'text-muted'}`} />
+                  <Icon className={`w-4 h-4 ${isActive ? 'text-primary' : 'text-text-muted'}`} />
                 </m.div>
               )}
               <span>{tab.label}</span>
               {tab.count !== undefined && (
                 <span
                   className={`
-                    px-1.5 py-0.5 rounded-sm text-[10px] font-mono font-bold leading-none transition-colors
+                    px-1.5 py-0.5 rounded-full text-[10px] font-mono font-bold leading-none transition-colors
                     ${
                       isActive
-                        ? 'bg-accent-ink text-accent'
-                        : 'bg-surface shadow-none text-muted'
+                        ? 'bg-[var(--primary-neu-bg)] text-[var(--primary-neu-text)]'
+                        : 'bg-surface shadow-neu-inset-sm text-text-muted'
                     }
                   `}
                 >
@@ -75,7 +76,7 @@ export default function Tabs({
                 </span>
               )}
               {tab.badgeAlert && (
-                <span className="w-2 h-2 rounded-sm bg-warning animate-pulse" />
+                <span className="w-2 h-2 rounded-full bg-warning animate-pulse" />
               )}
             </span>
           </m.button>

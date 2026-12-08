@@ -5,7 +5,7 @@ import React from 'react';
  * Provides accessible diagonal striping so meaning is conveyed by texture
  * in addition to amber/warning coloration.
  */
-export function ChartHatchPattern({ id = 'chart-hatch-pending', stroke = 'var(--warning)' }) {
+export function ChartHatchPattern({ id = 'chart-hatch-pending', stroke = 'var(--chart-pending)' }) {
   return (
     <defs>
       <pattern

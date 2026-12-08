@@ -31,7 +31,7 @@ export default function Modal({ isOpen, onClose, title, children, maxWidth = 'ma
           exit={{ opacity: 0 }}
           transition={{ duration: 0.2, ease: easings.easeOut }}
           onClick={onClose}
-          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-[var(--overlay-backdrop)] transition-colors"
+          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-[var(--overlay-backdrop)] backdrop-blur-md transition-colors"
         >
           <m.div
             key="modal-dialog"
@@ -48,23 +48,23 @@ export default function Modal({ isOpen, onClose, title, children, maxWidth = 'ma
             }}
             transition={springs.smooth}
             style={{}}
-            className={`w-full ${maxWidth} border-2 border-line-strong bg-surface shadow-hard overflow-hidden flex flex-col max-h-[90vh] text-text transition-colors`}
+            className={`w-full ${maxWidth} neu-modal overflow-hidden flex flex-col max-h-[90vh] text-text transition-colors`}
             onClick={(e) => e.stopPropagation()}
           >
             {/* Mobile Sheet Pull Handle */}
             <div className="sm:hidden pt-2.5 pb-1 flex justify-center bg-surface shrink-0">
-              <div className="w-10 h-1 rounded-sm bg-line" />
+              <div className="w-10 h-1 rounded-full bg-border" />
             </div>
 
             {/* Header */}
-            <div className="flex items-center justify-between px-5 py-4 border-b border-line bg-surface shrink-0">
-              <h3 className="text-base font-display text-text tracking-wide">{title}</h3>
+            <div className="flex items-center justify-between px-5 py-4 border-b border-border/60 bg-surface shrink-0">
+              <h3 className="text-base font-medium text-text tracking-tight">{title}</h3>
               <m.button
                 whileTap={{ scale: 0.98 }}
                 transition={springs.snappy}
                 onClick={onClose}
                 aria-label="Close dialog"
-                className="btn btn-ghost h-10 w-10 min-w-10 p-0 text-muted hover:text-text focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="neu-btn neu-btn-ghost neu-btn-icon text-text-muted hover:text-text focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
               >
                 <X className="w-5 h-5" />
               </m.button>

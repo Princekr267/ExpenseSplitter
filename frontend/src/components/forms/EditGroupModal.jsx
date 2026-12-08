@@ -74,8 +74,8 @@ export default function EditGroupModal({ isOpen, onClose, group, onGroupUpdated 
     <Modal isOpen={isOpen} onClose={onClose} title="Edit Group Details">
       <form onSubmit={handleSubmit} noValidate className="space-y-4">
         <div>
-          <label className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-muted mb-1.5">
-            <Type className="w-3.5 h-3.5 text-accent" />
+          <label className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-text-muted mb-1.5">
+            <Type className="w-3.5 h-3.5 text-primary" />
             Group Name *
           </label>
           <Input
@@ -91,7 +91,7 @@ export default function EditGroupModal({ isOpen, onClose, group, onGroupUpdated 
         </div>
 
         <div>
-          <label className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-muted mb-1.5">
+          <label className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-text-muted mb-1.5">
             <Calendar className="w-3.5 h-3.5 text-info" />
             Trip / Event Date
           </label>
@@ -107,7 +107,7 @@ export default function EditGroupModal({ isOpen, onClose, group, onGroupUpdated 
         </div>
 
         <div>
-          <label className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-muted mb-1.5">
+          <label className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-text-muted mb-1.5">
             <FileText className="w-3.5 h-3.5 text-warning" />
             Description / Notes (Optional)
           </label>
@@ -117,23 +117,23 @@ export default function EditGroupModal({ isOpen, onClose, group, onGroupUpdated 
             placeholder="Add trip notes, itinerary, or details..."
             value={description}
             onChange={(e) => setDescription(e.target.value)}
-            className="input-hard w-full px-3.5 py-2.5 text-text placeholder:text-faint text-sm resize-none"
+            className="neu-input neu-input-rect w-full px-3.5 py-2.5 text-text placeholder-text-muted text-sm resize-none"
           />
         </div>
 
-        <div className="flex items-center justify-end gap-3 pt-3 border-t border-line">
+        <div className="flex items-center justify-end gap-3 pt-3 border-t border-border">
           <button
             type="button"
             onClick={onClose}
             disabled={loading}
-            className="btn btn-ghost px-4 py-2 text-xs"
+            className="neu-btn neu-btn-ghost px-4 py-2 text-xs"
           >
             Cancel
           </button>
           <button
             type="submit"
             disabled={loading || !name.trim()}
-            className="btn btn-primary px-5 py-2 text-xs cursor-pointer"
+            className="neu-btn neu-btn-primary px-5 py-2 text-xs cursor-pointer"
           >
             {loading ? 'Saving...' : 'Save Changes'}
           </button>

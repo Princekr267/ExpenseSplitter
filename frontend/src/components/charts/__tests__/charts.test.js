@@ -153,9 +153,7 @@ describe('Custom SVG Chart Primitives (SSR / Component Tests)', () => {
       );
       assert.ok(html.includes('role="img"'));
       assert.ok(html.includes('15+d'));
-      // ColumnBars maps the oldest-bucket amount to the danger token
-      // (was var(--chart-owes) before the editorial-brutalism restyle).
-      assert.ok(html.includes('fill-danger'));
+      assert.ok(html.includes('fill-[var(--chart-owes)]'));
     });
   });
 
@@ -205,9 +203,7 @@ describe('Custom SVG Chart Primitives (SSR / Component Tests)', () => {
       const html = renderToStaticMarkup(
         React.createElement(charts.ChartCard, { title: 'Test Card', loading: true })
       );
-      // Loading skeleton uses the flat .skeleton-shimmer pulse (the old
-      // gradient shimmer sweep was removed in the editorial-brutalism restyle).
-      assert.ok(html.includes('skeleton-shimmer'));
+      assert.ok(html.includes('animate-[shimmer'));
     });
 
     it('renders error state', () => {

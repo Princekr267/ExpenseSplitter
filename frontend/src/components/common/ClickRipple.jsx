@@ -1,21 +1,20 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { m } from 'motion/react';
 
 /**
  * <ClickRipple>
  * Global click effect, mounted once in App.jsx so it covers every route.
- * Every primary-button pointerdown spawns a crisp ACCENT square stamp
- * at the click point: a 2px blaze-orange square that expands and fades
- * over ~650ms (scale 1 -> 5, opacity 0.7 -> 0). No soft bloom, no
- * shadow. It never blocks or delays the click itself (pointer-events:
+ * Every primary-button pointerdown spawns a soft neumorphic ring at the
+ * click point: a small slate-tinted ring that expands and fades over
+ * ~650ms. It never blocks or delays the click itself (pointer-events:
  * none, no preventDefault), never appears on right/middle click, caps
- * at 8 concurrent ripples, and is fully disabled under
- * prefers-reduced-motion (JS gate at mount).
+ * at a handful of concurrent ripples, and is fully disabled under
+ * prefers-reduced-motion (JS gate at mount + a CSS backstop so a
+ * mid-session preference change is honoured too).
  *
  * This complements the existing press feedback on buttons and cards
- * (their :active sink) rather than replacing it: the press is the
- * tactile response, the stamp is the visible mark at the point of
- * contact.
+ * (their :active inset sink) rather than replacing it: the press is
+ * the tactile response, the ripple is the visible bloom at the point
+ * of contact.
  */
 const MAX_RIPPLES = 8;
 const RIPPLE_LIFETIME_MS = 650;
@@ -56,23 +55,13 @@ export default function ClickRipple() {
   if (ripples.length === 0) return null;
 
   return (
-    <div
-      aria-hidden="true"
-      className="pointer-events-none fixed inset-0 z-[100] overflow-hidden"
-    >
+    <div aria-hidden="true" className="click-ripple-layer">
       {ripples.map((ripple) => (
         <span
           key={ripple.id}
-          className="absolute block -translate-x-1/2 -translate-y-1/2"
+          className="click-ripple"
           style={{ left: ripple.x, top: ripple.y }}
-        >
-          <m.span
-            className="block h-3 w-3 border-2 border-accent"
-            initial={{ scale: 1, opacity: 0.7 }}
-            animate={{ scale: 5, opacity: 0 }}
-            transition={{ duration: RIPPLE_LIFETIME_MS / 1000, ease: 'easeOut' }}
-          />
-        </span>
+        />
       ))}
     </div>
   );

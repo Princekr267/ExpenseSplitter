@@ -151,20 +151,20 @@ export default function ForgotPasswordPage() {
   };
 
   return (
-    <div className="min-h-screen bg-bg text-text flex flex-col justify-center py-12 px-4 sm:px-6 lg:px-8 relative transition-colors">
+    <div className="min-h-screen bg-background text-text flex flex-col justify-center py-12 px-4 sm:px-6 lg:px-8 relative transition-colors">
       <div className="absolute top-4 right-4 z-20">
         <ThemeToggle />
       </div>
 
       <div className="sm:mx-auto sm:w-full sm:max-w-md text-center">
         <Link to="/" className="inline-flex items-center gap-2 mb-4 group">
-          <div className="grid h-9 w-9 shrink-0 place-items-center rounded-sm border border-line bg-surface-2 text-muted !text-accent">
+          <div className="neu-icon-well !text-accent">
             <Split className="w-6 h-6 font-bold" />
           </div>
           <span className="font-semibold text-2xl tracking-tight text-text">Expense Splitter</span>
         </Link>
-        <h2 className="text-xl font-display uppercase tracking-wide text-text">Account Recovery</h2>
-        <p className="mt-1 text-xs text-muted">
+        <h2 className="text-xl font-medium text-text">Account Recovery</h2>
+        <p className="mt-1 text-xs text-text-muted">
           Remember your password?{' '}
           <Link
             to={
@@ -182,10 +182,10 @@ export default function ForgotPasswordPage() {
       <div className="mt-6 sm:mx-auto sm:w-full sm:max-w-lg">
         {activeTab === 'hub' && (
           <div className="space-y-4">
-            <Card elevation="med" className="space-y-4 animate-scale-in">
-              <div className="border-b border-line pb-3">
+            <Card className="space-y-4 animate-scale-in !shadow-neu-lg">
+              <div className="border-b border-border pb-3">
                 <h3 className="text-sm font-semibold text-text">Choose a Recovery Option</h3>
-                <p className="text-xs text-muted mt-0.5">
+                <p className="text-xs text-text-muted mt-0.5">
                   Expense Splitter does not send password resets by email. Pick the fastest option for you:
                 </p>
               </div>
@@ -193,54 +193,54 @@ export default function ForgotPasswordPage() {
               {/* Option A */}
               <div
                 onClick={() => setActiveTab('code')}
-                className="border border-line bg-surface transition-all duration-150 hover:shadow-hard active:translate-x-[2px] active:translate-y-[2px] active:shadow-none p-3.5 rounded-sm cursor-pointer flex items-start gap-3 group"
+                className="neu-raised neu-pressable p-3.5 rounded-[20px] cursor-pointer flex items-start gap-3 group"
               >
-                <div className="grid h-9 w-9 shrink-0 place-items-center rounded-sm border border-line bg-surface-2 text-muted !text-accent shrink-0">
+                <div className="neu-icon-well !text-primary shrink-0">
                   <KeyRound className="w-5 h-5" />
                 </div>
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-bold text-text">Option A (Self-Serve)</span>
-                    <span className="border border-line bg-surface-2 text-[10px] uppercase font-semibold px-1.5 py-0.5 rounded-sm text-success">
+                    <span className="neu-inset-sm text-[10px] uppercase font-semibold px-1.5 py-0.5 rounded-full text-success">
                       Instant
                     </span>
                   </div>
                   <p className="text-xs font-semibold text-text mt-0.5">Use a Recovery Code</p>
-                  <p className="text-[11px] text-muted mt-0.5">
+                  <p className="text-[11px] text-text-muted mt-0.5">
                     Enter one of the 8 recovery codes saved during account registration.
                   </p>
                 </div>
-                <ArrowRight className="w-4 h-4 text-muted group-hover:text-accent group-hover:translate-x-0.5 transition shrink-0 self-center" />
+                <ArrowRight className="w-4 h-4 text-text-muted group-hover:text-primary group-hover:translate-x-0.5 transition shrink-0 self-center" />
               </div>
 
               {/* Option B: Admin Reset Request */}
               <div
                 onClick={() => setActiveTab('request')}
-                className="border border-line bg-surface transition-all duration-150 hover:shadow-hard active:translate-x-[2px] active:translate-y-[2px] active:shadow-none p-3.5 rounded-sm cursor-pointer flex items-start gap-3 group"
+                className="neu-raised neu-pressable p-3.5 rounded-[20px] cursor-pointer flex items-start gap-3 group"
               >
-                <div className="grid h-9 w-9 shrink-0 place-items-center rounded-sm border border-line bg-surface-2 text-muted !text-warning shrink-0">
+                <div className="neu-icon-well !text-warning shrink-0">
                   <ShieldAlert className="w-5 h-5" />
                 </div>
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-bold text-text">Option B (Admin Assisted)</span>
-                    <span className="border border-line bg-surface-2 text-[10px] uppercase font-semibold px-1.5 py-0.5 rounded-sm text-warning">
+                    <span className="neu-inset-sm text-[10px] uppercase font-semibold px-1.5 py-0.5 rounded-full text-warning">
                       Verified
                     </span>
                   </div>
                   <p className="text-xs font-semibold text-text mt-0.5">Request an Admin Reset</p>
-                  <p className="text-[11px] text-muted mt-0.5">
+                  <p className="text-[11px] text-text-muted mt-0.5">
                     Lost all recovery codes? Submit an identity verification ticket to the platform administrator to issue a single-use reset credential.
                   </p>
                 </div>
-                <ArrowRight className="w-4 h-4 text-muted group-hover:text-warning group-hover:translate-x-0.5 transition shrink-0 self-center" />
+                <ArrowRight className="w-4 h-4 text-text-muted group-hover:text-warning group-hover:translate-x-0.5 transition shrink-0 self-center" />
               </div>
             </Card>
 
             <div className="text-center pt-2">
               <Link
                 to="/reset-password"
-                className="text-xs text-muted hover:text-text underline font-medium"
+                className="text-xs text-text-muted hover:text-text underline font-medium"
               >
                 Already have an admin reset link or 8-character reset code? Click here to set your new password
               </Link>
@@ -250,16 +250,16 @@ export default function ForgotPasswordPage() {
 
         {/* Option A Subview: Recovery Code */}
         {activeTab === 'code' && (
-          <Card elevation="med" className="space-y-4 animate-scale-in">
-            <div className="flex items-center justify-between border-b border-line pb-3">
+          <Card className="space-y-4 animate-scale-in !shadow-neu-lg">
+            <div className="flex items-center justify-between border-b border-border pb-3">
               <div>
                 <h3 className="text-sm font-semibold text-text">Reset with Recovery Code</h3>
-                <p className="text-xs text-muted">Enter one of your 8-character recovery codes</p>
+                <p className="text-xs text-text-muted">Enter one of your 8-character recovery codes</p>
               </div>
               <button
                 type="button"
                 onClick={() => setActiveTab('hub')}
-                className="text-xs text-accent hover:underline font-medium"
+                className="text-xs text-primary hover:underline font-medium"
               >
                 Back to options
               </button>
@@ -271,7 +271,7 @@ export default function ForgotPasswordPage() {
                   initial={{ opacity: 0, y: -6 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0 }}
-                  className="border border-line bg-surface-2 rounded-sm p-3 text-danger text-xs flex items-center gap-2"
+                  className="neu-inset-sm rounded-[20px] p-3 text-danger text-xs flex items-center gap-2"
                   role="alert"
                 >
                   <AlertCircle className="w-4 h-4 shrink-0" />
@@ -325,7 +325,7 @@ export default function ForgotPasswordPage() {
                     <button
                       type="button"
                       onClick={() => setShowPassword((prev) => !prev)}
-                      className="btn h-8 w-8 min-w-8 p-0 btn-ghost"
+                      className="neu-btn neu-btn-icon-sm neu-btn-ghost"
                     >
                       {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                     </button>
@@ -361,23 +361,23 @@ export default function ForgotPasswordPage() {
 
         {/* Option C Subview: Admin Request */}
         {activeTab === 'request' && (
-          <Card elevation="med" className="space-y-4 animate-scale-in">
-            <div className="flex items-center justify-between border-b border-line pb-3">
+          <Card className="space-y-4 animate-scale-in !shadow-neu-lg">
+            <div className="flex items-center justify-between border-b border-border pb-3">
               <div>
                 <h3 className="text-sm font-semibold text-text">Request Admin Reset</h3>
-                <p className="text-xs text-muted">Contact the platform administrator for assistance</p>
+                <p className="text-xs text-text-muted">Contact the platform administrator for assistance</p>
               </div>
               <button
                 type="button"
                 onClick={() => setActiveTab('hub')}
-                className="text-xs text-accent hover:underline font-medium"
+                className="text-xs text-primary hover:underline font-medium"
               >
                 Back to options
               </button>
             </div>
 
             {reqSuccess ? (
-              <div className="border border-line bg-surface-2 rounded-sm p-4 text-success text-xs space-y-3">
+              <div className="neu-inset-sm rounded-[20px] p-4 text-success text-xs space-y-3">
                 <div className="flex items-center gap-2">
                   <CheckCircle2 className="w-5 h-5 text-success shrink-0" />
                   <p className="font-bold text-sm text-text">
@@ -408,7 +408,7 @@ export default function ForgotPasswordPage() {
                       initial={{ opacity: 0, y: -6 }}
                       animate={{ opacity: 1, y: 0 }}
                       exit={{ opacity: 0 }}
-                      className="border border-line bg-surface-2 rounded-sm p-3 text-danger text-xs flex items-center gap-2"
+                      className="neu-inset-sm rounded-[20px] p-3 text-danger text-xs flex items-center gap-2"
                       role="alert"
                     >
                       <AlertCircle className="w-4 h-4 shrink-0" />
@@ -449,7 +449,7 @@ export default function ForgotPasswordPage() {
                     placeholder="e.g. Lost recovery codes, member of Manali Road Trip group"
                     value={reqNote}
                     onChange={(e) => setReqNote(e.target.value)}
-                    className="input-hard w-full px-3 py-2 text-xs text-text placeholder:text-faint"
+                    className="neu-input neu-input-rect w-full px-3 py-2 text-xs text-text placeholder-text-muted"
                   />
                 </div>
 

@@ -147,20 +147,20 @@ export default function ResetPasswordPage() {
   };
 
   return (
-    <div className="min-h-screen bg-bg text-text flex flex-col justify-center py-12 px-4 sm:px-6 lg:px-8 relative transition-colors">
+    <div className="min-h-screen bg-background text-text flex flex-col justify-center py-12 px-4 sm:px-6 lg:px-8 relative transition-colors">
       <div className="absolute top-4 right-4 z-20">
         <ThemeToggle />
       </div>
 
       <div className="sm:mx-auto sm:w-full sm:max-w-md text-center">
         <Link to="/" className="inline-flex items-center gap-2 mb-4 group">
-          <div className="grid h-9 w-9 shrink-0 place-items-center rounded-sm border border-line bg-surface-2 text-muted !text-accent">
+          <div className="neu-icon-well !text-accent">
             <Split className="w-6 h-6 font-bold" />
           </div>
           <span className="font-semibold text-2xl tracking-tight text-text">Expense Splitter</span>
         </Link>
-        <h2 className="text-xl font-display uppercase tracking-wide text-text">Set New Password</h2>
-        <p className="mt-1 text-xs text-muted">
+        <h2 className="text-xl font-medium text-text">Set New Password</h2>
+        <p className="mt-1 text-xs text-text-muted">
           Remembered your password?{' '}
           <Link to="/login" className="text-success hover:underline font-semibold">
             Sign in
@@ -169,21 +169,21 @@ export default function ResetPasswordPage() {
       </div>
 
       <div className="mt-6 sm:mx-auto sm:w-full sm:max-w-md">
-        <Card elevation="med" className="space-y-5 animate-scale-in">
+        <Card className="space-y-5 animate-scale-in !shadow-neu-lg">
           {/* Mode Switch tabs (if not currently loaded with a valid token) */}
           {tokenValidation.status !== 'valid' && (
-            <div className="inline-flex items-center gap-1 rounded-sm border border-line bg-surface-2 p-1 flex w-full text-xs font-semibold">
+            <div className="neu-segmented flex w-full text-xs font-semibold">
               <button
                 type="button"
                 onClick={() => setMode('code')}
-                className={`rounded-sm px-3 py-1.5 text-xs font-semibold text-muted transition-colors hover:text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring flex-1 py-1.5 ${mode === 'code' ? '!bg-accent !text-accent-ink' : ''}`}
+                className={`neu-segmented-item flex-1 py-1.5 ${mode === 'code' ? 'is-active' : ''}`}
               >
                 Admin Reset Code
               </button>
               <button
                 type="button"
                 onClick={() => setMode('link')}
-                className={`rounded-sm px-3 py-1.5 text-xs font-semibold text-muted transition-colors hover:text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring flex-1 py-1.5 ${mode === 'link' ? '!bg-accent !text-accent-ink' : ''}`}
+                className={`neu-segmented-item flex-1 py-1.5 ${mode === 'link' ? 'is-active' : ''}`}
               >
                 Reset Link Token
               </button>
@@ -193,15 +193,15 @@ export default function ResetPasswordPage() {
           {/* Token Validating State */}
           {mode === 'link' && tokenValidation.status === 'checking' && (
             <div className="py-8 text-center space-y-3">
-              <Loader2 className="w-8 h-8 animate-spin text-accent mx-auto" />
-              <p className="text-xs text-muted">Verifying your reset link securely...</p>
+              <Loader2 className="w-8 h-8 animate-spin text-primary mx-auto" />
+              <p className="text-xs text-text-muted">Verifying your reset link securely...</p>
             </div>
           )}
 
           {/* Token Invalid / Expired State */}
           {mode === 'link' && tokenValidation.status === 'invalid' && (
             <div className="space-y-4">
-              <div className="border border-line bg-surface-2 rounded-sm p-4 text-danger text-xs flex gap-3">
+              <div className="neu-inset-sm rounded-[20px] p-4 text-danger text-xs flex gap-3">
                 <AlertCircle className="w-5 h-5 text-danger shrink-0" />
                 <div>
                   <p className="font-bold text-sm text-text mb-1">
@@ -213,7 +213,7 @@ export default function ResetPasswordPage() {
               <div className="text-center pt-2">
                 <Link
                   to="/forgot-password"
-                  className="text-xs font-semibold text-accent hover:underline"
+                  className="text-xs font-semibold text-primary hover:underline"
                 >
                   Return to recovery options
                 </Link>
@@ -223,7 +223,7 @@ export default function ResetPasswordPage() {
 
           {/* Valid Token Notice */}
           {mode === 'link' && tokenValidation.status === 'valid' && (
-            <div className="border border-line bg-surface-2 rounded-sm p-3 text-success text-xs flex items-center gap-2">
+            <div className="neu-inset-sm rounded-[20px] p-3 text-success text-xs flex items-center gap-2">
               <CheckCircle2 className="w-4 h-4 text-success shrink-0" />
               <span>
                 Resetting password for account:{' '}
@@ -241,7 +241,7 @@ export default function ResetPasswordPage() {
                 initial={{ opacity: 0, y: -6 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0 }}
-                className="border border-line bg-surface-2 rounded-sm p-3 text-danger text-xs flex items-center gap-2"
+                className="neu-inset-sm rounded-[20px] p-3 text-danger text-xs flex items-center gap-2"
                 role="alert"
               >
                 <AlertCircle className="w-4 h-4 shrink-0" />
@@ -306,7 +306,7 @@ export default function ResetPasswordPage() {
                     <button
                       type="button"
                       onClick={() => setShowPassword((prev) => !prev)}
-                      className="btn h-8 w-8 min-w-8 p-0 btn-ghost"
+                      className="neu-btn neu-btn-icon-sm neu-btn-ghost"
                     >
                       {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                     </button>

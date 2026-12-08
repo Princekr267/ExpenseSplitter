@@ -83,17 +83,17 @@ export default function ShareLinksTab() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h2 className="text-base sm:text-lg font-medium text-text flex items-center gap-2 tracking-tight">
-            <Share2 className="w-5 h-5 text-accent" />
+            <Share2 className="w-5 h-5 text-primary" />
             Share Links & Invites Overview
           </h2>
-          <p className="text-xs text-muted mt-0.5">
+          <p className="text-xs text-text-muted mt-0.5">
             Audit and immediately revoke public statements and friend invite links across all groups.
           </p>
         </div>
 
         <div className="flex items-center gap-2 self-start sm:self-auto">
           <div className="relative">
-            <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-muted" />
+            <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-text-muted" />
             <input
               type="text"
               value={search}
@@ -102,7 +102,7 @@ export default function ShareLinksTab() {
                 setPage(1);
               }}
               placeholder="Search member or group..."
-              className="pl-9 pr-3 py-1.5 text-xs input-hard text-text placeholder:text-faint focus:outline-none w-52"
+              className="pl-9 pr-3 py-1.5 text-xs neu-input neu-input-rect text-text placeholder-text-muted focus:outline-none w-52"
             />
           </div>
           <Button variant="ghost" size="sm" onClick={fetchLinks} disabled={loading}>
@@ -111,11 +111,11 @@ export default function ShareLinksTab() {
         </div>
       </div>
 
-      <div className="rounded-sm border border-line bg-surface overflow-hidden">
+      <div className="rounded-[20px] neu-raised overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
-              <tr className="border-b border-line bg-surface text-[10px] font-bold text-muted uppercase tracking-wider">
+              <tr className="border-b border-border bg-surface text-[10px] font-bold text-text-muted uppercase tracking-wider">
                 <th className="py-3 px-4">Member / Group</th>
                 <th className="py-3 px-4">Status</th>
                 <th className="py-3 px-4">Tokens Active</th>
@@ -124,41 +124,41 @@ export default function ShareLinksTab() {
                 <th className="py-3 px-4 text-right">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-line text-xs">
+            <tbody className="divide-y divide-border text-xs">
               {loading && links.length === 0 ? (
                 <tr>
-                  <td colSpan={6} className="py-8 text-center text-muted">
+                  <td colSpan={6} className="py-8 text-center text-text-muted">
                     Loading links...
                   </td>
                 </tr>
               ) : links.length === 0 ? (
                 <tr>
-                  <td colSpan={6} className="py-8 text-center text-muted">
+                  <td colSpan={6} className="py-8 text-center text-text-muted">
                     No active share links or invites found.
                   </td>
                 </tr>
               ) : (
                 links.map((item) => (
-                  <tr key={item.id} className="hover:bg-surface-2 transition-colors">
+                  <tr key={item.id} className="hover:bg-[var(--overlay-hover)] transition-colors">
                     <td className="py-3 px-4">
                       <div className="font-bold text-text">{item.personName}</div>
-                      <div className="text-[11px] text-muted">{item.groupName}</div>
+                      <div className="text-[11px] text-text-muted">{item.groupName}</div>
                       {item.linkedUsername && (
-                        <div className="text-[10px] text-accent font-mono mt-0.5 font-semibold">
+                        <div className="text-[10px] text-primary font-mono mt-0.5 font-semibold">
                           Claimed by @{item.linkedUsername}
                         </div>
                       )}
                     </td>
                     <td className="py-3 px-4">
                       <span
-                        className={`px-2 py-0.5 rounded-sm text-[10px] font-bold uppercase tracking-wider ${
+                        className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider ${
                           item.status === 'active'
-                            ? 'border border-line bg-surface text-success'
+                            ? 'neu-raised-sm text-success'
                             : item.status === 'claimed'
-                            ? 'border border-line bg-surface text-accent'
+                            ? 'neu-raised-sm text-primary'
                             : item.status === 'expired'
-                            ? 'border border-line bg-surface text-warning'
-                            : 'border border-line bg-surface text-muted'
+                            ? 'neu-raised-sm text-warning'
+                            : 'neu-raised-sm text-text-muted'
                         }`}
                       >
                         {item.status}
@@ -168,19 +168,19 @@ export default function ShareLinksTab() {
                       <div className="flex flex-col gap-1">
                         {item.hasShareLink && (
                           <span className="text-[11px] text-text flex items-center gap-1.5 font-medium">
-                            <span className="w-1.5 h-1.5 rounded-sm bg-success"></span>
+                            <span className="w-1.5 h-1.5 rounded-full bg-success"></span>
                             Statement Link ({item.shareEnabled ? 'Enabled' : 'Disabled'})
                           </span>
                         )}
                         {item.hasInvite && (
                           <span className="text-[11px] text-text flex items-center gap-1.5 font-medium">
-                            <span className="w-1.5 h-1.5 rounded-sm bg-accent"></span>
+                            <span className="w-1.5 h-1.5 rounded-full bg-primary"></span>
                             Invite Code
                           </span>
                         )}
                       </div>
                     </td>
-                    <td className="py-3 px-4 text-muted">
+                    <td className="py-3 px-4 text-text-muted">
                       {item.lastViewedAt ? (
                         <span title={new Date(item.lastViewedAt).toLocaleString()} className="font-medium text-text">
                           {new Date(item.lastViewedAt).toLocaleDateString(undefined, {
@@ -194,7 +194,7 @@ export default function ShareLinksTab() {
                         <span className="opacity-60">Never</span>
                       )}
                     </td>
-                    <td className="py-3 px-4 text-muted">
+                    <td className="py-3 px-4 text-text-muted">
                       {item.inviteExpiresAt ? (
                         <span title={new Date(item.inviteExpiresAt).toLocaleString()} className="font-medium text-text">
                           {new Date(item.inviteExpiresAt).toLocaleDateString(undefined, {
@@ -220,7 +220,7 @@ export default function ShareLinksTab() {
                           variant="ghost"
                           size="xs"
                           onClick={() => handleRevokeGroup(item)}
-                          className="text-muted hover:text-danger hover:text-danger"
+                          className="text-text-muted hover:text-danger dark:hover:text-danger"
                         >
                           Revoke Group
                         </Button>
@@ -234,7 +234,7 @@ export default function ShareLinksTab() {
         </div>
 
         {totalPages > 1 && (
-          <div className="flex items-center justify-between p-3 border-t border-line text-xs text-muted">
+          <div className="flex items-center justify-between p-3 border-t border-border text-xs text-text-muted">
             <span>Page {page} of {totalPages}</span>
             <div className="flex gap-2">
               <Button

@@ -220,7 +220,7 @@ export default function AddExpenseModal({
         {/* Title & Amount */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div className="sm:col-span-2">
-            <label className="block text-xs font-semibold uppercase tracking-wider text-muted mb-1.5">
+            <label className="block text-xs font-semibold uppercase tracking-wider text-text-muted mb-1.5">
               Expense Title *
             </label>
             <Input
@@ -236,15 +236,15 @@ export default function AddExpenseModal({
 
           <div>
             <div className="flex items-center justify-between mb-1.5">
-              <label className="block text-xs font-semibold uppercase tracking-wider text-muted">
+              <label className="block text-xs font-semibold uppercase tracking-wider text-text-muted">
                 Total (₹) *
               </label>
               <button
                 type="button"
                 aria-expanded={showCalculator}
                 onClick={() => setShowCalculator((prev) => !prev)}
-                className={`inline-flex items-center gap-1 text-[11px] font-semibold !text-success rounded-sm px-1.5 py-0.5 cursor-pointer ${
-                  showCalculator ? 'btn btn-primary' : 'btn btn-ghost'
+                className={`inline-flex items-center gap-1 text-[11px] font-semibold !text-success rounded-full px-1.5 py-0.5 cursor-pointer ${
+                  showCalculator ? 'neu-inset-sm' : 'neu-btn neu-btn-ghost'
                 }`}
                 title="Show calculator to compute amount"
               >
@@ -282,7 +282,7 @@ export default function AddExpenseModal({
                 addToast(`Filled ₹${rupeesFormatted} into amount field!`, 'success');
               }}
               onClose={() => setShowCalculator(false)}
-              rootClassName="w-full bg-surface rounded-sm border border-line shadow-hard overflow-hidden flex flex-col max-h-[420px] text-text"
+              rootClassName="w-full bg-surface rounded-[20px] shadow-med overflow-hidden flex flex-col max-h-[420px] text-text"
             />
           )}
         </AnimatePresence>
@@ -290,7 +290,7 @@ export default function AddExpenseModal({
         {/* Payer and Date */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label className="block text-xs font-semibold uppercase tracking-wider text-muted mb-1.5">
+            <label className="block text-xs font-semibold uppercase tracking-wider text-text-muted mb-1.5">
               Paid By *
             </label>
             <Dropdown
@@ -310,7 +310,7 @@ export default function AddExpenseModal({
           </div>
 
           <div>
-            <label className="block text-xs font-semibold uppercase tracking-wider text-muted mb-1.5">
+            <label className="block text-xs font-semibold uppercase tracking-wider text-text-muted mb-1.5">
               Date
             </label>
             <Input
@@ -321,17 +321,17 @@ export default function AddExpenseModal({
                 clearError('date');
               }}
               error={errors.date}
-              className=""
+              className="neu-input-rect"
             />
           </div>
         </div>
 
         {/* Category Selector */}
         <div>
-          <label className="block text-xs font-semibold uppercase tracking-wider text-muted mb-1.5">
+          <label className="block text-xs font-semibold uppercase tracking-wider text-text-muted mb-1.5">
             Category *
           </label>
-          <div className="grid grid-cols-5 gap-1.5 p-1 rounded-sm border border-line bg-surface-2">
+          <div className="grid grid-cols-5 gap-1.5 p-1 rounded-full neu-inset-sm">
             {[
               { id: 'cab', label: 'Cab', icon: '🚕' },
               { id: 'bus', label: 'Bus', icon: '🚌' },
@@ -343,8 +343,8 @@ export default function AddExpenseModal({
                 key={cat.id}
                 type="button"
                 onClick={() => setCategory(cat.id)}
-                className={`rounded-sm px-3 py-1.5 text-xs font-semibold text-muted transition-colors hover:text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring py-2 px-1 min-h-11 sm:min-h-0 text-xs flex flex-col items-center gap-1 ${
-                  category === cat.id ? '!bg-accent !text-accent-ink' : ''
+                className={`neu-segmented-item py-2 px-1 min-h-11 sm:min-h-0 text-xs flex flex-col items-center gap-1 ${
+                  category === cat.id ? 'is-active' : ''
                 }`}
               >
                 <span className="text-base">{cat.icon}</span>
@@ -356,10 +356,10 @@ export default function AddExpenseModal({
 
         {/* Payment Status Selector */}
         <div>
-          <label className="block text-xs font-semibold uppercase tracking-wider text-muted mb-1.5">
+          <label className="block text-xs font-semibold uppercase tracking-wider text-text-muted mb-1.5">
             Initial Payment Status
           </label>
-          <div className="grid grid-cols-3 gap-2 p-1 rounded-sm border border-line bg-surface-2">
+          <div className="grid grid-cols-3 gap-2 p-1 rounded-full neu-inset-sm">
             {[
               { id: 'Pending', label: 'Pending', color: 'rose' },
               { id: 'Half Paid', label: 'Half Paid', color: 'amber' },
@@ -369,8 +369,8 @@ export default function AddExpenseModal({
                 key={st.id}
                 type="button"
                 onClick={() => setPaymentStatus(st.id)}
-                className={`rounded-sm px-3 py-1.5 text-xs font-semibold text-muted transition-colors hover:text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring py-1.5 min-h-11 sm:min-h-0 text-xs ${
-                  paymentStatus === st.id ? '!bg-accent !text-accent-ink' : ''
+                className={`neu-segmented-item py-1.5 min-h-11 sm:min-h-0 text-xs ${
+                  paymentStatus === st.id ? 'is-active' : ''
                 }`}
               >
                 {st.label}
@@ -381,10 +381,10 @@ export default function AddExpenseModal({
 
         {/* Split Type Selector */}
         <div>
-          <label className="block text-xs font-semibold uppercase tracking-wider text-muted mb-1.5">
+          <label className="block text-xs font-semibold uppercase tracking-wider text-text-muted mb-1.5">
             Split Method
           </label>
-          <div className="grid grid-cols-3 gap-2 p-1 rounded-sm border border-line bg-surface-2">
+          <div className="grid grid-cols-3 gap-2 p-1 rounded-full neu-inset-sm">
             {['equal', 'exact', 'percentage'].map((type) => (
               <button
                 key={type}
@@ -393,8 +393,8 @@ export default function AddExpenseModal({
                   setSplitType(type);
                   clearError('split');
                 }}
-                className={`rounded-sm px-3 py-1.5 text-xs font-semibold text-muted transition-colors hover:text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring py-1.5 min-h-11 sm:min-h-0 text-xs capitalize ${
-                  splitType === type ? '!bg-accent !text-accent-ink' : ''
+                className={`neu-segmented-item py-1.5 min-h-11 sm:min-h-0 text-xs capitalize ${
+                  splitType === type ? 'is-active' : ''
                 }`}
               >
                 {type}
@@ -407,13 +407,13 @@ export default function AddExpenseModal({
         <m.div
           animate={errors.split ? { x: [0, -6, 6, -4, 4, -2, 2, 0] } : { x: 0 }}
           transition={{ duration: 0.35, ease: 'easeInOut' }}
-          className={`border border-line bg-surface-2 p-3.5 rounded-sm space-y-2.5 ${
-            errors.split ? 'input-hard-error' : ''
+          className={`neu-inset-sm p-3.5 rounded-[20px] space-y-2.5 ${
+            errors.split ? 'neu-input-error' : ''
           }`}
           role="group"
           aria-describedby={errors.split ? 'split-error' : undefined}
         >
-          <div className="flex items-center justify-between text-xs text-muted pb-1.5 border-b border-line">
+          <div className="flex items-center justify-between text-xs text-text-muted pb-1.5 border-b border-border">
             <span className="font-semibold uppercase tracking-wider">Split Breakdown</span>
             {splitType === 'equal' && (
               <span className="text-success font-medium font-mono tabular-nums">
@@ -450,7 +450,7 @@ export default function AddExpenseModal({
                 return (
                   <label
                     key={p.id}
-                    className="border border-line bg-surface transition-all duration-150 hover:shadow-hard active:translate-x-[2px] active:translate-y-[2px] active:shadow-none flex items-center justify-between p-2 rounded-sm cursor-pointer text-xs"
+                    className="neu-raised-sm neu-pressable flex items-center justify-between p-2 rounded-[16px] cursor-pointer text-xs"
                   >
                     <div className="flex items-center gap-2">
                       <span className="relative grid h-5 w-5 shrink-0 place-items-center">
@@ -462,14 +462,14 @@ export default function AddExpenseModal({
                         />
                         <span
                           aria-hidden="true"
-                          className="border border-line bg-surface-2 absolute inset-0 rounded-sm peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-ring peer-focus-visible:outline-offset-2"
+                          className="neu-inset-sm absolute inset-0 rounded-full peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-ring peer-focus-visible:outline-offset-2"
                         />
                         <span
                           aria-hidden="true"
                           className="relative h-2 w-2 rounded-full bg-accent opacity-0 transition-opacity peer-checked:opacity-100"
                         />
                       </span>
-                      <span className={isSelected ? 'text-text font-medium' : 'text-muted'}>
+                      <span className={isSelected ? 'text-text font-medium' : 'text-text-muted'}>
                         {p.name} {p.isHost ? '(Host)' : ''}
                       </span>
                     </div>
@@ -486,13 +486,13 @@ export default function AddExpenseModal({
                 return (
                   <div
                     key={p.id}
-                    className="border border-line bg-surface flex items-center justify-between gap-3 p-2 rounded-sm text-xs"
+                    className="neu-raised-sm flex items-center justify-between gap-3 p-2 rounded-[16px] text-xs"
                   >
                     <span className="text-text truncate">
                       {p.name} {p.isHost ? '(Host)' : ''}
                     </span>
                     <div className="flex items-center gap-1.5 shrink-0">
-                      <span className="text-muted text-[11px]">₹</span>
+                      <span className="text-text-muted text-[11px]">₹</span>
                       <input
                         type="number"
                         step="0.01"
@@ -503,7 +503,7 @@ export default function AddExpenseModal({
                           setExactInputs((prev) => ({ ...prev, [p.id]: e.target.value }));
                           clearError('split');
                         }}
-                        className="input-hard w-24 px-2.5 py-1 text-text text-right text-base sm:text-xs font-mono tabular-nums"
+                        className="neu-input w-24 px-2.5 py-1 text-text text-right text-base sm:text-xs font-mono tabular-nums"
                       />
                     </div>
                   </div>
@@ -517,13 +517,13 @@ export default function AddExpenseModal({
                 return (
                   <div
                     key={p.id}
-                    className="border border-line bg-surface flex items-center justify-between gap-3 p-2 rounded-sm text-xs"
+                    className="neu-raised-sm flex items-center justify-between gap-3 p-2 rounded-[16px] text-xs"
                   >
                     <div className="min-w-0">
                       <span className="text-text block truncate">
                         {p.name} {p.isHost ? '(Host)' : ''}
                       </span>
-                      <span className="text-[10px] text-muted font-mono tabular-nums">
+                      <span className="text-[10px] text-text-muted font-mono tabular-nums">
                         {formatINR(estimatedPaise)}
                       </span>
                     </div>
@@ -537,9 +537,9 @@ export default function AddExpenseModal({
                           setPercentInputs((prev) => ({ ...prev, [p.id]: e.target.value }));
                           clearError('split');
                         }}
-                        className="input-hard w-20 px-2.5 py-1 text-text text-right text-base sm:text-xs font-mono tabular-nums"
+                        className="neu-input w-20 px-2.5 py-1 text-text text-right text-base sm:text-xs font-mono tabular-nums"
                       />
-                      <span className="text-muted text-xs">%</span>
+                      <span className="text-text-muted text-xs">%</span>
                     </div>
                   </div>
                 );
@@ -553,7 +553,7 @@ export default function AddExpenseModal({
 
         {/* Optional Description */}
         <div>
-          <label className="block text-xs font-semibold uppercase tracking-wider text-muted mb-1.5">
+          <label className="block text-xs font-semibold uppercase tracking-wider text-text-muted mb-1.5">
             Note (Optional)
           </label>
           <input
@@ -561,23 +561,23 @@ export default function AddExpenseModal({
             placeholder="e.g. Paid via card, receipts on desk"
             value={description}
             onChange={(e) => setDescription(e.target.value)}
-            className="input-hard w-full px-3.5 py-2.5 text-text placeholder:text-faint text-sm"
+            className="neu-input w-full px-3.5 py-2.5 text-text placeholder-text-muted text-sm"
           />
         </div>
 
         {/* Modal Actions */}
-        <div className="flex items-center justify-end gap-3 pt-3 border-t border-line">
+        <div className="flex items-center justify-end gap-3 pt-3 border-t border-border">
           <button
             type="button"
             onClick={onClose}
-            className="btn btn-ghost px-4 py-2 min-h-11 sm:min-h-0 text-xs"
+            className="neu-btn neu-btn-ghost px-4 py-2 min-h-11 sm:min-h-0 text-xs"
           >
             Cancel
           </button>
           <button
             type="submit"
             disabled={loading}
-            className="btn btn-primary px-5 py-2 min-h-11 sm:min-h-0 text-xs"
+            className="neu-btn neu-btn-primary px-5 py-2 min-h-11 sm:min-h-0 text-xs"
           >
             {loading ? 'Saving...' : 'Record Expense'}
           </button>

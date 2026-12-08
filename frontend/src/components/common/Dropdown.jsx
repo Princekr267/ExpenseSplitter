@@ -5,10 +5,10 @@ import { m, AnimatePresence } from 'motion/react';
 import { durations, easings } from '../../motion/tokens.js';
 
 /**
- * Editorial-brutalist Dropdown — the ONE custom dropdown for the whole app.
+ * Neumorphic Dropdown — the ONE custom dropdown for the whole app.
  *
- * - Hard-bordered flat trigger (2px ink border, square corners, accent
- *   ring on focus), flat panel with a hard shadow, square corners.
+ * - Raised pill trigger (inset sink on press), inset option panel,
+ *   press feedback on every option.
  * - The panel is portaled to `document.body` with fixed positioning,
  *   so it is never clipped by a scrolling modal (`Modal` content is
  *   `overflow-y-auto`) and it opens upward when there is not enough
@@ -22,10 +22,7 @@ import { durations, easings } from '../../motion/tokens.js';
  * - `options` are `{ value, label, icon?, hint?, disabled? }` (plain
  *   strings are accepted as `{ value: s, label: s }`). `buttonClassName`
  *   lets a caller restyle the trigger — e.g. the Bills-table status
- *   pill passes its `status ...` pill class, and `is-inline` /
- *   `is-compact` shrink the trigger to its content (translated to
- *   Tailwind here, since the old `.is-inline` / `.is-compact` rules
- *   are gone).
+ *   pill passes its `status ...` pill class.
  */
 export default function Dropdown({
   value,
@@ -40,7 +37,7 @@ export default function Dropdown({
   id,
 }) {
   const fallbackId = useId();
-  const baseId = id || `ed-dropdown-${fallbackId.replace(/[^a-zA-Z0-9]/g, '')}`;
+  const baseId = id || `neu-dropdown-${fallbackId.replace(/[^a-zA-Z0-9]/g, '')}`;
   const triggerRef = useRef(null);
   const panelRef = useRef(null);
   const [open, setOpen] = useState(false);
@@ -169,7 +166,7 @@ export default function Dropdown({
     <AnimatePresence>
       {open && (
         <m.div
-          key="panel"
+          key="neu-dropdown-panel"
           ref={panelRef}
           role="listbox"
           id={`${baseId}-listbox`}
@@ -188,7 +185,7 @@ export default function Dropdown({
               : { top: placement.top }),
             maxHeight: placement.maxHeight,
           }}
-          className={`rounded-sm border-2 border-line-strong bg-surface p-1.5 shadow-hard overflow-y-auto ${panelClassName}`}
+          className={`neu-dropdown-panel overflow-y-auto ${panelClassName}`}
         >
           {normalized.map((opt, i) => {
             const isSelected = String(opt.value) === String(value);
@@ -206,13 +203,9 @@ export default function Dropdown({
                 }}
                 onClick={() => selectOption(opt)}
                 onMouseEnter={() => !opt.disabled && setHighlight(i)}
-                className={`flex w-full min-h-[40px] cursor-pointer items-center gap-2 rounded-sm px-2.5 py-2 text-[13px] font-semibold text-text transition-colors ${
-                  isHighlighted
-                    ? 'bg-accent text-accent-ink'
-                    : isSelected
-                      ? 'bg-surface-2 text-text'
-                      : ''
-                } ${opt.disabled ? 'opacity-50 cursor-not-allowed' : ''}`}
+                className={`neu-dropdown-item ${isSelected ? 'is-selected' : ''} ${
+                  isHighlighted ? 'is-highlighted' : ''
+                } ${opt.disabled ? 'is-disabled' : ''}`}
               >
                 {opt.icon ? (
                   <span className="shrink-0 text-base leading-none" aria-hidden="true">
@@ -222,16 +215,13 @@ export default function Dropdown({
                 <span className="flex-1 min-w-0 text-left">
                   <span className="block truncate">{opt.label}</span>
                   {opt.hint ? (
-                    <span className={`block truncate text-[11px] font-normal ${isHighlighted ? 'text-accent-ink opacity-80' : 'text-muted'}`}>
+                    <span className="block truncate text-[11px] text-text-muted font-normal">
                       {opt.hint}
                     </span>
                   ) : null}
                 </span>
                 {isSelected ? (
-                  <Check
-                    className={`w-4 h-4 shrink-0 ${isHighlighted ? 'text-accent-ink' : 'text-accent'}`}
-                    aria-hidden="true"
-                  />
+                  <Check className="w-4 h-4 shrink-0 text-primary" aria-hidden="true" />
                 ) : null}
               </div>
             );
@@ -240,16 +230,6 @@ export default function Dropdown({
       )}
     </AnimatePresence>
   );
-
-  // `is-inline` / `is-compact` are legacy modifier tokens passed via
-  // buttonClassName (OversightTab, AdminDashboardPage, DevChartsPage).
-  // Translate them here: inline = shrink to content, compact = short.
-  const isInline = /\bis-inline\b/.test(buttonClassName);
-  const isCompact = /\bis-compact\b/.test(buttonClassName);
-  const extraButtonClass = buttonClassName
-    .replace(/\bis-inline\b/g, '')
-    .replace(/\bis-compact\b/g, '')
-    .trim();
 
   return (
     <>
@@ -266,11 +246,7 @@ export default function Dropdown({
         aria-label={ariaLabel}
         onClick={() => (open ? closePanel() : openPanel())}
         onKeyDown={onTriggerKeyDown}
-        className={`inline-flex items-center gap-2 rounded-sm border-2 border-line-strong bg-surface font-semibold text-text transition-colors hover:bg-surface-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60 disabled:cursor-not-allowed ${
-          isInline ? 'w-auto shrink-0' : 'w-full'
-        } ${
-          isCompact ? 'min-h-[30px] px-2.5 py-1 text-xs' : 'min-h-[42px] px-3 py-2 text-sm'
-        } ${invalid ? 'input-hard-error' : ''} ${extraButtonClass}`}
+        className={`neu-dropdown-trigger ${invalid ? 'neu-input-error' : ''} ${buttonClassName}`}
       >
         {selected?.icon ? (
           <span className="shrink-0 text-base leading-none" aria-hidden="true">
@@ -281,7 +257,7 @@ export default function Dropdown({
           {selected ? selected.label : placeholder}
         </span>
         <ChevronDown
-          className={`w-4 h-4 shrink-0 text-muted transition-transform duration-150 ${open ? 'rotate-180' : ''}`}
+          className={`w-4 h-4 shrink-0 text-text-muted transition-transform duration-150 ${open ? 'rotate-180' : ''}`}
           aria-hidden="true"
         />
       </button>

@@ -5,10 +5,10 @@
  * muted slate-blue pill so it is never confused with sage "Paid" —
  * no money moved.
  *
- * Pills are the hard-bordered flat `.status` pills in index.css
- * (1.5px ink border, mono uppercase label, coloured dot): the colour
- * lives in the `.status.<key>` CSS rules, so "Cleared" renders as ink,
- * distinct from green "Paid".
+ * Pills are the neumorphic `.status` inset wells (no borders, no
+ * tinted fills): inset = state/display, raised = actionable. The
+ * colour lives in the `.status.<key>` CSS rules, so "Cleared" renders
+ * as info slate blue, distinct from sage "Paid".
  */
 
 export function getBillStatusKey(status) {

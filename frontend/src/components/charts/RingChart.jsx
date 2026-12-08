@@ -118,7 +118,7 @@ export function RingChart({
           cy={size / 2}
           r={radius}
           fill="none"
-          stroke="var(--surface-2)"
+          stroke="var(--chart-track)"
           strokeWidth={strokeWidth}
           className="transition-colors duration-150"
         />
@@ -126,7 +126,7 @@ export function RingChart({
         {/* Dynamic Segments — sweep in from 0 on mount (~600ms ease-out);
             static (no sweep) when reduced motion is preferred. */}
         {segmentArcs.map((seg) => {
-          const strokeColor = seg.color || (seg.key === 'pending' ? 'var(--warning)' : 'var(--accent)');
+          const strokeColor = seg.color || (seg.key === 'pending' ? 'var(--chart-pending)' : 'var(--chart-primary)');
 
           return (
             <m.circle
@@ -170,12 +170,12 @@ export function RingChart({
             <span className="text-2xl sm:text-3xl font-extrabold text-text tracking-tight font-mono">
               <AnimatedPercent value={primaryPercent} />
             </span>
-            <span className="text-[11px] font-semibold text-muted uppercase tracking-wider mt-0.5 max-w-[130px] truncate">
+            <span className="text-[11px] font-semibold text-text-muted uppercase tracking-wider mt-0.5 max-w-[130px] truncate">
               {primarySegment?.label || 'Collected'}
             </span>
             {pendingPercent > 0 && (
               <span className="text-[10px] font-medium text-warning mt-1 flex items-center gap-1">
-                <span className="w-1.5 h-1.5 rounded-sm bg-warning" />
+                <span className="w-1.5 h-1.5 rounded-full bg-warning" />
                 +{pendingPercent}% pending
               </span>
             )}
@@ -200,7 +200,7 @@ export function RingChart({
           <div className="space-y-1">
             <div className="font-semibold text-text flex items-center justify-between gap-3">
               <span>{activeSegment.label}</span>
-              <span className="font-mono text-muted">
+              <span className="font-mono text-text-muted">
                 {Math.round(activeSegment.fraction * 100)}%
               </span>
             </div>

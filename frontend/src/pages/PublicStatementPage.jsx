@@ -107,7 +107,7 @@ export default function PublicStatementPage() {
 
   if (error || !data) {
     return (
-      <div className="min-h-screen bg-bg text-text flex flex-col items-center justify-center p-4 text-center">
+      <div className="min-h-screen bg-background text-text flex flex-col items-center justify-center p-4 text-center">
         <ErrorState
           title="Statement Unavailable"
           message={error || 'This link may have been revoked by the host or does not exist.'}
@@ -117,7 +117,7 @@ export default function PublicStatementPage() {
         <div className="mt-4">
           <Link
             to="/"
-            className="text-xs text-muted hover:text-text underline font-medium"
+            className="text-xs text-text-muted hover:text-text underline font-medium"
           >
             Return to Expense Splitter Home
           </Link>
@@ -131,12 +131,12 @@ export default function PublicStatementPage() {
   const isOwed = totals.groupOwesYou > 0;
 
   return (
-    <div className="min-h-screen bg-bg text-text flex flex-col pb-16 transition-colors">
+    <div className="min-h-screen bg-background text-text flex flex-col pb-16 transition-colors">
       {/* Top Header */}
-      <header className="border-b border-line bg-surface sticky top-0 z-40 transition-colors">
+      <header className="border-b border-border bg-surface sticky top-0 z-40 transition-colors">
         <div className="max-w-2xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between">
           <Link to="/" className="flex items-center gap-2">
-            <div className="w-7 h-7 rounded-sm border border-line bg-surface flex items-center justify-center text-accent font-black text-xs">
+            <div className="w-7 h-7 rounded-[14px] neu-raised-sm flex items-center justify-center text-primary font-black text-xs">
               <Split className="w-4 h-4" />
             </div>
             <span className="font-extrabold text-base tracking-tight text-text">Expense Splitter</span>
@@ -144,7 +144,7 @@ export default function PublicStatementPage() {
 
           <div className="flex items-center gap-2">
             <ThemeToggle compact />
-            <span className="text-[11px] font-medium text-muted flex items-center gap-1 border border-line bg-surface px-2.5 py-1 rounded-sm">
+            <span className="text-[11px] font-medium text-text-muted flex items-center gap-1 neu-raised-sm px-2.5 py-1 rounded-full">
               <ShieldCheck className="w-3.5 h-3.5 text-success" />
               Verified Passbook
             </span>
@@ -158,45 +158,45 @@ export default function PublicStatementPage() {
           <span className="text-[11px] font-bold text-success uppercase tracking-wider block">
             {group.name}
           </span>
-          <h1 className="text-xl sm:text-2xl font-display uppercase tracking-wide text-text leading-tight">
+          <h1 className="text-xl sm:text-2xl font-light text-text tracking-tight leading-tight">
             Statement for {person.name}
           </h1>
-          <p className="text-xs text-muted">
+          <p className="text-xs text-text-muted">
             Official passbook ledger calculated directly in paise precision.
           </p>
         </Card>
 
         {/* Big Balance Callout Bento Cards */}
         <div className="grid grid-cols-2 gap-3">
-          <div className="stat-card">
-            <span className="text-[11px] font-bold text-muted uppercase tracking-wider block">
+          <Card className="p-4">
+            <span className="text-[11px] font-bold text-text-muted uppercase tracking-wider block">
               Total Share
             </span>
             <span className="text-xl font-black text-text mt-1 block font-mono tabular-nums">
               <AnimatedAmount amount={totals.totalShare} />
             </span>
-            <span className="text-[11px] text-muted mt-0.5 block">Your divided costs</span>
-          </div>
+            <span className="text-[11px] text-text-muted mt-0.5 block">Your divided costs</span>
+          </Card>
 
-          <div className="stat-card">
+          <Card className="p-4">
             <span className="text-[11px] font-bold text-success uppercase tracking-wider block">
               Total Repaid
             </span>
             <span className="text-xl font-black text-success mt-1 block font-mono tabular-nums">
               <AnimatedAmount amount={totals.totalPaid} />
             </span>
-            <span className="text-[11px] text-muted mt-0.5 block">Accepted repayments</span>
-          </div>
+            <span className="text-[11px] text-text-muted mt-0.5 block">Accepted repayments</span>
+          </Card>
         </div>
 
         {/* Sticky To Pay Card */}
         <div className="sticky top-14 z-20 pt-1 pb-1">
-          <div className="border-2 border-line-strong bg-surface shadow-hard p-4 sm:p-5 rounded-sm flex items-center justify-between">
+          <div className="neu-raised p-4 sm:p-5 rounded-[20px] flex items-center justify-between">
             <div>
-              <span className="text-[11px] font-bold text-muted uppercase tracking-wider block">
+              <span className="text-[11px] font-bold text-text-muted uppercase tracking-wider block">
                 To Pay
               </span>
-              <span className="text-xs text-muted block mt-0.5 font-medium">
+              <span className="text-xs text-text-muted block mt-0.5 font-medium">
                 {owes ? 'Amount to return to host' : isOwed ? 'Host pays you' : 'All clear'}
               </span>
             </div>
@@ -234,12 +234,12 @@ export default function PublicStatementPage() {
           title="Charts Unavailable"
           message="Visual charts could not be loaded for this statement."
           fallback={(err, retry) => (
-            <div className="p-4 rounded-sm border border-line bg-surface text-center text-xs text-muted flex items-center justify-between">
+            <div className="p-4 rounded-[20px] neu-raised-sm text-center text-xs text-text-muted flex items-center justify-between">
               <span>Visualizations temporarily unavailable.</span>
               <button
                 type="button"
                 onClick={retry}
-                className="font-semibold underline text-text cursor-pointer hover:text-accent"
+                className="font-semibold underline text-text cursor-pointer hover:text-primary"
               >
                 Retry
               </button>
@@ -258,13 +258,13 @@ export default function PublicStatementPage() {
 
         {/* Call To Action Banner: Sign up / Claim profile */}
         {data.person?.isLinkedToCurrentUser ? (
-          <div className="p-4 sm:p-5 rounded-sm border border-line bg-surface flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="p-4 sm:p-5 rounded-[20px] neu-raised-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="space-y-0.5">
               <span className="text-xs sm:text-sm font-bold text-text flex items-center gap-1.5">
                 <CheckCircle2 className="w-4 h-4 text-success shrink-0" />
                 Linked to your account (@{user?.username})
               </span>
-              <span className="text-[11px] text-muted block">
+              <span className="text-[11px] text-text-muted block">
                 This statement profile is linked to your Expense Splitter account. View itemized splits and manage payments from your friend dashboard.
               </span>
             </div>
@@ -279,12 +279,12 @@ export default function PublicStatementPage() {
           </div>
         ) : !data.person?.isClaimed ? (
           user ? (
-            <div className="p-4 sm:p-5 rounded-sm border border-line bg-surface flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-hard">
+            <div className="p-4 sm:p-5 rounded-2xl neu-raised-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-neu-sm">
               <div className="space-y-0.5">
                 <span className="text-xs sm:text-sm font-bold text-text block">
                   Link this statement to your account
                 </span>
-                <span className="text-[11px] text-muted block">
+                <span className="text-[11px] text-text-muted block">
                   Signed in as <strong className="text-text font-semibold">@{user.username}</strong>. Connect this profile to submit repayments and track shared payments.
                 </span>
               </div>
@@ -300,19 +300,19 @@ export default function PublicStatementPage() {
               </Button>
             </div>
           ) : (
-            <div className="p-4 sm:p-5 rounded-sm border border-line bg-surface flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="p-4 sm:p-5 rounded-[20px] neu-raised-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div className="space-y-0.5">
                 <span className="text-xs sm:text-sm font-bold text-text block">
                   Want to record repayments and track across groups?
                 </span>
-                <span className="text-[11px] text-muted block">
+                <span className="text-[11px] text-text-muted block">
                   Sign up or log in to link this statement to your Expense Splitter account.
                 </span>
               </div>
               <div className="flex items-center gap-2 shrink-0">
                 <Link
                   to={`/login?next=${encodeURIComponent(`/s/${token}`)}`}
-                  className="btn text-xs font-semibold px-3 py-1.5 min-h-11 sm:min-h-[36px] text-text"
+                  className="neu-btn text-xs font-semibold px-3 py-1.5 min-h-11 sm:min-h-[36px] text-text"
                 >
                   Sign In
                 </Link>
@@ -327,7 +327,7 @@ export default function PublicStatementPage() {
             </div>
           )
         ) : (
-          <div className="p-3.5 rounded-sm border border-line bg-surface-2 text-xs text-muted flex items-center gap-2">
+          <div className="p-3.5 rounded-[20px] neu-inset-sm text-xs text-text-muted flex items-center gap-2">
             <ShieldCheck className="w-4 h-4 text-success shrink-0" />
             <span>This statement profile is claimed by a verified member account.</span>
           </div>
@@ -335,14 +335,14 @@ export default function PublicStatementPage() {
 
         {/* Passbook Ledger */}
         <section className="space-y-3">
-          <h2 className="text-sm font-display text-text tracking-wide flex items-center gap-2">
+          <h2 className="text-sm font-medium text-text tracking-tight flex items-center gap-2">
             <Receipt className="w-4 h-4 text-success" />
             Passbook Activity ({ledger.length} entries)
           </h2>
 
           {ledger.length === 0 ? (
             <EmptyState
-              icon={<Receipt className="w-6 h-6 text-muted" />}
+              icon={<Receipt className="w-6 h-6 text-text-muted" />}
               ripple
               title="No transactions recorded"
               description="Your share of expenses or recorded payments will appear here."
@@ -364,11 +364,11 @@ export default function PublicStatementPage() {
                     <div className="space-y-1 min-w-0">
                       <div className="flex items-center gap-2 flex-wrap">
                         {isExpense ? (
-                          <span className="w-5 h-5 rounded-sm border border-line bg-surface flex items-center justify-center text-danger font-bold text-[10px]">
+                          <span className="w-5 h-5 rounded-[14px] neu-raised-sm flex items-center justify-center text-danger font-bold text-[10px]">
                             <TrendingDown className="w-3 h-3 text-danger" />
                           </span>
                         ) : (
-                          <span className="w-5 h-5 rounded-sm border border-line bg-surface-2 flex items-center justify-center text-success font-bold text-[10px]">
+                          <span className="w-5 h-5 rounded-[14px] neu-inset-sm flex items-center justify-center text-success font-bold text-[10px]">
                             <TrendingUp className="w-3 h-3 text-success" />
                           </span>
                         )}
@@ -390,9 +390,9 @@ export default function PublicStatementPage() {
                         )}
                       </div>
 
-                      <div className="text-[11px] text-muted flex items-center gap-1.5 flex-wrap">
+                      <div className="text-[11px] text-text-muted flex items-center gap-1.5 flex-wrap">
                         <span className="flex items-center gap-1">
-                          <Calendar className="w-3 h-3 text-muted" />
+                          <Calendar className="w-3 h-3 text-text-muted" />
                           {formatDate(item.date)}
                         </span>
                         {isExpense && <span>• Paid by {item.paidBy}</span>}
@@ -402,7 +402,7 @@ export default function PublicStatementPage() {
                       </div>
 
                       {item.description && (
-                        <p className="text-[11px] text-muted">{item.description}</p>
+                        <p className="text-[11px] text-text-muted">{item.description}</p>
                       )}
 
                       {isRejectedPay && item.rejectReason && (
@@ -419,14 +419,14 @@ export default function PublicStatementPage() {
                             ? 'text-danger'
                             : isAcceptedPay
                             ? 'text-success'
-                            : 'text-muted'
+                            : 'text-text-muted'
                         }`}
                       >
                         {isExpense ? `-${formatINR(item.amount)}` : `+${formatINR(item.amount)}`}
                       </span>
 
                       {/* Running remaining due */}
-                      <span className="text-[10px] text-muted block font-mono tabular-nums">
+                      <span className="text-[10px] text-text-muted block font-mono tabular-nums">
                         Due: {formatINR(item.runningRemaining)}
                       </span>
                     </div>

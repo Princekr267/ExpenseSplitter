@@ -20,16 +20,16 @@ Send ₹3,933 to Aarav when you can.`;
 export default function WhatsAppStatement() {
   return (
     <figure className="mx-auto w-full max-w-[340px]">
-      <div className="card-hard overflow-hidden">
+      <div className="neu-raised rounded-[2rem] overflow-hidden">
         {/* Chat header */}
-        <div className="flex items-center gap-3 px-4 py-3 border-b-2 border-line-strong">
-          <span className="w-9 h-9 grid place-items-center border border-line-strong bg-surface-2 text-sm font-bold shrink-0" aria-hidden="true">
+        <div className="flex items-center gap-3 px-4 py-3 border-b border-border/60">
+          <span className="neu-icon-well neu-icon-well-round text-sm font-semibold shrink-0" aria-hidden="true">
             ES
           </span>
           <span className="min-w-0">
-            <span className="block text-sm font-semibold text-text truncate">Expense Splitter</span>
-            <span className="flex items-center gap-1.5 text-[11px] text-muted">
-              <span className="w-1.5 h-1.5 bg-accent inline-block" aria-hidden="true" />
+            <span className="block text-sm font-medium text-text truncate">Expense Splitter</span>
+            <span className="flex items-center gap-1.5 text-[11px] text-text-muted">
+              <span className="w-1.5 h-1.5 rounded-full bg-accent inline-block" />
               statement · just now
             </span>
           </span>
@@ -37,21 +37,21 @@ export default function WhatsAppStatement() {
 
         {/* Chat body */}
         <div className="px-3 py-4">
-          <div className="max-w-[92%] border border-line-strong bg-surface-2 px-3.5 py-2.5">
+          <div className="max-w-[92%] rounded-2xl rounded-tl-sm neu-raised-sm px-3.5 py-2.5">
             <p className="text-[13px] leading-relaxed text-text whitespace-pre-line">
               {MESSAGE}
             </p>
-            <span className="block text-right font-mono text-[10px] text-muted mt-1.5 tabular-nums">
+            <span className="block text-right text-[10px] text-text-muted mt-1.5 tabular-nums">
               19:42&nbsp;&nbsp;✓✓
             </span>
           </div>
-          <p className="text-[11px] text-muted text-center pt-3">
+          <p className="text-[11px] text-text-muted text-center pt-3">
             Diya sees only her own numbers.
           </p>
         </div>
       </div>
-      <figcaption className="fig-caption text-center">
-        fig. 02 — this is what diya gets. not a dashboard login, not a spreadsheet — a message.
+      <figcaption className="text-xs text-text-muted text-center mt-3">
+        This is what Diya gets. Not a dashboard login, not a spreadsheet — a message.
       </figcaption>
     </figure>
   );

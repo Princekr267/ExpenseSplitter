@@ -39,9 +39,9 @@ export default function DevChartsPage() {
   ];
 
   const sampleRingSegments = [
-    { key: 'collected', label: 'Collected', value: 1250000, color: 'var(--success)' },
-    { key: 'pending', label: 'Pending Approval', value: 350000, color: 'var(--warning)', hatch: true },
-    { key: 'remaining', label: 'Remaining', value: 400000, color: 'var(--surface-2)' },
+    { key: 'collected', label: 'Collected', value: 1250000, color: 'var(--chart-owed)' },
+    { key: 'pending', label: 'Pending Approval', value: 350000, color: 'var(--chart-pending)', hatch: true },
+    { key: 'remaining', label: 'Remaining', value: 400000, color: 'var(--chart-track)' },
   ];
 
   const samplePace = [
@@ -73,27 +73,27 @@ export default function DevChartsPage() {
   ];
 
   const sampleAdminStatus = [
-    { key: 'accepted', label: 'Accepted', count: 42, amount: 8400000, color: 'var(--success)' },
-    { key: 'pending', label: 'Pending', count: 5, amount: 650000, color: 'var(--warning)' },
-    { key: 'rejected', label: 'Rejected', count: 2, amount: 150000, color: 'var(--danger)' },
-    { key: 'voided', label: 'Voided', count: 1, amount: 200000, color: 'var(--muted)' },
+    { key: 'accepted', label: 'Accepted', count: 42, amount: 8400000, color: 'var(--chart-owed)' },
+    { key: 'pending', label: 'Pending', count: 5, amount: 650000, color: 'var(--chart-pending)' },
+    { key: 'rejected', label: 'Rejected', count: 2, amount: 150000, color: 'var(--chart-owes)' },
+    { key: 'voided', label: 'Voided', count: 1, amount: 200000, color: 'var(--chart-axis)' },
   ];
 
   return (
     <MotionConfig reducedMotion={reducedMotionMode}>
-      <div className="min-h-screen bg-bg text-text p-4 sm:p-8 max-w-7xl mx-auto space-y-8">
+      <div className="min-h-screen bg-background text-text p-4 sm:p-8 max-w-7xl mx-auto space-y-8">
         {/* Header with Dev Controls */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 rounded-sm border border-line bg-surface">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 rounded-[20px] neu-raised">
           <div>
             <div className="flex items-center gap-2">
-              <span className="px-2 py-0.5 rounded-sm text-[11px] font-bold uppercase tracking-wider border border-line bg-surface-2 text-accent">
+              <span className="px-2 py-0.5 rounded text-[11px] font-bold uppercase tracking-wider neu-inset-sm text-primary">
                 Dev Environment
               </span>
-              <h1 className="text-xl sm:text-2xl font-display uppercase tracking-wide leading-tight">
+              <h1 className="text-xl sm:text-2xl font-light tracking-tight leading-tight">
                 Chart Primitives Visual QA
               </h1>
             </div>
-            <p className="text-xs text-muted mt-1">
+            <p className="text-xs text-text-muted mt-1">
               Test all custom SVG chart primitives across themes, motion states, data densities, and viewport sizes.
             </p>
           </div>
@@ -101,7 +101,7 @@ export default function DevChartsPage() {
           <div className="flex flex-wrap items-center gap-3">
             {/* Motion toggle */}
             <div className="flex items-center gap-1.5 text-xs">
-              <span className="text-muted font-medium">Motion:</span>
+              <span className="text-text-muted font-medium">Motion:</span>
               <Dropdown
                 value={reducedMotionMode}
                 onChange={setReducedMotionMode}
@@ -122,7 +122,7 @@ export default function DevChartsPage() {
 
         {/* Section 1: Host Group Visualizations */}
         <section className="space-y-4">
-          <h2 className="text-sm font-display uppercase tracking-wide text-muted">
+          <h2 className="text-sm font-medium uppercase tracking-wider text-text-muted">
             1. Host Group Dashboard Charts
           </h2>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
@@ -200,7 +200,7 @@ export default function DevChartsPage() {
 
         {/* Section 2: Friend Statement & Share Link Charts */}
         <section className="space-y-4">
-          <h2 className="text-sm font-display uppercase tracking-wide text-muted">
+          <h2 className="text-sm font-medium uppercase tracking-wider text-text-muted">
             2. Friend Statement Visualizations
           </h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
@@ -212,7 +212,7 @@ export default function DevChartsPage() {
               <AreaLineChart
                 series={sampleFriendTrajectory}
                 pendingMarkers={samplePendingMarkers}
-                color="var(--accent)"
+                color="var(--chart-primary)"
                 height={220}
               />
             </ChartCard>
@@ -223,21 +223,21 @@ export default function DevChartsPage() {
               subtitle="Decorative inline trajectories"
             >
               <div className="w-full space-y-3 py-4">
-                <div className="flex items-center justify-between p-3 rounded-sm border border-line bg-surface-2">
+                <div className="flex items-center justify-between p-3 rounded-[20px] neu-inset-sm">
                   <span className="text-xs font-semibold">Karan (to pay ₹4,500)</span>
                   <div className="flex items-center gap-3">
                     <Sparkline data={[1200000, 1000000, 800000, 450000]} />
                     <span className="font-mono text-xs font-bold text-danger">₹4,500</span>
                   </div>
                 </div>
-                <div className="flex items-center justify-between p-3 rounded-sm border border-line bg-surface-2">
+                <div className="flex items-center justify-between p-3 rounded-[20px] neu-inset-sm">
                   <span className="text-xs font-semibold">Neha (settled up)</span>
                   <div className="flex items-center gap-3">
                     <Sparkline data={[800000, 500000, 200000, 0]} />
                     <span className="font-mono text-xs font-bold text-success">₹0</span>
                   </div>
                 </div>
-                <div className="flex items-center justify-between p-3 rounded-sm border border-line bg-surface-2">
+                <div className="flex items-center justify-between p-3 rounded-[20px] neu-inset-sm">
                   <span className="text-xs font-semibold">Rahul (single event)</span>
                   <div className="flex items-center gap-3">
                     <Sparkline data={[500000]} />
@@ -251,7 +251,7 @@ export default function DevChartsPage() {
 
         {/* Section 3: Admin Status Breakdown */}
         <section className="space-y-4">
-          <h2 className="text-sm font-display uppercase tracking-wide text-muted">
+          <h2 className="text-sm font-medium uppercase tracking-wider text-text-muted">
             3. Admin Payments Breakdown
           </h2>
           <div className="grid grid-cols-1 gap-5">
@@ -266,7 +266,7 @@ export default function DevChartsPage() {
 
         {/* Section 4: Edge Cases & Extreme States */}
         <section className="space-y-4">
-          <h2 className="text-sm font-display uppercase tracking-wide text-muted">
+          <h2 className="text-sm font-medium uppercase tracking-wider text-text-muted">
             4. Edge Cases: Empty, Huge & Tiny Amounts, Loading, Error
           </h2>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
@@ -317,7 +317,7 @@ export default function DevChartsPage() {
               subtitle="All friends fully paid"
             >
               <RingChart
-                segments={[{ key: 'collected', label: 'Collected', value: 500000, color: 'var(--success)' }]}
+                segments={[{ key: 'collected', label: 'Collected', value: 500000, color: 'var(--chart-owed)' }]}
                 total={500000}
                 size={220}
               />

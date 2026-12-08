@@ -70,7 +70,7 @@ export default function SensitiveActionModal({
     <Modal isOpen={isOpen} onClose={handleClose} title={title} size="md">
       <form onSubmit={handleSubmit} noValidate className="space-y-4">
         {description && (
-          <div className="border border-line bg-surface-2 rounded-sm p-3.5 text-xs text-warning flex items-start gap-2.5">
+          <div className="neu-inset-sm rounded-[20px] p-3.5 text-xs text-warning flex items-start gap-2.5">
             <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
             <div className="leading-relaxed">{description}</div>
           </div>
@@ -97,13 +97,13 @@ export default function SensitiveActionModal({
               placeholder="Explain why this action is being taken (logged in immutable audit logs)..."
               aria-invalid={errors.reason ? true : undefined}
               aria-describedby={errors.reason ? 'sensitive-reason-error' : undefined}
-              className={`input-hard w-full px-3 py-2 text-xs text-text placeholder:text-faint ${
-                errors.reason ? 'input-hard-error' : ''
+              className={`neu-input neu-input-rect w-full px-3 py-2 text-xs text-text placeholder-text-muted ${
+                errors.reason ? 'neu-input-error' : ''
               }`}
             />
           </m.div>
           <FieldError id="sensitive-reason-error">{errors.reason}</FieldError>
-          <div className="flex justify-between items-center text-[10px] text-muted mt-0.5">
+          <div className="flex justify-between items-center text-[10px] text-text-muted mt-0.5">
             <span>Min 3, Max 500 characters</span>
             <span>{reason.length}/500</span>
           </div>
@@ -128,22 +128,22 @@ export default function SensitiveActionModal({
               placeholder="Enter your admin password to sign this action"
               aria-invalid={errors.password ? true : undefined}
               aria-describedby={errors.password ? 'sensitive-password-error' : undefined}
-              className={`input-hard w-full pl-8 pr-3 py-2 text-xs text-text placeholder:text-faint ${
-                errors.password ? 'input-hard-error' : ''
+              className={`neu-input w-full pl-8 pr-3 py-2 text-xs text-text placeholder-text-muted ${
+                errors.password ? 'neu-input-error' : ''
               }`}
             />
-            <Lock className="w-3.5 h-3.5 text-muted absolute left-2.5 top-1/2 -translate-y-1/2" />
+            <Lock className="w-3.5 h-3.5 text-text-muted absolute left-2.5 top-1/2 -translate-y-1/2" />
           </m.div>
           <FieldError id="sensitive-password-error">{errors.password}</FieldError>
         </div>
 
         {error && (
-          <div className="border border-line bg-surface-2 rounded-sm p-2.5 text-xs text-danger">
+          <div className="neu-inset-sm rounded-[16px] p-2.5 text-xs text-danger">
             {error}
           </div>
         )}
 
-        <div className="flex items-center justify-end gap-2 pt-3 border-t border-line">
+        <div className="flex items-center justify-end gap-2 pt-3 border-t border-border">
           <Button type="button" variant="ghost" size="sm" onClick={handleClose} disabled={submitting}>
             Cancel
           </Button>

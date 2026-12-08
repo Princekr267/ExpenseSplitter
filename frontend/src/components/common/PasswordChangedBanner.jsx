@@ -38,7 +38,7 @@ export default function PasswordChangedBanner() {
         transition={springs.snappy}
         role="alert"
         aria-live="assertive"
-        className="border border-line bg-surface w-full text-warning px-4 py-2.5 sm:py-2 z-40 relative overflow-hidden"
+        className="neu-raised-sm w-full text-warning px-4 py-2.5 sm:py-2 z-40 relative overflow-hidden"
       >
         <div className="max-w-5xl mx-auto relative flex items-center justify-center px-7 sm:px-10 min-h-[1.75rem]">
           <p className="text-center text-xs sm:text-sm font-medium leading-relaxed">
@@ -50,7 +50,7 @@ export default function PasswordChangedBanner() {
           </p>
           <button
             onClick={dismissPasswordNotice}
-            className="btn h-8 w-8 min-w-8 p-0 btn-ghost absolute right-0 top-0 bottom-0 my-auto shrink-0 !text-warning"
+            className="neu-btn neu-btn-icon-sm neu-btn-ghost absolute right-0 top-0 bottom-0 my-auto shrink-0 !text-warning"
             aria-label="Dismiss password change notice"
           >
             <X className="w-4 h-4" />

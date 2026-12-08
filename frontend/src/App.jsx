@@ -185,7 +185,7 @@ export default function App() {
                   <Route
                     path="/dev/charts"
                     element={
-                      <React.Suspense fallback={<div className="p-8 text-center text-muted">Loading Visual QA...</div>}>
+                      <React.Suspense fallback={<div className="p-8 text-center text-text-muted">Loading Visual QA...</div>}>
                         <DevChartsPage />
                       </React.Suspense>
                     }

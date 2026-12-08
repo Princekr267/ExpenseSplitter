@@ -48,19 +48,19 @@ export default function GroupLedgerModal({ groupId, isOpen, onClose }) {
       size="xl"
     >
       {loading ? (
-        <div className="py-12 flex flex-col items-center justify-center gap-3 text-xs text-muted">
-          <div className="w-5 h-5 rounded-full border-2 border-accent border-t-transparent animate-spin" />
+        <div className="py-12 flex flex-col items-center justify-center gap-3 text-xs text-text-muted">
+          <div className="w-5 h-5 rounded-full border-2 border-primary border-t-transparent animate-spin" />
           <span>Loading ledger records & balances...</span>
         </div>
       ) : error ? (
-        <div className="p-4 rounded-sm border border-line bg-surface text-xs text-danger flex items-center gap-2">
+        <div className="p-4 rounded-xl neu-raised-sm text-xs text-danger flex items-center gap-2">
           <AlertCircle className="w-4 h-4 shrink-0" />
           <span>{error}</span>
         </div>
       ) : data?.group ? (
         <div className="space-y-6 max-h-[75vh] overflow-y-auto pr-1 text-xs">
           {/* Header Summary */}
-          <div className="p-4 rounded-sm border border-line bg-surface flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+          <div className="p-4 rounded-[20px] neu-raised-sm flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
             <div>
               <div className="flex items-center gap-2.5 flex-wrap">
                 <h3 className="text-sm font-medium text-text tracking-tight">{data.group.name}</h3>
@@ -78,7 +78,7 @@ export default function GroupLedgerModal({ groupId, isOpen, onClose }) {
                   </Badge>
                 )}
               </div>
-              <p className="text-[11px] text-muted mt-1">
+              <p className="text-[11px] text-text-muted mt-1">
                 Created: {formatDate(data.group.createdAt)} • Group ID: <code className="font-mono text-[10px]">{data.group.id}</code>
               </p>
             </div>
@@ -87,7 +87,7 @@ export default function GroupLedgerModal({ groupId, isOpen, onClose }) {
           {/* Member Net Balances */}
           <div className="space-y-2.5">
             <h4 className="text-xs font-bold text-text uppercase tracking-wider flex items-center gap-1.5">
-              <Users className="w-3.5 h-3.5 text-accent" />
+              <Users className="w-3.5 h-3.5 text-primary" />
               <span>Member Payments ({data.balances?.people?.length || 0})</span>
             </h4>
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2">
@@ -97,13 +97,13 @@ export default function GroupLedgerModal({ groupId, isOpen, onClose }) {
                 return (
                   <div
                     key={p.id}
-                    className="p-3 rounded-sm border border-line bg-surface flex items-center justify-between gap-2"
+                    className="p-3 rounded-[20px] neu-raised-sm flex items-center justify-between gap-2"
                   >
                     <div>
                       <span className="font-bold text-text block truncate max-w-[120px]">
                         {p.name} {p.isHost && '👑'}
                       </span>
-                      <span className="text-[10px] text-muted block">
+                      <span className="text-[10px] text-text-muted block">
                         Spent: {formatINR(p.paid)}
                       </span>
                     </div>
@@ -114,12 +114,12 @@ export default function GroupLedgerModal({ groupId, isOpen, onClose }) {
                             ? 'text-danger'
                             : isOwed
                             ? 'text-success'
-                            : 'text-muted'
+                            : 'text-text-muted'
                         }`}
                       >
                         {formatINR(p.net)}
                       </span>
-                      <span className="text-[9px] uppercase tracking-wider text-muted block">
+                      <span className="text-[9px] uppercase tracking-wider text-text-muted block">
                         {owesMoney ? 'To Pay' : isOwed ? 'To Receive' : 'All Clear'}
                       </span>
                     </div>
@@ -136,7 +136,7 @@ export default function GroupLedgerModal({ groupId, isOpen, onClose }) {
               <span>Expenses ({data.expenses?.length || 0})</span>
             </h4>
             {data.expenses?.length === 0 ? (
-              <p className="text-xs text-muted italic p-3 rounded-sm border border-line bg-surface-2">
+              <p className="text-xs text-text-muted italic p-3 rounded-[20px] neu-inset-sm">
                 No expenses recorded.
               </p>
             ) : (
@@ -144,11 +144,11 @@ export default function GroupLedgerModal({ groupId, isOpen, onClose }) {
                 {data.expenses.map((exp) => (
                   <div
                     key={exp.id}
-                    className="p-3 rounded-sm border border-line bg-surface flex items-center justify-between gap-3"
+                    className="p-3 rounded-[20px] neu-raised-sm flex items-center justify-between gap-3"
                   >
                     <div>
                       <span className="font-bold text-text block">{exp.title}</span>
-                      <span className="text-[10px] text-muted">
+                      <span className="text-[10px] text-text-muted">
                         {formatDate(exp.date)} • Paid by: {exp.paidByPerson?.name || 'Member'} • Split: {exp.splitType}
                       </span>
                     </div>
@@ -168,7 +168,7 @@ export default function GroupLedgerModal({ groupId, isOpen, onClose }) {
               <span>Payments & Repayments ({data.payments?.length || 0})</span>
             </h4>
             {data.payments?.length === 0 ? (
-              <p className="text-xs text-muted italic p-3 rounded-sm border border-line bg-surface-2">
+              <p className="text-xs text-text-muted italic p-3 rounded-[20px] neu-inset-sm">
                 No repayments recorded.
               </p>
             ) : (
@@ -176,13 +176,13 @@ export default function GroupLedgerModal({ groupId, isOpen, onClose }) {
                 {data.payments.map((pay) => (
                   <div
                     key={pay.id}
-                    className="p-3 rounded-sm border border-line bg-surface flex items-center justify-between gap-3"
+                    className="p-3 rounded-[20px] neu-raised-sm flex items-center justify-between gap-3"
                   >
                     <div>
                       <span className="font-bold text-text block">
                         Repayment ({pay.mode})
                       </span>
-                      <span className="text-[10px] text-muted">
+                      <span className="text-[10px] text-text-muted">
                         {formatDate(pay.date)} • Status: {pay.status}
                       </span>
                     </div>
