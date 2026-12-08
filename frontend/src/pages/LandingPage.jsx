@@ -1,34 +1,38 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
-import { ArrowRight, MessageCircle, Rows3 } from 'lucide-react';
+import {
+  ArrowRight,
+  MessageCircle,
+  Rows3,
+  Receipt,
+  Users,
+  CheckCheck,
+  BadgeCheck,
+} from 'lucide-react';
 import Navbar from '../components/common/Navbar.jsx';
 import Button from '../components/common/Button.jsx';
 import SplitSimulator from '../components/landing/SplitSimulator.jsx';
-import ActivityTicker from '../components/landing/ActivityTicker.jsx';
-import ChaosToggle from '../components/landing/ChaosToggle.jsx';
 import WhatsAppStatement from '../components/landing/WhatsAppStatement.jsx';
 import PersonBreakdown from '../components/landing/PersonBreakdown.jsx';
+import RippleRings from '../components/common/RippleRings.jsx';
+import { RippleMark } from '../components/common/RippleRings.jsx';
+import ProofSection from '../components/landing/ProofSection.jsx';
+import FeaturesSection from '../components/landing/FeaturesSection.jsx';
 import {
   m,
   useScroll,
   useTransform,
-  CountUp,
   easings,
 } from '../motion/index.js';
 
-/* The three bills in the hero ledger excerpt match the simulator seeds,
-   so the page tells one coherent story. */
-const HERO_LEDGER = [
-  { title: 'Rent', amount: '₹12,000', who: 'Aarav paid', share: '₹4,000 each', status: 'Paid', tone: 'text-success' },
-  { title: 'Electricity', amount: '₹1,850', who: 'Diya paid half so far', share: '₹617 each', status: 'Half Paid', tone: 'text-warning' },
-  { title: 'Goa cab', amount: '₹900', who: 'Rohan hasn’t paid yet', share: '₹300 each', status: 'Pending', tone: 'text-danger' },
-];
-
-const LEDGER_FACTS = [
-  { value: 0, prefix: '₹', label: 'lost to rounding. Every split is exact to the paisa.' },
-  { value: 4, label: 'statuses on every bill. Pending, Half Paid, Paid, Cleared.' },
-  { value: 100, suffix: '%', label: 'read-only friend links. They see their numbers, nothing else.' },
+/* The pill strip under the hero: the app's real features, nothing else. */
+const HERO_STRIP = [
+  { label: 'Split a bill', icon: Receipt },
+  { label: 'Track who owes', icon: Users },
+  { label: 'Settle up', icon: CheckCheck },
+  { label: 'WhatsApp statement', icon: MessageCircle },
+  { label: 'Cleared bills', icon: BadgeCheck },
 ];
 
 export default function LandingPage() {
@@ -42,55 +46,28 @@ export default function LandingPage() {
       <Navbar />
 
       <main className="flex-1">
-        {/* Hero — asymmetric: concrete copy left, working simulator right. */}
-        <section className="section-wash relative pt-12 sm:pt-16 pb-10 px-4 sm:px-6 overflow-hidden">
-          <div className="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start relative z-10">
-            {/* Copy column */}
-            <div className="lg:col-span-5 space-y-6 pt-2 relative">
-              {/* One quiet ripple: a drop lands, three thin rings spread.
-                  The motif appears here and nowhere else on the page. */}
-              <m.div
-                aria-hidden="true"
-                initial={{ opacity: 0, scale: 0.96 }}
-                animate={{ opacity: 1, scale: 1 }}
-                transition={{ duration: 0.9, delay: 0.35, ease: easings.premium }}
-                className="pointer-events-none absolute -top-6 -right-2 hidden sm:block text-primary"
-              >
-                <svg width="180" height="180" viewBox="0 0 180 180" fill="none">
-                  <circle cx="90" cy="90" r="26" stroke="currentColor" strokeOpacity="0.22" strokeWidth="1" />
-                  <circle cx="90" cy="90" r="54" stroke="currentColor" strokeOpacity="0.13" strokeWidth="1" />
-                  <circle cx="90" cy="90" r="82" stroke="currentColor" strokeOpacity="0.07" strokeWidth="1" />
-                  <circle cx="90" cy="90" r="4" fill="currentColor" fillOpacity="0.45" />
-                </svg>
-              </m.div>
-              <m.div
-                initial={{ opacity: 0, y: 12 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.4, ease: easings.premium }}
-                className="flex items-center gap-3"
-              >
-                <span className="text-xs font-bold uppercase tracking-[0.2em] text-primary">
-                  Shared bills, written down
-                </span>
-                <span className="h-px w-12 bg-primary/50" aria-hidden="true" />
-              </m.div>
-
+        {/* Hero — left-aligned headline; the water is a wide pond
+            anchoring the bottom of the hero, not a small decoration
+            cropped by the edge. */}
+        <section className="relative pt-14 sm:pt-20 pb-16 px-4 sm:px-6 overflow-hidden">
+          <div className="max-w-6xl mx-auto relative z-10">
+            <div className="max-w-[560px]">
               <m.h1
                 initial={{ opacity: 0, y: 16 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.5, delay: 0.06, ease: easings.premium }}
-                className="text-4xl sm:text-5xl font-black tracking-tight text-text leading-[1.15]"
+                transition={{ duration: 0.5, ease: easings.premium }}
+                className="text-[44px] sm:text-6xl font-light tracking-tight text-text leading-[1.05]"
               >
-                The cab was ₹1,200.
-                <br />
-                <span className="headline-accent">Diya paid.</span> Everyone else forgot.
+                The cab was ₹1,200.{' '}
+                <span className="text-text-muted">Diya paid.</span>{' '}
+                Everyone else forgot.
               </m.h1>
 
               <m.p
                 initial={{ opacity: 0, y: 14 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.5, delay: 0.12, ease: easings.premium }}
-                className="text-sm sm:text-base text-text-muted max-w-lg leading-relaxed"
+                transition={{ duration: 0.5, delay: 0.08, ease: easings.premium }}
+                className="text-sm sm:text-base text-text-muted max-w-md leading-relaxed mt-6"
               >
                 Expense Splitter writes every shared bill down the moment it happens —
                 who paid, who owes what, and how much is left. Then it sends each person
@@ -101,117 +78,106 @@ export default function LandingPage() {
               <m.div
                 initial={{ opacity: 0, y: 14 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.5, delay: 0.18, ease: easings.premium }}
-                className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3"
+                transition={{ duration: 0.5, delay: 0.14, ease: easings.premium }}
+                className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 mt-8"
               >
                 <Link to={user ? '/dashboard' : '/register'} className="w-full sm:w-auto">
                   <Button size="lg" variant="primary" fullWidth iconRight={<ArrowRight className="w-4 h-4" />}>
-                    {user ? 'Go to Dashboard' : 'Start Your Ledger'}
+                    {user ? 'Go to Dashboard' : 'Start splitting'}
                   </Button>
                 </Link>
-                {!user && (
-                  <Link to="/login" className="w-full sm:w-auto">
-                    <Button size="lg" variant="secondary" fullWidth>
-                      Sign In
-                    </Button>
-                  </Link>
-                )}
               </m.div>
+
+              <span className="block h-px w-24 bg-border mt-8" aria-hidden="true" />
               {!user && (
-                <p className="text-xs text-text-muted">
+                <p className="text-xs text-text-muted mt-4">
                   Free to start. Your roommates don&rsquo;t need an account.
                 </p>
               )}
-
-              {/* Ledger excerpt — the same three bills the simulator holds. */}
-              <m.div
-                initial={{ opacity: 0, y: 16 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.5, delay: 0.24, ease: easings.premium }}
-                className="ledger-paper rounded-2xl border border-border px-4 py-3"
-              >
-                <p className="text-[11px] font-bold uppercase tracking-wider text-text-muted pb-2">
-                  Flat 402 — this month so far
-                </p>
-                <ul className="divide-y divide-border">
-                  {HERO_LEDGER.map((row) => (
-                    <li key={row.title} className="py-2.5 flex items-center justify-between gap-3 text-sm">
-                      <span className="min-w-0">
-                        <strong className="font-bold text-text block truncate">{row.title} · {row.amount}</strong>
-                        <span className="text-xs text-text-muted">{row.who} — {row.share}</span>
-                      </span>
-                      <span className={`text-xs font-bold shrink-0 ${row.tone}`}>{row.status}</span>
-                    </li>
-                  ))}
-                </ul>
-              </m.div>
             </div>
 
-            {/* Simulator column */}
-            <m.div
-              id="try-it"
-              initial={{ opacity: 0, y: 24, scale: 0.98 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              style={{ y: previewY, scale: previewScale }}
-              transition={{ duration: 0.5, delay: 0.24, ease: easings.premium }}
-              className="lg:col-span-7 relative z-10 scroll-mt-24"
-            >
-              <SplitSimulator />
-              <p className="text-xs text-text-muted mt-3 text-center">
-                That&rsquo;s a real split, not a screenshot. Type an amount, tap the people, add it.
-              </p>
-            </m.div>
-          </div>
-        </section>
-
-        {/* Live activity — full-bleed ledger strip. */}
-        <section id="live" className="border-y border-border bg-surface/60 scroll-mt-24">
-          <div className="max-w-6xl mx-auto px-4 sm:px-6 py-4">
+            {/* Long white pill strip — the real features. */}
             <m.div
               initial={{ opacity: 0, y: 16 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.4 }}
-              transition={{ duration: 0.4, ease: easings.premium }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5, delay: 0.22, ease: easings.premium }}
+              className="neu-raised-lg mt-14 rounded-full px-2 py-2 flex items-center gap-1 overflow-x-auto no-scrollbar"
             >
-              <ActivityTicker />
+              {HERO_STRIP.map((item) => {
+                const Icon = item.icon;
+                return (
+                  <span
+                    key={item.label}
+                    className="flex items-center gap-2 px-4 py-2 rounded-full text-xs font-medium text-text-muted whitespace-nowrap shrink-0"
+                  >
+                    <Icon className="w-4 h-4 text-accent" aria-hidden="true" />
+                    {item.label}
+                  </span>
+                );
+              })}
             </m.div>
+
+            {/* Wide water surface anchoring the bottom of the hero:
+                three drops fall in sequence and big rings sweep across
+                the whole width. The pond sits below the pill strip, so
+                it never crowds the headline or the CTA, on any screen. */}
+            <div
+              aria-hidden="true"
+              className="neu-inset mt-10 sm:mt-12 h-[180px] sm:h-[260px] lg:h-[300px] overflow-hidden rounded-[28px]"
+            >
+              <RippleRings
+                size={720}
+                rings={5}
+                drops={[0.18, 0.5, 0.82]}
+                bold
+                cycle={6}
+                cover
+                className="h-full w-full"
+              />
+            </div>
           </div>
         </section>
 
-        {/* Before / after */}
-        <section id="before-after" className="section-wash max-w-6xl mx-auto px-4 sm:px-6 py-12 sm:py-16 scroll-mt-24">
+        {/* Split simulator — a real split, not a screenshot. */}
+        <section className="max-w-6xl mx-auto px-4 sm:px-6 py-14 sm:py-20 scroll-mt-24">
           <m.div
             initial={{ opacity: 0, y: 16 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 0.3 }}
             transition={{ duration: 0.4, ease: easings.premium }}
-            className="space-y-2 mb-8"
+            className="space-y-2 mb-8 max-w-xl"
           >
-            <span className="text-xs font-bold uppercase tracking-wider text-primary">
-              The before and after
-            </span>
-            <h2 className="text-2xl sm:text-3xl font-extrabold text-text tracking-tight">
-              Stop settling up in the group chat
+            <h2 className="text-2xl sm:text-3xl font-light text-text tracking-tight leading-[1.15]">
+              One bill in, the maths done.
             </h2>
-            <p className="text-sm text-text-muted max-w-xl leading-relaxed">
-              Same trip, same bills. Flip the toggle and see the difference between
-              47 unread messages and one ledger.
+            <p className="text-sm text-text-muted leading-relaxed">
+              Type an amount, tap the people, add it. That&rsquo;s a real split,
+              not a screenshot.
             </p>
           </m.div>
 
+          {/* Scroll-linked transform on the OUTER wrapper, entrance
+              animation on the INNER one: both drove `y` on the same
+              element before, so the scroll value took over after the
+              entrance and the simulator jumped. */}
           <m.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.2 }}
-            transition={{ duration: 0.5, ease: easings.premium }}
+            style={{ y: previewY, scale: previewScale }}
+            className="scroll-mt-24"
           >
-            <ChaosToggle />
+            <m.div
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.2 }}
+              transition={{ duration: 0.5, ease: easings.premium }}
+            >
+              <SplitSimulator />
+            </m.div>
           </m.div>
         </section>
 
         {/* WhatsApp statement — copy left, phone mock right. */}
-        <section id="statement" className="border-y border-border bg-surface/60 scroll-mt-24">
-          <div className="max-w-6xl mx-auto px-4 sm:px-6 py-12 sm:py-16 grid grid-cols-1 lg:grid-cols-2 gap-10 items-center">
+        <section className="max-w-6xl mx-auto px-4 sm:px-6 py-14 sm:py-20 scroll-mt-24">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 items-center">
             <m.div
               initial={{ opacity: 0, y: 16 }}
               whileInView={{ opacity: 1, y: 0 }}
@@ -219,11 +185,11 @@ export default function LandingPage() {
               transition={{ duration: 0.4, ease: easings.premium }}
               className="space-y-4"
             >
-              <span className="text-xs font-bold uppercase tracking-wider text-primary flex items-center gap-2">
+              <span className="text-xs font-medium text-text-muted flex items-center gap-2">
                 <MessageCircle className="w-4 h-4" />
                 Statements
               </span>
-              <h2 className="text-2xl sm:text-3xl font-extrabold text-text tracking-tight leading-tight">
+              <h2 className="text-2xl sm:text-3xl font-light text-text tracking-tight leading-[1.15]">
                 No one opens a spreadsheet to check what they owe.
               </h2>
               <p className="text-sm sm:text-base text-text-muted leading-relaxed max-w-lg">
@@ -238,7 +204,7 @@ export default function LandingPage() {
                   'Send it again any time a bill moves. The numbers are always current.',
                 ].map((point) => (
                   <li key={point} className="flex items-start gap-2.5 text-sm text-text">
-                    <span className="mt-1.5 w-1.5 h-1.5 rounded-full bg-primary shrink-0" aria-hidden="true" />
+                    <span className="mt-2 w-1.5 h-1.5 rounded-full bg-accent shrink-0" aria-hidden="true" />
                     {point}
                   </li>
                 ))}
@@ -257,7 +223,7 @@ export default function LandingPage() {
         </section>
 
         {/* Per-person breakdown — ledger rows, not cards. */}
-        <section id="breakdown" className="section-wash max-w-6xl mx-auto px-4 sm:px-6 py-12 sm:py-16 scroll-mt-24">
+        <section className="max-w-6xl mx-auto px-4 sm:px-6 py-14 sm:py-20 scroll-mt-24">
           <m.div
             initial={{ opacity: 0, y: 16 }}
             whileInView={{ opacity: 1, y: 0 }}
@@ -265,11 +231,11 @@ export default function LandingPage() {
             transition={{ duration: 0.4, ease: easings.premium }}
             className="space-y-2 mb-8"
           >
-            <span className="text-xs font-bold uppercase tracking-wider text-primary flex items-center gap-2">
+            <span className="text-xs font-medium text-text-muted flex items-center gap-2">
               <Rows3 className="w-4 h-4" />
               Per person
             </span>
-            <h2 className="text-2xl sm:text-3xl font-extrabold text-text tracking-tight">
+            <h2 className="text-2xl sm:text-3xl font-light text-text tracking-tight leading-[1.15]">
               One row per person. The maths is already done.
             </h2>
             <p className="text-sm text-text-muted max-w-xl leading-relaxed">
@@ -289,110 +255,85 @@ export default function LandingPage() {
           </m.div>
         </section>
 
-        {/* Ledger facts — a ruled strip, not four identical cards. */}
-        <section className="max-w-6xl mx-auto px-4 sm:px-6 pb-12">
-          <div className="border-y border-border divide-y sm:divide-y-0 sm:grid sm:grid-cols-3 sm:divide-x divide-border">
-            {LEDGER_FACTS.map((fact, i) => (
-              <m.div
-                key={fact.label}
-                initial={{ opacity: 0, y: 16 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.4 }}
-                transition={{ duration: 0.4, delay: 0.06 * i, ease: easings.premium }}
-                className="py-5 sm:px-6 first:pl-0 last:pr-0 text-center sm:text-left"
-              >
-                <div className="text-3xl sm:text-4xl font-black text-text tabular-nums tracking-tight">
-                  <CountUp
-                    value={fact.value}
-                    prefix={fact.prefix || ''}
-                    suffix={fact.suffix || ''}
-                    duration={1.4}
-                  />
-                </div>
-                <p className="text-xs text-text-muted font-semibold mt-1.5 max-w-[240px] mx-auto sm:mx-0">
-                  {fact.label}
-                </p>
-              </m.div>
-            ))}
-          </div>
-        </section>
+        {/* Proof — two-column stats on real Flat 402 figures. */}
+        <ProofSection />
 
-        {/* Closing line — plain text, no card, no restated hero. */}
-        <section className="max-w-6xl mx-auto px-4 sm:px-6 pb-16">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-t border-border pt-8">
-            <p className="text-2xl sm:text-3xl font-extrabold text-text tracking-tight">
-              Your next bill is coming. Write it down this time.
+        {/* Built for still water — the 5-card feature section. */}
+        <FeaturesSection />
+
+      </main>
+
+      {/* Footer — the page ends properly: closing pill, brand row, slim
+          bottom row, then the giant wordmark cropped by the bottom edge.
+          No section nav links anywhere in it. */}
+      <footer className="pt-16 sm:pt-20">
+        {/* Closing — a huge raised pill bar. */}
+        <div className="max-w-6xl mx-auto px-4 sm:px-6">
+          <m.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.3 }}
+            transition={{ duration: 0.5, ease: easings.premium }}
+            className="neu-raised-lg rounded-full px-6 sm:px-10 py-8 sm:py-10 flex flex-col sm:flex-row sm:items-center justify-between gap-6"
+          >
+            <p className="text-2xl sm:text-3xl font-light leading-[1.15] tracking-tight">
+              <span className="block text-text">Still water.</span>
+              <span className="block text-text-muted">Every bill settled.</span>
             </p>
             <Link to={user ? '/dashboard' : '/register'} className="shrink-0">
               <Button size="lg" variant="primary" iconRight={<ArrowRight className="w-4 h-4" />}>
-                {user ? 'Go to Dashboard' : 'Start Your Ledger'}
+                {user ? 'Go to Dashboard' : 'Start splitting'}
               </Button>
             </Link>
-          </div>
-        </section>
-      </main>
-
-      {/* Real footer — only routes that exist, plus anchors to this page. */}
-      <footer className="border-t border-border bg-surface/60">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
-          <div className="space-y-2">
-            <p className="text-base font-black text-text">Expense Splitter</p>
-            <p className="text-xs text-text-muted leading-relaxed max-w-[260px]">
-              The ledger for shared living — rent, trips, dinners, and everything
-              your group splits.
-            </p>
-          </div>
-          <nav aria-label="Product">
-            <p className="text-xs font-bold uppercase tracking-wider text-text-muted mb-3">Product</p>
-            <ul className="space-y-1">
-              {[
-                { label: 'Start your ledger', to: '/register' },
-                { label: 'Sign in', to: '/login' },
-                { label: 'Dashboard', to: '/dashboard' },
-                { label: 'Your profile', to: '/profile' },
-              ].map((link) => (
-                <li key={link.label}>
-                  <Link to={link.to} className="inline-flex items-center min-h-[44px] sm:min-h-0 text-sm text-text hover:text-primary transition-colors">
-                    {link.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </nav>
-          <nav aria-label="On this page">
-            <p className="text-xs font-bold uppercase tracking-wider text-text-muted mb-3">On this page</p>
-            <ul className="space-y-1">
-              {[
-                { label: 'Try the simulator', href: '#try-it' },
-                { label: 'Live activity', href: '#live' },
-                { label: 'Before & after', href: '#before-after' },
-                { label: 'WhatsApp statement', href: '#statement' },
-                { label: 'Per-person breakdown', href: '#breakdown' },
-              ].map((link) => (
-                <li key={link.label}>
-                  <a href={link.href} className="inline-flex items-center min-h-[44px] sm:min-h-0 text-sm text-text hover:text-primary transition-colors">
-                    {link.label}
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </nav>
-          <nav aria-label="Help">
-            <p className="text-xs font-bold uppercase tracking-wider text-text-muted mb-3">Help</p>
-            <ul className="space-y-1">
-              <li>
-                <Link to="/forgot-password" className="inline-flex items-center min-h-[44px] sm:min-h-0 text-sm text-text hover:text-primary transition-colors">
-                  Forgot password
-                </Link>
-              </li>
-            </ul>
-          </nav>
+          </m.div>
         </div>
-        <div className="border-t border-border">
-          <div className="max-w-6xl mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-text-muted">
-            <span>Expense Splitter © {new Date().getFullYear()} — Made for roommates, flatmates and trip groups.</span>
-            <span>No spreadsheets were harmed.</span>
-          </div>
+
+        {/* Brand row — logo, and the line it is made for. */}
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 pt-12 pb-10 flex flex-col sm:flex-row items-center justify-between gap-3">
+          <Link to="/" className="flex items-center gap-2">
+            <span className="text-ink">
+              <RippleMark size={24} />
+            </span>
+            <span className="font-semibold text-base tracking-tight text-text lowercase">
+              expense splitter
+            </span>
+          </Link>
+          <p className="text-xs text-text-muted text-center sm:text-right">
+            Made for roommates, flatmates and trip groups.
+          </p>
+        </div>
+
+        {/* Slim bottom row — copyright, a small human touch, back to top. */}
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-5 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-text-muted border-t border-border/60">
+          <span>Expense Splitter © {new Date().getFullYear()}</span>
+          <span>No spreadsheets were harmed.</span>
+          <button
+            type="button"
+            onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+            className="neu-btn px-4 py-2 min-h-[44px] text-xs font-medium text-text cursor-pointer"
+          >
+            Back to top ↑
+          </button>
+        </div>
+
+        {/* Giant tone-on-tone wordmark, cropped by the bottom edge.
+            NOTE: the faintness is element `opacity`, not a colour
+            opacity modifier on the text colour — Tailwind silently
+            drops opacity modifiers for colours defined as a plain
+            CSS variable (no alpha-value placeholder), so the old
+            modifier class rendered the wordmark solid #111111.
+            `opacity-[0.09]` always applies.
+            Sizing is one line on purpose: at 17vw the phrase wrapped
+            to two lines, and `translate-y-[30%]` then pushed the first
+            visible ink ~160px below the bottom row, leaving a dead
+            band of empty page. At 12vw the phrase fits on one line
+            (~84vw wide), there is no translate, and a small negative
+            top margin pulls the ink up so the letters start right
+            under the bottom row and are cropped by the page edge. */}
+        <div aria-hidden="true" className="overflow-hidden select-none">
+          <p className="text-center font-bold tracking-tight leading-[0.72] text-[12vw] whitespace-nowrap text-text opacity-[0.09] -mt-[0.1em] lowercase">
+            expense splitter
+          </p>
         </div>
       </footer>
     </div>

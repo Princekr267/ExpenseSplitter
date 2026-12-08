@@ -22,6 +22,13 @@ export default {
           DEFAULT: 'var(--text)',
           muted: 'var(--text-muted)',
         },
+        ink: {
+          DEFAULT: 'var(--ink)',
+          foreground: 'var(--ink-foreground)',
+        },
+        accent: {
+          DEFAULT: 'var(--accent)',
+        },
         muted: 'var(--text-muted)',
         primary: {
           DEFAULT: 'var(--primary)',
@@ -55,24 +62,20 @@ export default {
           grid: 'var(--chart-grid)',
           axis: 'var(--chart-axis)',
         },
-        brand: {
-          50: '#ecfdf5',
-          100: '#d1fae5',
-          200: '#a7f3d0',
-          300: '#6ee7b7',
-          400: '#34d399',
-          500: '#10b981',
-          600: '#059669',
-          700: '#047857',
-          800: '#065f46',
-          900: '#064e3b',
-        },
       },
       boxShadow: {
         none: 'var(--shadow-none)',
+        xs: 'var(--shadow-low)',
         low: 'var(--shadow-low)',
         med: 'var(--shadow-med)',
         high: 'var(--shadow-high)',
+        // Neumorphic dual shadows (see index.css for the stacks)
+        neu: 'var(--neu-raised)',
+        'neu-sm': 'var(--neu-raised-sm)',
+        'neu-lg': 'var(--neu-raised-lg)',
+        'neu-hover': 'var(--neu-raised-hover)',
+        'neu-inset': 'var(--neu-inset)',
+        'neu-inset-sm': 'var(--neu-inset-sm)',
       },
       keyframes: {
         fadeIn: {
@@ -92,17 +95,12 @@ export default {
           '100%': { opacity: '1', transform: 'translateY(0)' },
         },
         scaleIn: {
-          '0%': { opacity: '0', transform: 'scale(0.96)' },
+          '0%': { opacity: '0', transform: 'scale(0.97)' },
           '100%': { opacity: '1', transform: 'scale(1)' },
         },
         popIn: {
-          '0%': { opacity: '0', transform: 'scale(0.92)' },
-          '70%': { transform: 'scale(1.02)' },
+          '0%': { opacity: '0', transform: 'scale(0.95)' },
           '100%': { opacity: '1', transform: 'scale(1)' },
-        },
-        bounceSubtle: {
-          '0%, 100%': { transform: 'translateY(0)' },
-          '50%': { transform: 'translateY(-3px)' },
         },
         pulseGlow: {
           '0%, 100%': { opacity: '1' },
@@ -110,14 +108,13 @@ export default {
         },
       },
       animation: {
-        'fade-in': 'fadeIn 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards',
-        'fade-out': 'fadeOut 0.18s cubic-bezier(0.16, 1, 0.3, 1) forwards',
-        'slide-up': 'slideUp 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards',
-        'slide-down': 'slideDown 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards',
-        'scale-in': 'scaleIn 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards',
-        'pop-in': 'popIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards',
-        'bounce-subtle': 'bounceSubtle 2s ease-in-out infinite',
-        'pulse-glow': 'pulseGlow 2s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+        'fade-in': 'fadeIn 0.5s cubic-bezier(0.22, 1, 0.36, 1) forwards',
+        'fade-out': 'fadeOut 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards',
+        'slide-up': 'slideUp 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards',
+        'slide-down': 'slideDown 0.5s cubic-bezier(0.22, 1, 0.36, 1) forwards',
+        'scale-in': 'scaleIn 0.5s cubic-bezier(0.22, 1, 0.36, 1) forwards',
+        'pop-in': 'popIn 0.5s cubic-bezier(0.22, 1, 0.36, 1) forwards',
+        'pulse-glow': 'pulseGlow 2.8s cubic-bezier(0.4, 0, 0.6, 1) infinite',
       },
     },
   },

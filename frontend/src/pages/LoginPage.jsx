@@ -20,6 +20,17 @@ export default function LoginPage() {
   const [loading, setLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
 
+  // Custom inline errors (the form is `noValidate`: the browser never
+  // shows its own bubbles).
+  const [errors, setErrors] = useState({});
+  const clearError = (field) =>
+    setErrors((prev) => {
+      if (!prev[field]) return prev;
+      const next = { ...prev };
+      delete next[field];
+      return next;
+    });
+
   const [searchParams] = useSearchParams();
   const rawNext = searchParams.get('next') || searchParams.get('returnUrl');
   const validNext = isValidNextUrl(rawNext) ? rawNext : null;
@@ -35,7 +46,14 @@ export default function LoginPage() {
     setErrorMessage('');
     setDisabledDetails(null);
     const cleanUsername = username.trim().toLowerCase();
-    if (!cleanUsername || !password) return;
+    const nextErrors = {};
+    if (!cleanUsername) nextErrors.username = 'Enter your username.';
+    if (!password) nextErrors.password = 'Enter your password.';
+    if (Object.keys(nextErrors).length > 0) {
+      setErrors(nextErrors);
+      return;
+    }
+    setErrors({});
 
     // Clear any previous demo mode flag so real credentials query the real backend
     disableDemoMode();
@@ -75,12 +93,12 @@ export default function LoginPage() {
 
       <div className="sm:mx-auto sm:w-full sm:max-w-md text-center">
         <Link to="/" className="inline-flex items-center gap-2 mb-4 group">
-          <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-brand-600 to-emerald-400 flex items-center justify-center text-slate-950 shadow-lg shadow-brand-500/20 group-hover:scale-105 transition-transform duration-200">
+          <div className="neu-icon-well !text-accent">
             <Split className="w-6 h-6 font-bold" />
           </div>
-          <span className="font-extrabold text-2xl tracking-tight text-text">Expense Splitter</span>
+          <span className="font-semibold text-2xl tracking-tight text-text">Expense Splitter</span>
         </Link>
-        <h2 className="text-xl font-bold text-text">Sign in to your account</h2>
+        <h2 className="text-xl font-medium text-text">Sign in to your account</h2>
         <p className="mt-1 text-xs text-text-muted">
           Or{' '}
           <Link
@@ -89,7 +107,7 @@ export default function LoginPage() {
                 ? `/register?next=${encodeURIComponent(validNext)}`
                 : '/register'
             }
-            className="text-emerald-600 dark:text-emerald-400 hover:underline font-semibold"
+            className="text-success hover:underline font-semibold"
           >
             create a new account
           </Link>
@@ -97,7 +115,7 @@ export default function LoginPage() {
       </div>
 
       <div className="mt-6 sm:mx-auto sm:w-full sm:max-w-md">
-        <Card elevation="low" className="space-y-5">
+        <Card elevation="low" className="space-y-5 !shadow-neu-lg">
           <AnimatePresence>
             {disabledDetails ? (
               <m.div
@@ -105,17 +123,17 @@ export default function LoginPage() {
                 animate={{ opacity: 1, y: 0, scale: 1 }}
                 exit={{ opacity: 0, y: -4, scale: 0.98 }}
                 transition={springs.snappy}
-                className="p-4 rounded-xl bg-rose-500/10 border border-rose-500/20 text-rose-700 dark:text-rose-300 text-xs space-y-2.5"
+                className="neu-inset-sm rounded-[20px] p-4 text-danger text-xs space-y-2.5"
                 role="alert"
               >
-                <div className="flex items-center gap-2 font-bold text-rose-800 dark:text-rose-200">
-                  <AlertCircle className="w-4 h-4 shrink-0 text-rose-600 dark:text-rose-400" />
+                <div className="flex items-center gap-2 font-bold text-danger">
+                  <AlertCircle className="w-4 h-4 shrink-0 text-danger" />
                   <span>Account Deactivated</span>
                 </div>
                 <p>Your account has been deactivated by an administrator.</p>
-                <div className="p-2.5 rounded-lg bg-surface/80 border border-rose-500/30 text-[11px]">
+                <div className="neu-inset-sm rounded-[16px] p-2.5 text-[11px]">
                   <span className="font-semibold text-text block mb-0.5">Reason:</span>
-                  <p className="italic text-rose-600 dark:text-rose-400">&ldquo;{disabledDetails.reason}&rdquo;</p>
+                  <p className="italic text-danger">&ldquo;{disabledDetails.reason}&rdquo;</p>
                 </div>
                 <p className="text-[11px] text-text-muted">
                   If you believe this was done in error, please contact your workspace administrator.
@@ -127,7 +145,7 @@ export default function LoginPage() {
                 animate={{ opacity: 1, y: 0, scale: 1 }}
                 exit={{ opacity: 0, y: -4, scale: 0.98 }}
                 transition={springs.snappy}
-                className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/20 text-rose-600 dark:text-rose-400 text-xs flex items-center gap-2"
+                className="neu-inset-sm rounded-[20px] p-3 text-danger text-xs flex items-center gap-2"
                 role="alert"
               >
                 <AlertCircle className="w-4 h-4 shrink-0" />
@@ -136,7 +154,7 @@ export default function LoginPage() {
             ) : null}
           </AnimatePresence>
 
-          <form onSubmit={handleSubmit} className="space-y-4">
+          <form onSubmit={handleSubmit} noValidate className="space-y-4">
             <Input
               label="Username"
               type="text"
@@ -147,7 +165,11 @@ export default function LoginPage() {
               required
               placeholder="e.g. vikram"
               value={username}
-              onChange={(e) => setUsername(e.target.value.toLowerCase())}
+              onChange={(e) => {
+                setUsername(e.target.value.toLowerCase());
+                clearError('username');
+              }}
+              error={errors.username}
               hint="Enter your unique Expense Splitter username"
             />
 
@@ -160,7 +182,7 @@ export default function LoginPage() {
                       ? `/forgot-password?next=${encodeURIComponent(validNext)}`
                       : '/forgot-password'
                   }
-                  className="text-xs text-brand-600 dark:text-brand-400 hover:underline flex items-center gap-1 font-medium"
+                  className="text-xs text-primary hover:underline flex items-center gap-1 font-medium"
                 >
                   <KeyRound className="w-3 h-3" />
                   Forgot password?
@@ -171,12 +193,16 @@ export default function LoginPage() {
                 required
                 placeholder="••••••••"
                 value={password}
-                onChange={(e) => setPassword(e.target.value)}
+                onChange={(e) => {
+                  setPassword(e.target.value);
+                  clearError('password');
+                }}
+                error={errors.password}
                 rightIcon={
                   <button
                     type="button"
                     onClick={() => setShowPassword((prev) => !prev)}
-                    className="p-1 hover:text-text transition focus:outline-none"
+                    className="neu-btn neu-btn-icon-sm neu-btn-ghost"
                     aria-label={showPassword ? 'Hide password' : 'Show password'}
                   >
                     {showPassword ? (

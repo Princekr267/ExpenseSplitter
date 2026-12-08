@@ -3,12 +3,12 @@ import { m, AnimatePresence, useReducedMotion } from 'motion/react';
 import { easings } from '../../motion/tokens.js';
 
 const ENTRIES = [
-  { name: 'Aarav', text: 'paid ₹1,200 for Airport Cab', time: '2 min ago', color: '#08b98d' },
-  { name: 'Diya', text: 'added Groceries • ₹860', time: '6 min ago', color: '#d97706' },
-  { name: 'Rohan', text: 'settled his share of IMAX Tickets', time: '11 min ago', color: '#0284c7' },
-  { name: 'Meera', text: 'marked Wi-Fi bill as Half Paid', time: '18 min ago', color: '#db2777' },
-  { name: 'Aarav', text: 'shared the statement on WhatsApp', time: '24 min ago', color: '#08b98d' },
-  { name: 'Diya', text: 'cleared Electricity • adjusted earlier', time: '31 min ago', color: '#d97706' },
+  { name: 'Aarav', text: 'paid ₹1,200 for Airport Cab', time: '2 min ago', color: '#5f7d99' },
+  { name: 'Diya', text: 'added Groceries • ₹860', time: '6 min ago', color: '#8f6f27' },
+  { name: 'Rohan', text: 'settled his share of IMAX Tickets', time: '11 min ago', color: '#5f7396' },
+  { name: 'Meera', text: 'marked Wi-Fi bill as Half Paid', time: '18 min ago', color: '#8f5d70' },
+  { name: 'Aarav', text: 'shared the statement on WhatsApp', time: '24 min ago', color: '#5f7d99' },
+  { name: 'Diya', text: 'cleared Electricity • adjusted earlier', time: '31 min ago', color: '#8f6f27' },
 ];
 
 /**

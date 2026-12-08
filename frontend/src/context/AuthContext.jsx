@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
-import api, { onUnauthorized, setStoredToken, clearStoredToken } from '../api/client.js';
+import api, { onUnauthorized, setStoredToken, clearStoredToken, disableDemoMode } from '../api/client.js';
 
 const AuthContext = createContext(null);
 
@@ -109,6 +109,10 @@ export function AuthProvider({ children }) {
 
   const register = async ({ name, username, password, email, phone, inviteCode, shareToken }) => {
     const cleanUsername = username ? username.trim().toLowerCase() : '';
+    // A visitor in demo mode must register against the real backend, not
+    // the offline demo engine — otherwise the "account" they just made is
+    // the Vikram demo account and their real registration never happens.
+    disableDemoMode();
     const res = await api.post('/auth/register', {
       name,
       username: cleanUsername,

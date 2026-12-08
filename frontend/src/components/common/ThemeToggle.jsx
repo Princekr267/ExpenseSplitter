@@ -4,7 +4,7 @@ import { m, AnimatePresence } from 'motion/react';
 import { useTheme } from '../../context/ThemeContext.jsx';
 import { springs, durations } from '../../motion/tokens.js';
 
-export default function ThemeToggle({ className = '', compact = false }) {
+export default function ThemeToggle({ className = '', compact = false, id = 'theme' }) {
   const { theme, setTheme } = useTheme();
 
   const options = [
@@ -27,23 +27,23 @@ export default function ThemeToggle({ className = '', compact = false }) {
     return (
       <m.button
         type="button"
-        whileTap={{ scale: 0.92 }}
+        whileTap={{ scale: 0.98 }}
         transition={springs.snappy}
         onClick={cycleTheme}
         aria-label={`Current theme: ${currentOption.label}. Click to cycle.`}
         title={`Theme: ${currentOption.label}`}
-        className={`relative p-2 rounded-xl text-text-muted hover:text-text bg-surface-raised hover:bg-surface border border-border transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 overflow-hidden cursor-pointer ${className}`}
+        className={`neu-btn neu-btn-ghost neu-btn-icon ${className}`}
       >
         <AnimatePresence mode="wait" initial={false}>
           <m.span
             key={theme}
-            initial={{ rotate: -70, scale: 0.6, opacity: 0 }}
+            initial={{ scale: 0.85, opacity: 0 }}
             animate={{ rotate: 0, scale: 1, opacity: 1 }}
-            exit={{ rotate: 70, scale: 0.6, opacity: 0 }}
+            exit={{ scale: 0.85, opacity: 0 }}
             transition={{ ...springs.snappy, duration: durations.fast }}
             className="flex items-center justify-center"
           >
-            <Icon className="w-4 h-4 text-brand-600 dark:text-brand-400" />
+            <Icon className="w-4 h-4 text-primary" />
           </m.span>
         </AnimatePresence>
       </m.button>
@@ -54,7 +54,7 @@ export default function ThemeToggle({ className = '', compact = false }) {
     <div
       role="radiogroup"
       aria-label="Theme selection"
-      className={`inline-flex items-center gap-0.5 p-1 rounded-xl bg-surface-raised border border-border ${className}`}
+      className={`neu-segmented ${className}`}
     >
       {options.map((opt) => {
         const Icon = opt.icon;
@@ -68,18 +68,23 @@ export default function ThemeToggle({ className = '', compact = false }) {
             aria-checked={isSelected}
             aria-label={opt.label}
             title={opt.label}
-            whileTap={{ scale: 0.93 }}
+            whileTap={{ scale: 0.98 }}
             onClick={() => setTheme(opt.id)}
-            className={`relative p-1.5 rounded-lg flex items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 cursor-pointer ${
-              isSelected ? 'text-brand-600 dark:text-brand-400 font-bold' : 'text-text-muted hover:text-text'
+            className={`neu-segmented-item relative p-1.5 flex items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+              isSelected ? 'is-active text-primary font-bold' : 'text-text-muted hover:text-text'
             }`}
           >
             {isSelected && (
               <m.div
-                layoutId="theme-pill-indicator"
+                // Unique per instance: the header and the mobile drawer
+                // each mount a full ThemeToggle, and a shared layoutId
+                // would let the sliding pill teleport between them.
+                layoutId={`${id}-pill-indicator`}
                 transition={springs.smooth}
-                style={{ borderRadius: 8 }}
-                className="absolute inset-0 bg-surface shadow-xs border border-border"
+                style={{ borderRadius: 9999 }}
+                // No shadow here: the button's .is-active rule already
+                // raises the pill (shadow-neu-sm on this div doubled it).
+                className="absolute inset-0 bg-surface rounded-full"
               />
             )}
             <m.span

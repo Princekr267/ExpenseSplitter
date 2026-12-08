@@ -10,6 +10,7 @@ import {
   Sparkline,
 } from '../components/charts/index.js';
 import ThemeToggle from '../components/common/ThemeToggle.jsx';
+import Dropdown from '../components/common/Dropdown.jsx';
 import { formatFullINR } from '../utils/chartMath.js';
 
 export default function DevChartsPage() {
@@ -82,13 +83,13 @@ export default function DevChartsPage() {
     <MotionConfig reducedMotion={reducedMotionMode}>
       <div className="min-h-screen bg-background text-text p-4 sm:p-8 max-w-7xl mx-auto space-y-8">
         {/* Header with Dev Controls */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 rounded-2xl bg-surface border border-border shadow-sm">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 rounded-[20px] neu-raised">
           <div>
             <div className="flex items-center gap-2">
-              <span className="px-2 py-0.5 rounded text-[11px] font-bold uppercase tracking-wider bg-primary/10 text-primary">
+              <span className="px-2 py-0.5 rounded text-[11px] font-bold uppercase tracking-wider neu-inset-sm text-primary">
                 Dev Environment
               </span>
-              <h1 className="text-xl sm:text-2xl font-bold tracking-tight">
+              <h1 className="text-xl sm:text-2xl font-light tracking-tight leading-tight">
                 Chart Primitives Visual QA
               </h1>
             </div>
@@ -101,15 +102,17 @@ export default function DevChartsPage() {
             {/* Motion toggle */}
             <div className="flex items-center gap-1.5 text-xs">
               <span className="text-text-muted font-medium">Motion:</span>
-              <select
+              <Dropdown
                 value={reducedMotionMode}
-                onChange={(e) => setReducedMotionMode(e.target.value)}
-                className="px-2 py-1 text-xs rounded-lg border border-border bg-surface-raised text-text font-medium"
-              >
-                <option value="user">User preference</option>
-                <option value="always">Force reduced</option>
-                <option value="never">Force animated</option>
-              </select>
+                onChange={setReducedMotionMode}
+                options={[
+                  { value: 'user', label: 'User preference' },
+                  { value: 'always', label: 'Force reduced' },
+                  { value: 'never', label: 'Force animated' },
+                ]}
+                ariaLabel="Motion setting"
+                buttonClassName="is-inline is-compact"
+              />
             </div>
 
             {/* Theme Toggle */}
@@ -119,7 +122,7 @@ export default function DevChartsPage() {
 
         {/* Section 1: Host Group Visualizations */}
         <section className="space-y-4">
-          <h2 className="text-sm font-bold uppercase tracking-wider text-text-muted">
+          <h2 className="text-sm font-medium uppercase tracking-wider text-text-muted">
             1. Host Group Dashboard Charts
           </h2>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
@@ -197,7 +200,7 @@ export default function DevChartsPage() {
 
         {/* Section 2: Friend Statement & Share Link Charts */}
         <section className="space-y-4">
-          <h2 className="text-sm font-bold uppercase tracking-wider text-text-muted">
+          <h2 className="text-sm font-medium uppercase tracking-wider text-text-muted">
             2. Friend Statement Visualizations
           </h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
@@ -220,21 +223,21 @@ export default function DevChartsPage() {
               subtitle="Decorative inline trajectories"
             >
               <div className="w-full space-y-3 py-4">
-                <div className="flex items-center justify-between p-3 rounded-xl bg-surface-raised/60">
+                <div className="flex items-center justify-between p-3 rounded-[20px] neu-inset-sm">
                   <span className="text-xs font-semibold">Karan (to pay ₹4,500)</span>
                   <div className="flex items-center gap-3">
                     <Sparkline data={[1200000, 1000000, 800000, 450000]} />
                     <span className="font-mono text-xs font-bold text-danger">₹4,500</span>
                   </div>
                 </div>
-                <div className="flex items-center justify-between p-3 rounded-xl bg-surface-raised/60">
+                <div className="flex items-center justify-between p-3 rounded-[20px] neu-inset-sm">
                   <span className="text-xs font-semibold">Neha (settled up)</span>
                   <div className="flex items-center gap-3">
                     <Sparkline data={[800000, 500000, 200000, 0]} />
                     <span className="font-mono text-xs font-bold text-success">₹0</span>
                   </div>
                 </div>
-                <div className="flex items-center justify-between p-3 rounded-xl bg-surface-raised/60">
+                <div className="flex items-center justify-between p-3 rounded-[20px] neu-inset-sm">
                   <span className="text-xs font-semibold">Rahul (single event)</span>
                   <div className="flex items-center gap-3">
                     <Sparkline data={[500000]} />
@@ -248,7 +251,7 @@ export default function DevChartsPage() {
 
         {/* Section 3: Admin Status Breakdown */}
         <section className="space-y-4">
-          <h2 className="text-sm font-bold uppercase tracking-wider text-text-muted">
+          <h2 className="text-sm font-medium uppercase tracking-wider text-text-muted">
             3. Admin Payments Breakdown
           </h2>
           <div className="grid grid-cols-1 gap-5">
@@ -263,7 +266,7 @@ export default function DevChartsPage() {
 
         {/* Section 4: Edge Cases & Extreme States */}
         <section className="space-y-4">
-          <h2 className="text-sm font-bold uppercase tracking-wider text-text-muted">
+          <h2 className="text-sm font-medium uppercase tracking-wider text-text-muted">
             4. Edge Cases: Empty, Huge & Tiny Amounts, Loading, Error
           </h2>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">

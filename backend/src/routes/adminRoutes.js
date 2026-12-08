@@ -36,6 +36,28 @@ import { authenticate } from '../middleware/authMiddleware.js';
 import { requireAdmin } from '../middleware/roleMiddleware.js';
 import { validate } from '../middleware/validate.js';
 import { adminAnalyticsQuerySchema } from '../validations/analyticsValidation.js';
+import {
+  toggleUserStatusSchema,
+  changeUserRoleSchema,
+  forceSignOutUserSchema,
+  impersonateUserSchema,
+  updateUserDisplayNameSchema,
+  generateResetCredentialSchema,
+  transferGroupHostSchema,
+  freezeGroupSchema,
+  unfreezeGroupSchema,
+  reopenGroupAdminSchema,
+  restoreGroupAdminSchema,
+  updateAdminSettingsSchema,
+  overrideExpenseSchema,
+  overridePaymentSchema,
+  exportEntitySchema,
+  dismissResetRequestSchema,
+  getUserDetailSchema,
+  getAdminGroupLedgerSchema,
+  revokeShareLinkAdminSchema,
+  revokeGroupShareLinksSchema,
+} from '../validations/adminValidation.js';
 import { getAdminAnalytics } from '../controllers/analyticsController.js';
 
 const router = Router();
@@ -50,33 +72,33 @@ router.get('/analytics', validate(adminAnalyticsQuerySchema), getAdminAnalytics)
 
 // Users management
 router.get('/users', getUsers);
-router.get('/users/:userId', getUserDetail);
-router.patch('/users/:userId/status', toggleUserStatus);
-router.patch('/users/:userId/role', changeUserRole);
-router.post('/users/:userId/force-sign-out', forceSignOutUser);
-router.post('/users/:userId/impersonate', impersonateUser);
-router.patch('/users/:userId/name', updateUserDisplayName);
-router.post('/users/:id/reset-credential', generateResetCredential);
+router.get('/users/:userId', validate(getUserDetailSchema), getUserDetail);
+router.patch('/users/:userId/status', validate(toggleUserStatusSchema), toggleUserStatus);
+router.patch('/users/:userId/role', validate(changeUserRoleSchema), changeUserRole);
+router.post('/users/:userId/force-sign-out', validate(forceSignOutUserSchema), forceSignOutUser);
+router.post('/users/:userId/impersonate', validate(impersonateUserSchema), impersonateUser);
+router.patch('/users/:userId/name', validate(updateUserDisplayNameSchema), updateUserDisplayName);
+router.post('/users/:id/reset-credential', validate(generateResetCredentialSchema), generateResetCredential);
 
 // Groups management
 router.get('/groups', getAdminGroups);
-router.get('/groups/:groupId', getAdminGroupLedger);
-router.post('/groups/:groupId/freeze', freezeGroup);
-router.post('/groups/:groupId/unfreeze', unfreezeGroup);
-router.post('/groups/:groupId/reopen', reopenGroupAdmin);
-router.post('/groups/:groupId/restore', restoreGroupAdmin);
-router.post('/groups/:groupId/transfer-host', transferGroupHost);
+router.get('/groups/:groupId', validate(getAdminGroupLedgerSchema), getAdminGroupLedger);
+router.post('/groups/:groupId/freeze', validate(freezeGroupSchema), freezeGroup);
+router.post('/groups/:groupId/unfreeze', validate(unfreezeGroupSchema), unfreezeGroup);
+router.post('/groups/:groupId/reopen', validate(reopenGroupAdminSchema), reopenGroupAdmin);
+router.post('/groups/:groupId/restore', validate(restoreGroupAdminSchema), restoreGroupAdmin);
+router.post('/groups/:groupId/transfer-host', validate(transferGroupHostSchema), transferGroupHost);
 
 // Expenses & Payments oversight
 router.get('/expenses', getAdminExpenses);
-router.post('/expenses/:id/override', overrideExpense);
+router.post('/expenses/:id/override', validate(overrideExpenseSchema), overrideExpense);
 router.get('/payments', getAdminPayments);
-router.post('/payments/:id/override', overridePayment);
+router.post('/payments/:id/override', validate(overridePaymentSchema), overridePayment);
 
 // Share links & invites oversight
 router.get('/share-links', getAdminShareLinks);
-router.post('/share-links/:personId/revoke', revokeShareLink);
-router.post('/share-links/group/:groupId/revoke-all', revokeGroupShareLinks);
+router.post('/share-links/:personId/revoke', validate(revokeShareLinkAdminSchema), revokeShareLink);
+router.post('/share-links/group/:groupId/revoke-all', validate(revokeGroupShareLinksSchema), revokeGroupShareLinks);
 
 // Data integrity checker
 router.get('/integrity', getIntegrityReport);
@@ -84,17 +106,17 @@ router.post('/integrity/run', runIntegrity);
 
 // System settings
 router.get('/settings', getAdminSettings);
-router.put('/settings', updateAdminSettings);
-router.patch('/settings', updateAdminSettings);
+router.put('/settings', validate(updateAdminSettingsSchema), updateAdminSettings);
+router.patch('/settings', validate(updateAdminSettingsSchema), updateAdminSettings);
 
 // Reset requests queue
 router.get('/reset-requests', getResetRequests);
-router.post('/reset-requests/:id/dismiss', dismissResetRequest);
+router.post('/reset-requests/:id/dismiss', validate(dismissResetRequestSchema), dismissResetRequest);
 
 // Audit logs
 router.get('/audit-logs', getAuditLogs);
 
 // CSV Export
-router.post('/export/:entity', exportEntity);
+router.post('/export/:entity', validate(exportEntitySchema), exportEntity);
 
 export default router;

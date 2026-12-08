@@ -154,7 +154,7 @@ export function GroupChartsSection({
                 </div>
               )}
               <div className="flex items-center gap-1.5">
-                <span className="w-2.5 h-2.5 rounded-full bg-slate-400 dark:bg-slate-600 flex-shrink-0" />
+                <span className="w-2.5 h-2.5 rounded-full bg-text-muted flex-shrink-0" />
                 <span className="text-text-muted">Remaining:</span>
                 <span className="font-mono font-medium text-text">
                   {formatCompactINR(collected.remaining, true)}
@@ -166,7 +166,7 @@ export function GroupChartsSection({
         >
           {isFullyRecovered ? (
             <div className="flex flex-col items-center justify-center p-6 text-center space-y-2">
-              <div className="w-16 h-16 rounded-full bg-success/10 text-success flex items-center justify-center">
+              <div className="w-16 h-16 rounded-full neu-inset-sm text-success flex items-center justify-center">
                 <CheckCircle2 className="w-9 h-9" />
               </div>
               <span className="text-xl font-black text-text font-mono">100%</span>
@@ -230,14 +230,14 @@ export function GroupChartsSection({
           legend={
             <div className="flex flex-col gap-1 text-[11px]">
               <div className="flex items-center gap-1.5">
-                <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 flex-shrink-0" />
+                <span className="w-2.5 h-2.5 rounded-full bg-success flex-shrink-0" />
                 <span className="text-text-muted">Online:</span>
                 <span className="font-mono font-medium text-text">
                   {formatCompactINR(modes.online?.amount || 0, true)}
                 </span>
               </div>
               <div className="flex items-center gap-1.5">
-                <span className="w-2.5 h-2.5 rounded-full bg-indigo-500 flex-shrink-0" />
+                <span className="w-2.5 h-2.5 rounded-full bg-info flex-shrink-0" />
                 <span className="text-text-muted">Cash:</span>
                 <span className="font-mono font-medium text-text">
                   {formatCompactINR(modes.cash?.amount || 0, true)}
@@ -299,11 +299,11 @@ export function GroupChartsSkeleton() {
   return (
     <div className="space-y-5 animate-pulse">
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
-        <div className="lg:col-span-2 h-72 rounded-2xl bg-surface-raised/80 border border-border" />
-        <div className="lg:col-span-1 h-72 rounded-2xl bg-surface-raised/80 border border-border" />
-        <div className="md:col-span-2 lg:col-span-1 h-72 rounded-2xl bg-surface-raised/80 border border-border" />
-        <div className="lg:col-span-1 h-72 rounded-2xl bg-surface-raised/80 border border-border" />
-        <div className="lg:col-span-1 h-72 rounded-2xl bg-surface-raised/80 border border-border" />
+        <div className="lg:col-span-2 h-72 rounded-[20px] bg-surface/80" />
+        <div className="lg:col-span-1 h-72 rounded-[20px] bg-surface/80" />
+        <div className="md:col-span-2 lg:col-span-1 h-72 rounded-[20px] bg-surface/80" />
+        <div className="lg:col-span-1 h-72 rounded-[20px] bg-surface/80" />
+        <div className="lg:col-span-1 h-72 rounded-[20px] bg-surface/80" />
       </div>
     </div>
   );

@@ -28,13 +28,13 @@ export const fadeIn = {
 export const fadeUp = {
   hidden: {
     opacity: 0,
-    y: 10,
+    y: 8,
   },
   visible: {
     opacity: 1,
     y: 0,
     transition: {
-      duration: durations.base,
+      duration: durations.slow,
       ease: easings.premium,
     },
   },
@@ -42,7 +42,7 @@ export const fadeUp = {
     opacity: 0,
     y: -6,
     transition: {
-      duration: durations.fast,
+      duration: durations.base,
       ease: easings.easeIn,
     },
   },
@@ -51,7 +51,7 @@ export const fadeUp = {
 export const scaleIn = {
   hidden: {
     opacity: 0,
-    scale: 0.95,
+    scale: 0.97,
   },
   visible: {
     opacity: 1,
@@ -60,9 +60,9 @@ export const scaleIn = {
   },
   exit: {
     opacity: 0,
-    scale: 0.96,
+    scale: 0.98,
     transition: {
-      duration: durations.fast,
+      duration: durations.base,
       ease: easings.easeIn,
     },
   },
@@ -75,14 +75,14 @@ export const staggerContainer = {
   visible: (custom = {}) => ({
     opacity: 1,
     transition: {
-      staggerChildren: custom.staggerChildren ?? 0.05,
-      delayChildren: custom.delayChildren ?? 0.02,
+      staggerChildren: custom.staggerChildren ?? 0.08,
+      delayChildren: custom.delayChildren ?? 0.04,
     },
   }),
   exit: {
     opacity: 0,
     transition: {
-      staggerChildren: 0.03,
+      staggerChildren: 0.05,
       staggerDirection: -1,
     },
   },
@@ -91,7 +91,7 @@ export const staggerContainer = {
 export const listItem = {
   hidden: {
     opacity: 0,
-    y: 8,
+    y: 6,
   },
   visible: {
     opacity: 1,
@@ -105,7 +105,7 @@ export const listItem = {
     opacity: 0,
     scale: 0.98,
     transition: {
-      duration: durations.fast,
+      duration: durations.base,
       ease: easings.easeIn,
     },
   },

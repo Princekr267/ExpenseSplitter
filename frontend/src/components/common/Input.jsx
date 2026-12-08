@@ -3,8 +3,16 @@ import { m, AnimatePresence } from 'motion/react';
 import { durations, easings } from '../../motion/tokens.js';
 
 /**
- * Modern, accessible Form Input component with label, helper hint, error state, and icon slots.
- * Features physics-based error shake and smooth error message height transitions.
+ * Neumorphic Form Input: a CONCAVE well sunk into the ground (inset
+ * dual shadows). Focus deepens the inset and adds a slate ring.
+ * Error state adds a muted red ring. Pill by default.
+ *
+ * Native validation is NEVER used here: `required` only renders the
+ * `*` in the label, and constraint attributes (`min`, `max`, `step`,
+ * `pattern`, `minLength`) are stripped before they reach the DOM, so
+ * the browser can never show its own "Please fill out this field."
+ * bubble. Callers validate in JS and pass the message as `error`.
+ * Forms must also carry `noValidate`.
  */
 const Input = forwardRef(function Input(
   {
@@ -19,11 +27,21 @@ const Input = forwardRef(function Input(
     className = '',
     required = false,
     disabled = false,
+    // Native constraint attributes are deliberately swallowed here:
+    // they would let the browser show its own validation bubble.
+    // Validation is done in JS by the owning form instead.
+    min,
+    max,
+    step,
+    pattern,
+    minLength,
     ...props
   },
   ref
 ) {
   const inputId = id || name || (label ? label.toLowerCase().replace(/\s+/g, '-') : undefined);
+  const errorId = error ? `${inputId}-error` : undefined;
+  const hintId = !error && hint ? `${inputId}-hint` : undefined;
 
   return (
     <div className="w-full space-y-1.5">
@@ -33,7 +51,7 @@ const Input = forwardRef(function Input(
             htmlFor={inputId}
             className="block text-xs font-semibold uppercase tracking-wider text-text-muted"
           >
-            {label} {required && <span className="text-rose-500">*</span>}
+            {label} {required && <span className="text-danger">*</span>}
           </label>
         </div>
       )}
@@ -55,15 +73,16 @@ const Input = forwardRef(function Input(
           name={name}
           type={type}
           disabled={disabled}
-          required={required}
+          aria-invalid={error ? true : undefined}
+          aria-required={required || undefined}
+          aria-describedby={errorId || hintId}
           className={`
-            w-full rounded-xl bg-surface-raised border text-text placeholder-text-muted text-base sm:text-sm transition-all duration-150
-            focus:outline-none focus:ring-1 focus:ring-ring focus:border-ring
+            neu-input w-full text-text placeholder-text-muted text-base sm:text-sm
             disabled:opacity-50 disabled:cursor-not-allowed
-            ${leftIcon ? 'pl-10' : 'px-3.5'}
-            ${rightIcon ? 'pr-10' : 'px-3.5'}
+            ${leftIcon ? 'pl-10' : 'px-4'}
+            ${rightIcon ? 'pr-10' : 'px-4'}
             py-2.5 min-h-[42px]
-            ${error ? 'border-rose-500/80 focus:ring-rose-500 focus:border-rose-500' : 'border-border'}
+            ${error ? 'neu-input-error' : ''}
             ${className}
           `}
           {...props}
@@ -80,17 +99,19 @@ const Input = forwardRef(function Input(
         {error ? (
           <m.p
             key="error"
+            id={errorId}
             initial={{ opacity: 0, y: -4, height: 0 }}
             animate={{ opacity: 1, y: 0, height: 'auto' }}
             exit={{ opacity: 0, y: -4, height: 0 }}
             transition={{ duration: durations.fast, ease: easings.easeOut }}
-            className="text-[11px] font-medium text-rose-500 dark:text-rose-400 mt-1 overflow-hidden"
+            className="text-[11px] font-medium text-danger mt-1 overflow-hidden"
           >
             {error}
           </m.p>
         ) : hint ? (
           <m.p
             key="hint"
+            id={hintId}
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}

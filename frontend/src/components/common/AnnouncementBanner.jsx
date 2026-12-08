@@ -65,18 +65,16 @@ export default function AnnouncementBanner() {
     <div
       ref={bannerRef}
       role="alert"
-      className={`w-full px-4 py-2 sm:py-2.5 text-xs font-medium border-b transition-colors relative ${
-        isWarning
-          ? 'bg-amber-500/15 border-amber-500/30 text-amber-900 dark:text-amber-200'
-          : 'bg-brand-500/15 border-brand-500/30 text-brand-900 dark:text-brand-200'
+      className={`neu-raised-sm w-full px-4 py-2 sm:py-2.5 text-xs font-medium transition-colors relative ${
+        isWarning ? 'text-warning' : 'text-primary'
       }`}
     >
       <div className="max-w-5xl mx-auto relative flex items-center justify-center px-7 sm:px-10 min-h-[1.5rem]">
         <p className="text-center text-xs sm:text-sm font-medium leading-relaxed">
           {isWarning ? (
-            <AlertTriangle className="w-4 h-4 shrink-0 inline-block align-text-bottom mr-1.5 -mt-0.5 text-amber-600 dark:text-amber-400" />
+            <AlertTriangle className="w-4 h-4 shrink-0 inline-block align-text-bottom mr-1.5 -mt-0.5 text-warning" />
           ) : (
-            <Info className="w-4 h-4 shrink-0 inline-block align-text-bottom mr-1.5 -mt-0.5 text-brand-600 dark:text-brand-400" />
+            <Info className="w-4 h-4 shrink-0 inline-block align-text-bottom mr-1.5 -mt-0.5 text-primary" />
           )}
           {/* Strictly plain text rendering - NO dangerouslySetInnerHTML */}
           <span>{String(announcement.message)}</span>
@@ -84,7 +82,7 @@ export default function AnnouncementBanner() {
         <button
           onClick={handleDismiss}
           aria-label="Dismiss announcement"
-          className="absolute right-0 top-1/2 -translate-y-1/2 p-1 rounded-md hover:bg-black/10 dark:hover:bg-white/10 text-current cursor-pointer transition shrink-0"
+          className="neu-btn neu-btn-icon-sm neu-btn-ghost absolute right-0 top-0 bottom-0 my-auto shrink-0"
         >
           <X className="w-3.5 h-3.5" />
         </button>

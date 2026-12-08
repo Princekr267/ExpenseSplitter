@@ -76,7 +76,12 @@ export const registerSchema = {
       password: passwordSchema,
       email: optionalEmailSchema,
       phone: optionalPhoneSchema,
-      inviteCode: z.string().trim().optional(),
+      inviteCode: z.string().trim().max(500).optional(),
+      // The frontend sends shareToken when a member registers from a
+      // share link (/register?shareToken=...). It must be declared here:
+      // the validate middleware strips undeclared keys, so without this
+      // the controller's share-link branch could never see the token.
+      shareToken: z.string().trim().max(500).optional(),
     })
     .refine((data) => data.password.toLowerCase() !== data.username.toLowerCase(), {
       message: 'Password cannot be equal to your username',

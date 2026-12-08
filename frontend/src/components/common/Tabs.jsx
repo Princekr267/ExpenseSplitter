@@ -3,8 +3,9 @@ import { m } from 'motion/react';
 import { springs } from '../../motion/tokens.js';
 
 /**
- * Accessible Tab Navigation component supporting icons, counters, and pulse badges
- * with a physics-based sliding active indicator.
+ * Neumorphic Tabs: an INSET segmented bar; the selected tab is a
+ * RAISED pill that slides between options (layoutId). Tapping a tab
+ * sinks it briefly (:active -> inset). No underline, no border.
  */
 export default function Tabs({
   tabs = [], // [{ id, label, icon, count, badgeAlert }]
@@ -17,7 +18,7 @@ export default function Tabs({
     <div
       role="tablist"
       aria-label="Content sections"
-      className={`border-b border-border flex items-center gap-2 sm:gap-6 overflow-x-auto no-scrollbar relative ${className}`}
+      className={`neu-segmented overflow-x-auto no-scrollbar max-w-full ${className}`}
     >
       {tabs.map((tab) => {
         const isActive = activeTab === tab.id;
@@ -35,50 +36,49 @@ export default function Tabs({
             transition={springs.snappy}
             onClick={() => onChange(tab.id)}
             className={`
-              relative pb-3 pt-1 min-h-11 sm:min-h-0 text-xs sm:text-sm font-bold flex items-center gap-2 shrink-0 cursor-pointer select-none focus-visible:ring-2 focus-visible:ring-brand-500 rounded-t-lg transition-colors ${tab.className || ''}
-              ${
-                isActive
-                  ? 'text-text'
-                  : 'text-text-muted hover:text-text'
-              }
+              neu-segmented-item relative px-3 py-1.5 min-h-11 sm:min-h-[36px] text-xs sm:text-sm flex items-center gap-2 shrink-0 focus-visible:ring-2 focus-visible:ring-ring ${tab.className || ''}
+              ${isActive ? 'is-active' : ''}
             `}
           >
-            {Icon && (
-              <m.div
-                animate={{ scale: isActive ? 1.1 : 1 }}
-                transition={springs.snappy}
-                className="flex items-center"
-              >
-                <Icon className={`w-4 h-4 ${isActive ? 'text-brand-500' : 'text-text-muted'}`} />
-              </m.div>
-            )}
-            <span>{tab.label}</span>
-            {tab.count !== undefined && (
-              <span
-                className={`
-                  px-1.5 py-0.5 rounded-full text-[10px] font-mono font-bold leading-none transition-colors
-                  ${
-                    isActive
-                      ? 'bg-brand-500/15 text-emerald-600 dark:text-emerald-400'
-                      : 'bg-surface-raised text-text-muted'
-                  }
-                `}
-              >
-                {tab.count}
-              </span>
-            )}
-            {tab.badgeAlert && (
-              <span className="w-2 h-2 rounded-full bg-amber-500 animate-pulse" />
-            )}
-
-            {/* Sliding Active Underline */}
             {isActive && (
               <m.div
                 layoutId={layoutId}
                 transition={springs.smooth}
-                className="absolute bottom-0 left-0 right-0 h-0.5 bg-brand-500 rounded-full"
+                // No shadow here: the button's .is-active rule already
+                // raises the pill (shadow-neu-sm on this div doubled it).
+                className="absolute inset-0 rounded-full bg-surface"
+                aria-hidden="true"
               />
             )}
+            <span className="relative z-10 flex items-center gap-2">
+              {Icon && (
+                <m.div
+                  animate={{ scale: isActive ? 1.1 : 1 }}
+                  transition={springs.snappy}
+                  className="flex items-center"
+                >
+                  <Icon className={`w-4 h-4 ${isActive ? 'text-primary' : 'text-text-muted'}`} />
+                </m.div>
+              )}
+              <span>{tab.label}</span>
+              {tab.count !== undefined && (
+                <span
+                  className={`
+                    px-1.5 py-0.5 rounded-full text-[10px] font-mono font-bold leading-none transition-colors
+                    ${
+                      isActive
+                        ? 'bg-[var(--primary-neu-bg)] text-[var(--primary-neu-text)]'
+                        : 'bg-surface shadow-neu-inset-sm text-text-muted'
+                    }
+                  `}
+                >
+                  {tab.count}
+                </span>
+              )}
+              {tab.badgeAlert && (
+                <span className="w-2 h-2 rounded-full bg-warning animate-pulse" />
+              )}
+            </span>
           </m.button>
         );
       })}

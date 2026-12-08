@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect, useCallback } from 'react';
+import React, { useState, useRef, useEffect, useLayoutEffect, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 import {
   Copy,
@@ -36,6 +36,9 @@ export default function PersonCopyDropdown({ group, person, isHost = false, onDe
   const [justCopied, setJustCopied] = useState(false);
   // Fixed viewport position of the portaled menu, measured from the trigger.
   const [menuPos, setMenuPos] = useState(null);
+  // Last applied position, so the re-measure loop below only triggers a
+  // re-render when the menu actually moved (>= 1px).
+  const lastPosRef = useRef(null);
 
   const triggerRef = useRef(null);
   const menuRef = useRef(null);
@@ -57,10 +60,18 @@ export default function PersonCopyDropdown({ group, person, isHost = false, onDe
   // Measure the trigger button and place the menu fixed in the viewport:
   // right-aligned to the button's right edge, below it when there is room,
   // flipped above it when there is not, and clamped inside the viewport.
+  // The height used is the REAL menu height once mounted — the old code
+  // always used a fixed 360px estimate, which is nearly double the real
+  // ~180px menu for a host's own card, so it flipped above (and clamped
+  // to the top of the screen) whenever the trigger sat in the lower half
+  // of a laptop viewport. The estimate only covers the very first paint
+  // before the menu exists in the DOM; the layout effect below refines
+  // it with the measured height before anything is painted.
   const updatePosition = useCallback(() => {
     const trigger = triggerRef.current;
-    if (!trigger) return;
+    if (!trigger) return false;
     const rect = trigger.getBoundingClientRect();
+    const menuHeight = menuRef.current?.offsetHeight || MENU_HEIGHT_ESTIMATE;
 
     const left = Math.max(
       VIEWPORT_MARGIN,
@@ -68,11 +79,28 @@ export default function PersonCopyDropdown({ group, person, isHost = false, onDe
     );
 
     const belowTop = rect.bottom + MENU_GAP;
-    const fitsBelow = belowTop + MENU_HEIGHT_ESTIMATE <= window.innerHeight - VIEWPORT_MARGIN;
-    const aboveTop = rect.top - MENU_GAP - MENU_HEIGHT_ESTIMATE;
-    const top = fitsBelow ? belowTop : Math.max(VIEWPORT_MARGIN, aboveTop);
+    const fitsBelow = belowTop + menuHeight <= window.innerHeight - VIEWPORT_MARGIN;
+    let top;
+    if (fitsBelow) {
+      top = belowTop;
+    } else {
+      const aboveTop = rect.top - MENU_GAP - menuHeight;
+      // Flip above only when the whole menu fits there. Otherwise keep
+      // it below the trigger but clamped inside the viewport — never pin
+      // it to the top of the screen, far away from the button that
+      // opened it.
+      top =
+        aboveTop >= VIEWPORT_MARGIN
+          ? aboveTop
+          : Math.max(VIEWPORT_MARGIN, window.innerHeight - VIEWPORT_MARGIN - menuHeight);
+    }
 
-    setMenuPos({ top, left });
+    const prev = lastPosRef.current;
+    if (!prev || Math.abs(prev.top - top) >= 1 || Math.abs(prev.left - left) >= 1) {
+      lastPosRef.current = { top, left };
+      setMenuPos({ top, left });
+    }
+    return true;
   }, []);
 
   const handleToggle = () => {
@@ -80,9 +108,42 @@ export default function PersonCopyDropdown({ group, person, isHost = false, onDe
       setIsOpen(false);
       return;
     }
+    // First paint is positioned from the trigger (estimate height); the
+    // layout effect below refines it with the real menu height before
+    // anything reaches the screen.
     updatePosition();
     setIsOpen(true);
   };
+
+  // While the menu is open, keep it glued to the trigger. The scroll
+  // and resize listeners cover window moves, but the position was
+  // previously measured only once in the click handler — any movement
+  // of the trigger after that (layout settling once data loads,
+  // entrance animations, content above resizing) moved the button
+  // without firing a scroll event, leaving the menu stranded at the
+  // stale position. So the position is re-measured in a layout effect
+  // on open (before first paint) and then every animation frame while
+  // open; the >= 1px guard in updatePosition means the loop only
+  // re-renders when the menu actually moved.
+  useLayoutEffect(() => {
+    if (!isOpen) {
+      lastPosRef.current = null;
+      return;
+    }
+    updatePosition();
+    let raf = 0;
+    let stopped = false;
+    const tick = () => {
+      if (stopped) return;
+      updatePosition();
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => {
+      stopped = true;
+      cancelAnimationFrame(raf);
+    };
+  }, [isOpen, updatePosition]);
 
   // While the menu is open: keep it glued to the trigger on scroll/resize,
   // close it on outside click (outside BOTH the trigger and the portaled
@@ -310,15 +371,15 @@ ${balanceStr}${upiStr}`;
             transition: { duration: durations.fast },
           }}
           transition={springs.snappy}
-          style={{ borderRadius: 12, position: 'fixed', top: menuPos.top, left: menuPos.left, zIndex: 50 }}
-          className="w-56 bg-surface border border-border shadow-2xl py-1.5 backdrop-blur-xl text-xs space-y-0.5 transition-colors overflow-hidden"
+          style={{ borderRadius: 20, position: 'fixed', top: menuPos.top, left: menuPos.left, zIndex: 50 }}
+          className="neu-raised-lg w-56 py-1.5 px-1.5 text-xs space-y-0.5 transition-colors overflow-hidden"
         >
           <m.button
             whileTap={{ scale: 0.98 }}
             onClick={handleCopyShort}
-            className="w-full text-left px-3 py-3 sm:py-2 flex items-center gap-2.5 text-text hover:bg-surface-raised transition-colors cursor-pointer"
+            className="w-full text-left px-3 py-3 sm:py-2 flex items-center gap-2.5 text-text rounded-[16px] hover:shadow-neu-sm active:shadow-neu-inset-sm transition-shadow cursor-pointer"
           >
-            <AlignLeft className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
+            <AlignLeft className="w-4 h-4 text-success shrink-0" />
             <div>
               <span className="font-semibold block">Copy Short</span>
               <span className="text-[10px] text-text-muted block">Total, paid & remaining</span>
@@ -329,9 +390,9 @@ ${balanceStr}${upiStr}`;
             whileTap={{ scale: 0.98 }}
             onClick={handleCopyDetailed}
             disabled={loadingStatement}
-            className="w-full text-left px-3 py-3 sm:py-2 flex items-center gap-2.5 text-text hover:bg-surface-raised transition-colors disabled:opacity-50 cursor-pointer"
+            className="w-full text-left px-3 py-3 sm:py-2 flex items-center gap-2.5 text-text rounded-[16px] hover:shadow-neu-sm active:shadow-neu-inset-sm transition-shadow disabled:opacity-50 cursor-pointer"
           >
-            <FileText className="w-4 h-4 text-sky-600 dark:text-sky-400 shrink-0" />
+            <FileText className="w-4 h-4 text-info shrink-0" />
             <div>
               <span className="font-semibold block">
                 {loadingStatement ? 'Loading...' : 'Copy Detailed (WhatsApp)'}
@@ -346,9 +407,9 @@ ${balanceStr}${upiStr}`;
                 whileTap={{ scale: 0.98 }}
                 onClick={handleShareLink}
                 disabled={generatingLink}
-                className="w-full text-left px-3 py-3 sm:py-2 flex items-center gap-2.5 text-text hover:bg-surface-raised transition-colors disabled:opacity-50 cursor-pointer"
+                className="w-full text-left px-3 py-3 sm:py-2 flex items-center gap-2.5 text-text rounded-[16px] hover:shadow-neu-sm active:shadow-neu-inset-sm transition-shadow disabled:opacity-50 cursor-pointer"
               >
-                <Link2 className="w-4 h-4 text-purple-600 dark:text-purple-400 shrink-0" />
+                <Link2 className="w-4 h-4 text-info shrink-0" />
                 <div>
                   <span className="font-semibold block">
                     {generatingLink
@@ -364,11 +425,11 @@ ${balanceStr}${upiStr}`;
               </m.button>
 
               {person.linkedUserId ? (
-                <div className="px-3 py-3 sm:py-2 flex items-center gap-2.5 text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 rounded-lg mx-1">
+                <div className="neu-inset-sm px-3 py-3 sm:py-2 flex items-center gap-2.5 text-success rounded-[16px] mx-1">
                   <UserCheck className="w-4 h-4 shrink-0" />
                   <div>
                     <span className="font-bold block">Account Linked</span>
-                    <span className="text-[10px] text-emerald-600/80 dark:text-emerald-400/80 block">
+                    <span className="text-[10px] text-success/80 block">
                       Claimed by Expense Splitter user
                     </span>
                   </div>
@@ -378,9 +439,9 @@ ${balanceStr}${upiStr}`;
                   whileTap={{ scale: 0.98 }}
                   onClick={handleInviteLink}
                   disabled={generatingInvite}
-                  className="w-full text-left px-3 py-3 sm:py-2 flex items-center gap-2.5 text-text hover:bg-surface-raised transition-colors disabled:opacity-50 cursor-pointer"
+                  className="w-full text-left px-3 py-3 sm:py-2 flex items-center gap-2.5 text-text rounded-[16px] hover:shadow-neu-sm active:shadow-neu-inset-sm transition-shadow disabled:opacity-50 cursor-pointer"
                 >
-                  <UserPlus className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0" />
+                  <UserPlus className="w-4 h-4 text-warning shrink-0" />
                   <div>
                     <span className="font-semibold block">
                       {generatingInvite ? 'Generating...' : 'Invite to Claim Account'}
@@ -399,7 +460,7 @@ ${balanceStr}${upiStr}`;
           <m.button
             whileTap={{ scale: 0.98 }}
             onClick={handleShareWhatsApp}
-            className="w-full text-left px-3 py-3 sm:py-2 flex items-center gap-2.5 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/10 transition-colors font-semibold cursor-pointer"
+            className="w-full text-left px-3 py-3 sm:py-2 flex items-center gap-2.5 text-success rounded-[16px] hover:shadow-neu-sm active:shadow-neu-inset-sm transition-shadow font-semibold cursor-pointer"
           >
             <Share2 className="w-4 h-4 shrink-0" />
             <span>Share on WhatsApp</span>
@@ -412,7 +473,7 @@ ${balanceStr}${upiStr}`;
                 whileTap={{ scale: 0.98 }}
                 onClick={handleDeletePerson}
                 disabled={deletingPerson}
-                className="w-full text-left px-3 py-3 sm:py-2 flex items-center gap-2.5 text-rose-600 dark:text-rose-400 hover:bg-rose-500/10 transition-colors font-semibold cursor-pointer disabled:opacity-50"
+                className="w-full text-left px-3 py-3 sm:py-2 flex items-center gap-2.5 text-danger rounded-[16px] hover:shadow-neu-sm active:shadow-neu-inset-sm transition-shadow font-semibold cursor-pointer disabled:opacity-50"
               >
                 <Trash2 className="w-4 h-4 shrink-0" />
                 <span>{deletingPerson ? 'Removing...' : 'Remove Member'}</span>
@@ -430,10 +491,10 @@ ${balanceStr}${upiStr}`;
       <m.button
         type="button"
         ref={triggerRef}
-        whileTap={{ scale: 0.95 }}
+        whileTap={{ scale: 0.98 }}
         transition={springs.snappy}
         onClick={handleToggle}
-        className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-surface hover:bg-surface-raised text-text-muted hover:text-text border border-border transition-colors shadow-xs cursor-pointer"
+        className="neu-btn inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs"
         title="Share & Copy Statement"
       >
         <AnimatePresence mode="wait" initial={false}>
@@ -444,7 +505,7 @@ ${balanceStr}${upiStr}`;
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.6, opacity: 0 }}
               transition={springs.snappy}
-              className="flex items-center text-emerald-500"
+              className="flex items-center text-success"
             >
               <Check className="w-3.5 h-3.5" />
             </m.span>
@@ -461,7 +522,7 @@ ${balanceStr}${upiStr}`;
             </m.span>
           )}
         </AnimatePresence>
-        <span className={justCopied ? 'text-emerald-500 font-bold' : ''}>
+        <span className={justCopied ? 'text-success font-bold' : ''}>
           {justCopied ? 'Copied!' : 'Share'}
         </span>
         <m.span

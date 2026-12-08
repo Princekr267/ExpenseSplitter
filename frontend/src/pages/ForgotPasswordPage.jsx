@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useToast } from '../context/ToastContext.jsx';
-import api from '../api/client.js';
+import api, { disableDemoMode } from '../api/client.js';
 import { isValidNextUrl } from '../utils/url.js';
 import {
   Split,
@@ -47,30 +47,61 @@ export default function ForgotPasswordPage() {
   const [reqSuccess, setReqSuccess] = useState(false);
   const [reqError, setReqError] = useState('');
 
+  // Custom inline errors (both forms are `noValidate`: the browser
+  // never shows its own bubbles).
+  const [codeErrors, setCodeErrors] = useState({});
+  const [reqErrors, setReqErrors] = useState({});
+  const clearCodeError = (field) =>
+    setCodeErrors((prev) => {
+      if (!prev[field]) return prev;
+      const next = { ...prev };
+      delete next[field];
+      return next;
+    });
+  const clearReqError = (field) =>
+    setReqErrors((prev) => {
+      if (!prev[field]) return prev;
+      const next = { ...prev };
+      delete next[field];
+      return next;
+    });
+
   const handleRecoveryCodeSubmit = async (e) => {
     e.preventDefault();
     setCodeError('');
 
-    if (newPassword.length < 8) {
-      setCodeError('New password must be at least 8 characters.');
+    // Custom validation — every failure is shown inline under its field.
+    const nextErrors = {};
+    const cleanUsername = codeUsername.trim().toLowerCase();
+    if (!cleanUsername) nextErrors.username = 'Enter your username.';
+    if (!recoveryCode.trim()) {
+      nextErrors.code = 'Enter one of your recovery codes.';
+    }
+    if (!newPassword) {
+      nextErrors.password = 'Choose a new password.';
+    } else if (newPassword.length < 8) {
+      nextErrors.password = 'New password must be at least 8 characters.';
+    } else if (new TextEncoder().encode(newPassword).length > 72) {
+      nextErrors.password = 'New password cannot exceed 72 bytes.';
+    } else if (cleanUsername && newPassword.toLowerCase() === cleanUsername) {
+      nextErrors.password = 'Password cannot be your username.';
+    }
+    if (!confirmPassword) {
+      nextErrors.confirm = 'Repeat your new password.';
+    } else if (newPassword && newPassword !== confirmPassword) {
+      nextErrors.confirm = 'Passwords do not match.';
+    }
+    if (Object.keys(nextErrors).length > 0) {
+      setCodeErrors(nextErrors);
       return;
     }
-    const encoder = new TextEncoder();
-    if (encoder.encode(newPassword).length > 72) {
-      setCodeError('New password cannot exceed 72 bytes.');
-      return;
-    }
-    if (newPassword.toLowerCase() === codeUsername.trim().toLowerCase()) {
-      setCodeError('Password cannot be your username.');
-      return;
-    }
-    if (newPassword !== confirmPassword) {
-      setCodeError('Passwords do not match.');
-      return;
-    }
+    setCodeErrors({});
 
     try {
       setCodeLoading(true);
+      // Recovery must reach the real backend: in demo mode this request
+      // would be answered with a fake success and no password would change.
+      disableDemoMode();
       await api.post('/auth/recover-with-code', {
         username: codeUsername.trim().toLowerCase(),
         recoveryCode: recoveryCode.trim().toUpperCase(),
@@ -92,10 +123,17 @@ export default function ForgotPasswordPage() {
     e.preventDefault();
     setReqError('');
 
-    if (!reqUsername) return;
+    if (!reqUsername.trim()) {
+      setReqErrors({ username: 'Enter your username.' });
+      return;
+    }
+    setReqErrors({});
 
     try {
       setReqLoading(true);
+      // Same as above: a reset request must reach the real backend, never
+      // be faked by the demo engine.
+      disableDemoMode();
       await api.post('/auth/request-reset', {
         username: reqUsername.trim().toLowerCase(),
         contactChannel: reqContact.trim() || undefined,
@@ -120,12 +158,12 @@ export default function ForgotPasswordPage() {
 
       <div className="sm:mx-auto sm:w-full sm:max-w-md text-center">
         <Link to="/" className="inline-flex items-center gap-2 mb-4 group">
-          <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-brand-600 to-emerald-400 flex items-center justify-center text-slate-950 shadow-lg shadow-brand-500/20 group-hover:scale-105 transition-transform duration-200">
+          <div className="neu-icon-well !text-accent">
             <Split className="w-6 h-6 font-bold" />
           </div>
-          <span className="font-extrabold text-2xl tracking-tight text-text">Expense Splitter</span>
+          <span className="font-semibold text-2xl tracking-tight text-text">Expense Splitter</span>
         </Link>
-        <h2 className="text-xl font-bold text-text">Account Recovery</h2>
+        <h2 className="text-xl font-medium text-text">Account Recovery</h2>
         <p className="mt-1 text-xs text-text-muted">
           Remember your password?{' '}
           <Link
@@ -134,7 +172,7 @@ export default function ForgotPasswordPage() {
                 ? `/login?next=${encodeURIComponent(validNext)}`
                 : '/login'
             }
-            className="text-emerald-600 dark:text-emerald-400 hover:underline font-semibold"
+            className="text-success hover:underline font-semibold"
           >
             Sign in
           </Link>
@@ -144,7 +182,7 @@ export default function ForgotPasswordPage() {
       <div className="mt-6 sm:mx-auto sm:w-full sm:max-w-lg">
         {activeTab === 'hub' && (
           <div className="space-y-4">
-            <Card className="space-y-4 animate-scale-in">
+            <Card className="space-y-4 animate-scale-in !shadow-neu-lg">
               <div className="border-b border-border pb-3">
                 <h3 className="text-sm font-semibold text-text">Choose a Recovery Option</h3>
                 <p className="text-xs text-text-muted mt-0.5">
@@ -155,15 +193,15 @@ export default function ForgotPasswordPage() {
               {/* Option A */}
               <div
                 onClick={() => setActiveTab('code')}
-                className="p-3.5 rounded-xl border border-border hover:border-brand-500/50 bg-surface hover:bg-surface-muted/60 transition cursor-pointer flex items-start gap-3 group"
+                className="neu-raised neu-pressable p-3.5 rounded-[20px] cursor-pointer flex items-start gap-3 group"
               >
-                <div className="p-2 rounded-lg bg-brand-500/10 text-brand-600 dark:text-brand-400 shrink-0 group-hover:scale-105 transition-transform">
+                <div className="neu-icon-well !text-primary shrink-0">
                   <KeyRound className="w-5 h-5" />
                 </div>
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-bold text-text">Option A (Self-Serve)</span>
-                    <span className="text-[10px] uppercase font-semibold px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
+                    <span className="neu-inset-sm text-[10px] uppercase font-semibold px-1.5 py-0.5 rounded-full text-success">
                       Instant
                     </span>
                   </div>
@@ -172,21 +210,21 @@ export default function ForgotPasswordPage() {
                     Enter one of the 8 recovery codes saved during account registration.
                   </p>
                 </div>
-                <ArrowRight className="w-4 h-4 text-text-muted group-hover:text-brand-500 group-hover:translate-x-0.5 transition shrink-0 self-center" />
+                <ArrowRight className="w-4 h-4 text-text-muted group-hover:text-primary group-hover:translate-x-0.5 transition shrink-0 self-center" />
               </div>
 
               {/* Option B: Admin Reset Request */}
               <div
                 onClick={() => setActiveTab('request')}
-                className="p-3.5 rounded-xl border border-border hover:border-amber-500/50 bg-surface hover:bg-surface-muted/60 transition cursor-pointer flex items-start gap-3 group"
+                className="neu-raised neu-pressable p-3.5 rounded-[20px] cursor-pointer flex items-start gap-3 group"
               >
-                <div className="p-2 rounded-lg bg-amber-500/10 text-amber-600 dark:text-amber-400 shrink-0 group-hover:scale-105 transition-transform">
+                <div className="neu-icon-well !text-warning shrink-0">
                   <ShieldAlert className="w-5 h-5" />
                 </div>
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-bold text-text">Option B (Admin Assisted)</span>
-                    <span className="text-[10px] uppercase font-semibold px-1.5 py-0.5 rounded bg-amber-500/10 text-amber-600 dark:text-amber-400">
+                    <span className="neu-inset-sm text-[10px] uppercase font-semibold px-1.5 py-0.5 rounded-full text-warning">
                       Verified
                     </span>
                   </div>
@@ -195,7 +233,7 @@ export default function ForgotPasswordPage() {
                     Lost all recovery codes? Submit an identity verification ticket to the platform administrator to issue a single-use reset credential.
                   </p>
                 </div>
-                <ArrowRight className="w-4 h-4 text-text-muted group-hover:text-amber-500 group-hover:translate-x-0.5 transition shrink-0 self-center" />
+                <ArrowRight className="w-4 h-4 text-text-muted group-hover:text-warning group-hover:translate-x-0.5 transition shrink-0 self-center" />
               </div>
             </Card>
 
@@ -212,7 +250,7 @@ export default function ForgotPasswordPage() {
 
         {/* Option A Subview: Recovery Code */}
         {activeTab === 'code' && (
-          <Card className="space-y-4 animate-scale-in">
+          <Card className="space-y-4 animate-scale-in !shadow-neu-lg">
             <div className="flex items-center justify-between border-b border-border pb-3">
               <div>
                 <h3 className="text-sm font-semibold text-text">Reset with Recovery Code</h3>
@@ -221,7 +259,7 @@ export default function ForgotPasswordPage() {
               <button
                 type="button"
                 onClick={() => setActiveTab('hub')}
-                className="text-xs text-brand-600 dark:text-brand-400 hover:underline font-medium"
+                className="text-xs text-primary hover:underline font-medium"
               >
                 Back to options
               </button>
@@ -233,7 +271,7 @@ export default function ForgotPasswordPage() {
                   initial={{ opacity: 0, y: -6 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0 }}
-                  className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/20 text-rose-600 dark:text-rose-400 text-xs flex items-center gap-2"
+                  className="neu-inset-sm rounded-[20px] p-3 text-danger text-xs flex items-center gap-2"
                   role="alert"
                 >
                   <AlertCircle className="w-4 h-4 shrink-0" />
@@ -242,14 +280,18 @@ export default function ForgotPasswordPage() {
               )}
             </AnimatePresence>
 
-            <form onSubmit={handleRecoveryCodeSubmit} className="space-y-4">
+            <form onSubmit={handleRecoveryCodeSubmit} noValidate className="space-y-4">
               <Input
                 label="Username"
                 type="text"
                 required
                 placeholder="e.g. vikram"
                 value={codeUsername}
-                onChange={(e) => setCodeUsername(e.target.value.toLowerCase())}
+                onChange={(e) => {
+                  setCodeUsername(e.target.value.toLowerCase());
+                  clearCodeError('username');
+                }}
+                error={codeErrors.username}
               />
 
               <Input
@@ -258,7 +300,11 @@ export default function ForgotPasswordPage() {
                 required
                 placeholder="ABCD-EFGH"
                 value={recoveryCode}
-                onChange={(e) => setRecoveryCode(e.target.value.toUpperCase())}
+                onChange={(e) => {
+                  setRecoveryCode(e.target.value.toUpperCase());
+                  clearCodeError('code');
+                }}
+                error={codeErrors.code}
                 hint="Case-insensitive, letters & numbers (hyphen optional)"
               />
 
@@ -269,12 +315,17 @@ export default function ForgotPasswordPage() {
                   required
                   placeholder="At least 8 characters (max 72 bytes)"
                   value={newPassword}
-                  onChange={(e) => setNewPassword(e.target.value)}
+                  onChange={(e) => {
+                    setNewPassword(e.target.value);
+                    clearCodeError('password');
+                    clearCodeError('confirm');
+                  }}
+                  error={codeErrors.password}
                   rightIcon={
                     <button
                       type="button"
                       onClick={() => setShowPassword((prev) => !prev)}
-                      className="p-1 hover:text-text transition focus:outline-none"
+                      className="neu-btn neu-btn-icon-sm neu-btn-ghost"
                     >
                       {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                     </button>
@@ -288,7 +339,11 @@ export default function ForgotPasswordPage() {
                 required
                 placeholder="Repeat new password"
                 value={confirmPassword}
-                onChange={(e) => setConfirmPassword(e.target.value)}
+                onChange={(e) => {
+                  setConfirmPassword(e.target.value);
+                  clearCodeError('confirm');
+                }}
+                error={codeErrors.confirm}
               />
 
               <Button
@@ -306,7 +361,7 @@ export default function ForgotPasswordPage() {
 
         {/* Option C Subview: Admin Request */}
         {activeTab === 'request' && (
-          <Card className="space-y-4 animate-scale-in">
+          <Card className="space-y-4 animate-scale-in !shadow-neu-lg">
             <div className="flex items-center justify-between border-b border-border pb-3">
               <div>
                 <h3 className="text-sm font-semibold text-text">Request Admin Reset</h3>
@@ -315,17 +370,17 @@ export default function ForgotPasswordPage() {
               <button
                 type="button"
                 onClick={() => setActiveTab('hub')}
-                className="text-xs text-brand-600 dark:text-brand-400 hover:underline font-medium"
+                className="text-xs text-primary hover:underline font-medium"
               >
                 Back to options
               </button>
             </div>
 
             {reqSuccess ? (
-              <div className="p-4 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-800 dark:text-emerald-200 text-xs space-y-3">
+              <div className="neu-inset-sm rounded-[20px] p-4 text-success text-xs space-y-3">
                 <div className="flex items-center gap-2">
-                  <CheckCircle2 className="w-5 h-5 text-emerald-600 dark:text-emerald-400 shrink-0" />
-                  <p className="font-bold text-sm text-emerald-900 dark:text-emerald-100">
+                  <CheckCircle2 className="w-5 h-5 text-success shrink-0" />
+                  <p className="font-bold text-sm text-text">
                     Request Submitted Successfully
                   </p>
                 </div>
@@ -346,14 +401,14 @@ export default function ForgotPasswordPage() {
                 </div>
               </div>
             ) : (
-              <form onSubmit={handleAdminRequestSubmit} className="space-y-4">
+              <form onSubmit={handleAdminRequestSubmit} noValidate className="space-y-4">
                 <AnimatePresence>
                   {reqError && (
                     <m.div
                       initial={{ opacity: 0, y: -6 }}
                       animate={{ opacity: 1, y: 0 }}
                       exit={{ opacity: 0 }}
-                      className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/20 text-rose-600 dark:text-rose-400 text-xs flex items-center gap-2"
+                      className="neu-inset-sm rounded-[20px] p-3 text-danger text-xs flex items-center gap-2"
                       role="alert"
                     >
                       <AlertCircle className="w-4 h-4 shrink-0" />
@@ -368,7 +423,11 @@ export default function ForgotPasswordPage() {
                   required
                   placeholder="e.g. vikram"
                   value={reqUsername}
-                  onChange={(e) => setReqUsername(e.target.value.toLowerCase())}
+                  onChange={(e) => {
+                    setReqUsername(e.target.value.toLowerCase());
+                    clearReqError('username');
+                  }}
+                  error={reqErrors.username}
                   hint="Your registered Expense Splitter username"
                 />
 
@@ -390,7 +449,7 @@ export default function ForgotPasswordPage() {
                     placeholder="e.g. Lost recovery codes, member of Manali Road Trip group"
                     value={reqNote}
                     onChange={(e) => setReqNote(e.target.value)}
-                    className="w-full px-3 py-2 text-xs rounded-xl border border-border bg-surface text-text focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500"
+                    className="neu-input neu-input-rect w-full px-3 py-2 text-xs text-text placeholder-text-muted"
                   />
                 </div>
 

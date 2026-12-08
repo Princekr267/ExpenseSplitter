@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useToast } from '../context/ToastContext.jsx';
-import api from '../api/client.js';
+import api, { disableDemoMode } from '../api/client.js';
 import {
   Split,
   KeyRound,
@@ -37,6 +37,17 @@ export default function ResetPasswordPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [formError, setFormError] = useState('');
+
+  // Custom inline errors (the form is `noValidate`: the browser never
+  // shows its own bubbles).
+  const [errors, setErrors] = useState({});
+  const clearError = (field) =>
+    setErrors((prev) => {
+      if (!prev[field]) return prev;
+      const next = { ...prev };
+      delete next[field];
+      return next;
+    });
 
   const { addToast } = useToast();
   const navigate = useNavigate();
@@ -83,27 +94,38 @@ export default function ResetPasswordPage() {
     e.preventDefault();
     setFormError('');
 
-    if (newPassword.length < 8) {
-      setFormError('New password must be at least 8 characters.');
-      return;
-    }
-    const encoder = new TextEncoder();
-    if (encoder.encode(newPassword).length > 72) {
-      setFormError('New password cannot exceed 72 bytes.');
-      return;
-    }
+    // Custom validation — every failure is shown inline under its field.
+    const nextErrors = {};
     const targetUsername = mode === 'link' ? tokenValidation.data?.username : username.trim().toLowerCase();
-    if (targetUsername && newPassword.toLowerCase() === targetUsername.toLowerCase()) {
-      setFormError('Password cannot be your username.');
+    if (mode === 'code') {
+      if (!targetUsername) nextErrors.username = 'Enter your username.';
+      if (!resetCode.trim()) nextErrors.resetCode = 'Enter the admin reset code.';
+    }
+    if (!newPassword) {
+      nextErrors.password = 'Choose a new password.';
+    } else if (newPassword.length < 8) {
+      nextErrors.password = 'New password must be at least 8 characters.';
+    } else if (new TextEncoder().encode(newPassword).length > 72) {
+      nextErrors.password = 'New password cannot exceed 72 bytes.';
+    } else if (targetUsername && newPassword.toLowerCase() === targetUsername.toLowerCase()) {
+      nextErrors.password = 'Password cannot be your username.';
+    }
+    if (!confirmPassword) {
+      nextErrors.confirm = 'Repeat your new password.';
+    } else if (newPassword && newPassword !== confirmPassword) {
+      nextErrors.confirm = 'Passwords do not match.';
+    }
+    if (Object.keys(nextErrors).length > 0) {
+      setErrors(nextErrors);
       return;
     }
-    if (newPassword !== confirmPassword) {
-      setFormError('Passwords do not match.');
-      return;
-    }
+    setErrors({});
 
     try {
       setLoading(true);
+      // A new password must be set on the real backend: in demo mode this
+      // request would be answered with a fake success and nothing would change.
+      disableDemoMode();
       const payload = { newPassword };
       if (mode === 'link') {
         payload.token = token;
@@ -132,40 +154,36 @@ export default function ResetPasswordPage() {
 
       <div className="sm:mx-auto sm:w-full sm:max-w-md text-center">
         <Link to="/" className="inline-flex items-center gap-2 mb-4 group">
-          <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-brand-600 to-emerald-400 flex items-center justify-center text-slate-950 shadow-lg shadow-brand-500/20 group-hover:scale-105 transition-transform duration-200">
+          <div className="neu-icon-well !text-accent">
             <Split className="w-6 h-6 font-bold" />
           </div>
-          <span className="font-extrabold text-2xl tracking-tight text-text">Expense Splitter</span>
+          <span className="font-semibold text-2xl tracking-tight text-text">Expense Splitter</span>
         </Link>
-        <h2 className="text-xl font-bold text-text">Set New Password</h2>
+        <h2 className="text-xl font-medium text-text">Set New Password</h2>
         <p className="mt-1 text-xs text-text-muted">
           Remembered your password?{' '}
-          <Link to="/login" className="text-emerald-600 dark:text-emerald-400 hover:underline font-semibold">
+          <Link to="/login" className="text-success hover:underline font-semibold">
             Sign in
           </Link>
         </p>
       </div>
 
       <div className="mt-6 sm:mx-auto sm:w-full sm:max-w-md">
-        <Card className="space-y-5 animate-scale-in">
+        <Card className="space-y-5 animate-scale-in !shadow-neu-lg">
           {/* Mode Switch tabs (if not currently loaded with a valid token) */}
           {tokenValidation.status !== 'valid' && (
-            <div className="flex rounded-lg bg-surface-muted p-1 text-xs font-semibold">
+            <div className="neu-segmented flex w-full text-xs font-semibold">
               <button
                 type="button"
                 onClick={() => setMode('code')}
-                className={`flex-1 py-1.5 rounded-md transition ${
-                  mode === 'code' ? 'bg-surface text-text shadow-sm' : 'text-text-muted hover:text-text'
-                }`}
+                className={`neu-segmented-item flex-1 py-1.5 ${mode === 'code' ? 'is-active' : ''}`}
               >
                 Admin Reset Code
               </button>
               <button
                 type="button"
                 onClick={() => setMode('link')}
-                className={`flex-1 py-1.5 rounded-md transition ${
-                  mode === 'link' ? 'bg-surface text-text shadow-sm' : 'text-text-muted hover:text-text'
-                }`}
+                className={`neu-segmented-item flex-1 py-1.5 ${mode === 'link' ? 'is-active' : ''}`}
               >
                 Reset Link Token
               </button>
@@ -175,7 +193,7 @@ export default function ResetPasswordPage() {
           {/* Token Validating State */}
           {mode === 'link' && tokenValidation.status === 'checking' && (
             <div className="py-8 text-center space-y-3">
-              <Loader2 className="w-8 h-8 animate-spin text-brand-500 mx-auto" />
+              <Loader2 className="w-8 h-8 animate-spin text-primary mx-auto" />
               <p className="text-xs text-text-muted">Verifying your reset link securely...</p>
             </div>
           )}
@@ -183,10 +201,10 @@ export default function ResetPasswordPage() {
           {/* Token Invalid / Expired State */}
           {mode === 'link' && tokenValidation.status === 'invalid' && (
             <div className="space-y-4">
-              <div className="p-4 rounded-xl bg-rose-500/10 border border-rose-500/20 text-rose-800 dark:text-rose-200 text-xs flex gap-3">
-                <AlertCircle className="w-5 h-5 text-rose-600 dark:text-rose-400 shrink-0" />
+              <div className="neu-inset-sm rounded-[20px] p-4 text-danger text-xs flex gap-3">
+                <AlertCircle className="w-5 h-5 text-danger shrink-0" />
                 <div>
-                  <p className="font-bold text-sm text-rose-900 dark:text-rose-100 mb-1">
+                  <p className="font-bold text-sm text-text mb-1">
                     Invalid or Expired Link
                   </p>
                   <p>{tokenValidation.error}</p>
@@ -195,7 +213,7 @@ export default function ResetPasswordPage() {
               <div className="text-center pt-2">
                 <Link
                   to="/forgot-password"
-                  className="text-xs font-semibold text-brand-600 dark:text-brand-400 hover:underline"
+                  className="text-xs font-semibold text-primary hover:underline"
                 >
                   Return to recovery options
                 </Link>
@@ -205,11 +223,11 @@ export default function ResetPasswordPage() {
 
           {/* Valid Token Notice */}
           {mode === 'link' && tokenValidation.status === 'valid' && (
-            <div className="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-800 dark:text-emerald-200 text-xs flex items-center gap-2">
-              <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
+            <div className="neu-inset-sm rounded-[20px] p-3 text-success text-xs flex items-center gap-2">
+              <CheckCircle2 className="w-4 h-4 text-success shrink-0" />
               <span>
                 Resetting password for account:{' '}
-                <strong className="text-emerald-950 dark:text-emerald-100">
+                <strong className="text-text">
                   {tokenValidation.data.username}
                 </strong>
               </span>
@@ -223,7 +241,7 @@ export default function ResetPasswordPage() {
                 initial={{ opacity: 0, y: -6 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0 }}
-                className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/20 text-rose-600 dark:text-rose-400 text-xs flex items-center gap-2"
+                className="neu-inset-sm rounded-[20px] p-3 text-danger text-xs flex items-center gap-2"
                 role="alert"
               >
                 <AlertCircle className="w-4 h-4 shrink-0" />
@@ -234,7 +252,7 @@ export default function ResetPasswordPage() {
 
           {/* Form render conditions */}
           {(mode === 'code' || (mode === 'link' && tokenValidation.status === 'valid')) && (
-            <form onSubmit={handleSubmit} className="space-y-4">
+            <form onSubmit={handleSubmit} noValidate className="space-y-4">
               {mode === 'code' && (
                 <>
                   <Input
@@ -243,7 +261,11 @@ export default function ResetPasswordPage() {
                     required
                     placeholder="e.g. karan"
                     value={username}
-                    onChange={(e) => setUsername(e.target.value.toLowerCase())}
+                    onChange={(e) => {
+                      setUsername(e.target.value.toLowerCase());
+                      clearError('username');
+                    }}
+                    error={errors.username}
                   />
 
                   <Input
@@ -259,7 +281,9 @@ export default function ResetPasswordPage() {
                     onChange={(e) => {
                       const val = e.target.value.toUpperCase().replace(/[^A-Z0-9-]/g, '');
                       setResetCode(val);
+                      clearError('resetCode');
                     }}
+                    error={errors.resetCode}
                     hint="Single-use code issued by platform administrator (e.g. K9MN-24PX)"
                   />
                 </>
@@ -272,12 +296,17 @@ export default function ResetPasswordPage() {
                   required
                   placeholder="At least 8 characters (max 72 bytes)"
                   value={newPassword}
-                  onChange={(e) => setNewPassword(e.target.value)}
+                  onChange={(e) => {
+                    setNewPassword(e.target.value);
+                    clearError('password');
+                    clearError('confirm');
+                  }}
+                  error={errors.password}
                   rightIcon={
                     <button
                       type="button"
                       onClick={() => setShowPassword((prev) => !prev)}
-                      className="p-1 hover:text-text transition focus:outline-none"
+                      className="neu-btn neu-btn-icon-sm neu-btn-ghost"
                     >
                       {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                     </button>
@@ -291,7 +320,11 @@ export default function ResetPasswordPage() {
                 required
                 placeholder="Repeat new password"
                 value={confirmPassword}
-                onChange={(e) => setConfirmPassword(e.target.value)}
+                onChange={(e) => {
+                  setConfirmPassword(e.target.value);
+                  clearError('confirm');
+                }}
+                error={errors.confirm}
               />
 
               <Button

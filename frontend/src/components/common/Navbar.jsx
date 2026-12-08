@@ -2,7 +2,6 @@ import React, { useState, useEffect } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext.jsx';
 import {
-  Split,
   LogOut,
   PlusCircle,
   Shield,
@@ -14,6 +13,7 @@ import {
 } from 'lucide-react';
 import ThemeToggle from './ThemeToggle.jsx';
 import AnnouncementBanner from './AnnouncementBanner.jsx';
+import { RippleMark } from './RippleRings.jsx';
 import { m, AnimatePresence } from 'motion/react';
 import { springs } from '../../motion/tokens.js';
 import { isDemoModeActive, disableDemoMode } from '../../api/client.js';
@@ -55,39 +55,36 @@ export default function Navbar({ onOpenNewGroup }) {
     navigate('/login');
   };
 
+  // Same behaviour as the desktop "Demo Mode • Exit" button: clear the
+  // demo flag and send the visitor to the real login page.
+  const handleExitDemo = () => {
+    setIsMobileMenuOpen(false);
+    disableDemoMode();
+    window.location.href = '/login';
+  };
+
   return (
-    <header
-      className={`sticky top-0 z-40 w-full border-b border-border transition-all duration-200 ${
-        isScrolled
-          ? 'bg-surface/90 backdrop-blur-2xl shadow-med'
-          : 'bg-surface'
-      }`}
-    >
+    <header className="sticky top-0 z-40 w-full transition-all duration-200 neu-raised">
       {user && <AnnouncementBanner />}
       <div
         className={`mx-auto flex items-center justify-between max-w-6xl px-4 sm:px-6 transition-all duration-200 ${
           isScrolled ? 'h-14' : 'h-16'
         }`}
       >
-        {/* Brand Logo */}
-        <Link to="/" className="flex items-center gap-2.5 group">
-          <m.div
-            whileHover={{ scale: 1.05 }}
-            whileTap={{ scale: 0.95 }}
-            transition={springs.snappy}
-            className="w-9 h-9 rounded-xl bg-gradient-to-tr from-brand-600 to-emerald-400 flex items-center justify-center text-slate-950 shadow-lg shadow-brand-500/20 shrink-0"
-          >
-            <Split className="w-5 h-5 font-bold" />
-          </m.div>
-          <span className="font-extrabold text-xl tracking-tight text-text group-hover:text-emerald-500 dark:group-hover:text-emerald-400 transition-colors">
-            Expense Splitter
+        {/* Brand: small ripple mark + lowercase wordmark. */}
+        <Link to="/" className="flex items-center gap-2 group shrink-0">
+          <span className="text-ink shrink-0">
+            <RippleMark size={26} />
+          </span>
+          <span className="font-semibold text-lg tracking-tight text-text lowercase">
+            expense splitter
           </span>
         </Link>
 
         {/* Desktop Navigation (>= md screens) */}
         <div className="hidden md:flex items-center gap-2.5 lg:gap-3">
           {/* Theme Toggle */}
-          <ThemeToggle />
+          <ThemeToggle id="theme-desktop" />
 
           {isDemoModeActive() && (
             <button
@@ -96,10 +93,10 @@ export default function Navbar({ onOpenNewGroup }) {
                 disableDemoMode();
                 window.location.href = '/login';
               }}
-              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30 hover:bg-amber-500/25 transition cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-[var(--warning-muted)] text-warning hover:bg-[var(--warning-muted-hover)] transition cursor-pointer"
               title="Currently viewing offline mock data. Click to reconnect to your real database account."
             >
-              <span className="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse" />
+              <span className="w-1.5 h-1.5 rounded-full bg-warning animate-pulse" />
               Demo Mode • Exit
             </button>
           )}
@@ -109,10 +106,10 @@ export default function Navbar({ onOpenNewGroup }) {
               {onOpenNewGroup && (
                 <m.button
                   type="button"
-                  whileTap={{ scale: 0.95 }}
+                  whileTap={{ scale: 0.98 }}
                   transition={springs.snappy}
                   onClick={onOpenNewGroup}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-brand-500 text-slate-950 hover:bg-brand-400 transition-colors shadow-low cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  className="neu-btn neu-btn-primary inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
                   <PlusCircle className="w-3.5 h-3.5" />
                   New Group
@@ -122,45 +119,31 @@ export default function Navbar({ onOpenNewGroup }) {
               <Link
                 to="/dashboard"
                 aria-current={location.pathname === '/dashboard' ? 'page' : undefined}
-                className={`relative px-2.5 lg:px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
+                className={`px-2.5 lg:px-3 py-1.5 text-xs font-medium transition-colors ${
                   location.pathname === '/dashboard' || location.pathname.startsWith('/groups/')
                     ? 'text-text'
-                    : 'text-text-muted hover:text-text hover:bg-surface-raised/70'
+                    : 'text-text-muted hover:text-text'
                 }`}
               >
-                {(location.pathname === '/dashboard' || location.pathname.startsWith('/groups/')) && (
-                  <m.span
-                    layoutId="navbar-active-pill"
-                    transition={springs.smooth}
-                    className="absolute inset-0 rounded-lg bg-surface-raised border border-border/70 -z-10"
-                  />
-                )}
-                <span className="relative z-10">Dashboard</span>
+                Dashboard
               </Link>
 
               <Link
                 to="/friend"
                 aria-current={location.pathname === '/friend' ? 'page' : undefined}
-                className={`relative px-2.5 lg:px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
+                className={`px-2.5 lg:px-3 py-1.5 text-xs font-medium transition-colors ${
                   location.pathname === '/friend'
                     ? 'text-text'
-                    : 'text-text-muted hover:text-text hover:bg-surface-raised/70'
+                    : 'text-text-muted hover:text-text'
                 }`}
               >
-                {location.pathname === '/friend' && (
-                  <m.span
-                    layoutId="navbar-active-pill"
-                    transition={springs.smooth}
-                    className="absolute inset-0 rounded-lg bg-surface-raised border border-border/70 -z-10"
-                  />
-                )}
-                <span className="relative z-10">Friend Passbook</span>
+                Friend Passbook
               </Link>
 
               {user.role === 'admin' && (
                 <Link
                   to="/admin"
-                  className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-bold text-amber-700 dark:text-amber-400 bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/30 transition-colors shadow-xs"
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-xs font-bold text-warning bg-[var(--warning-muted)] hover:bg-[var(--warning-muted-hover)] transition-colors"
                 >
                   <Shield className="w-3.5 h-3.5" />
                   Admin
@@ -172,10 +155,10 @@ export default function Navbar({ onOpenNewGroup }) {
               <div className="flex items-center gap-2">
                 <Link
                   to="/profile"
-                  className="flex items-center gap-2 p-1 -m-1 rounded-xl hover:bg-surface-raised transition-colors group"
+                  className="flex items-center gap-2 p-1 -m-1 rounded-full transition-colors group"
                   title={`View Profile (@${user.username})`}
                 >
-                  <div className="w-8 h-8 rounded-full bg-brand-500/15 border border-brand-500/30 flex items-center justify-center text-text text-xs font-bold shrink-0 group-hover:scale-105 transition-transform">
+                  <div className="neu-raised-sm w-8 h-8 rounded-full flex items-center justify-center text-text text-xs font-bold shrink-0 transition-transform">
                     {user.name.charAt(0).toUpperCase()}
                   </div>
                   <div className="flex flex-col min-w-0">
@@ -192,12 +175,12 @@ export default function Navbar({ onOpenNewGroup }) {
 
                 <m.button
                   type="button"
-                  whileTap={{ scale: 0.92 }}
+                  whileTap={{ scale: 0.98 }}
                   transition={springs.snappy}
                   onClick={handleLogout}
                   title="Log out"
                   aria-label="Log out"
-                  className="p-1.5 rounded-lg text-text-muted hover:text-rose-500 dark:hover:text-rose-400 hover:bg-surface-raised transition-colors ml-0.5 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  className="neu-btn neu-btn-icon-sm text-text-muted hover:text-danger dark:hover:text-danger transition-colors ml-0.5 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
                   <LogOut className="w-4 h-4" />
                 </m.button>
@@ -207,15 +190,15 @@ export default function Navbar({ onOpenNewGroup }) {
             <div className="flex items-center gap-2">
               <Link
                 to="/login"
-                className="px-3 py-1.5 rounded-lg text-xs font-semibold text-text-muted hover:text-text transition-colors"
+                className="px-3 py-1.5 text-xs font-medium text-text-muted hover:text-text transition-colors"
               >
-                Sign In
+                Log in
               </Link>
               <Link
                 to="/register"
-                className="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-brand-500 text-slate-950 hover:bg-brand-400 transition-colors shadow-sm"
+                className="neu-btn neu-btn-primary px-4 py-2 text-xs font-semibold"
               >
-                Get Started
+                Get started
               </Link>
             </div>
           )}
@@ -229,12 +212,12 @@ export default function Navbar({ onOpenNewGroup }) {
           {/* Mobile Hamburger / Close Button */}
           <m.button
             type="button"
-            whileTap={{ scale: 0.9 }}
+            whileTap={{ scale: 0.98 }}
             transition={springs.snappy}
             onClick={() => setIsMobileMenuOpen((prev) => !prev)}
             aria-label={isMobileMenuOpen ? "Close navigation menu" : "Open navigation menu"}
             aria-expanded={isMobileMenuOpen}
-            className="p-2 min-h-11 min-w-11 sm:min-h-0 sm:min-w-0 rounded-xl text-text-muted hover:text-text hover:bg-surface-raised transition-colors border border-border focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 cursor-pointer"
+            className="neu-btn neu-btn-icon min-h-11 min-w-11 text-text-muted hover:text-text transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary cursor-pointer"
           >
             <AnimatePresence mode="wait" initial={false}>
               {isMobileMenuOpen ? (
@@ -243,7 +226,7 @@ export default function Navbar({ onOpenNewGroup }) {
                   initial={{ rotate: -90, opacity: 0 }}
                   animate={{ rotate: 0, opacity: 1 }}
                   exit={{ rotate: 90, opacity: 0 }}
-                  transition={{ duration: 0.15 }}
+                  transition={{ duration: 0.3 }}
                   className="flex items-center justify-center text-text"
                 >
                   <X className="w-5 h-5" />
@@ -273,28 +256,43 @@ export default function Navbar({ onOpenNewGroup }) {
             initial={{ opacity: 0, height: 0 }}
             animate={{ opacity: 1, height: 'auto' }}
             exit={{ opacity: 0, height: 0 }}
-            transition={{ type: 'spring', damping: 28, stiffness: 320 }}
-            className="md:hidden border-b border-border bg-surface/95 backdrop-blur-xl overflow-hidden shadow-2xl transition-colors"
+            transition={{ type: 'spring', damping: 26, stiffness: 180 }}
+            className="md:hidden neu-raised overflow-hidden transition-colors"
           >
             <div className="px-4 py-4 space-y-3">
               {/* Profile Card if Logged In */}
               {user && (
-                <div className="flex items-center justify-between p-3 rounded-xl bg-surface-raised border border-border">
+                <div className="flex items-center justify-between p-3 rounded-[20px] neu-raised-sm">
                   <div className="flex items-center gap-3 min-w-0">
-                    <div className="w-10 h-10 rounded-full bg-brand-500/15 border border-brand-500/30 text-brand-500 flex items-center justify-center font-bold text-sm shrink-0">
+                    <div className="neu-raised-sm w-10 h-10 rounded-full text-text flex items-center justify-center font-bold text-sm shrink-0">
                       {user.name.charAt(0).toUpperCase()}
                     </div>
                     <div className="min-w-0">
-                      <div className="font-bold text-sm text-text truncate">{user.name}</div>
+                      <div className="font-semibold text-sm text-text truncate">{user.name}</div>
                       <div className="text-xs text-text-muted truncate">{user.email}</div>
                     </div>
                   </div>
                   {user.role === 'admin' && (
-                    <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-amber-500/15 text-amber-500 border border-amber-500/30">
+                    <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[var(--warning-muted)] text-warning">
                       ADMIN
                     </span>
                   )}
                 </div>
+              )}
+
+              {/* Demo exit (mobile): the desktop button is hidden below
+                  md, so without this a phone user in demo mode has no
+                  visible way out. Same behaviour as desktop. */}
+              {isDemoModeActive() && (
+                <button
+                  type="button"
+                  onClick={handleExitDemo}
+                  className="neu-btn w-full justify-center gap-2 py-2.5 px-3 min-h-[44px] text-xs font-bold text-warning cursor-pointer"
+                  title="Currently viewing offline mock data. Click to reconnect to your real database account."
+                >
+                  <span className="w-1.5 h-1.5 rounded-full bg-warning animate-pulse" />
+                  Demo Mode • Exit
+                </button>
               )}
 
               {/* Navigation Links */}
@@ -308,7 +306,7 @@ export default function Navbar({ onOpenNewGroup }) {
                           setIsMobileMenuOpen(false);
                           onOpenNewGroup();
                         }}
-                        className="w-full flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl text-xs font-bold bg-brand-500 text-slate-950 active:scale-98 transition shadow-sm mb-2 cursor-pointer"
+                        className="neu-btn neu-btn-primary w-full gap-2 px-3 py-2.5 min-h-[44px] text-xs font-bold mb-2 cursor-pointer"
                       >
                         <PlusCircle className="w-4 h-4" />
                         <span>Create New Group</span>
@@ -318,18 +316,18 @@ export default function Navbar({ onOpenNewGroup }) {
                     <Link
                       to="/dashboard"
                       onClick={() => setIsMobileMenuOpen(false)}
-                      className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold text-text hover:bg-surface-raised active:bg-surface-raised transition"
+                      className="neu-pressable flex items-center gap-3 px-3 py-2.5 rounded-[16px] text-sm font-medium text-text transition"
                     >
-                      <LayoutDashboard className="w-4 h-4 text-emerald-500 shrink-0" />
+                      <LayoutDashboard className="w-4 h-4 text-success shrink-0" />
                       <span>Dashboard</span>
                     </Link>
 
                     <Link
                       to="/friend"
                       onClick={() => setIsMobileMenuOpen(false)}
-                      className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold text-text hover:bg-surface-raised active:bg-surface-raised transition"
+                      className="neu-pressable flex items-center gap-3 px-3 py-2.5 rounded-[16px] text-sm font-medium text-text transition"
                     >
-                      <Users className="w-4 h-4 text-sky-500 shrink-0" />
+                      <Users className="w-4 h-4 text-info shrink-0" />
                       <span>Friend Passbook</span>
                     </Link>
 
@@ -337,7 +335,7 @@ export default function Navbar({ onOpenNewGroup }) {
                       <Link
                         to="/admin"
                         onClick={() => setIsMobileMenuOpen(false)}
-                        className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-bold text-amber-600 dark:text-amber-400 bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/20 transition"
+                        className="neu-pressable flex items-center gap-3 px-3 py-2.5 rounded-[16px] text-sm font-bold text-warning transition"
                       >
                         <Shield className="w-4 h-4 shrink-0" />
                         <span>Admin Console</span>
@@ -347,21 +345,21 @@ export default function Navbar({ onOpenNewGroup }) {
                     <Link
                       to="/profile"
                       onClick={() => setIsMobileMenuOpen(false)}
-                      className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold text-text hover:bg-surface-raised active:bg-surface-raised transition"
+                      className="neu-pressable flex items-center gap-3 px-3 py-2.5 rounded-[16px] text-sm font-medium text-text transition"
                     >
-                      <User className="w-4 h-4 text-brand-500 shrink-0" />
+                      <User className="w-4 h-4 text-accent shrink-0" />
                       <span>My Profile</span>
                     </Link>
 
-                    <div className="pt-2 border-t border-border flex items-center justify-between">
+                    <div className="pt-2 border-t border-border/60 flex items-center justify-between">
                       <div className="flex items-center gap-2">
                         <span className="text-xs text-text-muted font-medium">Theme:</span>
-                        <ThemeToggle />
+                        <ThemeToggle id="theme-drawer" />
                       </div>
                       <button
                         type="button"
                         onClick={handleLogout}
-                        className="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold text-rose-500 hover:bg-rose-500/10 active:bg-rose-500/20 transition cursor-pointer"
+                        className="neu-btn neu-btn-danger flex items-center gap-1.5 px-3 py-2 min-h-[44px] text-xs font-semibold cursor-pointer"
                       >
                         <LogOut className="w-3.5 h-3.5" />
                         <span>Sign Out</span>
@@ -370,23 +368,35 @@ export default function Navbar({ onOpenNewGroup }) {
                   </>
                 ) : (
                   <div className="space-y-2 pt-1">
+                    {/* Demo exit (mobile, logged out): same as above. */}
+                    {isDemoModeActive() && (
+                      <button
+                        type="button"
+                        onClick={handleExitDemo}
+                        className="neu-btn w-full justify-center gap-2 py-2.5 px-3 min-h-[44px] text-xs font-bold text-warning cursor-pointer"
+                        title="Currently viewing offline mock data. Click to reconnect to your real database account."
+                      >
+                        <span className="w-1.5 h-1.5 rounded-full bg-warning animate-pulse" />
+                        Demo Mode • Exit
+                      </button>
+                    )}
                     <Link
                       to="/login"
                       onClick={() => setIsMobileMenuOpen(false)}
-                      className="w-full flex items-center justify-center py-2.5 px-4 rounded-xl text-sm font-semibold text-text hover:bg-surface-raised border border-border transition"
+                      className="neu-btn w-full justify-center py-2.5 px-4 min-h-[44px] text-sm font-semibold text-text transition"
                     >
-                      Sign In
+                      Log in
                     </Link>
                     <Link
                       to="/register"
                       onClick={() => setIsMobileMenuOpen(false)}
-                      className="w-full flex items-center justify-center py-2.5 px-4 rounded-xl text-sm font-bold bg-brand-500 text-slate-950 hover:bg-brand-400 transition shadow-sm"
+                      className="neu-btn neu-btn-primary w-full justify-center py-2.5 px-4 min-h-[44px] text-sm font-bold transition"
                     >
-                      Get Started Free
+                      Get started
                     </Link>
-                    <div className="pt-2 border-t border-border flex items-center justify-between">
+                    <div className="pt-2 border-t border-border/60 flex items-center justify-between">
                       <span className="text-xs text-text-muted font-medium">Appearance:</span>
-                      <ThemeToggle />
+                      <ThemeToggle id="theme-drawer" />
                     </div>
                   </div>
                 )}

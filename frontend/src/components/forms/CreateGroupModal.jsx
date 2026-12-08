@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import Modal from '../common/Modal.jsx';
+import Input from '../common/Input.jsx';
 import api from '../../api/client.js';
 import { useToast } from '../../context/ToastContext.jsx';
 
@@ -7,11 +8,16 @@ export default function CreateGroupModal({ isOpen, onClose, onGroupCreated }) {
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
   const [loading, setLoading] = useState(false);
+  const [nameError, setNameError] = useState('');
   const { addToast } = useToast();
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!name.trim()) return;
+    if (!name.trim()) {
+      setNameError('Give your group a name.');
+      return;
+    }
+    setNameError('');
 
     try {
       setLoading(true);
@@ -35,18 +41,19 @@ export default function CreateGroupModal({ isOpen, onClose, onGroupCreated }) {
 
   return (
     <Modal isOpen={isOpen} onClose={onClose} title="Create New Group">
-      <form onSubmit={handleSubmit} className="space-y-4">
+      <form onSubmit={handleSubmit} noValidate className="space-y-4">
         <div>
           <label className="block text-xs font-semibold uppercase tracking-wider text-text-muted mb-1.5">
             Group Name *
           </label>
-          <input
-            type="text"
-            required
+          <Input
             placeholder="e.g. Goa Trip, Flat 402 Expenses, Weekend Party"
             value={name}
-            onChange={(e) => setName(e.target.value)}
-            className="w-full px-3.5 py-2.5 rounded-xl bg-surface-raised border border-border text-text placeholder-text-muted text-sm focus:outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500 transition"
+            onChange={(e) => {
+              setName(e.target.value);
+              if (nameError) setNameError('');
+            }}
+            error={nameError}
           />
         </div>
 
@@ -59,7 +66,7 @@ export default function CreateGroupModal({ isOpen, onClose, onGroupCreated }) {
             placeholder="What's this group for?"
             value={description}
             onChange={(e) => setDescription(e.target.value)}
-            className="w-full px-3.5 py-2.5 rounded-xl bg-surface-raised border border-border text-text placeholder-text-muted text-sm focus:outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500 transition resize-none"
+            className="neu-input neu-input-rect w-full px-3.5 py-2.5 text-text placeholder-text-muted text-sm resize-none"
           />
         </div>
 
@@ -67,14 +74,14 @@ export default function CreateGroupModal({ isOpen, onClose, onGroupCreated }) {
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-2 rounded-xl text-xs font-semibold text-text-muted hover:text-text transition"
+            className="neu-btn neu-btn-ghost px-4 py-2 text-xs"
           >
             Cancel
           </button>
           <button
             type="submit"
             disabled={loading}
-            className="px-5 py-2 rounded-xl text-xs font-semibold bg-brand-500 text-slate-950 hover:bg-brand-400 transition shadow-lg shadow-brand-500/20 disabled:opacity-50"
+            className="neu-btn neu-btn-primary px-5 py-2 text-xs"
           >
             {loading ? 'Creating...' : 'Create Group'}
           </button>

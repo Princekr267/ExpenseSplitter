@@ -8,8 +8,8 @@ export function FriendStatementSkeleton() {
   return (
     <div className="space-y-4 animate-pulse select-none">
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <div className="h-64 rounded-2xl bg-surface-raised/80 border border-border" />
-        <div className="h-64 rounded-2xl bg-surface-raised/80 border border-border" />
+        <div className="h-64 rounded-[20px] bg-surface/80" />
+        <div className="h-64 rounded-[20px] bg-surface/80" />
       </div>
     </div>
   );

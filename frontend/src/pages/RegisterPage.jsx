@@ -24,21 +24,22 @@ import { m, AnimatePresence } from 'motion/react';
 import { springs } from '../motion/tokens.js';
 
 import { isValidNextUrl } from '../utils/url.js';
+import { isValidEmail } from '../utils/validation.js';
 
 function getPasswordStrength(password, username) {
-  if (!password) return { score: 0, label: 'Too short', color: 'bg-slate-300 dark:bg-slate-700' };
+  if (!password) return { score: 0, label: 'Too short', color: 'bg-surface-raised' };
 
   const encoder = new TextEncoder();
   const bytes = encoder.encode(password).length;
 
   if (bytes > 72) {
-    return { score: 0, label: 'Exceeds 72 bytes limit', color: 'bg-rose-500' };
+    return { score: 0, label: 'Exceeds 72 bytes limit', color: 'bg-danger' };
   }
   if (password.length < 8) {
-    return { score: 1, label: 'Too short (min 8 chars)', color: 'bg-rose-500' };
+    return { score: 1, label: 'Too short (min 8 chars)', color: 'bg-danger' };
   }
   if (username && password.toLowerCase() === username.toLowerCase()) {
-    return { score: 1, label: 'Cannot match username', color: 'bg-rose-500' };
+    return { score: 1, label: 'Cannot match username', color: 'bg-danger' };
   }
 
   let score = 1;
@@ -46,11 +47,11 @@ function getPasswordStrength(password, username) {
   if (/[0-9]/.test(password)) score += 1;
   if (/[^A-Za-z0-9]/.test(password)) score += 1;
 
-  if (score === 2) return { score: 2, label: 'Fair', color: 'bg-amber-500' };
-  if (score === 3) return { score: 3, label: 'Good', color: 'bg-blue-500' };
-  if (score >= 4) return { score: 4, label: 'Strong', color: 'bg-emerald-500' };
+  if (score === 2) return { score: 2, label: 'Fair', color: 'bg-warning' };
+  if (score === 3) return { score: 3, label: 'Good', color: 'bg-info' };
+  if (score >= 4) return { score: 4, label: 'Strong', color: 'bg-success' };
 
-  return { score: 1, label: 'Weak', color: 'bg-rose-500' };
+  return { score: 1, label: 'Weak', color: 'bg-danger' };
 }
 
 export default function RegisterPage() {
@@ -71,6 +72,17 @@ export default function RegisterPage() {
 
   const [loading, setLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
+
+  // Custom inline errors (the form is `noValidate`: the browser never
+  // shows its own bubbles).
+  const [errors, setErrors] = useState({});
+  const clearError = (field) =>
+    setErrors((prev) => {
+      if (!prev[field]) return prev;
+      const next = { ...prev };
+      delete next[field];
+      return next;
+    });
 
   const [searchParams] = useSearchParams();
   const rawNext = searchParams.get('next') || searchParams.get('returnUrl');
@@ -183,34 +195,37 @@ export default function RegisterPage() {
     e.preventDefault();
     setErrorMessage('');
 
+    // Custom validation — every failure is shown inline under its field.
+    const nextErrors = {};
     const cleanUsername = username.trim().toLowerCase();
-    if (!name || !cleanUsername || !password) return;
-
-    if (!/^[a-z][a-z0-9_]{2,19}$/.test(cleanUsername)) {
-      setErrorMessage('Username format is invalid.');
+    if (!name.trim()) nextErrors.name = 'Enter your full name.';
+    if (!allowRegistration && !inviteCode.trim()) {
+      nextErrors.inviteCode = 'An invitation code is required while registration is closed.';
+    }
+    if (!cleanUsername) {
+      nextErrors.username = 'Choose a username.';
+    } else if (!/^[a-z][a-z0-9_]{2,19}$/.test(cleanUsername)) {
+      nextErrors.username = 'Must be 3-20 characters: letters, digits, or underscore, starting with a letter.';
+    } else if (usernameStatus.state === 'taken') {
+      nextErrors.username = 'That username is already taken.';
+    }
+    if (!password) {
+      nextErrors.password = 'Choose a password.';
+    } else if (password.length < 8) {
+      nextErrors.password = 'Password must be at least 8 characters long.';
+    } else if (new TextEncoder().encode(password).length > 72) {
+      nextErrors.password = 'Password cannot exceed 72 bytes.';
+    } else if (password.toLowerCase() === cleanUsername) {
+      nextErrors.password = 'Password cannot be your username.';
+    }
+    if (email.trim() && !isValidEmail(email)) {
+      nextErrors.email = 'Enter a valid email address.';
+    }
+    if (Object.keys(nextErrors).length > 0) {
+      setErrors(nextErrors);
       return;
     }
-
-    if (usernameStatus.state === 'taken') {
-      setErrorMessage('Please choose an available username.');
-      return;
-    }
-
-    if (password.length < 8) {
-      setErrorMessage('Password must be at least 8 characters long.');
-      return;
-    }
-
-    const encoder = new TextEncoder();
-    if (encoder.encode(password).length > 72) {
-      setErrorMessage('Password cannot exceed 72 bytes.');
-      return;
-    }
-
-    if (password.toLowerCase() === cleanUsername) {
-      setErrorMessage('Password cannot be your username.');
-      return;
-    }
+    setErrors({});
 
     try {
       setLoading(true);
@@ -293,12 +308,12 @@ export default function RegisterPage() {
 
       <div className="sm:mx-auto sm:w-full sm:max-w-md text-center print:hidden">
         <Link to="/" className="inline-flex items-center gap-2 mb-4 group">
-          <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-brand-600 to-emerald-400 flex items-center justify-center text-slate-950 shadow-lg shadow-brand-500/20 group-hover:scale-105 transition-transform duration-200">
+          <div className="neu-icon-well !text-accent">
             <Split className="w-6 h-6 font-bold" />
           </div>
-          <span className="font-extrabold text-2xl tracking-tight text-text">Expense Splitter</span>
+          <span className="font-semibold text-2xl tracking-tight text-text">Expense Splitter</span>
         </Link>
-        <h2 className="text-xl font-bold text-text">
+        <h2 className="text-xl font-medium text-text">
           {registeredRecoveryCodes ? 'Save Your Recovery Codes' : 'Create your account'}
         </h2>
         {!registeredRecoveryCodes && (
@@ -310,7 +325,7 @@ export default function RegisterPage() {
                   ? `/login?next=${encodeURIComponent(validNext)}`
                   : '/login'
               }
-              className="text-emerald-600 dark:text-emerald-400 hover:underline font-semibold"
+              className="text-success hover:underline font-semibold"
             >
               Sign in
             </Link>
@@ -321,11 +336,11 @@ export default function RegisterPage() {
       <div className="mt-6 sm:mx-auto sm:w-full sm:max-w-md">
         {registeredRecoveryCodes ? (
           /* STEP 2: Post-Registration Recovery Codes Screen */
-          <Card className="space-y-6 animate-scale-in">
-            <div className="p-4 rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-800 dark:text-amber-200 text-xs flex gap-3">
-              <ShieldAlert className="w-5 h-5 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
+          <Card className="space-y-6 animate-scale-in !shadow-neu-lg">
+            <div className="neu-inset-sm rounded-[20px] p-4 text-warning text-xs flex gap-3">
+              <ShieldAlert className="w-5 h-5 text-warning shrink-0 mt-0.5" />
               <div>
-                <p className="font-bold text-sm text-amber-900 dark:text-amber-100 mb-1">
+                <p className="font-semibold text-sm text-text mb-1">
                   Save these now
                 </p>
                 <p>
@@ -336,11 +351,11 @@ export default function RegisterPage() {
             </div>
 
             {/* 2x4 Grid of Recovery Codes */}
-            <div className="grid grid-cols-2 gap-2.5 p-4 rounded-xl bg-surface-muted/50 border border-border">
+            <div className="grid grid-cols-2 gap-2.5 p-4 rounded-[20px] neu-inset-sm">
               {registeredRecoveryCodes.map((code, index) => (
                 <div
                   key={index}
-                  className="px-3 py-2 bg-surface rounded-lg border border-border/80 text-center font-mono text-xs sm:text-sm font-semibold tracking-wider text-text select-all"
+                  className="neu-raised-sm px-3 py-2 rounded-[16px] text-center font-mono text-xs sm:text-sm font-semibold tracking-wider text-text select-all"
                 >
                   {code}
                 </div>
@@ -381,13 +396,23 @@ export default function RegisterPage() {
             {/* Confirmation Checkbox */}
             <div className="space-y-4 pt-2 border-t border-border print:hidden">
               <label className="flex items-start gap-2.5 cursor-pointer text-xs text-text select-none">
-                <input
-                  type="checkbox"
-                  id="confirm-saved-checkbox"
-                  checked={confirmedSaved}
-                  onChange={(e) => setConfirmedSaved(e.target.checked)}
-                  className="mt-0.5 rounded border-border text-brand-600 focus:ring-brand-500 w-4 h-4"
-                />
+                <span className="relative mt-0.5 grid h-5 w-5 shrink-0 place-items-center">
+                  <input
+                    type="checkbox"
+                    id="confirm-saved-checkbox"
+                    checked={confirmedSaved}
+                    onChange={(e) => setConfirmedSaved(e.target.checked)}
+                    className="peer sr-only"
+                  />
+                  <span
+                    aria-hidden="true"
+                    className="neu-inset-sm absolute inset-0 rounded-full peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-ring peer-focus-visible:outline-offset-2"
+                  />
+                  <span
+                    aria-hidden="true"
+                    className="relative h-2 w-2 rounded-full bg-accent opacity-0 transition-opacity peer-checked:opacity-100"
+                  />
+                </span>
                 <span className="font-medium">
                   I have saved my recovery codes in a safe place.
                 </span>
@@ -407,7 +432,7 @@ export default function RegisterPage() {
           </Card>
         ) : (
           /* STEP 1: Registration Form */
-          <Card className="space-y-4 animate-scale-in">
+          <Card className="space-y-4 animate-scale-in !shadow-neu-lg">
             <AnimatePresence>
               {errorMessage && (
                 <m.div
@@ -415,7 +440,7 @@ export default function RegisterPage() {
                   animate={{ opacity: 1, y: 0, scale: 1 }}
                   exit={{ opacity: 0, y: -4, scale: 0.98 }}
                   transition={springs.snappy}
-                  className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/20 text-rose-600 dark:text-rose-400 text-xs flex items-center gap-2"
+                  className="neu-inset-sm rounded-[20px] p-3 text-danger text-xs flex items-center gap-2"
                   role="alert"
                 >
                   <AlertCircle className="w-4 h-4 shrink-0" />
@@ -425,21 +450,21 @@ export default function RegisterPage() {
             </AnimatePresence>
 
             {!allowRegistration && (
-              <div className="p-3 rounded-xl bg-amber-500/10 border border-amber-500/20 text-xs text-amber-800 dark:text-amber-200 flex items-start gap-2.5">
-                <ShieldAlert className="w-4 h-4 shrink-0 text-amber-600 dark:text-amber-400 mt-0.5" />
+              <div className="neu-inset-sm rounded-[20px] p-3 text-xs text-warning flex items-start gap-2.5">
+                <ShieldAlert className="w-4 h-4 shrink-0 text-warning mt-0.5" />
                 <span>
                   Self-registration is currently closed. A valid group invitation code is required to join.
                 </span>
               </div>
             )}
 
-            <form onSubmit={handleSubmit} className="space-y-4">
+            <form onSubmit={handleSubmit} noValidate className="space-y-4">
               {invitePreview && (
-                <div className="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-xs text-text flex items-center gap-2">
-                  <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
+                <div className="neu-inset-sm rounded-[20px] p-3 text-xs text-text flex items-center gap-2">
+                  <CheckCircle2 className="w-4 h-4 text-success shrink-0" />
                   <span className="leading-snug">
                     Joining <strong>{invitePreview.groupName}</strong> as profile{' '}
-                    <strong className="text-emerald-600 dark:text-emerald-400">
+                    <strong className="text-success">
                       {invitePreview.profileLabel}
                     </strong>
                   </span>
@@ -453,7 +478,11 @@ export default function RegisterPage() {
                   required={!allowRegistration}
                   placeholder="Enter your group invitation code"
                   value={inviteCode}
-                  onChange={(e) => setInviteCode(e.target.value)}
+                  onChange={(e) => {
+                    setInviteCode(e.target.value);
+                    clearError('inviteCode');
+                  }}
+                  error={errors.inviteCode}
                 />
               )}
 
@@ -463,7 +492,11 @@ export default function RegisterPage() {
                 required
                 placeholder="e.g. Vikram Malhotra"
                 value={name}
-                onChange={(e) => setName(e.target.value)}
+                onChange={(e) => {
+                  setName(e.target.value);
+                  clearError('name');
+                }}
+                error={errors.name}
               />
 
               <div>
@@ -476,14 +509,18 @@ export default function RegisterPage() {
                   spellCheck="false"
                   placeholder="e.g. vikram"
                   value={username}
-                  onChange={(e) => setUsername(e.target.value.toLowerCase())}
+                  onChange={(e) => {
+                    setUsername(e.target.value.toLowerCase());
+                    clearError('username');
+                  }}
+                  error={errors.username}
                   rightIcon={
                     usernameStatus.state === 'checking' ? (
                       <Loader2 className="w-4 h-4 animate-spin text-text-muted" />
                     ) : usernameStatus.state === 'available' ? (
-                      <CheckCircle2 className="w-4 h-4 text-emerald-500" />
+                      <CheckCircle2 className="w-4 h-4 text-success" />
                     ) : usernameStatus.state === 'taken' || usernameStatus.state === 'invalid' ? (
-                      <AlertCircle className="w-4 h-4 text-rose-500" />
+                      <AlertCircle className="w-4 h-4 text-danger" />
                     ) : null
                   }
                 />
@@ -491,10 +528,10 @@ export default function RegisterPage() {
                   <p
                     className={`mt-1 text-[11px] ${
                       usernameStatus.state === 'available'
-                        ? 'text-emerald-600 dark:text-emerald-400'
+                        ? 'text-success'
                         : usernameStatus.state === 'checking'
                         ? 'text-text-muted'
-                        : 'text-rose-500'
+                        : 'text-danger'
                     }`}
                   >
                     {usernameStatus.message}
@@ -509,12 +546,16 @@ export default function RegisterPage() {
                   required
                   placeholder="At least 8 characters (max 72 bytes)"
                   value={password}
-                  onChange={(e) => setPassword(e.target.value)}
+                  onChange={(e) => {
+                    setPassword(e.target.value);
+                    clearError('password');
+                  }}
+                  error={errors.password}
                   rightIcon={
                     <button
                       type="button"
                       onClick={() => setShowPassword((prev) => !prev)}
-                      className="p-1 hover:text-text transition focus:outline-none"
+                      className="neu-btn neu-btn-icon-sm neu-btn-ghost"
                       aria-label={showPassword ? 'Hide password' : 'Show password'}
                     >
                       {showPassword ? (
@@ -535,7 +576,7 @@ export default function RegisterPage() {
                           className={`flex-1 rounded-full transition-colors ${
                             passwordStrength.score >= step
                               ? passwordStrength.color
-                              : 'bg-slate-200 dark:bg-slate-700'
+                              : 'bg-border'
                           }`}
                         />
                       ))}
@@ -558,7 +599,11 @@ export default function RegisterPage() {
                     type="email"
                     placeholder="you@example.com"
                     value={email}
-                    onChange={(e) => setEmail(e.target.value)}
+                    onChange={(e) => {
+                      setEmail(e.target.value);
+                      clearError('email');
+                    }}
+                    error={errors.email}
                   />
                   <Input
                     label="Phone (optional)"

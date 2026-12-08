@@ -3,12 +3,15 @@ import { Link, useSearchParams } from 'react-router-dom';
 import Navbar from '../components/common/Navbar.jsx';
 import Badge from '../components/common/Badge.jsx';
 import Modal from '../components/common/Modal.jsx';
+import Input from '../components/common/Input.jsx';
+import Dropdown from '../components/common/Dropdown.jsx';
 import ErrorState from '../components/common/ErrorState.jsx';
 import api from '../api/client.js';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useToast } from '../context/ToastContext.jsx';
 import { formatINR } from '../utils/currency.js';
 import { formatDate } from '../utils/date.js';
+import { isValidDateString, parsePositiveAmount } from '../utils/validation.js';
 import {
   Users,
   CreditCard,
@@ -16,6 +19,7 @@ import {
   Clock,
   CheckCircle2,
   AlertCircle,
+  AlertTriangle,
   ChevronDown,
   ChevronUp,
   PlusCircle,
@@ -32,8 +36,12 @@ import {
   m,
   AnimatePresence,
   CountUp,
+  Stagger,
   springs,
+  durations,
+  easings,
 } from '../motion/index.js';
+import { listItem } from '../motion/variants.js';
 import { Card } from '../components/common/Card.jsx';
 import AnimatedAmount from '../components/common/AnimatedAmount.jsx';
 import { SkeletonStat, SkeletonCard } from '../components/common/Skeleton.jsx';
@@ -75,6 +83,25 @@ export default function FriendDashboardPage() {
   const [resubmitProfile, setResubmitProfile] = useState(null);
   const [resubmitAmount, setResubmitAmount] = useState('');
   const [resubmitMode, setResubmitMode] = useState('online');
+
+  // Custom inline errors for the two payment forms (both are
+  // `noValidate`: the browser never shows its own bubbles).
+  const [submitErrors, setSubmitErrors] = useState({});
+  const [resubmitErrors, setResubmitErrors] = useState({});
+  const clearSubmitError = (field) =>
+    setSubmitErrors((prev) => {
+      if (!prev[field]) return prev;
+      const next = { ...prev };
+      delete next[field];
+      return next;
+    });
+  const clearResubmitError = (field) =>
+    setResubmitErrors((prev) => {
+      if (!prev[field]) return prev;
+      const next = { ...prev };
+      delete next[field];
+      return next;
+    });
   const [resubmitRef, setResubmitRef] = useState('');
   const [resubmitDesc, setResubmitDesc] = useState('');
   const [resubmitting, setResubmitting] = useState(false);
@@ -197,8 +224,8 @@ export default function FriendDashboardPage() {
           const el = document.getElementById(`profile-card-${target.person?.id}`);
           if (el) {
             el.scrollIntoView({ behavior: 'smooth', block: 'center' });
-            el.classList.add('ring-2', 'ring-brand-500');
-            setTimeout(() => el.classList.remove('ring-2', 'ring-brand-500'), 2500);
+            el.classList.add('ring-2', 'ring-primary');
+            setTimeout(() => el.classList.remove('ring-2', 'ring-primary'), 2500);
           }
         }, 350);
       }
@@ -222,13 +249,23 @@ export default function FriendDashboardPage() {
     e.preventDefault();
     if (!activeProfileForPayment) return;
 
-    const parsedRupees = parseFloat(paymentAmount);
-    if (isNaN(parsedRupees) || parsedRupees <= 0) {
-      addToast('Please enter a valid amount', 'error');
+    // Custom validation — failures are shown inline under their field.
+    const nextErrors = {};
+    if (parsePositiveAmount(paymentAmount) === null) {
+      nextErrors.amount = 'Enter an amount greater than ₹0.';
+    }
+    if (!paymentDate) {
+      nextErrors.date = 'Choose a payment date.';
+    } else if (!isValidDateString(paymentDate)) {
+      nextErrors.date = 'That date is not valid.';
+    }
+    if (Object.keys(nextErrors).length > 0) {
+      setSubmitErrors(nextErrors);
       return;
     }
+    setSubmitErrors({});
 
-    const amountInPaise = Math.round(parsedRupees * 100);
+    const amountInPaise = Math.round(parseFloat(paymentAmount) * 100);
 
     try {
       setSubmittingPayment(true);
@@ -277,13 +314,13 @@ export default function FriendDashboardPage() {
     e.preventDefault();
     if (!resubmitPayment || !resubmitProfile) return;
 
-    const parsedRupees = parseFloat(resubmitAmount);
-    if (isNaN(parsedRupees) || parsedRupees <= 0) {
-      addToast('Please enter a valid amount', 'error');
+    if (parsePositiveAmount(resubmitAmount) === null) {
+      setResubmitErrors({ amount: 'Enter an amount greater than ₹0.' });
       return;
     }
+    setResubmitErrors({});
 
-    const amountInPaise = Math.round(parsedRupees * 100);
+    const amountInPaise = Math.round(parseFloat(resubmitAmount) * 100);
 
     try {
       setResubmitting(true);
@@ -336,7 +373,7 @@ export default function FriendDashboardPage() {
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
             <div className="flex items-center gap-2">
-              <h1 className="text-2xl sm:text-3xl font-black text-text tracking-tight">
+              <h1 className="text-2xl sm:text-3xl font-light text-text tracking-tight leading-tight">
                 Friend Passbook
               </h1>
               <Badge variant="brand" size="xs">
@@ -351,7 +388,7 @@ export default function FriendDashboardPage() {
           <button
             onClick={() => fetchProfiles(true)}
             disabled={refreshing}
-            className="self-start sm:self-auto inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-surface hover:bg-surface-raised border border-border text-text transition disabled:opacity-50 shadow-sm"
+            className="self-start sm:self-auto inline-flex items-center gap-1.5 px-3 py-1.5 min-h-11 sm:min-h-[36px] rounded-full text-xs font-semibold neu-btn text-text disabled:opacity-50"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${refreshing ? 'animate-spin' : ''}`} />
             <span>Refresh</span>
@@ -367,45 +404,53 @@ export default function FriendDashboardPage() {
           />
         )}
 
-        {/* Global Summary Cards Bento */}
+        {/* Global Summary Cards Bento — staggered fade-up on mount (~50ms
+            between cards). CountUp already animates the figures; no second
+            number animation is added. */}
         {profiles.length > 0 && (
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
-            <Card elevation="low" className="p-4 space-y-1">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-text-muted block">
-                To Pay
-              </span>
-              <span className={`text-xl sm:text-2xl font-black mt-1 block font-mono tabular-nums ${totalRemainingAcrossGroups > 0 ? 'text-danger' : 'text-success'}`}>
-                <CountUp value={totalRemainingAcrossGroups / 100} prefix="₹" decimals={2} />
-              </span>
-              <span className="text-[11px] text-text-muted block">
-                Across all groups
-              </span>
-            </Card>
+          <Stagger className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
+            <m.div variants={listItem}>
+              <Card elevation="low" className="p-4 space-y-1">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-text-muted block">
+                  To Pay
+                </span>
+                <span className={`text-xl sm:text-2xl font-black mt-1 block font-mono tabular-nums ${totalRemainingAcrossGroups > 0 ? 'text-danger' : 'text-success'}`}>
+                  <CountUp value={totalRemainingAcrossGroups / 100} prefix="₹" decimals={2} />
+                </span>
+                <span className="text-[11px] text-text-muted block">
+                  Across all groups
+                </span>
+              </Card>
+            </m.div>
 
-            <Card elevation="low" className="p-4 space-y-1">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-warning block">
-                Pending Approvals
-              </span>
-              <span className="text-xl sm:text-2xl font-black text-warning mt-1 block font-mono tabular-nums">
-                <CountUp value={totalPendingAcrossGroups / 100} prefix="₹" decimals={2} />
-              </span>
-              <span className="text-[11px] text-text-muted block">
-                Submitted to host
-              </span>
-            </Card>
+            <m.div variants={listItem}>
+              <Card elevation="low" className="p-4 space-y-1">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-warning block">
+                  Pending Approvals
+                </span>
+                <span className="text-xl sm:text-2xl font-black text-warning mt-1 block font-mono tabular-nums">
+                  <CountUp value={totalPendingAcrossGroups / 100} prefix="₹" decimals={2} />
+                </span>
+                <span className="text-[11px] text-text-muted block">
+                  Submitted to host
+                </span>
+              </Card>
+            </m.div>
 
-            <Card elevation="low" className="p-4 space-y-1">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-text-muted block">
-                Linked Groups
-              </span>
-              <span className="text-xl sm:text-2xl font-black text-text mt-1 block font-mono tabular-nums">
-                <CountUp value={profiles.length} />
-              </span>
-              <span className="text-[11px] text-text-muted block">
-                Active group memberships
-              </span>
-            </Card>
-          </div>
+            <m.div variants={listItem}>
+              <Card elevation="low" className="p-4 space-y-1">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-text-muted block">
+                  Linked Groups
+                </span>
+                <span className="text-xl sm:text-2xl font-black text-text mt-1 block font-mono tabular-nums">
+                  <CountUp value={profiles.length} />
+                </span>
+                <span className="text-[11px] text-text-muted block">
+                  Active group memberships
+                </span>
+              </Card>
+            </m.div>
+          </Stagger>
         )}
 
         {/* Loading State */}
@@ -417,19 +462,19 @@ export default function FriendDashboardPage() {
             </div>
           </div>
         ) : profiles.length === 0 ? (
-          <div className="bg-surface p-12 rounded-2xl text-center space-y-4 border border-dashed border-border shadow-sm">
-            <div className="w-12 h-12 rounded-2xl bg-surface-raised border border-border flex items-center justify-center mx-auto text-text-muted">
+          <div className="bg-surface p-12 rounded-[20px] text-center space-y-4 neu-inset">
+            <div className="w-12 h-12 rounded-[20px] neu-raised-sm flex items-center justify-center mx-auto text-text-muted">
               <Users className="w-6 h-6" />
             </div>
             <div>
-              <h2 className="text-base font-bold text-text">No Linked Groups Yet</h2>
+              <h2 className="text-base font-medium text-text tracking-tight">No Linked Groups Yet</h2>
               <p className="text-xs text-text-muted max-w-sm mx-auto mt-1 leading-relaxed">
                 When a host adds you to an expense group, they can share an invite link with you. Once you claim it, your statement will appear here!
               </p>
             </div>
             <Link
               to="/dashboard"
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold bg-brand-500 text-slate-950 hover:bg-brand-400 transition"
+              className="inline-flex items-center gap-1.5 px-4 py-2 min-h-11 rounded-full text-xs font-semibold neu-btn neu-btn-primary"
             >
               Go to Host Dashboard
             </Link>
@@ -450,14 +495,14 @@ export default function FriendDashboardPage() {
                   id={`profile-card-${person.id}`}
                   layout="position"
                   transition={springs.smooth}
-                  className="bg-surface rounded-2xl border border-border shadow-low overflow-hidden transition-colors duration-200"
+                  className="bg-surface rounded-[20px] shadow-low overflow-hidden transition-colors duration-200"
                 >
                   {/* Card Header & Summary */}
                   <div className="p-5 sm:p-6 space-y-4">
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                       <div>
                         <div className="flex items-center gap-2">
-                          <h3 className="font-extrabold text-lg text-text">{group.name}</h3>
+                          <h3 className="font-medium text-lg text-text tracking-tight">{group.name}</h3>
                           <Badge
                             variant={group.status === 'active' ? 'active' : 'settled'}
                             size="xs"
@@ -474,7 +519,7 @@ export default function FriendDashboardPage() {
                               {group.hostUsername && <span className="font-mono text-text-muted/80 ml-1">@{group.hostUsername}</span>}
                             </>
                           )}
-                          {group.hostUpi && <span className="text-emerald-600 dark:text-emerald-400 font-mono ml-1.5 font-medium">• UPI: {group.hostUpi}</span>}
+                          {group.hostUpi && <span className="text-success font-mono ml-1.5 font-medium">• UPI: {group.hostUpi}</span>}
                         </span>
                       </div>
 
@@ -482,28 +527,28 @@ export default function FriendDashboardPage() {
                       <div className="text-left sm:text-right">
                         {owesMoney ? (
                           <div>
-                            <span className="text-[10px] uppercase font-bold text-rose-600 dark:text-rose-400 tracking-wider block">
+                            <span className="text-[10px] uppercase font-bold text-danger tracking-wider block">
                               To Pay Host
                             </span>
-                            <span className="text-xl font-black text-rose-600 dark:text-rose-400 block font-mono tabular-nums">
+                            <span className="text-xl font-black text-danger block font-mono tabular-nums">
                               {formatINR(summary.remainingToPay)}
                             </span>
                           </div>
                         ) : isSettled ? (
                           <div>
-                            <span className="text-[10px] uppercase font-bold text-emerald-600 dark:text-emerald-400 tracking-wider block">
+                            <span className="text-[10px] uppercase font-bold text-success tracking-wider block">
                               Status
                             </span>
-                            <span className="text-lg font-bold text-emerald-600 dark:text-emerald-400 block font-mono tabular-nums">
+                            <span className="text-lg font-bold text-success block font-mono tabular-nums">
                               All Clear (₹0)
                             </span>
                           </div>
                         ) : (
                           <div>
-                            <span className="text-[10px] uppercase font-bold text-teal-600 dark:text-teal-400 tracking-wider block">
+                            <span className="text-[10px] uppercase font-bold text-success tracking-wider block">
                               Host Pays You
                             </span>
-                            <span className="text-xl font-black text-teal-600 dark:text-teal-400 block font-mono tabular-nums">
+                            <span className="text-xl font-black text-success block font-mono tabular-nums">
                               {formatINR(summary.groupOwesYou)}
                             </span>
                           </div>
@@ -512,7 +557,7 @@ export default function FriendDashboardPage() {
                     </div>
 
                     {/* Quick Stats Grid */}
-                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 p-3 rounded-xl bg-surface-raised border border-border text-xs">
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 p-3 rounded-[20px] neu-inset-sm text-xs">
                       <div>
                         <span className="text-text-muted text-[11px] block">Your Total Share</span>
                         <span className="font-bold text-text block mt-0.5 font-mono tabular-nums">
@@ -521,13 +566,13 @@ export default function FriendDashboardPage() {
                       </div>
                       <div>
                         <span className="text-text-muted text-[11px] block">Accepted Repayments</span>
-                        <span className="font-bold text-emerald-600 dark:text-emerald-400 block mt-0.5 font-mono tabular-nums">
+                        <span className="font-bold text-success block mt-0.5 font-mono tabular-nums">
                           {formatINR(summary.acceptedSentTotal)}
                         </span>
                       </div>
                       <div>
                         <span className="text-text-muted text-[11px] block">Pending Approvals</span>
-                        <span className="font-bold text-purple-600 dark:text-purple-400 block mt-0.5 font-mono tabular-nums">
+                        <span className="font-bold text-info block mt-0.5 font-mono tabular-nums">
                           {formatINR(summary.pendingSentTotal)}
                         </span>
                       </div>
@@ -535,8 +580,8 @@ export default function FriendDashboardPage() {
 
                     {/* Admin Frozen Notice */}
                     {group.isFrozen && (
-                      <div className="p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/30 flex items-start gap-2.5 text-xs text-amber-900 dark:text-amber-200">
-                        <AlertTriangle className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
+                      <div className="p-3.5 rounded-xl neu-raised-sm flex items-start gap-2.5 text-xs text-warning">
+                        <AlertTriangle className="w-4 h-4 text-warning shrink-0 mt-0.5" />
                         <span className="leading-relaxed">
                           This group is currently frozen by an administrator. Submitting repayments is paused.
                         </span>
@@ -545,22 +590,22 @@ export default function FriendDashboardPage() {
 
                     {/* Bill Visibility Privacy Banner */}
                     {!item.person.canViewAllBills ? (
-                      <div className="p-3 rounded-xl bg-surface-raised border border-border flex items-center gap-2.5 text-xs text-text-muted">
+                      <div className="p-3 rounded-[20px] neu-inset-sm flex items-center gap-2.5 text-xs text-text-muted">
                         <Info className="w-4 h-4 text-text-muted shrink-0" />
                         <span className="leading-relaxed">
                           You are viewing your own bills. The host has not enabled full group visibility for you.
                         </span>
                       </div>
                     ) : (
-                      <div className="p-3 rounded-xl bg-brand-500/10 border border-brand-500/20 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs">
-                        <div className="flex items-center gap-2 text-brand-600 dark:text-brand-400 font-medium">
+                      <div className="p-3 rounded-xl neu-raised-sm flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs">
+                        <div className="flex items-center gap-2 text-primary font-medium">
                           <Eye className="w-4 h-4 shrink-0" />
                           <span>Full group bill visibility is enabled by the host.</span>
                         </div>
                         <button
                           type="button"
                           onClick={() => handleViewGroupBills(item)}
-                          className="self-start sm:self-auto inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-brand-500 text-slate-950 hover:bg-brand-400 transition shadow-sm"
+                          className="self-start sm:self-auto inline-flex items-center gap-1.5 px-3 py-1.5 min-h-11 sm:min-h-[36px] rounded-full text-xs font-bold neu-btn neu-btn-primary"
                         >
                           <Eye className="w-3.5 h-3.5" />
                           <span>View All Group Bills</span>
@@ -590,7 +635,7 @@ export default function FriendDashboardPage() {
                         {group.hostUpi && owesMoney && (
                           <a
                             href={`upi://pay?pa=${encodeURIComponent(group.hostUpi)}&pn=${encodeURIComponent(group.hostName || 'Host')}&am=${(summary.remainingToPay / 100).toFixed(2)}&cu=INR`}
-                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-500 text-slate-950 hover:bg-emerald-400 transition-colors shadow-sm"
+                            className="inline-flex items-center gap-1.5 px-3 py-1.5 min-h-11 sm:min-h-[36px] rounded-full text-xs font-bold neu-btn neu-btn-primary"
                             title={`Pay ₹${(summary.remainingToPay / 100).toFixed(2)} via UPI App to ${group.hostUpi}`}
                           >
                             <CreditCard className="w-3.5 h-3.5" />
@@ -603,7 +648,7 @@ export default function FriendDashboardPage() {
                             whileTap={{ scale: 0.97 }}
                             transition={springs.snappy}
                             onClick={() => handleOpenSubmitPayment(item)}
-                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-brand-500 text-slate-950 hover:bg-brand-400 transition-colors shadow-sm cursor-pointer"
+                            className="inline-flex items-center gap-1.5 px-3 py-1.5 min-h-11 sm:min-h-[36px] rounded-full text-xs font-bold neu-btn neu-btn-primary cursor-pointer"
                           >
                             <Send className="w-3.5 h-3.5" />
                             <span>+ Submit Payment</span>
@@ -624,12 +669,12 @@ export default function FriendDashboardPage() {
                           height: springs.smooth,
                           opacity: { duration: durations.fast, ease: easings.easeOut },
                         }}
-                        className="overflow-hidden border-t border-border bg-surface-raised/40"
+                        className="overflow-hidden border-t border-border "
                       >
                         <div className="p-5 sm:p-6 space-y-6">
                           {isLoadingThisStatement ? (
                             <div className="py-8 flex justify-center items-center gap-2 text-xs text-text-muted">
-                              <div className="w-4 h-4 rounded-full border-2 border-brand-500 border-t-transparent animate-spin" />
+                              <div className="w-4 h-4 rounded-full border-2 border-primary border-t-transparent animate-spin" />
                               <span>Loading activity...</span>
                             </div>
                           ) : !statement ? (
@@ -640,7 +685,7 @@ export default function FriendDashboardPage() {
                             <>
                               {/* Sticky To Pay Card */}
                               <div className="sticky top-16 z-20 pt-1 pb-2">
-                                <div className="bg-surface/95 backdrop-blur-md p-4 rounded-xl border border-border flex items-center justify-between shadow-md">
+                                <div className="neu-raised p-4 rounded-[20px] flex items-center justify-between">
                                   <div>
                                     <span className="text-[11px] font-bold text-text-muted uppercase tracking-wider block">
                                       To Pay
@@ -651,11 +696,11 @@ export default function FriendDashboardPage() {
                                   </div>
                                   <div className="text-right">
                                     {owesMoney ? (
-                                      <span className="text-2xl font-black text-rose-600 dark:text-rose-400 font-mono tabular-nums">
+                                      <span className="text-2xl font-black text-danger font-mono tabular-nums">
                                         <AnimatedAmount amount={summary.remainingToPay} />
                                       </span>
                                     ) : summary.groupOwesYou > 0 ? (
-                                      <span className="text-2xl font-black text-emerald-600 dark:text-emerald-400 font-mono tabular-nums">
+                                      <span className="text-2xl font-black text-success font-mono tabular-nums">
                                         <AnimatedAmount amount={summary.groupOwesYou} />
                                       </span>
                                     ) : (
@@ -678,7 +723,7 @@ export default function FriendDashboardPage() {
                               {/* Payments Section */}
                               <div className="space-y-3">
                                 <h4 className="text-xs font-bold uppercase tracking-wider text-text flex items-center gap-1.5">
-                                  <CreditCard className="w-3.5 h-3.5 text-brand-600 dark:text-brand-400" />
+                                  <CreditCard className="w-3.5 h-3.5 text-primary" />
                                   Repayments Submitted ({statement.payments?.length || 0})
                                 </h4>
 
@@ -695,12 +740,12 @@ export default function FriendDashboardPage() {
                                         <m.div
                                           key={p.id}
                                           variants={listItem}
-                                          className={`p-3.5 rounded-xl border text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
+                                          className={`p-3.5 rounded-[20px] text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
                                             isRejected
-                                              ? 'bg-rose-500/10 border-rose-500/30'
+                                              ? 'neu-inset-sm'
                                               : isPending
-                                              ? 'bg-amber-500/10 border-amber-500/30'
-                                              : 'bg-surface border-border'
+                                              ? 'neu-inset-sm'
+                                              : 'neu-raised-sm'
                                           }`}
                                         >
                                           <div className="space-y-1">
@@ -738,7 +783,7 @@ export default function FriendDashboardPage() {
                                             {/* Rejection Alert & Resubmit Action */}
                                             {isRejected && (
                                               <div className="pt-1.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                                                <div className="flex items-start gap-1.5 text-rose-600 dark:text-rose-400 text-[11px]">
+                                                <div className="flex items-start gap-1.5 text-danger text-[11px]">
                                                   <ShieldAlert className="w-3.5 h-3.5 shrink-0 mt-0.5" />
                                                   <span>
                                                     Host Reason: <strong>{p.rejectReason || 'No reason provided'}</strong>
@@ -746,7 +791,7 @@ export default function FriendDashboardPage() {
                                                 </div>
                                                 <button
                                                   onClick={() => handleOpenResubmitModal(p, item)}
-                                                  className="self-start sm:self-auto inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-bold bg-rose-500/20 text-rose-700 dark:text-rose-300 hover:bg-rose-500/30 border border-rose-500/40 transition"
+                                                  className="self-start sm:self-auto neu-btn neu-btn-danger inline-flex items-center gap-1 px-2.5 py-1 min-h-11 sm:min-h-[30px] text-[11px]"
                                                 >
                                                   <Edit2 className="w-3 h-3" />
                                                   <span>Edit & Resubmit</span>
@@ -774,7 +819,7 @@ export default function FriendDashboardPage() {
                               {/* Itemized Expenses Section */}
                               <div className="space-y-3 pt-2">
                                 <h4 className="text-xs font-bold uppercase tracking-wider text-text flex items-center gap-1.5">
-                                  <Receipt className="w-3.5 h-3.5 text-sky-600 dark:text-sky-400" />
+                                  <Receipt className="w-3.5 h-3.5 text-info" />
                                   Expenses You Were Split In ({statement.expenses?.length || 0})
                                 </h4>
 
@@ -786,7 +831,7 @@ export default function FriendDashboardPage() {
                                       <m.div
                                         key={exp.expenseId}
                                         variants={listItem}
-                                        className="p-3 rounded-xl bg-surface border border-border text-xs flex items-center justify-between gap-3 shadow-xs"
+                                        className="p-3 rounded-[20px] neu-raised-sm text-xs flex items-center justify-between gap-3"
                                       >
                                         <div>
                                           <h5 className="font-bold text-text">{exp.title}</h5>
@@ -827,21 +872,21 @@ export default function FriendDashboardPage() {
         title="Submit Repayment to Host"
       >
         {activeProfileForPayment && (
-          <form onSubmit={handleSubmitPayment} className="space-y-4">
-            <div className="p-3 rounded-xl bg-surface-raised border border-border text-xs">
+          <form onSubmit={handleSubmitPayment} noValidate className="space-y-4">
+            <div className="p-3 rounded-[20px] neu-inset-sm text-xs">
               <span className="text-text-muted block">Submitting repayment for</span>
               <strong className="text-text block mt-0.5">
                 {activeProfileForPayment.group.name} ({activeProfileForPayment.person.name})
               </strong>
               <div className="flex items-center justify-between mt-1">
-                <span className="text-[11px] text-amber-600 dark:text-amber-400 font-semibold block">
+                <span className="text-[11px] text-warning font-semibold block">
                   Total dues: {formatINR(activeProfileForPayment.summary.remainingToPay)}
                 </span>
                 {activeProfileForPayment.summary.remainingToPay > 0 && (
                   <button
                     type="button"
                     onClick={() => setPaymentAmount((activeProfileForPayment.summary.remainingToPay / 100).toFixed(2))}
-                    className="text-[10px] font-bold text-brand-600 dark:text-brand-400 hover:underline cursor-pointer"
+                    className="text-[10px] font-bold text-primary hover:underline cursor-pointer"
                   >
                     Fill Full Dues
                   </button>
@@ -853,16 +898,17 @@ export default function FriendDashboardPage() {
               <label className="block text-xs font-semibold uppercase tracking-wider text-text-muted mb-1.5">
                 Amount (₹) *
               </label>
-              <input
+              <Input
                 type="number"
-                step="0.01"
-                min="0.01"
-                required
                 data-amount-input="true"
                 value={paymentAmount}
-                onChange={(e) => setPaymentAmount(e.target.value)}
+                onChange={(e) => {
+                  setPaymentAmount(e.target.value);
+                  clearSubmitError('amount');
+                }}
+                error={submitErrors.amount}
                 placeholder="500.00"
-                className="w-full px-3.5 py-2.5 rounded-xl bg-surface-raised border border-border text-text placeholder-text-muted text-sm font-semibold focus:outline-none focus:border-brand-500 font-mono tabular-nums"
+                className="neu-input-rect font-semibold font-mono tabular-nums"
               />
             </div>
 
@@ -871,26 +917,30 @@ export default function FriendDashboardPage() {
                 <label className="block text-xs font-semibold uppercase tracking-wider text-text-muted mb-1.5">
                   Payment Mode *
                 </label>
-                <select
+                <Dropdown
                   value={paymentMode}
-                  onChange={(e) => setPaymentMode(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-surface-raised border border-border text-text text-base sm:text-xs focus:outline-none focus:border-brand-500"
-                >
-                  <option value="online">Online (UPI / Bank Transfer)</option>
-                  <option value="cash">Cash</option>
-                </select>
+                  onChange={setPaymentMode}
+                  options={[
+                    { value: 'online', label: 'Online (UPI / Bank Transfer)' },
+                    { value: 'cash', label: 'Cash' },
+                  ]}
+                  ariaLabel="Payment mode"
+                />
               </div>
 
               <div>
                 <label className="block text-xs font-semibold uppercase tracking-wider text-text-muted mb-1.5">
                   Payment Date *
                 </label>
-                <input
+                <Input
                   type="date"
-                  required
                   value={paymentDate}
-                  onChange={(e) => setPaymentDate(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-surface-raised border border-border text-text text-xs focus:outline-none focus:border-brand-500"
+                  onChange={(e) => {
+                    setPaymentDate(e.target.value);
+                    clearSubmitError('date');
+                  }}
+                  error={submitErrors.date}
+                  className="neu-input-rect"
                 />
               </div>
             </div>
@@ -904,7 +954,7 @@ export default function FriendDashboardPage() {
                 value={paymentRef}
                 onChange={(e) => setPaymentRef(e.target.value)}
                 placeholder="e.g. UPI Ref 3249019283"
-                className="w-full px-3.5 py-2.5 rounded-xl bg-surface-raised border border-border text-text placeholder-text-muted text-xs focus:outline-none focus:border-brand-500"
+                className="w-full px-3.5 py-2.5 neu-input neu-input-rect text-text placeholder-text-muted text-xs focus:outline-none"
               />
             </div>
 
@@ -917,29 +967,29 @@ export default function FriendDashboardPage() {
                 value={paymentDesc}
                 onChange={(e) => setPaymentDesc(e.target.value)}
                 placeholder="e.g. Paid for dinner & cab"
-                className="w-full px-3.5 py-2.5 rounded-xl bg-surface-raised border border-border text-text placeholder-text-muted text-xs focus:outline-none focus:border-brand-500"
+                className="w-full px-3.5 py-2.5 neu-input neu-input-rect text-text placeholder-text-muted text-xs focus:outline-none"
               />
             </div>
 
             <p className="text-[11px] text-text-muted">
-              💡 This repayment will be marked as <strong className="text-amber-600 dark:text-amber-400">Pending</strong> until the group host approves and applies it to balances.
+              💡 This repayment will be marked as <strong className="text-warning">Pending</strong> until the group host approves and applies it to balances.
             </p>
 
             <div className="flex justify-end gap-2 pt-2 border-t border-border">
               <button
                 type="button"
                 onClick={() => setSubmitModalOpen(false)}
-                className="px-4 py-2 rounded-xl text-xs font-semibold text-text-muted hover:text-text transition"
+                className="neu-btn px-4 py-2 min-h-11 sm:min-h-[36px] text-xs font-semibold text-text-muted hover:text-text"
               >
                 Cancel
               </button>
               <button
                 type="submit"
                 disabled={submittingPayment}
-                className="px-5 py-2 rounded-xl text-xs font-bold bg-brand-500 text-slate-950 hover:bg-brand-400 transition flex items-center gap-1.5 disabled:opacity-50 shadow-sm"
+                className="px-5 py-2 min-h-11 sm:min-h-[36px] rounded-full text-xs font-bold neu-btn neu-btn-primary flex items-center gap-1.5 disabled:opacity-50"
               >
                 {submittingPayment ? (
-                  <div className="w-3.5 h-3.5 rounded-full border-2 border-slate-950 border-t-transparent animate-spin" />
+                  <div className="w-3.5 h-3.5 rounded-full border-2 border-primary-foreground border-t-transparent animate-spin" />
                 ) : (
                   <span>Submit to Host</span>
                 )}
@@ -956,8 +1006,8 @@ export default function FriendDashboardPage() {
         title="Edit & Resubmit Payment"
       >
         {resubmitPayment && (
-          <form onSubmit={handleResubmit} className="space-y-4">
-            <div className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 text-xs text-rose-700 dark:text-rose-300">
+          <form onSubmit={handleResubmit} noValidate className="space-y-4">
+            <div className="p-3 rounded-xl neu-raised-sm text-xs text-danger">
               <span className="font-bold block">Previous Rejection Reason:</span>
               <p className="mt-0.5">{resubmitPayment.rejectReason || 'No reason provided by host'}</p>
             </div>
@@ -966,15 +1016,16 @@ export default function FriendDashboardPage() {
               <label className="block text-xs font-semibold uppercase tracking-wider text-text-muted mb-1.5">
                 Amount (₹) *
               </label>
-              <input
+              <Input
                 type="number"
-                step="0.01"
-                min="0.01"
-                required
                 data-amount-input="true"
                 value={resubmitAmount}
-                onChange={(e) => setResubmitAmount(e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-xl bg-surface-raised border border-border text-text text-sm font-semibold focus:outline-none focus:border-brand-500 font-mono tabular-nums"
+                onChange={(e) => {
+                  setResubmitAmount(e.target.value);
+                  clearResubmitError('amount');
+                }}
+                error={resubmitErrors.amount}
+                className="neu-input-rect font-semibold font-mono tabular-nums"
               />
             </div>
 
@@ -983,14 +1034,15 @@ export default function FriendDashboardPage() {
                 <label className="block text-xs font-semibold uppercase tracking-wider text-text-muted mb-1.5">
                   Payment Mode *
                 </label>
-                <select
+                <Dropdown
                   value={resubmitMode}
-                  onChange={(e) => setResubmitMode(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-surface-raised border border-border text-text text-base sm:text-xs focus:outline-none focus:border-brand-500"
-                >
-                  <option value="online">Online (UPI / Bank Transfer)</option>
-                  <option value="cash">Cash</option>
-                </select>
+                  onChange={setResubmitMode}
+                  options={[
+                    { value: 'online', label: 'Online (UPI / Bank Transfer)' },
+                    { value: 'cash', label: 'Cash' },
+                  ]}
+                  ariaLabel="Payment mode"
+                />
               </div>
 
               <div>
@@ -1001,7 +1053,7 @@ export default function FriendDashboardPage() {
                   type="date"
                   value={paymentDate}
                   onChange={(e) => setPaymentDate(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-surface-raised border border-border text-text text-xs focus:outline-none focus:border-brand-500"
+                  className="w-full px-3.5 py-2.5 neu-input neu-input-rect text-text text-xs focus:outline-none"
                 />
               </div>
             </div>
@@ -1015,7 +1067,7 @@ export default function FriendDashboardPage() {
                 value={resubmitRef}
                 onChange={(e) => setResubmitRef(e.target.value)}
                 placeholder="Updated transaction ID or reference"
-                className="w-full px-3.5 py-2.5 rounded-xl bg-surface-raised border border-border text-text placeholder-text-muted text-xs focus:outline-none focus:border-brand-500"
+                className="w-full px-3.5 py-2.5 neu-input neu-input-rect text-text placeholder-text-muted text-xs focus:outline-none"
               />
             </div>
 
@@ -1028,7 +1080,7 @@ export default function FriendDashboardPage() {
                 value={resubmitDesc}
                 onChange={(e) => setResubmitDesc(e.target.value)}
                 placeholder="Add clarification for the host"
-                className="w-full px-3.5 py-2.5 rounded-xl bg-surface-raised border border-border text-text placeholder-text-muted text-xs focus:outline-none focus:border-brand-500"
+                className="w-full px-3.5 py-2.5 neu-input neu-input-rect text-text placeholder-text-muted text-xs focus:outline-none"
               />
             </div>
 
@@ -1036,17 +1088,17 @@ export default function FriendDashboardPage() {
               <button
                 type="button"
                 onClick={() => setResubmitModalOpen(false)}
-                className="px-4 py-2 rounded-xl text-xs font-semibold text-text-muted hover:text-text transition"
+                className="neu-btn px-4 py-2 min-h-11 sm:min-h-[36px] text-xs font-semibold text-text-muted hover:text-text"
               >
                 Cancel
               </button>
               <button
                 type="submit"
                 disabled={resubmitting}
-                className="px-5 py-2 rounded-xl text-xs font-bold bg-brand-500 text-slate-950 hover:bg-brand-400 transition flex items-center gap-1.5 disabled:opacity-50 shadow-sm"
+                className="px-5 py-2 min-h-11 sm:min-h-[36px] rounded-full text-xs font-bold neu-btn neu-btn-primary flex items-center gap-1.5 disabled:opacity-50"
               >
                 {resubmitting ? (
-                  <div className="w-3.5 h-3.5 rounded-full border-2 border-slate-950 border-t-transparent animate-spin" />
+                  <div className="w-3.5 h-3.5 rounded-full border-2 border-primary-foreground border-t-transparent animate-spin" />
                 ) : (
                   <span>Resubmit Payment</span>
                 )}
@@ -1065,7 +1117,7 @@ export default function FriendDashboardPage() {
       >
         {loadingGroupBills ? (
           <div className="py-12 flex flex-col justify-center items-center gap-3 text-xs text-text-muted">
-            <div className="w-5 h-5 rounded-full border-2 border-brand-500 border-t-transparent animate-spin" />
+            <div className="w-5 h-5 rounded-full border-2 border-primary border-t-transparent animate-spin" />
             <span>Loading group bills...</span>
           </div>
         ) : !groupBillsData ? (
@@ -1075,7 +1127,7 @@ export default function FriendDashboardPage() {
         ) : (
           <div className="space-y-6 max-h-[70vh] overflow-y-auto pr-1">
             {/* Group Members List */}
-            <div className="p-3.5 rounded-xl bg-surface-raised border border-border space-y-2">
+            <div className="p-3.5 rounded-[20px] neu-raised-sm space-y-2">
               <span className="text-[11px] font-bold uppercase tracking-wider text-text-muted block">
                 Group Members ({groupBillsData.members?.length || 0})
               </span>
@@ -1083,14 +1135,14 @@ export default function FriendDashboardPage() {
                 {groupBillsData.members?.map((m) => (
                   <span
                     key={m.id}
-                    className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-medium border ${
+                    className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-[14px] text-xs font-medium ${
                       m.isHost
-                        ? 'bg-amber-500/10 border-amber-500/30 text-amber-700 dark:text-amber-300'
-                        : 'bg-surface border-border text-text'
+                        ? 'neu-inset-sm text-warning'
+                        : 'neu-raised-sm text-text'
                     }`}
                   >
                     {m.name}
-                    {m.isHost && <span className="text-[10px] text-amber-600 dark:text-amber-400 font-bold">(Host)</span>}
+                    {m.isHost && <span className="text-[10px] text-warning font-bold">(Host)</span>}
                   </span>
                 ))}
               </div>
@@ -1113,7 +1165,7 @@ export default function FriendDashboardPage() {
                   {groupBillsData.expenses?.map((exp) => (
                     <div
                       key={exp.id}
-                      className="p-4 rounded-xl bg-surface border border-border space-y-3 shadow-xs"
+                      className="p-4 rounded-[20px] neu-raised-sm space-y-3"
                     >
                       <div className="flex items-start justify-between gap-3">
                         <div className="space-y-0.5">
@@ -1134,7 +1186,7 @@ export default function FriendDashboardPage() {
                           )}
                         </div>
                         <div className="text-right shrink-0">
-                          <span className="text-base font-black text-brand-600 dark:text-brand-400 font-mono tabular-nums">
+                          <span className="text-base font-black text-primary font-mono tabular-nums">
                             {formatINR(exp.totalAmount)}
                           </span>
                         </div>
@@ -1149,10 +1201,10 @@ export default function FriendDashboardPage() {
                           {exp.splits?.map((s, idx) => (
                             <div
                               key={idx}
-                              className={`p-2 rounded-lg text-xs border ${
+                              className={`p-2 rounded-[14px] text-xs ${
                                 s.isMine
-                                  ? 'bg-brand-500/10 border-brand-500/30 text-brand-700 dark:text-brand-300'
-                                  : 'bg-surface-raised border-border text-text'
+                                  ? 'neu-inset-sm text-primary'
+                                  : 'neu-raised-sm text-text'
                               }`}
                             >
                               <div className="flex items-center justify-between gap-1">

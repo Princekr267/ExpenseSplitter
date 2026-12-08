@@ -53,10 +53,20 @@ export function isDemoModeActive() {
   return false;
 }
 
-export function enableDemoMode(user) {
+// Marker set ONLY by an explicit "try the demo" action. Demo mode used to
+// switch itself on whenever the backend was unreachable, which silently
+// signed logged-out visitors in as the Vikram demo account. That automatic
+// path is gone (see the response interceptor), and any flag left behind by
+// it is cleared on load by sanitizeDemoMode() below.
+const DEMO_EXPLICIT_KEY = 'expensesplitter_demo_explicit';
+
+export function enableDemoMode(user, opts = {}) {
   if (typeof window !== 'undefined') {
     try {
       localStorage.setItem('expensesplitter_demo_mode', 'true');
+      if (opts.explicit) {
+        localStorage.setItem(DEMO_EXPLICIT_KEY, 'true');
+      }
       // Never overwrite a stored real JWT with the demo token: a failed
       // request must not silently replace an authenticated session.
       const currentToken = localStorage.getItem('expensesplitter_token');
@@ -74,6 +84,7 @@ export function disableDemoMode() {
   if (typeof window !== 'undefined') {
     try {
       localStorage.removeItem('expensesplitter_demo_mode');
+      localStorage.removeItem(DEMO_EXPLICIT_KEY);
       localStorage.removeItem('expensesplitter_demo_user');
       // Also clear the demo token: leaving it behind makes the next visit
       // look like a demo session and strands the user on the demo host
@@ -84,6 +95,24 @@ export function disableDemoMode() {
     } catch {}
   }
 }
+
+// Heal browsers stranded in demo mode by the old automatic switch: a demo
+// flag without the explicit marker was never chosen by the user, so drop it
+// (with the demo token and demo user) before the first request runs.
+// Runs once, at import time — client.js is imported before AuthContext
+// boots, so a stranded visitor lands on the real login flow instead of
+// waking up as the Vikram demo account again.
+(function sanitizeDemoMode() {
+  if (typeof window === 'undefined') return;
+  try {
+    if (
+      localStorage.getItem('expensesplitter_demo_mode') === 'true' &&
+      localStorage.getItem(DEMO_EXPLICIT_KEY) !== 'true'
+    ) {
+      disableDemoMode();
+    }
+  } catch {}
+})();
 
 let activeRequests = 0;
 let serverWakingTimer = null;
@@ -123,9 +152,28 @@ export function isServerWaking() {
   return serverIsWaking;
 }
 
+// Demo mode only ever serves non-auth traffic. Auth endpoints that create
+// or recover a real account (register, password recovery, reset) must always
+// reach the real backend: answering them from the offline demo engine would
+// tell a user their account exists when it does not. /auth/login stays on
+// the demo adapter so an explicitly entered demo persona can sign in.
+function isDemoAdapterAllowed(url) {
+  if (!url) return true;
+  let path = url;
+  try {
+    if (url.startsWith('http://') || url.startsWith('https://')) {
+      path = new URL(url).pathname;
+    }
+  } catch {}
+  const cleanPath = path.split('?')[0].replace(/^\/api(?=\/|$)/, '') || '/';
+  if (cleanPath === '/auth/login' || cleanPath.startsWith('/auth/login/')) return true;
+  if (cleanPath === '/auth' || cleanPath.startsWith('/auth/')) return false;
+  return true;
+}
+
 api.interceptors.request.use((config) => {
   // If demo mode is active, directly resolve via offline demo engine without making failing HTTP network calls
-  if (isDemoModeActive()) {
+  if (isDemoModeActive() && isDemoAdapterAllowed(config.url)) {
     config.adapter = async (cfg) => {
       const responseData = handleOfflineFallback(cfg);
       return {
@@ -1700,28 +1748,15 @@ api.interceptors.response.use(
   async (error) => {
     const config = error.config;
     const status = error.response?.status;
-    // Genuine unreachability only: the request never got an HTTP response.
-    // Any HTTP response — including 500/502/503/504 — is a real server
-    // error and must surface as an error, never silently flip an
-    // authenticated session into demo mode (which blanked the bill list).
-    const isUnreachable =
-      !error.response ||
-      error.code === 'ERR_NETWORK' ||
-      error.code === 'ECONNREFUSED' ||
-      error.message?.includes('ECONNREFUSED');
 
-    // Offline fallback only when the server is truly unreachable AND there
-    // is no authenticated real session to protect. A failed request for a
-    // signed-in user surfaces as an error instead, leaving the list and
-    // the session untouched.
-    const storedToken = getStoredToken();
-    const hasRealSession = Boolean(storedToken && storedToken !== 'demo-token-active');
-    if (isUnreachable && config && !hasRealSession) {
-      console.warn(`[Expense Splitter API] Server offline at ${config.url}. Activating seamless offline demo fallback.`);
-      enableDemoMode();
-      handleRequestFinished(true);
-      return handleOfflineFallback(config);
-    }
+    // No automatic demo fallback: demo mode used to switch itself on here
+    // whenever the backend was unreachable and no real session existed,
+    // which silently signed logged-out visitors in as the Vikram demo
+    // account (an account they never made) and then kept them there, since
+    // the flag persists in localStorage. An unreachable backend now
+    // surfaces as an error and the app shows its server-waking state
+    // instead. Demo mode starts only from an explicit user action
+    // (enableDemoMode with explicit: true).
 
     handleRequestFinished(Boolean(error.response));
 
@@ -1729,7 +1764,9 @@ api.interceptors.response.use(
       error.response?.data?.error?.message ||
       error.message ||
       'An unexpected error occurred';
-    const code = error.response?.data?.error?.code || 'UNKNOWN_ERROR';
+    const code =
+      error.response?.data?.error?.code ||
+      (!error.response ? 'SERVER_UNREACHABLE' : 'UNKNOWN_ERROR');
     const details = error.response?.data?.error?.details || null;
 
     const customError = new Error(message);
