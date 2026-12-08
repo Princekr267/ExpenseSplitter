@@ -60,7 +60,7 @@ export default function Button({
       disabled={disabled || loading}
       aria-busy={loading}
       onClick={onClick}
-      whileTap={{ scale: 0.98, transition: springs.snappy }}
+      whileTap={{ scale: 0.98, transition: springs.press }}
       className={`
         ${baseStyles}
         ${variants[variant] || variants.primary}

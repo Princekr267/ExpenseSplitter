@@ -16,6 +16,7 @@ import {
   Clock,
   CheckCircle2,
   AlertCircle,
+  AlertTriangle,
   ChevronDown,
   ChevronUp,
   PlusCircle,
@@ -32,8 +33,12 @@ import {
   m,
   AnimatePresence,
   CountUp,
+  Stagger,
   springs,
+  durations,
+  easings,
 } from '../motion/index.js';
+import { listItem } from '../motion/variants.js';
 import { Card } from '../components/common/Card.jsx';
 import AnimatedAmount from '../components/common/AnimatedAmount.jsx';
 import { SkeletonStat, SkeletonCard } from '../components/common/Skeleton.jsx';
@@ -367,45 +372,53 @@ export default function FriendDashboardPage() {
           />
         )}
 
-        {/* Global Summary Cards Bento */}
+        {/* Global Summary Cards Bento — staggered fade-up on mount (~50ms
+            between cards). CountUp already animates the figures; no second
+            number animation is added. */}
         {profiles.length > 0 && (
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
-            <Card elevation="low" className="p-4 space-y-1">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-text-muted block">
-                To Pay
-              </span>
-              <span className={`text-xl sm:text-2xl font-black mt-1 block font-mono tabular-nums ${totalRemainingAcrossGroups > 0 ? 'text-danger' : 'text-success'}`}>
-                <CountUp value={totalRemainingAcrossGroups / 100} prefix="₹" decimals={2} />
-              </span>
-              <span className="text-[11px] text-text-muted block">
-                Across all groups
-              </span>
-            </Card>
+          <Stagger className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
+            <m.div variants={listItem}>
+              <Card elevation="low" className="p-4 space-y-1">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-text-muted block">
+                  To Pay
+                </span>
+                <span className={`text-xl sm:text-2xl font-black mt-1 block font-mono tabular-nums ${totalRemainingAcrossGroups > 0 ? 'text-danger' : 'text-success'}`}>
+                  <CountUp value={totalRemainingAcrossGroups / 100} prefix="₹" decimals={2} />
+                </span>
+                <span className="text-[11px] text-text-muted block">
+                  Across all groups
+                </span>
+              </Card>
+            </m.div>
 
-            <Card elevation="low" className="p-4 space-y-1">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-warning block">
-                Pending Approvals
-              </span>
-              <span className="text-xl sm:text-2xl font-black text-warning mt-1 block font-mono tabular-nums">
-                <CountUp value={totalPendingAcrossGroups / 100} prefix="₹" decimals={2} />
-              </span>
-              <span className="text-[11px] text-text-muted block">
-                Submitted to host
-              </span>
-            </Card>
+            <m.div variants={listItem}>
+              <Card elevation="low" className="p-4 space-y-1">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-warning block">
+                  Pending Approvals
+                </span>
+                <span className="text-xl sm:text-2xl font-black text-warning mt-1 block font-mono tabular-nums">
+                  <CountUp value={totalPendingAcrossGroups / 100} prefix="₹" decimals={2} />
+                </span>
+                <span className="text-[11px] text-text-muted block">
+                  Submitted to host
+                </span>
+              </Card>
+            </m.div>
 
-            <Card elevation="low" className="p-4 space-y-1">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-text-muted block">
-                Linked Groups
-              </span>
-              <span className="text-xl sm:text-2xl font-black text-text mt-1 block font-mono tabular-nums">
-                <CountUp value={profiles.length} />
-              </span>
-              <span className="text-[11px] text-text-muted block">
-                Active group memberships
-              </span>
-            </Card>
-          </div>
+            <m.div variants={listItem}>
+              <Card elevation="low" className="p-4 space-y-1">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-text-muted block">
+                  Linked Groups
+                </span>
+                <span className="text-xl sm:text-2xl font-black text-text mt-1 block font-mono tabular-nums">
+                  <CountUp value={profiles.length} />
+                </span>
+                <span className="text-[11px] text-text-muted block">
+                  Active group memberships
+                </span>
+              </Card>
+            </m.div>
+          </Stagger>
         )}
 
         {/* Loading State */}

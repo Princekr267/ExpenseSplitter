@@ -123,12 +123,13 @@ export function RingChart({
           className="transition-colors duration-150"
         />
 
-        {/* Dynamic Segments */}
+        {/* Dynamic Segments — sweep in from 0 on mount (~600ms ease-out);
+            static (no sweep) when reduced motion is preferred. */}
         {segmentArcs.map((seg) => {
           const strokeColor = seg.color || (seg.key === 'pending' ? 'var(--chart-pending)' : 'var(--chart-primary)');
 
           return (
-            <circle
+            <m.circle
               key={seg.key || seg.label}
               cx={size / 2}
               cy={size / 2}
@@ -136,16 +137,18 @@ export function RingChart({
               fill="none"
               stroke={strokeColor}
               strokeWidth={activeSegment?.key === seg.key ? strokeWidth + 3 : strokeWidth}
-              strokeDasharray={seg.strokeDasharray}
-              strokeDashoffset={-seg.offset}
               strokeLinecap="round"
               tabIndex={0}
               role="button"
               aria-label={`${seg.label}: ${formatFullINR(seg.value, true)}`}
+              initial={prefersReducedMotion ? false : { strokeDasharray: `0 ${circumference}` }}
+              animate={{ strokeDasharray: seg.strokeDasharray }}
+              transition={{ duration: 0.6, ease: easings.premium }}
               style={{
+                strokeDashoffset: -seg.offset,
                 transition: prefersReducedMotion
                   ? 'none'
-                  : 'stroke-dashoffset 0.6s cubic-bezier(0.16, 1, 0.3, 1), stroke-width 0.2s ease',
+                  : 'stroke-width 0.2s ease',
               }}
               className="cursor-pointer transition-all duration-150 focus:outline-none focus:stroke-text"
               onPointerEnter={(e) => handlePointerEnter(seg, e)}

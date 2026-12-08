@@ -1,6 +1,7 @@
 import React from 'react';
 import { ArrowRight } from 'lucide-react';
 import RippleRings from '../common/RippleRings.jsx';
+import { m, easings } from '../../motion/index.js';
 
 /**
  * "Built for still water" — the reel's 5-card feature section,
@@ -35,15 +36,21 @@ const SPENDING_BARS = [
 ];
 const MAX_SPENDING = Math.max(...SPENDING_BARS.map((b) => b.amount));
 
-function FeatureCard({ label, caption, children, className = '' }) {
+/* Static display cards: no navigation and nothing opens from them, so
+   they are not .neu-pressable — press feedback is for things you tap. */
+function FeatureCard({ label, caption, children, className = '', index = 0 }) {
   return (
-    <div
-      className={`neu-raised neu-pressable rounded-[20px] p-5 sm:p-6 flex flex-col min-h-[220px] ${className}`}
+    <m.div
+      initial={{ opacity: 0, y: 16 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, margin: '-60px' }}
+      transition={{ duration: 0.35, delay: index * 0.05, ease: easings.premium }}
+      className={`neu-raised rounded-[20px] p-5 sm:p-6 flex flex-col min-h-[220px] ${className}`}
     >
       <p className="text-[11px] font-medium uppercase tracking-wider text-text-muted">{label}</p>
       <div className="flex-1 grid place-items-center py-6 min-h-0">{children}</div>
       <p className="text-xs text-text-muted leading-relaxed">{caption}</p>
-    </div>
+    </m.div>
   );
 }
 
@@ -51,7 +58,13 @@ export default function FeaturesSection() {
   return (
     <section id="features" className="max-w-6xl mx-auto px-4 sm:px-6 py-14 sm:py-20 scroll-mt-24">
       {/* Heading left, copy + link right. */}
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-6 mb-10">
+      <m.div
+        initial={{ opacity: 0, y: 16 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true, margin: '-60px' }}
+        transition={{ duration: 0.4, ease: easings.premium }}
+        className="flex flex-col sm:flex-row sm:items-end justify-between gap-6 mb-10"
+      >
         <h2 className="text-3xl sm:text-4xl font-light text-text tracking-tight leading-[1.1]">
           Built for still water.
         </h2>
@@ -66,15 +79,16 @@ export default function FeaturesSection() {
             Try a real split <ArrowRight className="w-4 h-4" />
           </a>
         </div>
-      </div>
+      </m.div>
 
       {/* 5 cards: 2 large on top, 3 smaller below. */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5">
-        <FeatureCard label="One payment" caption="One payment ripples to everyone it touches.">
+        <FeatureCard index={0} label="One payment" caption="One payment ripples to everyone it touches.">
           <RippleRings size={220} rings={5} className="max-w-full h-auto" />
         </FeatureCard>
 
         <FeatureCard
+          index={1}
           label="Four statuses"
           caption="Paid, Half Paid, Pending, Cleared. Every bill wears one."
         >
@@ -97,7 +111,7 @@ export default function FeaturesSection() {
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-5 mt-4 sm:mt-5">
-        <FeatureCard label="Wrong split?" caption="Flag it, or cancel the request. Nothing is final until it is settled.">
+        <FeatureCard index={2} label="Wrong split?" caption="Flag it, or cancel the request. Nothing is final until it is settled.">
           <div className="flex items-center gap-5">
             <span className="neu-raised w-14 h-14 rounded-full grid place-items-center text-2xl font-light text-text" aria-hidden="true">
               !
@@ -108,13 +122,13 @@ export default function FeaturesSection() {
           </div>
         </FeatureCard>
 
-        <FeatureCard label="Reminders" caption="Nudges stay on, so nobody has to chase anyone.">
+        <FeatureCard index={3} label="Reminders" caption="Nudges stay on, so nobody has to chase anyone.">
           <span className="neu-toggle is-on" aria-hidden="true">
             <span className="neu-toggle-knob" />
           </span>
         </FeatureCard>
 
-        <FeatureCard label="Household spending" caption="November, bar by bar. Rent, Electricity, Groceries, Wi-Fi.">
+        <FeatureCard index={4} label="Household spending" caption="November, bar by bar. Rent, Electricity, Groceries, Wi-Fi.">
           <div className="flex items-end gap-3 h-28" aria-hidden="true">
             {SPENDING_BARS.map((bar) => (
               <span key={bar.label} className="flex flex-col items-center gap-1.5 h-full justify-end">
@@ -130,33 +144,40 @@ export default function FeaturesSection() {
       </div>
 
       {/* Large statement, then three small columns. */}
-      <p className="mt-16 sm:mt-20 text-3xl sm:text-4xl font-light text-text leading-[1.15] tracking-tight max-w-3xl">
-        <span className="block">Every bill written down.</span>
-        <span className="block text-text-muted">Every person told their own number.</span>
-        <span className="block">Nobody chased.</span>
-      </p>
+      <m.div
+        initial={{ opacity: 0, y: 16 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true, margin: '-60px' }}
+        transition={{ duration: 0.4, ease: easings.premium }}
+      >
+        <p className="mt-16 sm:mt-20 text-3xl sm:text-4xl font-light text-text leading-[1.15] tracking-tight max-w-3xl">
+          <span className="block">Every bill written down.</span>
+          <span className="block text-text-muted">Every person told their own number.</span>
+          <span className="block">Nobody chased.</span>
+        </p>
 
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-8 mt-10 sm:mt-12">
-        {[
-          {
-            title: 'Written down',
-            body: 'A bill exists the moment it happens. Who paid, who owes what, and how much is left.',
-          },
-          {
-            title: 'Yours only',
-            body: 'Each person sees their own share and nothing else. No logins for the people you split with.',
-          },
-          {
-            title: 'Settled, not forgotten',
-            body: 'Cleared bills stay on the record with the reason, so the ledger never forgets what happened.',
-          },
-        ].map((col) => (
-          <div key={col.title}>
-            <h3 className="text-sm font-medium text-text">{col.title}</h3>
-            <p className="text-sm text-text-muted leading-relaxed mt-2">{col.body}</p>
-          </div>
-        ))}
-      </div>
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-8 mt-10 sm:mt-12">
+          {[
+            {
+              title: 'Written down',
+              body: 'A bill exists the moment it happens. Who paid, who owes what, and how much is left.',
+            },
+            {
+              title: 'Yours only',
+              body: 'Each person sees their own share and nothing else. No logins for the people you split with.',
+            },
+            {
+              title: 'Settled, not forgotten',
+              body: 'Cleared bills stay on the record with the reason, so the ledger never forgets what happened.',
+            },
+          ].map((col) => (
+            <div key={col.title}>
+              <h3 className="text-sm font-medium text-text">{col.title}</h3>
+              <p className="text-sm text-text-muted leading-relaxed mt-2">{col.body}</p>
+            </div>
+          ))}
+        </div>
+      </m.div>
     </section>
   );
 }

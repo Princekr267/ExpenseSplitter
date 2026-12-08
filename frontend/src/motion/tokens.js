@@ -40,6 +40,25 @@ export const springs = {
     damping: 26,
     mass: 1,
   },
+  // Press: the deeper sink — stiffer than snappy (380 vs 320) so a
+  // pressed key/button bottoms out fast and springs back without
+  // overshoot. For motion whileTap presses that need a firmer feel
+  // than snappy.
+  press: {
+    type: 'spring',
+    stiffness: 380,
+    damping: 32,
+    mass: 1,
+  },
+};
+
+/**
+ * Entrance stagger default: shared by <Stagger> and any custom
+ * staggerContainer use. One source of truth for the default cadence.
+ */
+export const entrance = {
+  staggerChildren: 0.05,
+  delayChildren: 0.02,
 };
 
 export const durations = {
@@ -59,6 +78,7 @@ export const easings = {
 
 export const transitions = {
   snappy: { ...springs.snappy },
+  press: { ...springs.press },
   smooth: { ...springs.smooth },
   gentle: { ...springs.gentle },
   fadeEnter: { duration: durations.base, ease: easings.easeOut },

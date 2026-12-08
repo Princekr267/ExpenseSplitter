@@ -60,6 +60,7 @@ import {
   AnimatePresence,
   Stagger,
   AnimatedProgressBar,
+  useHoverCapable,
   springs,
   easings,
 } from '../motion/index.js';
@@ -109,6 +110,10 @@ export default function GroupDetailPage() {
   const { user } = useAuth();
   const { addToast } = useToast();
   const navigate = useNavigate();
+  // Hover-capable pointer only: on touch the bill-row status control
+  // stays always visible (hover states stick on tap, so the reveal
+  // class is never applied there).
+  const isHoverCapable = useHoverCapable();
 
   const [group, setGroup] = useState(null);
   const [people, setPeople] = useState([]);
@@ -1485,7 +1490,7 @@ ${window.location.origin}/dashboard`);
                           const statusKey = getBillStatusKey(row.status);
 
                           return (
-                            <tr key={row.rowId} className="hover:bg-[var(--overlay-hover)] transition-colors">
+                            <tr key={row.rowId} className="group hover:bg-[var(--overlay-hover)] transition-colors">
                               <td className="py-3 px-4 pl-6">
                                 <div className="flex items-center gap-3">
                                   <span className="w-8 h-8 rounded-[14px] neu-raised-sm flex items-center justify-center text-base shrink-0">
@@ -1563,9 +1568,18 @@ ${window.location.origin}/dashboard`);
                                 </strong>
                               </td>
 
-                              {/* Status Dropdown Pill */}
+                              {/* Status Dropdown Pill — the row's action.
+                                  On hover-capable devices it reveals on row
+                                  hover (keyboard focus reveals it too);
+                                  on touch it is always visible. */}
                               <td className="py-3 px-4">
-                                <div className="relative inline-block">
+                                <div
+                                  className={`relative inline-block ${
+                                    isHoverCapable
+                                      ? 'opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity duration-200'
+                                      : ''
+                                  }`}
+                                >
                                   <select
                                     value={row.status}
                                     disabled={group?.status !== 'active' || (row.isCleared && !isHost)}
@@ -1605,7 +1619,7 @@ ${window.location.origin}/dashboard`);
                           {visibleBillRows.map((row) => {
                             const mStatusKey = getBillStatusKey(row.status);
                             return (
-                              <div key={row.rowId} className="px-4 py-3.5 space-y-2.5">
+                              <div key={row.rowId} className="group px-4 py-3.5 space-y-2.5">
                                 <div className="flex items-start gap-3">
                                   <span className="w-8 h-8 rounded-[14px] neu-raised-sm flex items-center justify-center text-base shrink-0">
                                     {row.catInfo.icon}
@@ -1650,7 +1664,16 @@ ${window.location.origin}/dashboard`);
                                 </div>
                                 <div className="flex items-center justify-between gap-2">
                                   <span className="text-[11px] font-semibold text-text-muted">Status</span>
-                                  <div className="relative inline-block">
+                                  {/* Row action: hover-reveal on hover-capable
+                                      devices only; always visible on touch,
+                                      and focus reveals it for keyboards. */}
+                                  <div
+                                    className={`relative inline-block ${
+                                      isHoverCapable
+                                        ? 'opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity duration-200'
+                                        : ''
+                                    }`}
+                                  >
                                     <select
                                       value={row.status}
                                       disabled={group?.status !== 'active' || (row.isCleared && !isHost)}

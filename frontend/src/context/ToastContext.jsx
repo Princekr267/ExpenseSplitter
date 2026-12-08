@@ -1,12 +1,27 @@
 import React, { createContext, useContext, useState, useCallback, useEffect } from 'react';
 import { CheckCircle2, AlertCircle, Info, X } from 'lucide-react';
 import { m, AnimatePresence } from 'motion/react';
-import { durations, easings } from '../motion/tokens.js';
+import { springs, durations, easings } from '../motion/tokens.js';
 
 const ToastContext = createContext(null);
 
 export function ToastProvider({ children }) {
   const [toasts, setToasts] = useState([]);
+
+  // Desktop (sm breakpoint and up) toasts slide in from the side;
+  // mobile toasts slide up from below.
+  const [isDesktop, setIsDesktop] = useState(
+    () => typeof window !== 'undefined' && window.matchMedia('(min-width: 640px)').matches
+  );
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const mq = window.matchMedia('(min-width: 640px)');
+    const onChange = (e) => setIsDesktop(e.matches);
+    setIsDesktop(mq.matches);
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
+  }, []);
 
   const addToast = useCallback((message, type = 'info', duration = 3500, action = null) => {
     const id = Date.now() + Math.random().toString(36).substring(2, 9);
@@ -50,8 +65,16 @@ export function ToastProvider({ children }) {
               <m.div
                 key={toast.id}
                 layout
-                initial={{ opacity: 0, y: 12, scale: 0.97 }}
-                animate={{ opacity: 1, y: 0, scale: 1 }}
+                initial={
+                  isDesktop
+                    ? { opacity: 0, x: 24, scale: 0.97 }
+                    : { opacity: 0, y: 12, scale: 0.97 }
+                }
+                animate={
+                  isDesktop
+                    ? { opacity: 1, x: 0, scale: 1 }
+                    : { opacity: 1, y: 0, scale: 1 }
+                }
                 exit={{
                   opacity: 0,
                   scale: 0.97,
@@ -66,12 +89,25 @@ export function ToastProvider({ children }) {
                 }}
                 className="pointer-events-auto relative overflow-hidden w-full max-w-sm flex items-center justify-between gap-3 p-3.5 neu-toast text-text"
               >
-                <div className="flex items-center gap-2.5 min-w-0">
-                  {isSuccess && <CheckCircle2 className="w-5 h-5 text-success shrink-0" />}
+                <m.div
+                  animate={isError ? { x: [0, -3, 3, -2, 0] } : undefined}
+                  transition={isError ? { duration: 0.3 } : undefined}
+                  className="flex items-center gap-2.5 min-w-0"
+                >
+                  {isSuccess && (
+                    <m.span
+                      initial={{ scale: 0.6, opacity: 0 }}
+                      animate={{ scale: 1, opacity: 1 }}
+                      transition={springs.snappy}
+                      className="flex shrink-0"
+                    >
+                      <CheckCircle2 className="w-5 h-5 text-success shrink-0" />
+                    </m.span>
+                  )}
                   {isError && <AlertCircle className="w-5 h-5 text-danger shrink-0" />}
                   {!isSuccess && !isError && <Info className="w-5 h-5 text-info shrink-0" />}
                   <p className="text-sm font-medium leading-tight break-words">{toast.message}</p>
-                </div>
+                </m.div>
                 <div className="flex items-center gap-2 shrink-0">
                   {toast.action && (
                     <button
@@ -82,7 +118,7 @@ export function ToastProvider({ children }) {
                         } catch {}
                         removeToast(toast.id);
                       }}
-                      className="neu-btn px-2.5 py-1 rounded-full text-xs font-bold text-text"
+                      className="neu-btn px-2.5 py-1 rounded-full text-xs font-bold text-text focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                     >
                       {toast.action.label || 'Action'}
                     </button>
@@ -91,7 +127,7 @@ export function ToastProvider({ children }) {
                     type="button"
                     whileTap={{ scale: 0.96 }}
                     onClick={() => removeToast(toast.id)}
-                    className="neu-btn neu-btn-ghost neu-btn-icon-sm text-text-muted hover:text-text shrink-0"
+                    className="neu-btn neu-btn-ghost neu-btn-icon-sm text-text-muted hover:text-text shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                     aria-label="Dismiss notification"
                   >
                     <X className="w-4 h-4" />

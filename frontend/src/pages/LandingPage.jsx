@@ -52,7 +52,7 @@ export default function LandingPage() {
               cropped by the right edge. */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute right-[-160px] top-6 hidden lg:block opacity-90"
+            className="neu-breathe pointer-events-none absolute right-[-160px] top-6 hidden lg:block opacity-90"
           >
             <RippleRings size={620} rings={7} />
           </div>

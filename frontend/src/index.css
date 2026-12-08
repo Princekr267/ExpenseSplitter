@@ -173,6 +173,15 @@
 
   body {
     background-color: var(--background);
+    /* Ground depth: a very subtle radial lightening toward the centre
+       of the page, so the ground reads as a shallow dish rather than a
+       flat sheet. White at 5% lightens the centre in light mode AND
+       in dark mode (ground ~#0C141C), so one rule serves both. */
+    background-image: radial-gradient(
+      ellipse 90% 70% at 50% 38%,
+      rgba(255, 255, 255, 0.05),
+      rgba(255, 255, 255, 0) 70%
+    );
     color: var(--text);
     font-family: 'DM Sans', sans-serif;
     margin: 0;
@@ -234,6 +243,14 @@
   box-shadow: none;
 }
 
+/* Nested card: one level of deeper shadow for a card sitting inside
+   another card — the inner surface reads as more elevated than its
+   parent, without any new colour or border. */
+.neu-nested {
+  background: var(--surface);
+  box-shadow: var(--neu-raised-lg);
+}
+
 /* --- Pressable surfaces: hover lifts, active sinks --- */
 .neu-pressable {
   transition: box-shadow 180ms ease-out, transform 180ms ease-out;
@@ -243,7 +260,11 @@
 }
 .neu-pressable:active {
   box-shadow: var(--neu-inset);
-  transform: translateY(1px);
+  /* CSS owns the press here: every .neu-pressable in the app is a
+     plain HTML element (Card, Navbar links, modal rows, feature
+     cards) — none of them uses motion whileTap, so there is no
+     double-up. Scale + shadow morph + 1px sink, 180ms. */
+  transform: translateY(1px) scale(0.98);
 }
 
 /* --- Buttons: fully pill, raised; primary is a slate-tinted raised
@@ -268,6 +289,12 @@
   box-shadow: var(--neu-raised-hover);
 }
 .neu-btn:active {
+  /* Shadow morph only — NO scale here. Every .neu-btn in the app is a
+     motion element (Button.jsx, Calculator FAB, ThemeToggle, Modal,
+     Navbar, PersonCopyDropdown) with whileTap scale 0.98; a CSS
+     :active scale would double up. The 1px translate below is kept
+     for any plain <button class="neu-btn">; motion's inline transform
+     overrides it on motion buttons, so it never doubles either. */
   box-shadow: var(--neu-inset-sm);
   transform: translateY(1px);
 }
@@ -400,12 +427,22 @@
   color: var(--text);
 }
 .neu-segmented-item:active {
+  /* Shadow morph only — NO scale here. Segmented items are motion
+     buttons (Tabs.jsx whileTap 0.96, ThemeToggle whileTap 0.98); a CSS
+     :active scale would double up. The inset shadow is the sink. */
+  box-shadow: var(--neu-inset-sm);
   transform: translateY(1px);
 }
 .neu-segmented-item.is-active {
   background: var(--surface);
   box-shadow: var(--neu-raised-sm);
   color: var(--text);
+}
+/* Pressed active tab: the raised pill sinks into the inset bar. This
+   rule sits after .is-active so it wins while pressed (equal
+   specificity). */
+.neu-segmented-item.is-active:active {
+  box-shadow: var(--neu-inset-sm);
 }
 
 /* --- Chips: raised pills; selected = slate-tinted raised --- */
@@ -428,7 +465,11 @@
 }
 .neu-chip:active {
   box-shadow: var(--neu-inset-sm);
-  transform: translateY(1px);
+  /* Scale is safe here: motion chips (SplitSimulator, whileTap 0.96)
+     ignore this transform — motion's inline transform wins while
+     pressed — while plain-button chips (ExportModal, AdminDashboard)
+     get the CSS press. One mechanism per element, no double-up. */
+  transform: translateY(1px) scale(0.98);
 }
 .neu-chip.is-active {
   background: var(--primary-neu-bg);
@@ -457,8 +498,12 @@
   box-shadow: var(--neu-raised-hover);
 }
 .neu-key:active {
-  box-shadow: var(--neu-inset-sm);
-  transform: translateY(1px);
+  /* Deeper sink than other pressables: full inset (not -sm) + a
+     slightly stronger scale, on the existing 150ms transition for a
+     quick spring-back. CSS owns the press — CalculatorPanel keys are
+     plain <button>s with no motion whileTap anywhere. */
+  box-shadow: var(--neu-inset);
+  transform: translateY(1px) scale(0.97);
 }
 .neu-key-accent {
   background: var(--primary-neu-bg);
@@ -503,15 +548,117 @@
   border-color: var(--hairline);
 }
 
+/* ==========================================================================
+   NEUMORPHIC KEYFRAME ANIMATIONS
+   Soft, calm, never flashy. Nothing moves without the user doing
+   something except the 4s hero breathing and entrance animations.
+   Another agent applies .neu-breathe (hero ripple wrapper),
+   .neu-check-pop (toast success icon) and .neu-shake (error toasts);
+   the classes live here so the names are stable.
+   ========================================================================== */
+
+/* Hero ripple breathing: slow scale 1 -> 1.03, 4s, infinite alternate. */
+@keyframes neuBreathe {
+  0% {
+    transform: scale(1);
+  }
+  100% {
+    transform: scale(1.03);
+  }
+}
+.neu-breathe {
+  animation: neuBreathe 4s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+/* Success checkmark pop: 0.6 -> 1 with a springy overshoot ease,
+   300ms, once. */
+@keyframes neuCheckPop {
+  0% {
+    transform: scale(0.6);
+    opacity: 0;
+  }
+  60% {
+    transform: scale(1.06);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+.neu-check-pop {
+  animation: neuCheckPop 300ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  will-change: transform, opacity;
+}
+
+/* Gentle error shake: +-3px, 300ms, once. */
+@keyframes neuShake {
+  0% {
+    transform: translateX(0);
+  }
+  25% {
+    transform: translateX(-3px);
+  }
+  50% {
+    transform: translateX(3px);
+  }
+  75% {
+    transform: translateX(-2px);
+  }
+  100% {
+    transform: translateX(0);
+  }
+}
+.neu-shake {
+  animation: neuShake 300ms ease-in-out both;
+  will-change: transform;
+}
+
+/* --- Animated focus rings: a slate ring (var(--ring) is #5f7d99 in
+   light mode, #7fa8c9 in dark) layered over the element's own shadow,
+   so the raised/inset surface stays visible under the ring. The ring
+   fades in via each component's existing 180ms box-shadow transition
+   (~150ms target). These rules sit after the hover/active rules so the
+   ring wins when an element is both hovered and focused. The global
+   :focus-visible outline rule further down still covers everything
+   else; .neu-btn/.neu-chip/.neu-toggle use outline: none here because
+   their ring is the box-shadow. --- */
+.neu-btn:focus-visible,
+.neu-chip:focus-visible {
+  outline: none;
+  box-shadow: var(--neu-raised-sm), 0 0 0 2px var(--ring);
+}
+.neu-toggle:focus-visible {
+  outline: none;
+  box-shadow: var(--neu-inset-sm), 0 0 0 2px var(--ring);
+}
+.neu-input:focus-visible {
+  box-shadow: var(--neu-inset), 0 0 0 2px var(--ring);
+}
+a:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .neu-btn,
   .neu-pressable,
   .neu-key,
   .neu-chip,
   .neu-segmented-item,
+  .neu-toggle,
   .neu-toggle-knob,
   .neu-input {
     transition: none;
+  }
+  /* New keyframe animations are disabled: final states render
+     instantly (the classes carry no base transform, so the element
+     simply sits at scale 1 / translateX 0). */
+  .neu-breathe,
+  .neu-check-pop,
+  .neu-shake {
+    animation: none;
   }
 }
 
@@ -1111,14 +1258,19 @@
 }
 
 .skeleton-shimmer {
+  /* Soft light sweep across the raised surface: the highlight band is
+     the neumorphic light-shadow colour (--neu-light: #ffffff in light
+     mode, a faint white in dark mode) drifting over the ground colour,
+     slow at 2s. No grey mid-stop, no hard band — the sweep reads as
+     light moving over the surface, not a loading bar. */
   background: linear-gradient(
     110deg,
-    var(--surface-raised) 25%,
-    var(--border) 37%,
-    var(--surface-raised) 50%
+    var(--surface) 40%,
+    var(--neu-light) 50%,
+    var(--surface) 60%
   );
   background-size: 200% 100%;
-  animation: skeletonShimmer 1.6s ease-in-out infinite;
+  animation: skeletonShimmer 2s ease-in-out infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1221,7 +1373,12 @@
 }
 
 .animate-shimmer {
-  animation: slowShimmer 2.6s ease-in-out infinite;
+  /* Same 2s cadence as .skeleton-shimmer so the two shimmers never
+     compete. slowShimmer stays as its own keyframes because this class
+     sweeps an inner highlight bar (BrandedAuthSkeleton.jsx) by
+     translateX, while skeletonShimmer sweeps a background gradient —
+     different elements, different mechanisms, one shared 2s rhythm. */
+  animation: slowShimmer 2s ease-in-out infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
