@@ -322,9 +322,16 @@ export default function LandingPage() {
             drops opacity modifiers for colours defined as a plain
             CSS variable (no alpha-value placeholder), so the old
             modifier class rendered the wordmark solid #111111.
-            `opacity-[0.09]` always applies. */}
+            `opacity-[0.09]` always applies.
+            Sizing is one line on purpose: at 17vw the phrase wrapped
+            to two lines, and `translate-y-[30%]` then pushed the first
+            visible ink ~160px below the bottom row, leaving a dead
+            band of empty page. At 12vw the phrase fits on one line
+            (~84vw wide), there is no translate, and a small negative
+            top margin pulls the ink up so the letters start right
+            under the bottom row and are cropped by the page edge. */}
         <div aria-hidden="true" className="overflow-hidden select-none">
-          <p className="text-center font-bold tracking-tight leading-[0.72] text-[17vw] text-text opacity-[0.09] translate-y-[30%] lowercase">
+          <p className="text-center font-bold tracking-tight leading-[0.72] text-[12vw] whitespace-nowrap text-text opacity-[0.09] -mt-[0.1em] lowercase">
             expense splitter
           </p>
         </div>
