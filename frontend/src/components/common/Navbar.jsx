@@ -206,8 +206,9 @@ export default function Navbar({ onOpenNewGroup }) {
 
         {/* Mobile Action Controls (< md screens) */}
         <div className="flex md:hidden items-center gap-2">
-          {/* Compact Theme Cycle Button */}
-          <ThemeToggle compact />
+          {/* Compact Theme Cycle Button — 44px tap target on phones
+              (the plain .neu-btn-icon is only 40px). */}
+          <ThemeToggle compact className="min-h-11 min-w-11" />
 
           {/* Mobile Hamburger / Close Button */}
           <m.button
@@ -259,7 +260,7 @@ export default function Navbar({ onOpenNewGroup }) {
             transition={{ type: 'spring', damping: 26, stiffness: 180 }}
             className="md:hidden neu-raised overflow-hidden transition-colors"
           >
-            <div className="px-4 py-4 space-y-3">
+            <div className="px-4 py-4 space-y-3 max-h-[calc(100dvh-72px)] overflow-y-auto">
               {/* Profile Card if Logged In */}
               {user && (
                 <div className="flex items-center justify-between p-3 rounded-[20px] neu-raised-sm">
@@ -273,7 +274,7 @@ export default function Navbar({ onOpenNewGroup }) {
                     </div>
                   </div>
                   {user.role === 'admin' && (
-                    <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[var(--warning-muted)] text-warning">
+                    <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-[var(--warning-muted)] text-warning">
                       ADMIN
                     </span>
                   )}
@@ -316,7 +317,7 @@ export default function Navbar({ onOpenNewGroup }) {
                     <Link
                       to="/dashboard"
                       onClick={() => setIsMobileMenuOpen(false)}
-                      className="neu-pressable flex items-center gap-3 px-3 py-2.5 rounded-[16px] text-sm font-medium text-text transition"
+                      className="neu-pressable flex items-center gap-3 px-3 py-2.5 min-h-[44px] rounded-[16px] text-sm font-medium text-text transition"
                     >
                       <LayoutDashboard className="w-4 h-4 text-success shrink-0" />
                       <span>Dashboard</span>
@@ -325,7 +326,7 @@ export default function Navbar({ onOpenNewGroup }) {
                     <Link
                       to="/friend"
                       onClick={() => setIsMobileMenuOpen(false)}
-                      className="neu-pressable flex items-center gap-3 px-3 py-2.5 rounded-[16px] text-sm font-medium text-text transition"
+                      className="neu-pressable flex items-center gap-3 px-3 py-2.5 min-h-[44px] rounded-[16px] text-sm font-medium text-text transition"
                     >
                       <Users className="w-4 h-4 text-info shrink-0" />
                       <span>Friend Passbook</span>
@@ -335,7 +336,7 @@ export default function Navbar({ onOpenNewGroup }) {
                       <Link
                         to="/admin"
                         onClick={() => setIsMobileMenuOpen(false)}
-                        className="neu-pressable flex items-center gap-3 px-3 py-2.5 rounded-[16px] text-sm font-bold text-warning transition"
+                        className="neu-pressable flex items-center gap-3 px-3 py-2.5 min-h-[44px] rounded-[16px] text-sm font-bold text-warning transition"
                       >
                         <Shield className="w-4 h-4 shrink-0" />
                         <span>Admin Console</span>
@@ -345,7 +346,7 @@ export default function Navbar({ onOpenNewGroup }) {
                     <Link
                       to="/profile"
                       onClick={() => setIsMobileMenuOpen(false)}
-                      className="neu-pressable flex items-center gap-3 px-3 py-2.5 rounded-[16px] text-sm font-medium text-text transition"
+                      className="neu-pressable flex items-center gap-3 px-3 py-2.5 min-h-[44px] rounded-[16px] text-sm font-medium text-text transition"
                     >
                       <User className="w-4 h-4 text-accent shrink-0" />
                       <span>My Profile</span>
@@ -368,18 +369,6 @@ export default function Navbar({ onOpenNewGroup }) {
                   </>
                 ) : (
                   <div className="space-y-2 pt-1">
-                    {/* Demo exit (mobile, logged out): same as above. */}
-                    {isDemoModeActive() && (
-                      <button
-                        type="button"
-                        onClick={handleExitDemo}
-                        className="neu-btn w-full justify-center gap-2 py-2.5 px-3 min-h-[44px] text-xs font-bold text-warning cursor-pointer"
-                        title="Currently viewing offline mock data. Click to reconnect to your real database account."
-                      >
-                        <span className="w-1.5 h-1.5 rounded-full bg-warning animate-pulse" />
-                        Demo Mode • Exit
-                      </button>
-                    )}
                     <Link
                       to="/login"
                       onClick={() => setIsMobileMenuOpen(false)}

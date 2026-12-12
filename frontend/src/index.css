@@ -234,6 +234,15 @@
     font-variant-numeric: tabular-nums;
   }
 
+  /* Mobile safety net: clip any stray horizontal overflow at the
+     viewport instead of letting the page scroll sideways. `clip`
+     (not `hidden`) creates no scroll container, so the sticky
+     person tabs and sticky navbar keep working. */
+  html,
+  body {
+    overflow-x: clip;
+  }
+
   h1, h2, h3, h4, h5, h6 {
     font-family: 'Manrope', 'DM Sans', sans-serif;
     font-weight: 400;
@@ -373,7 +382,8 @@
 }
 
 /* Circular icon button (modal close, calculator icon buttons, toast
-   dismiss, theme cycle). */
+   dismiss, theme cycle). 44px on phones so the tap target meets the
+   minimum; 40px on larger screens where the pointer is precise. */
 .neu-btn-icon {
   width: 40px;
   height: 40px;
@@ -383,6 +393,13 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
+}
+@media (max-width: 639px) {
+  .neu-btn-icon {
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+  }
 }
 .neu-btn-icon-sm {
   width: 32px;
@@ -566,11 +583,38 @@
 .neu-dropdown-trigger.is-inline {
   width: auto;
 }
-/* Dense filter rows (admin tables): smaller text and height. */
+/* Dense filter rows (admin tables): smaller text and height — but
+   still 44px tall on phones, where the compact 32px height would be
+   too small to tap reliably. */
 .neu-dropdown-trigger.is-compact {
   font-size: 12px;
   min-height: 32px;
   padding: 6px 10px;
+}
+@media (max-width: 639px) {
+  /* 42px base trigger and 40px option rows are just under the 44px
+     tap minimum; the person-tab pills (34px) and the 30px toggle
+     track are further under. Desktop keeps the compact sizes. */
+  .neu-dropdown-trigger {
+    min-height: 44px;
+  }
+  .neu-dropdown-trigger.is-compact {
+    min-height: 44px;
+  }
+  .neu-dropdown-item {
+    min-height: 44px;
+  }
+  .people-tabs button {
+    height: 44px !important;
+  }
+  .neu-toggle {
+    height: 44px;
+  }
+  .neu-toggle-knob {
+    /* Track grew 30px -> 44px; keep the 24px knob vertically
+       centred instead of pinned to the top. */
+    top: 10px;
+  }
 }
 .neu-dropdown-trigger:focus-visible {
   outline: none;
@@ -1404,6 +1448,17 @@ a:focus-visible {
   white-space: nowrap;
   background: var(--surface);
   box-shadow: var(--neu-inset-sm);
+}
+
+/* Landing simulator status pill (SplitSimulator.jsx): the pill is a
+   button that cycles the bill status on tap, so it needs a 44px tap
+   target and 12px text. Plain Tailwind utilities cannot do this: .status
+   is unlayered CSS, so it beats Tailwind's layered font-size utilities
+   (same reason .status-select exists above). Scoped to the simulator
+   only — the app's .status pills elsewhere are untouched. */
+.sim-status-btn {
+  min-height: 44px;
+  font-size: 12px;
 }
 
 .status::before {

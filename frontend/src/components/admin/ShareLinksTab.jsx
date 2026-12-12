@@ -91,8 +91,8 @@ export default function ShareLinksTab() {
           </p>
         </div>
 
-        <div className="flex items-center gap-2 self-start sm:self-auto">
-          <div className="relative">
+        <div className="flex items-center gap-2 self-start sm:self-auto w-full sm:w-auto">
+          <div className="relative flex-1 sm:flex-none">
             <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-text-muted" />
             <input
               type="text"
@@ -102,7 +102,7 @@ export default function ShareLinksTab() {
                 setPage(1);
               }}
               placeholder="Search member or group..."
-              className="pl-9 pr-3 py-1.5 text-xs neu-input neu-input-rect text-text placeholder-text-muted focus:outline-none w-52"
+              className="pl-9 pr-3 py-1.5 min-h-11 text-base sm:text-xs neu-input neu-input-rect text-text placeholder-text-muted focus:outline-none w-full sm:w-52"
             />
           </div>
           <Button variant="ghost" size="sm" onClick={fetchLinks} disabled={loading}>
@@ -113,9 +113,9 @@ export default function ShareLinksTab() {
 
       <div className="rounded-[20px] neu-raised overflow-hidden">
         <div className="overflow-x-auto">
-          <table className="w-full text-left border-collapse">
+          <table className="w-full min-w-[600px] text-left border-collapse">
             <thead>
-              <tr className="border-b border-border bg-surface text-[10px] font-bold text-text-muted uppercase tracking-wider">
+              <tr className="border-b border-border bg-surface text-[11px] font-bold text-text-muted uppercase tracking-wider">
                 <th className="py-3 px-4">Member / Group</th>
                 <th className="py-3 px-4">Status</th>
                 <th className="py-3 px-4">Tokens Active</th>

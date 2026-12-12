@@ -56,7 +56,7 @@ export default function UserDetailDrawer({ userId, isOpen, onClose, onImpersonat
           <span>{error}</span>
         </div>
       ) : data?.user ? (
-        <div className="space-y-6 max-h-[75vh] overflow-y-auto pr-1 text-xs">
+        <div className="space-y-6 max-h-[75dvh] overflow-y-auto pr-1 text-xs">
           {/* Identity & Status */}
           <div className="p-4 rounded-[20px] neu-raised-sm flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
             <div className="flex items-center gap-3">
@@ -69,7 +69,7 @@ export default function UserDetailDrawer({ userId, isOpen, onClose, onImpersonat
                   <span className="text-xs font-mono font-semibold text-primary">@{data.user.username}</span>
                 </div>
                 <span className="text-[11px] text-text-muted">
-                  Account ID: <code className="font-mono text-[10px]">{data.user.id}</code>
+                  Account ID: <code className="font-mono text-[10px] break-all">{data.user.id}</code>
                 </span>
               </div>
             </div>
@@ -114,7 +114,7 @@ export default function UserDetailDrawer({ userId, isOpen, onClose, onImpersonat
               <span className="text-[10px] uppercase font-bold text-text-muted tracking-wider block">
                 Email Address
               </span>
-              <span className="text-xs font-semibold text-text block">
+              <span className="text-xs font-semibold text-text block break-all">
                 {data.user.email || <em className="text-text-muted font-normal">Not provided</em>}
               </span>
             </div>

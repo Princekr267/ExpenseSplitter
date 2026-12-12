@@ -585,7 +585,7 @@ export default function ProfilePage() {
                       type="button"
                       onClick={() => setAvatarColor(col.id)}
                       title={col.name}
-                      className={`w-8 h-8 sm:w-7 sm:h-7 rounded-full ${col.bg} flex items-center justify-center cursor-pointer transition-transform ${
+                      className={`w-11 h-11 sm:w-8 sm:h-8 rounded-full ${col.bg} flex items-center justify-center cursor-pointer transition-transform ${
                         avatarColor === col.id
                           ? 'ring-2 ring-offset-2 ring-ring ring-offset-surface scale-110 shadow-low'
                           : 'opacity-75 hover:opacity-100 hover:scale-105'

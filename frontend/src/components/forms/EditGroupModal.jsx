@@ -117,7 +117,7 @@ export default function EditGroupModal({ isOpen, onClose, group, onGroupUpdated 
             placeholder="Add trip notes, itinerary, or details..."
             value={description}
             onChange={(e) => setDescription(e.target.value)}
-            className="neu-input neu-input-rect w-full px-3.5 py-2.5 text-text placeholder-text-muted text-sm resize-none"
+            className="neu-input neu-input-rect w-full px-3.5 py-2.5 text-text placeholder-text-muted text-base sm:text-sm resize-none"
           />
         </div>
 
@@ -126,14 +126,14 @@ export default function EditGroupModal({ isOpen, onClose, group, onGroupUpdated 
             type="button"
             onClick={onClose}
             disabled={loading}
-            className="neu-btn neu-btn-ghost px-4 py-2 text-xs"
+            className="neu-btn neu-btn-ghost px-4 py-2 min-h-11 sm:min-h-[36px] text-xs"
           >
             Cancel
           </button>
           <button
             type="submit"
             disabled={loading || !name.trim()}
-            className="neu-btn neu-btn-primary px-5 py-2 text-xs cursor-pointer"
+            className="neu-btn neu-btn-primary px-5 py-2 min-h-11 sm:min-h-[36px] text-xs cursor-pointer"
           >
             {loading ? 'Saving...' : 'Save Changes'}
           </button>

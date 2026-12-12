@@ -148,7 +148,9 @@ export default function SignupsChart({ data = [] }) {
         <div
           className="absolute -top-7 pointer-events-none transform -translate-x-1/2 px-2.5 py-1 rounded-[20px] neu-raised-sm text-text text-[11px] font-bold whitespace-nowrap z-10"
           style={{
-            left: `${(points[hoveredIndex].x / width) * 100}%`,
+            // Keep the tooltip on-screen at the first/last points, the
+            // same 12-88% clamp the group spending chart uses.
+            left: `${Math.min(88, Math.max(12, (points[hoveredIndex].x / width) * 100))}%`,
           }}
         >
           {points[hoveredIndex].date}: {points[hoveredIndex].count} signup

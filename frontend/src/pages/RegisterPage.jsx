@@ -555,7 +555,7 @@ export default function RegisterPage() {
                     <button
                       type="button"
                       onClick={() => setShowPassword((prev) => !prev)}
-                      className="neu-btn neu-btn-icon-sm neu-btn-ghost"
+                      className="neu-btn neu-btn-icon-sm neu-btn-ghost min-h-11 min-w-11"
                       aria-label={showPassword ? 'Hide password' : 'Show password'}
                     >
                       {showPassword ? (

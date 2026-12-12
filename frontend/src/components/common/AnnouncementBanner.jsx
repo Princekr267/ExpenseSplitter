@@ -82,7 +82,7 @@ export default function AnnouncementBanner() {
         <button
           onClick={handleDismiss}
           aria-label="Dismiss announcement"
-          className="neu-btn neu-btn-icon-sm neu-btn-ghost absolute right-0 top-0 bottom-0 my-auto shrink-0"
+          className="neu-btn neu-btn-icon-sm neu-btn-ghost absolute right-0 top-0 bottom-0 my-auto shrink-0 min-h-11 min-w-11"
         >
           <X className="w-3.5 h-3.5" />
         </button>

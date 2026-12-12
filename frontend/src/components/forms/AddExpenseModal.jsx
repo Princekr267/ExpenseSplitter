@@ -243,7 +243,7 @@ export default function AddExpenseModal({
                 type="button"
                 aria-expanded={showCalculator}
                 onClick={() => setShowCalculator((prev) => !prev)}
-                className={`inline-flex items-center gap-1 text-[11px] font-semibold !text-success rounded-full px-1.5 py-0.5 cursor-pointer ${
+                className={`inline-flex items-center gap-1 text-[11px] font-semibold !text-success rounded-full px-2 py-0.5 min-h-11 cursor-pointer ${
                   showCalculator ? 'neu-inset-sm' : 'neu-btn neu-btn-ghost'
                 }`}
                 title="Show calculator to compute amount"
@@ -503,7 +503,7 @@ export default function AddExpenseModal({
                           setExactInputs((prev) => ({ ...prev, [p.id]: e.target.value }));
                           clearError('split');
                         }}
-                        className="neu-input w-24 px-2.5 py-1 text-text text-right text-base sm:text-xs font-mono tabular-nums"
+                        className="neu-input w-24 px-2.5 py-2 min-h-11 text-text text-right text-base sm:text-xs font-mono tabular-nums"
                       />
                     </div>
                   </div>
@@ -537,7 +537,7 @@ export default function AddExpenseModal({
                           setPercentInputs((prev) => ({ ...prev, [p.id]: e.target.value }));
                           clearError('split');
                         }}
-                        className="neu-input w-20 px-2.5 py-1 text-text text-right text-base sm:text-xs font-mono tabular-nums"
+                        className="neu-input w-20 px-2.5 py-2 min-h-11 text-text text-right text-base sm:text-xs font-mono tabular-nums"
                       />
                       <span className="text-text-muted text-xs">%</span>
                     </div>
@@ -561,7 +561,7 @@ export default function AddExpenseModal({
             placeholder="e.g. Paid via card, receipts on desk"
             value={description}
             onChange={(e) => setDescription(e.target.value)}
-            className="neu-input w-full px-3.5 py-2.5 text-text placeholder-text-muted text-sm"
+            className="neu-input w-full px-3.5 py-2.5 text-text placeholder-text-muted text-base sm:text-sm"
           />
         </div>
 

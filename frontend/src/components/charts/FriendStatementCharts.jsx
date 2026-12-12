@@ -27,9 +27,9 @@ export function FriendStatementCharts({
 }) {
   if (loading && !analytics) {
     return (
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 animate-pulse select-none">
-        <div className="h-64 rounded-[20px] bg-surface" />
-        <div className="h-64 rounded-[20px] bg-surface" />
+      <div className="grid grid-cols-1 md:grid-cols-5 gap-4 animate-pulse select-none">
+        <div className="h-64 rounded-[20px] bg-surface md:col-span-3" />
+        <div className="h-64 rounded-[20px] bg-surface md:col-span-2" />
       </div>
     );
   }
@@ -53,9 +53,13 @@ export function FriendStatementCharts({
 
   return (
     <div className="space-y-4 animate-fade-in">
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+      {/* Unequal split on purpose: the dues-over-time trajectory is the
+          chart a friend actually reads; the repayment ring supports it
+          from a narrower side slot. */}
+      <div className="grid grid-cols-1 md:grid-cols-5 gap-4">
         {/* Chart 1: Your dues over time */}
         <ChartCard
+          className="md:col-span-3"
           title="Your Dues Over Time"
           subtitle="Remaining balance after each expense share and accepted repayment"
           error={error}
@@ -90,6 +94,7 @@ export function FriendStatementCharts({
 
         {/* Chart 2: Paid / Pending / Left Ring */}
         <ChartCard
+          className="md:col-span-2"
           title="Repayment Progress"
           subtitle={
             isSettled

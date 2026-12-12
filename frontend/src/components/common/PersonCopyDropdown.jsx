@@ -372,7 +372,7 @@ ${balanceStr}${upiStr}`;
           }}
           transition={springs.snappy}
           style={{ borderRadius: 20, position: 'fixed', top: menuPos.top, left: menuPos.left, zIndex: 50 }}
-          className="neu-raised-lg w-56 py-1.5 px-1.5 text-xs space-y-0.5 transition-colors overflow-hidden"
+          className="neu-raised-lg w-56 max-h-[calc(100dvh-16px)] overflow-y-auto py-1.5 px-1.5 text-xs space-y-0.5 transition-colors"
         >
           <m.button
             whileTap={{ scale: 0.98 }}
@@ -494,7 +494,7 @@ ${balanceStr}${upiStr}`;
         whileTap={{ scale: 0.98 }}
         transition={springs.snappy}
         onClick={handleToggle}
-        className="neu-btn inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs"
+        className="neu-btn inline-flex items-center gap-1.5 px-2.5 py-1.5 min-h-11 sm:min-h-[36px] text-xs"
         title="Share & Copy Statement"
       >
         <AnimatePresence mode="wait" initial={false}>

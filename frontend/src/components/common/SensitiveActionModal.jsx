@@ -97,7 +97,7 @@ export default function SensitiveActionModal({
               placeholder="Explain why this action is being taken (logged in immutable audit logs)..."
               aria-invalid={errors.reason ? true : undefined}
               aria-describedby={errors.reason ? 'sensitive-reason-error' : undefined}
-              className={`neu-input neu-input-rect w-full px-3 py-2 text-xs text-text placeholder-text-muted ${
+              className={`neu-input neu-input-rect w-full px-3 py-2 text-base sm:text-xs text-text placeholder-text-muted ${
                 errors.reason ? 'neu-input-error' : ''
               }`}
             />
@@ -128,7 +128,7 @@ export default function SensitiveActionModal({
               placeholder="Enter your admin password to sign this action"
               aria-invalid={errors.password ? true : undefined}
               aria-describedby={errors.password ? 'sensitive-password-error' : undefined}
-              className={`neu-input w-full pl-8 pr-3 py-2 text-xs text-text placeholder-text-muted ${
+              className={`neu-input w-full pl-8 pr-3 py-2 text-base sm:text-xs text-text placeholder-text-muted ${
                 errors.password ? 'neu-input-error' : ''
               }`}
             />

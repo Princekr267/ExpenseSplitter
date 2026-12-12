@@ -289,7 +289,7 @@ export default function CalculatorPanel({
               onClick={() => setShowHistory((prev) => !prev)}
               title="Session History"
               aria-label="View calculation history"
-              className={`neu-btn neu-btn-icon-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
+              className={`neu-btn neu-btn-icon-sm min-h-11 min-w-11 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
                 showHistory ? 'neu-btn-primary' : 'neu-btn-ghost text-text-muted hover:text-text'
               }`}
             >
@@ -302,7 +302,7 @@ export default function CalculatorPanel({
             onClick={() => onCloseRef.current?.()}
             title="Close Calculator (Esc)"
             aria-label="Close calculator"
-            className="neu-btn neu-btn-ghost neu-btn-icon-sm text-text-muted hover:text-text focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            className="neu-btn neu-btn-ghost neu-btn-icon-sm min-h-11 min-w-11 text-text-muted hover:text-text focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
           >
             <X className="w-4 h-4" />
           </button>
@@ -324,7 +324,7 @@ export default function CalculatorPanel({
                     type="button"
                     onMouseDown={(e) => e.preventDefault()}
                     onClick={() => setHistory([])}
-                    className="text-[11px] text-danger hover:underline focus:outline-none"
+                    className="text-[11px] text-danger hover:underline focus:outline-none min-h-11 px-2 inline-flex items-center"
                   >
                     Clear
                   </button>

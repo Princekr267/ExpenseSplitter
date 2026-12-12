@@ -66,7 +66,7 @@ export default function CreateGroupModal({ isOpen, onClose, onGroupCreated }) {
             placeholder="What's this group for?"
             value={description}
             onChange={(e) => setDescription(e.target.value)}
-            className="neu-input neu-input-rect w-full px-3.5 py-2.5 text-text placeholder-text-muted text-sm resize-none"
+            className="neu-input neu-input-rect w-full px-3.5 py-2.5 text-text placeholder-text-muted text-base sm:text-sm resize-none"
           />
         </div>
 
@@ -74,14 +74,14 @@ export default function CreateGroupModal({ isOpen, onClose, onGroupCreated }) {
           <button
             type="button"
             onClick={onClose}
-            className="neu-btn neu-btn-ghost px-4 py-2 text-xs"
+            className="neu-btn neu-btn-ghost px-4 py-2 min-h-11 sm:min-h-[36px] text-xs"
           >
             Cancel
           </button>
           <button
             type="submit"
             disabled={loading}
-            className="neu-btn neu-btn-primary px-5 py-2 text-xs"
+            className="neu-btn neu-btn-primary px-5 py-2 min-h-11 sm:min-h-[36px] text-xs"
           >
             {loading ? 'Creating...' : 'Create Group'}
           </button>

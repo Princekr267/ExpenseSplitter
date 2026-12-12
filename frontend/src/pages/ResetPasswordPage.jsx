@@ -306,7 +306,7 @@ export default function ResetPasswordPage() {
                     <button
                       type="button"
                       onClick={() => setShowPassword((prev) => !prev)}
-                      className="neu-btn neu-btn-icon-sm neu-btn-ghost"
+                      className="neu-btn neu-btn-icon-sm neu-btn-ghost min-h-11 min-w-11"
                     >
                       {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                     </button>

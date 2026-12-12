@@ -54,8 +54,10 @@ export function ToastProvider({ children }) {
   return (
     <ToastContext.Provider value={{ addToast }}>
       {children}
-      {/* Toast container */}
-      <div className="fixed bottom-5 left-0 right-0 sm:left-auto sm:right-5 z-50 flex flex-col items-center sm:items-end gap-2 sm:max-w-sm sm:w-full pointer-events-none px-4 sm:px-0">
+      {/* Toast container: on phones it sits above the calculator FAB
+          (bottom-6 + 48px tall) so it never covers the FAB or a page's
+          bottom buttons; desktop keeps the corner stack. */}
+      <div className="fixed bottom-20 sm:bottom-5 left-0 right-0 sm:left-auto sm:right-5 z-50 flex flex-col items-center sm:items-end gap-2 sm:max-w-sm sm:w-full pointer-events-none px-4 sm:px-0">
         <AnimatePresence mode="popLayout">
           {toasts.map((toast) => {
             const isSuccess = toast.type === 'success';
@@ -127,7 +129,7 @@ export function ToastProvider({ children }) {
                         } catch {}
                         removeToast(toast.id);
                       }}
-                      className="neu-btn px-2.5 py-1 rounded-full text-xs font-bold text-text focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                      className="neu-btn px-2.5 py-1 min-h-11 rounded-full text-xs font-bold text-text focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                     >
                       {toast.action.label || 'Action'}
                     </button>
@@ -136,7 +138,7 @@ export function ToastProvider({ children }) {
                     type="button"
                     whileTap={{ scale: 0.96 }}
                     onClick={() => removeToast(toast.id)}
-                    className="neu-btn neu-btn-ghost neu-btn-icon-sm text-text-muted hover:text-text shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                    className="neu-btn neu-btn-ghost neu-btn-icon-sm min-h-11 min-w-11 text-text-muted hover:text-text shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                     aria-label="Dismiss notification"
                   >
                     <X className="w-4 h-4" />

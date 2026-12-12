@@ -59,7 +59,11 @@ export default function Dropdown({
     const spaceBelow = window.innerHeight - rect.bottom - 8;
     const spaceAbove = rect.top - 8;
     const openUp = spaceBelow < 200 && spaceAbove > spaceBelow;
-    const maxHeight = Math.max(120, Math.min(280, (openUp ? spaceAbove : spaceBelow) - 6));
+    // Floor of 80px (not 120): when the panel flips upward near the
+    // top of a short phone viewport, a 120px floor would push the
+    // panel past the top edge; 80px still shows two options and the
+    // panel scrolls for the rest.
+    const maxHeight = Math.max(80, Math.min(280, (openUp ? spaceAbove : spaceBelow) - 6));
     setPlacement({
       top: openUp ? 0 : rect.bottom + 6,
       bottom: openUp ? window.innerHeight - rect.top + 6 : undefined,

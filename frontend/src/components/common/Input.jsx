@@ -81,7 +81,7 @@ const Input = forwardRef(function Input(
             disabled:opacity-50 disabled:cursor-not-allowed
             ${leftIcon ? 'pl-10' : 'px-4'}
             ${rightIcon ? 'pr-10' : 'px-4'}
-            py-2.5 min-h-[42px]
+            py-2.5 min-h-11
             ${error ? 'neu-input-error' : ''}
             ${className}
           `}
