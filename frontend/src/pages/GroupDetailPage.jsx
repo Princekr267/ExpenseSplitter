@@ -1534,6 +1534,115 @@ ${window.location.origin}/dashboard`);
                 );
               })()}
 
+              {/* All Members Summary (All bills tab, Table view): every
+                  member's condition in one place — Amount Left, Total,
+                  Paid and status — plus the combined money, so nobody has
+                  to open each member tab to see where everyone stands.
+                  Cards view already shows all member cards, so this only
+                  fills the gap in Table view. */}
+              {selectedPersonTab === 'all' && viewMode === 'table' && people.length > 0 && (() => {
+                const combinedTotal = people.reduce((sum, p) => sum + (p.shareSplitsTotal || 0), 0);
+                const combinedPaid = people.reduce((sum, p) => sum + (p.acceptedSentPaymentsTotal || 0), 0);
+                const combinedLeft = people.reduce((sum, p) => sum + Math.max(0, p.remainingToPay || 0), 0);
+
+                return (
+                  <div className="mx-4 sm:mx-6 my-4 p-4 sm:p-5 rounded-[20px] neu-raised-sm">
+                    {/* Combined money across all members */}
+                    <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-2 pb-4">
+                      <h3 className="font-medium text-sm text-text tracking-tight">
+                        All members
+                        <span className="text-text-muted font-normal"> · {people.length}</span>
+                      </h3>
+                      <div className="flex items-end gap-5 sm:gap-7 text-right">
+                        <span>
+                          <span className="text-[10px] uppercase font-bold text-text-muted block tracking-wider">
+                            Total
+                          </span>
+                          <strong className="text-base sm:text-lg font-black font-mono tabular-nums text-text block">
+                            {formatINR(combinedTotal)}
+                          </strong>
+                        </span>
+                        <span>
+                          <span className="text-[10px] uppercase font-bold text-text-muted block tracking-wider">
+                            Paid
+                          </span>
+                          <strong className="text-base sm:text-lg font-black font-mono tabular-nums text-primary block">
+                            {formatINR(combinedPaid)}
+                          </strong>
+                        </span>
+                        <span>
+                          <span className="text-[10px] uppercase font-bold text-text-muted block tracking-wider">
+                            Left
+                          </span>
+                          <strong className={`text-base sm:text-lg font-black font-mono tabular-nums block ${
+                            combinedLeft > 0 ? 'text-warning' : 'text-primary'
+                          }`}>
+                            {formatINR(combinedLeft)}
+                          </strong>
+                        </span>
+                      </div>
+                    </div>
+
+                    {/* One row per member, same figures as their own tab.
+                        Tapping a row opens that member's tab. */}
+                    <div>
+                      {people.map((person) => {
+                        const pStatus = getPersonStatus(person);
+                        const totalShare = person.shareSplitsTotal || 0;
+                        const paid = person.acceptedSentPaymentsTotal || 0;
+                        const remaining = Math.max(0, person.remainingToPay || 0);
+                        const owed = person.groupOwesYou || 0;
+                        const progress = totalShare > 0 ? Math.min(100, Math.round((paid / totalShare) * 100)) : 100;
+
+                        return (
+                          <button
+                            key={person.id}
+                            type="button"
+                            onClick={() => setSelectedPersonTab(String(person.id))}
+                            className="w-full text-left py-3 border-t border-border cursor-pointer min-h-11"
+                            title={`Open ${person.name}'s tab`}
+                          >
+                            <span className="flex items-center gap-3">
+                              <span className="avatar-badge avatar-badge-sm bg-primary text-[10px] shrink-0">
+                                {person.name.slice(0, 2).toUpperCase()}
+                              </span>
+                              <span className="flex-1 min-w-0">
+                                <span className="flex items-center gap-2 flex-wrap">
+                                  <span className="font-medium text-sm text-text tracking-tight truncate">
+                                    {person.name}
+                                  </span>
+                                  <span className={pStatus.className}>{pStatus.label}</span>
+                                  {person.isHost && <Badge variant="brand" size="xs">Host</Badge>}
+                                </span>
+                                <span className="text-[11px] text-text-muted block mt-0.5">
+                                  Total {formatINR(totalShare)} · Paid {formatINR(paid)}
+                                  {owed > 0 && <> · To receive {formatINR(owed)}</>}
+                                </span>
+                              </span>
+                              <span className="text-right shrink-0">
+                                <span className="text-[10px] uppercase font-bold text-text-muted block tracking-wider">
+                                  Amount Left
+                                </span>
+                                <strong className={`text-lg sm:text-xl font-black font-mono tabular-nums block ${
+                                  remaining > 0 ? 'text-warning' : 'text-primary'
+                                }`}>
+                                  {formatINR(remaining)}
+                                </strong>
+                              </span>
+                            </span>
+                            <AnimatedProgressBar
+                              percent={progress}
+                              tone={progress < 100 && progress > 0 ? 'amber' : 'primary'}
+                              className="!mt-2"
+                            />
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                );
+              })()}
+
               {/* VIEW 1: THE REFERENCED BILL DESIGN (Table/List from Figma) */}
               {viewMode === 'table' ? (
                 <>
